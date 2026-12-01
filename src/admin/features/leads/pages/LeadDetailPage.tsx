@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowRightLeft, CalendarPlus, Link2, MessageCircle, MoreHorizontal, Pencil, Phone, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
+  AttributionCard,
   Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, ErrorState, IconButton, LoadingBlock, Menu, SegmentedControl, Select, StatusBadge, Textarea, useToast, type MenuItem,
 } from '@/admin/components/ui'
 import { useAuth } from '@/admin/auth/AuthProvider'
@@ -122,12 +123,16 @@ export default function LeadDetailPage() {
                 <div className="flex justify-between gap-4 py-1"><dt className="text-slate-500">Occasion</dt><dd>{lead.occasion ? occasionLabel(lead.occasion) : '—'}</dd></div>
                 <div className="flex justify-between gap-4 py-1"><dt className="text-slate-500">Follow up</dt><dd className={cn(overdue && 'font-semibold text-red-600')}>{lead.followUpAt ? formatDateTime(lead.followUpAt) : '—'}</dd></div>
                 {lead.firstContactedAt && <div className="flex justify-between gap-4 py-1"><dt className="text-slate-500">First contacted</dt><dd>{timeAgo(lead.firstContactedAt)}</dd></div>}
-                {lead.utm && Object.entries(lead.utm).filter(([, v]) => v).map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 py-1"><dt className="text-slate-500">{k === 'source' ? 'Ad / campaign source' : k}</dt><dd className="truncate">{v}</dd></div>
-                ))}
               </dl>
             </CardBody>
           </Card>
+
+          {/* older leads only have the latest campaign source (utm) */}
+          <AttributionCard
+            attribution={lead.attribution ?? (lead.utm ? { first: null, last: { channel: 'campaign', ...lead.utm } } : null)}
+            landing={lead.landing}
+            emptyText={lead.createdBy ? 'Logged by staff: no website source.' : undefined}
+          />
 
           <Card>
             <CardHeader title="Activity" description="Calls, messages, notes and every change." />

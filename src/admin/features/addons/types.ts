@@ -42,6 +42,8 @@ export interface Addon {
   leadTimeHours: number
   /** empty = every theatre */
   theatres: Array<{ id: string; name: string; slug: string }>
+  /** occasion slugs this item is suggested for during booking */
+  recommendedFor?: string[]
   isAvailable: boolean
   isOutOfStock: boolean
   sortOrder: number
@@ -61,6 +63,7 @@ export interface AddonInput {
   variants: Array<{ id?: string; label: string; pricePaise: number; originalPricePaise: number | null; isOutOfStock: boolean }>
   leadTimeHours: number
   theatres: string[]
+  recommendedFor: string[]
   isAvailable: boolean
   isOutOfStock: boolean
   sortOrder: number

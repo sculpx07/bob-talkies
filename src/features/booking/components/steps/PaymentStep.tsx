@@ -15,6 +15,8 @@ import { useSiteConfig } from '@/features/site/api'
 import { customerSession } from '@/features/auth/session'
 import { useToast } from '@/components/ui/Toast'
 import { arrivedWithReferralCode } from '@/features/rewards/api'
+import { getAttribution } from '@/features/tracking/attribution'
+import { getLanding } from '@/features/landing/landing'
 
 export function PaymentStep() {
   const { state, dispatch } = useBooking()
@@ -61,6 +63,8 @@ export function PaymentStep() {
         consentWhatsapp: state.consentWhatsapp,
         ...(state.usePoints && canUsePoints && { usePoints: true }),
         referralCode: arrivedWithReferralCode(),
+        attribution: getAttribution(),
+        landing: getLanding(),
       }),
     onSuccess: (booking) => {
       queryClient.invalidateQueries({ queryKey: ['rewards'] }) // points spent on it
@@ -73,7 +77,8 @@ export function PaymentStep() {
   const { mutate: payOrder, isPending: paying } = useMutation({
     mutationFn: (bookingId: string) => bookingApi.payBooking(bookingId, { payFull }),
     onSuccess: (order, bookingId) => {
-      trackEvent('payment_started', { bookingId, amount: payAmount, payFull })
+      // an attempt only: the backend records payment_success when the money really arrives
+      trackEvent('payment_initiated', { payFull, provider: order.provider }, { bookingRef: bookingId, occasion: state.occasion, valuePaise: order.amount })
       openGateway(order, bookingId)
     },
     onError: (e: Error) => failed(e),
@@ -103,7 +108,6 @@ export function PaymentStep() {
   const { mutate: verifyPayment, isPending: confirming } = useMutation({
     mutationFn: (body: RazorpayVerifyRequest) => bookingApi.verifyRazorpayPayment(body),
     onSuccess: (booking) => {
-      trackEvent('purchase', { bookingId: booking.id, value: payAmount })
       clearBookingState()
       navigate(`/book/success/${encodeURIComponent(booking.id)}`)
     },

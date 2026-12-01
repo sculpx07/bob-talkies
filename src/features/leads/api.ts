@@ -1,5 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
+import type { Attribution } from '@/features/tracking/attribution'
+import type { LandingRef } from '@/features/landing/landing'
 
 /*
  * Website enquiry forms (contact page, Vibe Hall). Each one lands in
@@ -13,11 +15,12 @@ export interface LeadRequest {
   occasion?: string
   message: string
   consentWhatsapp?: boolean
-  /** which form: 'contact_page' | 'vibe_hall_enquiry' */
+  /** which form: 'contact_page' | 'vibe_hall_enquiry' | 'landing_page' */
   source: string
-  utmSource?: string
-  utmMedium?: string
-  utmCampaign?: string
+  /** where this visitor came from: first and last source (features/tracking/attribution.ts) */
+  attribution?: Attribution | null
+  /** the campaign landing page (and version) the form is on */
+  landing?: LandingRef | null
 }
 
 export interface LeadReply {

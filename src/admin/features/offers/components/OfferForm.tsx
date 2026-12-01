@@ -6,6 +6,7 @@ import {
 } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { DAY_OPTIONS } from '@/admin/features/slots/utils'
+import { OCCASIONS } from '@/admin/constants/catalog'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { OFFER_FORM_FIELDS, offerFieldMap, offerFormSchema, type OfferFormValues } from '../schema'
 
@@ -28,7 +29,7 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
 
   useEffect(() => { reset(defaultValues) }, [defaultValues, reset])
 
-  const [discountType, allTheatres, validFrom] = watch(['discountType', 'allTheatres', 'validFrom'])
+  const [discountType, allTheatres, validFrom, allOccasions] = watch(['discountType', 'allTheatres', 'validFrom', 'allOccasions'])
   const percent = discountType === 'percent'
 
   const submit = handleSubmit(async (values) => {
@@ -114,6 +115,22 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
             )}
           </FormField>
         </FullWidth>
+        <FullWidth>
+          <Controller control={control} name="allOccasions" render={({ field }) => (
+            <Switch id="offerAllOccasions" checked={field.value} onChange={field.onChange} label="Works for every occasion" description="Turn off for a campaign code, e.g. birthdays only." />
+          )} />
+        </FullWidth>
+        {!allOccasions && (
+          <FullWidth>
+            <FormField label="Occasions" required error={errors.occasions?.message}>
+              {() => (
+                <Controller control={control} name="occasions" render={({ field }) => (
+                  <ChipGroup label="Occasions" value={field.value} onChange={field.onChange} invalid={Boolean(errors.occasions)} options={OCCASIONS.map((o) => ({ value: o.slug, label: o.label }))} />
+                )} />
+              )}
+            </FormField>
+          </FullWidth>
+        )}
         <FullWidth>
           <Controller control={control} name="firstBookingOnly" render={({ field }) => (
             <Switch id="firstBookingOnly" checked={field.value} onChange={field.onChange} label="First booking only" description="Only customers (by mobile number) with no earlier booking." />

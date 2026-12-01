@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, Plus } from 'lucide-react'
+import { Check, Plus, Sparkles } from 'lucide-react'
 import type { Addon, AddonCategory } from '@/schemas/addon'
 import { useBooking } from '../../state/booking.context'
 import { formatINR } from '@/lib/utils/currency'
 import { cn } from '@/lib/utils/cn'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useAddons } from '@/features/catalog/api'
+import { OCCASIONS } from '@/content/occasions'
 
 // section headings, as on https://bobtalkies.com/add-on/
 const CATEGORY_LABELS: Record<AddonCategory, string> = {
@@ -32,6 +33,9 @@ export function AddonsStep() {
   const { data: addons = [], isLoading } = useAddons(state.theatreId)
 
   const shown = addons.filter((a) => a.category !== 'cake' && a.category !== 'decoration')
+  // extras the team suggests for this occasion (Admin → Add-ons → Suggest for these occasions)
+  const suggested = shown.filter((a) => state.occasion && a.recommendedFor?.includes(state.occasion) && a.isAvailable && !a.isOutOfStock)
+  const occasionName = OCCASIONS.find((o) => o.slug === state.occasion)?.label ?? 'your celebration'
   const categories = [...new Set(shown.map((a) => a.category))] as AddonCategory[] // keeps the page order
 
   if (isLoading) {
@@ -63,6 +67,27 @@ export function AddonsStep() {
         <p className="rounded-2xl border border-dashed border-[#ddd0f5] px-4 py-10 text-center text-sm text-[#7d4555]">Nothing to add here. Continue to the next step.</p>
       )}
 
+      {suggested.length > 0 && (
+        <section className="mb-9 rounded-3xl bg-[linear-gradient(135deg,#fff6e0,#fdf0f7)] p-4 ring-1 ring-[#f1d9a8]">
+          <h3 className="mb-1 flex items-center gap-2 text-sm font-bold text-[#3d0a24]">
+            <Sparkles size={16} className="text-[#c9933a]" aria-hidden="true" /> Popular for {occasionName}
+          </h3>
+          <p className="mb-3 text-xs text-[#5b2535]">Guests celebrating this occasion often add these.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {suggested.map((addon, i) => (
+              <AddonCard
+                key={addon.id}
+                index={i}
+                addon={addon}
+                recommended
+                selected={state.addonIds.includes(addon.id)}
+                onToggle={() => dispatch({ type: 'TOGGLE_ADDON', addonId: addon.id })}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="space-y-9">
         {categories.map((category) => (
           <section key={category}>
@@ -87,7 +112,7 @@ export function AddonsStep() {
   )
 }
 
-function AddonCard({ addon, selected, onToggle, index }: { addon: Addon; selected: boolean; onToggle: () => void; index: number }) {
+function AddonCard({ addon, selected, onToggle, index, recommended }: { addon: Addon; selected: boolean; onToggle: () => void; index: number; recommended?: boolean }) {
   const [imgFailed, setImgFailed] = useState(false)
   const disabled = !addon.isAvailable || addon.isOutOfStock
   const onOffer = addon.originalPricePaise && addon.originalPricePaise > addon.pricePaise
@@ -124,6 +149,7 @@ function AddonCard({ addon, selected, onToggle, index }: { addon: Addon; selecte
 
       <span className="flex min-w-0 flex-1 flex-col gap-2">
         <span className="text-[15px] font-semibold leading-snug text-[#3d0a24]">{addon.name}</span>
+        {recommended && <span className="w-fit rounded-full bg-[#3d0a24] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f5d7a1]">Recommended</span>}
         <span className="flex items-center gap-2">
           <span className="rounded-full bg-[linear-gradient(135deg,#f5d7a1_0%,#e0a94a_55%,#c9933a_100%)] px-3 py-1 text-sm font-bold !text-[#3d0a24]">{formatINR(addon.pricePaise)}</span>
           {onOffer && <s className="text-xs tabular-nums text-[#9a6575]">{formatINR(addon.originalPricePaise!)}</s>}

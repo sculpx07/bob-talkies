@@ -1,6 +1,7 @@
 import { createContext, useContext, useReducer, useEffect, type ReactNode } from 'react'
 import { bookingReducer, initialBookingState, type BookingState, type BookingAction } from './booking.reducer'
 import { saveBookingState, loadBookingState } from './booking.storage'
+import { useBookingTracking } from '@/features/tracking/bookingTracking'
 
 interface BookingContextValue {
   state: BookingState
@@ -19,6 +20,8 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveBookingState(state)
   }, [state])
+
+  useBookingTracking(state)
 
   return (
     <BookingContext.Provider value={{ state, dispatch }}>

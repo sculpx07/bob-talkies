@@ -11,6 +11,7 @@ import { formatDateTime } from '@/admin/lib/utils/date'
 import { useDeleteOffer, useOffer, useRemoveOfferImage, useUpdateOffer, useUploadOfferImage } from '../api'
 import { OfferForm } from '../components/OfferForm'
 import { OfferPreviewModal } from '../components/OfferPreviewModal'
+import { OfferRedemptions } from '../components/OfferRedemptions'
 import { formToOfferInput, offerToForm } from '../schema'
 import { OFFER_STATUS_BADGE, formatDiscount, formatUsage } from '../utils'
 
@@ -79,6 +80,7 @@ export default function OfferEditPage() {
           })}
           onReject={(msg) => toast.info('File skipped', msg)}
         />
+        <OfferRedemptions offer={offer} />
         <OfferForm
           defaultValues={defaults}
           submitLabel="Save changes"

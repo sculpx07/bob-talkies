@@ -24,7 +24,7 @@ export default function SearchPage() {
   function handleSearch() {
     setHasSearched(true)
     refetch()
-    trackEvent('search_performed', { date, guests: parseInt(guests), occasion })
+    trackEvent('check_availability', { date, guests: parseInt(guests), source: 'search_page' }, { occasion })
   }
 
   const filtered = theatres.filter(

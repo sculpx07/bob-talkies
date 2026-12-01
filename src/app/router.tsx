@@ -9,6 +9,7 @@ import { VibeHallFab } from '@/components/layout/VibeHallFab'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorBoundary } from './error-boundary'
+import { TrackingListener } from '@/features/tracking/TrackingListener'
 
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center">
@@ -59,6 +60,7 @@ const BlogPost = lazy_(() => import('@/pages/blog-post/BlogPostPage'))
 const Legal = lazy_(() => import('@/pages/legal/LegalPage'))
 const Personalise = lazy_(() => import('@/pages/personalise/PersonalisePage'))
 const Rewards = lazy_(() => import('@/pages/rewards/RewardsPage'))
+const Landing = lazy_(() => import('@/pages/landing/LandingPage'))
 const NotFound = lazy_(() => import('@/pages/not-found/NotFoundPage'))
 
 function RootLayout() {
@@ -74,6 +76,7 @@ function RootLayout() {
         <VibeHallFab />
         <ScrollToTop />
         <ScrollRestoration />
+        <TrackingListener />
       </div>
     </ErrorBoundary>
   )
@@ -125,6 +128,8 @@ export const router = createBrowserRouter([
       { path: 'proposal-venue-hyderabad', element: <Occasion /> },
       { path: 'private-party-hall-hyderabad', element: <Occasion /> },
       { path: 'corporate-event-venue-hyderabad', element: <Occasion /> },
+      // campaign landing pages made in Admin → Campaigns
+      { path: 'lp/:slug', element: <Landing /> },
       { path: '*', element: <NotFound /> },
     ],
   },

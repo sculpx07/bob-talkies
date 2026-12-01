@@ -2,6 +2,8 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { api } from '@/lib/api/client'
 import { config } from '@/lib/config'
 import type { BookingState } from './state/booking.reducer'
+import { getAttribution } from '@/features/tracking/attribution'
+import { getLanding } from '@/features/landing/landing'
 
 /*
  * Saves the booking form to the backend while the visitor fills it (PUT /booking-drafts/:draftId),
@@ -82,6 +84,9 @@ function payloadFrom(state: BookingState, details: TypedDetails): DraftPayload |
     couponCode: state.couponCode ?? '',
     personalMessage: (details.personalMessage ?? state.personalMessage ?? '').slice(0, 500),
     step: state.step,
+    // an unfinished booking is a lead too: keep where the visitor came from
+    attribution: getAttribution(),
+    landing: getLanding(),
   }
 }
 

@@ -60,7 +60,7 @@ const contactCards = ({ whatsappNumber: waNumber, phone, email }: Contact) => [
     title: phone || `+${waNumber}`,
     text: 'Call us for bookings, offers and any questions about your celebration.',
     cta: 'Call Us Now',
-    href: `tel:+${waNumber}`,
+    href: `tel:${(phone || `+${waNumber}`).replace(/[^\d+]/g, '')}`,
   },
   {
     icon: MessageCircle,

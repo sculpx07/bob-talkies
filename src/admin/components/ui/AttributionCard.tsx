@@ -1,0 +1,131 @@
+import { Badge } from './Badge'
+import { Card, CardBody, CardHeader } from './Card'
+import { formatDateTime } from '@/admin/lib/utils/date'
+
+/** One visit's source, as the website captured it (bob-admin models/schemas/attribution.schema.js). */
+export interface Touch {
+  channel?: 'campaign' | 'organic' | 'referral' | 'direct' | 'unattributed'
+  source?: string
+  medium?: string
+  campaign?: string
+  term?: string
+  content?: string
+  gclid?: string
+  gbraid?: string
+  wbraid?: string
+  fbclid?: string
+  referrer?: string
+  landingPage?: string
+  ref?: string
+  capturedAt?: string
+}
+
+export interface Attribution {
+  /** how the customer first found BOB Talkies */
+  first: Touch | null
+  /** the latest identifiable source before the enquiry / booking */
+  last: Touch | null
+  /** 'lead' when a booking took it from the enquiry it came from */
+  via?: string
+}
+
+const CHANNEL_LABELS: Record<NonNullable<Touch['channel']>, string> = {
+  campaign: 'Campaign',
+  organic: 'Organic search',
+  referral: 'Referral',
+  direct: 'Direct',
+  unattributed: 'Unattributed',
+}
+
+/** Which ad click ids the visit carried (the ids themselves are long and not useful to read). */
+function clickIds(t: Touch): string {
+  return [t.gclid && 'Google (gclid)', t.gbraid && 'Google (gbraid)', t.wbraid && 'Google (wbraid)', t.fbclid && 'Meta (fbclid)'].filter(Boolean).join(', ')
+}
+
+function host(url?: string): string {
+  if (!url) return ''
+  try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
+}
+
+function path(url?: string): string {
+  if (!url) return ''
+  try { return new URL(url).pathname } catch { return url }
+}
+
+function TouchRows({ title, touch }: { title: string; touch: Touch }) {
+  const rows: Array<[string, string | undefined]> = [
+    ['Source', touch.source],
+    ['Medium', touch.medium],
+    ['Campaign', touch.campaign],
+    ['Term', touch.term],
+    ['Content', touch.content],
+    ['Ad click', clickIds(touch) || undefined],
+    ['Came from', host(touch.referrer) || undefined],
+    ['Landing page', path(touch.landingPage) || undefined],
+    ['Referral code', touch.ref],
+  ]
+  const shown = rows.filter(([, value]) => value)
+  return (
+    <div>
+      <div className="mb-1.5 flex flex-wrap items-center gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</p>
+        {touch.channel && <Badge tone={touch.channel === 'campaign' ? 'brand' : 'neutral'}>{CHANNEL_LABELS[touch.channel]}</Badge>}
+        {touch.capturedAt && <span className="text-xs text-slate-400">{formatDateTime(touch.capturedAt)}</span>}
+      </div>
+      {shown.length > 0 ? (
+        <dl className="space-y-1">
+          {shown.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4">
+              <dt className="shrink-0 text-slate-500">{label}</dt>
+              <dd className="min-w-0 truncate text-right text-slate-800" title={value}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="text-slate-500">No campaign or referring site.</p>
+      )}
+    </div>
+  )
+}
+
+const sameTouch = (a: Touch, b: Touch) =>
+  (['channel', 'source', 'medium', 'campaign', 'term', 'content', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'referrer', 'ref'] as const).every((k) => (a[k] ?? '') === (b[k] ?? ''))
+
+/**
+ * "Source & campaign" on a lead or a booking: where the customer came from, so the team can
+ * connect the quality of an enquiry with the campaign that produced it.
+ */
+export function AttributionCard({ attribution, landing, emptyText }: {
+  attribution: Attribution | null | undefined
+  /** campaign landing page (and A/B version) they came through */
+  landing?: { slug: string; variant: string } | null
+  emptyText?: string
+}) {
+  const first = attribution?.first ?? null
+  const last = attribution?.last ?? null
+  const single = first && last && sameTouch(first, last)
+
+  return (
+    <Card>
+      <CardHeader
+        title="Source & campaign"
+        description={attribution?.via === 'lead' ? 'Taken from the enquiry this booking came from.' : undefined}
+      />
+      <CardBody className="space-y-4 text-sm">
+        {landing?.slug && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="shrink-0 text-slate-500">Campaign page</span>
+            <span className="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
+              <span className="break-all text-right font-mono text-xs text-slate-800">/lp/{landing.slug}</span>
+              {landing.variant && <Badge tone="brand">Version {landing.variant}</Badge>}
+            </span>
+          </div>
+        )}
+        {!first && !last && <p className="text-slate-500">{emptyText ?? 'Unattributed: no source was captured.'}</p>}
+        {single && first && <TouchRows title="First and latest visit" touch={first} />}
+        {!single && first && <TouchRows title="First visit" touch={first} />}
+        {!single && last && <TouchRows title="Latest visit" touch={last} />}
+      </CardBody>
+    </Card>
+  )
+}

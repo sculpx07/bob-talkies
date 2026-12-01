@@ -29,6 +29,7 @@ export const addonFormSchema = z
     variants: z.array(variantSchema).max(10, 'At most 10 sizes'),
     allTheatres: z.boolean(),
     theatres: z.array(z.string()),
+    recommendedFor: z.array(z.string()),
     leadTimeHours: z.number({ error: 'Enter hours' }).int('Whole hours').min(0).max(336, 'At most 14 days'),
     isAvailable: z.boolean(),
     isOutOfStock: z.boolean(),
@@ -72,7 +73,7 @@ export function emptyAddonForm(categoryId = ''): AddonFormValues {
   return {
     name: '', category: categoryId, description: '',
     mode: 'single', price: NaN, originalPrice: NaN, variants: [],
-    allTheatres: true, theatres: [], leadTimeHours: 0,
+    allTheatres: true, theatres: [], recommendedFor: [], leadTimeHours: 0,
     isAvailable: true, isOutOfStock: false, sortOrder: 0,
   }
 }
@@ -90,6 +91,7 @@ export function addonToForm(a: Addon): AddonFormValues {
     })),
     allTheatres: a.theatres.length === 0,
     theatres: a.theatres.map((t) => t.id),
+    recommendedFor: a.recommendedFor ?? [],
     leadTimeHours: a.leadTimeHours,
     isAvailable: a.isAvailable,
     isOutOfStock: a.isOutOfStock,
@@ -116,6 +118,7 @@ export function formToAddonInput(v: AddonFormValues): AddonInput {
         })),
     leadTimeHours: v.leadTimeHours,
     theatres: v.allTheatres ? [] : v.theatres,
+    recommendedFor: v.recommendedFor,
     isAvailable: v.isAvailable,
     isOutOfStock: v.isOutOfStock,
     sortOrder: v.sortOrder,

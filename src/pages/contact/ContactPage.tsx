@@ -9,11 +9,12 @@ import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { LeadSchema, type Lead } from '@/schemas/lead'
-import { trackEvent } from '@/features/tracking/events'
-import { getLastTouchUTM } from '@/features/tracking/utm'
+import { trackOutcome } from '@/features/tracking/events'
+import { getAttribution } from '@/features/tracking/attribution'
+import { getLanding } from '@/features/landing/landing'
 import { Phone, MessageCircle, Mail, MapPin, Check, ArrowUpRight, Send, Sparkles } from 'lucide-react'
 import { useState } from 'react'
-import { useContact } from '@/features/site/api'
+import { useCallNumber, useContact } from '@/features/site/api'
 import { leadApi } from '@/features/leads/api'
 
 const OCCASION_OPTIONS = [
@@ -23,6 +24,7 @@ const OCCASION_OPTIONS = [
 
 export default function ContactPage() {
   const { whatsappNumber, email } = useContact()
+  const call = useCallNumber()
   const [submitted, setSubmitted] = useState(false)
   const { toast } = useToast()
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<Lead>({
@@ -31,19 +33,11 @@ export default function ContactPage() {
   })
 
   const { mutate: submitLead, isPending } = useMutation({
-    mutationFn: (data: Lead) => {
-      const utmData = getLastTouchUTM()
-      return leadApi.submit({
-        ...data,
-        source: 'contact_page',
-        utmSource: utmData?.utm_source,
-        utmMedium: utmData?.utm_medium,
-        utmCampaign: utmData?.utm_campaign,
-      })
-    },
-    onSuccess: () => {
+    mutationFn: (data: Lead) => leadApi.submit({ ...data, source: 'contact_page', attribution: getAttribution(), landing: getLanding() }),
+    onSuccess: (reply, data) => {
       setSubmitted(true)
-      trackEvent('generate_lead', { source: 'contact_page' })
+      // the backend has saved the enquiry (and recorded it); this is the browser copy for GTM
+      if (reply.leadId) trackOutcome('submit_enquiry', reply.leadId, { source: 'contact_page', occasion: data.occasion })
     },
     onError: () => toast('error', 'Failed to submit', 'Please try again or reach us on WhatsApp.'),
   })
@@ -51,7 +45,7 @@ export default function ContactPage() {
   const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi! I\'d like to know more about BOB Talkies.')}`
 
   const items = [
-    { icon: <Phone size={18} />, label: 'Phone', value: `+91 ${whatsappNumber.slice(2)}`, href: `tel:+${whatsappNumber}` },
+    { icon: <Phone size={18} />, label: 'Phone', value: call.display, href: call.href },
     { icon: <MessageCircle size={18} />, label: 'WhatsApp', value: 'Chat with us', href: waLink },
     { icon: <Mail size={18} />, label: 'Email', value: email, href: `mailto:${email}` },
     { icon: <MapPin size={18} />, label: 'Location', value: 'Kukatpally, Hyderabad, Telangana', href: 'https://maps.google.com' },
@@ -105,7 +99,6 @@ export default function ContactPage() {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.3 + i * 0.08, duration: 0.45 }}
                       className="group flex items-center gap-4 rounded-2xl bg-white/10 p-3.5 ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/20"
-                      onClick={() => item.label === 'WhatsApp' && trackEvent('whatsapp_click', { source: 'contact_page' })}
                     >
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-[#f5d7a1]">{item.icon}</span>
                       <span className="min-w-0 flex-1">

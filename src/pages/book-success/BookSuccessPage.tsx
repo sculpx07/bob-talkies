@@ -10,6 +10,7 @@ import { formatDate, formatTime } from '@/lib/utils/date'
 import { Check, Calendar, MapPin, MessageCircle, QrCode, Users, ArrowRight, Sparkles, Gift, Share2, Star } from 'lucide-react'
 import { referralUrl, shareLink, useMyRewards, useRewardsProgram } from '@/features/rewards/api'
 import { useWhatsappNumber } from '@/features/site/api'
+import { trackEvent, trackOutcome } from '@/features/tracking/events'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const CONFETTI = [
@@ -40,6 +41,23 @@ export default function BookSuccessPage() {
 
   const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi! I just booked a private theatre (Booking no. ${booking?.bookingNumber ?? bookingId}). Need help with my booking.`)}`
   const confirmed = booking?.status === 'CONFIRMED'
+
+  // The backend has confirmed this booking and recorded payment_success / booking_confirmed itself.
+  // This is the browser copy for GTM (GA4, Google Ads, Meta Pixel), sent once per booking with the
+  // same event ids, so the two copies are matched and a page refresh does not count again.
+  const bookingNumber = booking?.bookingNumber
+  useEffect(() => {
+    if (!confirmed || !booking || !bookingNumber) return
+    const details = { occasion: booking.occasion, theatre: booking.theatreName, date: booking.date, guests: booking.guests, coupon: booking.couponCode }
+    if (booking.advancePaidPaise > 0) trackOutcome('payment_success', bookingNumber, details, booking.advancePaidPaise)
+    trackOutcome('booking_confirmed', bookingNumber, details, booking.totalPaise)
+  }, [confirmed, bookingNumber]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the customer's own referral code is on screen
+  const referralCode = reward?.code
+  useEffect(() => {
+    if (referralCode) trackEvent('view_referral_code', { code: referralCode, page: 'booking_success' })
+  }, [referralCode])
 
   return (
     <>
@@ -273,6 +291,7 @@ export default function BookSuccessPage() {
                       type="button"
                       onClick={() => shareLink({
                         url: referralUrl(reward.code!),
+                        referralCode: reward.code,
                         text: `🎬 Book a private theatre at BOB Talkies with my link — you get ${reward.friendPoints} BOB Points on your first celebration!`,
                       })}
                       className="flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-black text-white transition-all hover:scale-[1.02]"

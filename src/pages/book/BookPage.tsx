@@ -20,7 +20,6 @@ import { CakeStep } from '@/features/booking/components/steps/CakeStep'
 import { PersonalisedMessageSummary } from '@/features/booking/components/PersonalisedMessage'
 import { BookingSummaryCard } from '@/features/booking/components/BookingSummaryCard'
 import { PaymentStep } from '@/features/booking/components/steps/PaymentStep'
-import { trackEvent } from '@/features/tracking/events'
 import { useAddons, useTheatres } from '@/features/catalog/api'
 import { useDraftAutosave } from '@/features/booking/draft'
 
@@ -166,7 +165,7 @@ export default function BookPage() {
     const text = code
       ? `🎬 Book a private theatre at BOB Talkies! ${guests} guests on ${prettyDate}. Use my link and we both earn BOB Points!`
       : `🎬 Book a private theatre at BOB Talkies! ${guests} guests on ${prettyDate}.`
-    const result = await shareLink({ title: 'BOB Talkies — Private Theatre', text, url })
+    const result = await shareLink({ title: 'BOB Talkies — Private Theatre', text, url, referralCode: code })
     if (result === 'copied') {
       toast('success', code ? 'Referral link copied!' : 'Link copied!', code ? 'Share it — you both earn BOB Points when they celebrate.' : 'Sign in from My Booking to share your own referral link.')
     }
@@ -195,7 +194,6 @@ export default function BookPage() {
 
   function handleNext() {
     if (!canProceed(step, state)) return
-    trackEvent('select_occasion', { step, stepName: STEPS[step]?.id })
     dispatch({ type: 'NEXT_STEP' })
   }
 

@@ -22,6 +22,8 @@ export interface Offer {
   theatres: Array<{ id: string; name: string; slug: string }>
   /** 0 = Sunday ... 6 = Saturday */
   applicableDays: number[]
+  /** occasion slugs it works for; empty = every occasion */
+  occasions: string[]
   firstBookingOnly: boolean
   validFrom: string
   validUntil: string
@@ -67,4 +69,30 @@ export interface OfferPreview {
   totalAfterDiscountPaise: number
   /** rules that need the customer's history, enforced at checkout */
   checkedAtCheckout: string[]
+}
+
+/** One booking made with a code (GET /offers/:id/redemptions). */
+export interface OfferRedemption {
+  id: string
+  bookingNumber: string
+  status: import('@/admin/features/bookings/types').BookingStatus
+  source: string
+  date: string
+  slotStart: string
+  theatreName: string
+  occasion: string
+  guests: number
+  customer: { name: string; mobile: string; email?: string }
+  /** counted: the booking was confirmed with the code, so it used up one redemption */
+  coupon: { code: string; discountPaise: number | null; counted: boolean }
+  totalPaise: number
+  amountPaidPaise: number
+  createdAt: string
+}
+
+export interface OfferRedemptionReport {
+  offer: Pick<Offer, 'id' | 'code' | 'title' | 'usageLimit' | 'usedCount'>
+  summary: { bookings: number; redemptions: number; discountPaise: number; revenuePaise: number }
+  bookings: OfferRedemption[]
+  pagination: import('@/admin/types/api').Pagination
 }

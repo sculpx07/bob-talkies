@@ -35,6 +35,7 @@ function RewardsSidebar({ bookingCount }: { bookingCount: number }) {
     if (!rewards?.referral.code) return
     shareLink({
       url: referralUrl(rewards.referral.code),
+      referralCode: rewards.referral.code,
       text: `🎬 Book a private theatre at BOB Talkies with my link — you get ${rewards.referral.friendPoints} BOB Points on your first celebration!`,
     })
   }

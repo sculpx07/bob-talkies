@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import '@/styles/globals.css'
-import { initUTMCapture } from '@/features/tracking/utm'
+import { initAttribution } from '@/features/tracking/attribution'
 
 async function prepare() {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
@@ -11,7 +11,7 @@ async function prepare() {
   }
 }
 
-initUTMCapture()
+initAttribution()
 
 prepare().then(() => {
   const root = document.getElementById('root')

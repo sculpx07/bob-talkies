@@ -1,4 +1,5 @@
 import type { UserRef } from '@/admin/types/api'
+import type { Attribution } from '@/admin/components/ui'
 import type { DaySchedule } from '@/admin/features/slots/types'
 
 /** Booking shapes from the bob-admin backend (src/models/booking.model.js). Money is paise. */
@@ -92,6 +93,10 @@ export interface BookingDetail extends Omit<BookingListItem, 'theatre' | 'slot'>
   reschedules: Array<{ fromDate: string; fromTime: string; toDate: string; toTime: string; reason: string; at: string; by: UserRef | null }>
   /** guests / decoration / add-ons changes (by staff, or by the customer on the website) */
   edits?: Array<{ at: string; by: 'customer' | 'staff'; user: UserRef | null; summary: string; fromTotalPaise: number; toTotalPaise: number }>
+  /** marketing source of the visitor who booked (website), or of the enquiry it came from */
+  attribution?: Attribution | null
+  /** campaign landing page (and A/B version) the customer came through */
+  landing?: { slug: string; variant: string } | null
   createdBy: UserRef | null
   updatedBy: UserRef | null
   updatedAt: string

@@ -7,7 +7,7 @@ import { RefundModal } from '@/admin/features/payments/components/RefundModal'
 import { REFUND_METHOD_SHORT, REFUND_STATUS_BADGE } from '@/admin/features/payments/constants'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, ErrorState, IconButton, LoadingBlock, Menu, StatusBadge, useToast, type MenuItem,
+  AttributionCard, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, ErrorState, IconButton, LoadingBlock, Menu, StatusBadge, useToast, type MenuItem,
 } from '@/admin/components/ui'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
@@ -368,6 +368,11 @@ export default function BookingDetailPage() {
               )}
             </CardBody>
           </Card>
+          <AttributionCard
+            attribution={b.attribution}
+            landing={b.landing}
+            emptyText={b.source === 'website' ? undefined : 'Booked by staff: no website source. Link the enquiry to carry its source over.'}
+          />
           <HistoryCard b={b} />
         </div>
       </div>

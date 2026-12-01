@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
-import type { Offer, OfferInput, OfferListParams, OfferPreview, OfferStats } from './types'
+import type { Offer, OfferInput, OfferListParams, OfferPreview, OfferRedemptionReport, OfferStats } from './types'
 
 export const offerKeys = {
   all: ['offers'] as const,
@@ -10,6 +10,7 @@ export const offerKeys = {
   stats: () => [...offerKeys.all, 'stats'] as const,
   options: () => [...offerKeys.all, 'options'] as const,
   detail: (id: string) => [...offerKeys.all, 'detail', id] as const,
+  redemptions: (id: string, page: number) => [...offerKeys.all, 'redemptions', id, page] as const,
 }
 
 type OfferReply = { offer: Offer }
@@ -118,3 +119,15 @@ export function usePreviewOffer() {
     mutationFn: (input: { code: string; theatre?: string; date?: string; subtotalPaise: number }) => api.post<OfferPreview>('/offers/preview', input),
   })
 }
+
+/** Bookings made with a code, newest first, with totals. */
+export function useOfferRedemptions(id: string, page: number) {
+  return useQuery({
+    queryKey: offerKeys.redemptions(id, page),
+    queryFn: ({ signal }) => api.get<OfferRedemptionReport>(`/offers/${id}/redemptions`, { page, limit: 10 }, signal),
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** The whole redemption report as a spreadsheet. */
+export const downloadOfferRedemptions = (id: string) => api.download(`/offers/${id}/redemptions.csv`)

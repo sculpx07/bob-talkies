@@ -1,3 +1,4 @@
+import { OCCASIONS } from '@/admin/constants/catalog'
 import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -172,6 +173,15 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
             </FormField>
           </FullWidth>
         )}
+        <FullWidth>
+          <FormField label="Suggest for these occasions" hint="Shown first, marked as recommended, when a customer books one of these occasions. Leave empty for no suggestion.">
+            {() => (
+              <Controller control={control} name="recommendedFor" render={({ field }) => (
+                <ChipGroup label="Suggest for these occasions" value={field.value} onChange={field.onChange} options={OCCASIONS.map((o) => ({ value: o.slug, label: o.label }))} />
+              )} />
+            )}
+          </FormField>
+        </FullWidth>
         <FormField label="Notice needed (hours)" hint="0 = can be added any time before the slot" error={errors.leadTimeHours?.message}>
           {(f) => <Input {...f} type="number" min={0} max={336} {...register('leadTimeHours', num)} />}
         </FormField>

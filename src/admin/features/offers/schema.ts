@@ -25,6 +25,8 @@ export const offerFormSchema = z
     allTheatres: z.boolean(),
     theatres: z.array(z.string()),
     applicableDays: z.array(z.number()).min(1, 'Pick at least one day'),
+    allOccasions: z.boolean(),
+    occasions: z.array(z.string()),
     firstBookingOnly: z.boolean(),
     validFrom: z.string().min(1, 'Pick a start date'),
     validUntil: z.string().min(1, 'Pick an end date'),
@@ -41,6 +43,7 @@ export const offerFormSchema = z
     }
     if (v.validFrom && v.validUntil && v.validUntil < v.validFrom) ctx.addIssue({ code: 'custom', path: ['validUntil'], message: 'Cannot be before the start date' })
     if (!v.allTheatres && !v.theatres.length) ctx.addIssue({ code: 'custom', path: ['theatres'], message: 'Pick at least one theatre, or allow every theatre' })
+    if (!v.allOccasions && !v.occasions.length) ctx.addIssue({ code: 'custom', path: ['occasions'], message: 'Pick at least one occasion, or allow every occasion' })
   })
 
 export type OfferFormValues = z.infer<typeof offerFormSchema>
@@ -59,7 +62,7 @@ export function emptyOfferForm(): OfferFormValues {
   return {
     code: '', title: '', description: '', badge: '',
     discountType: 'flat', discountValue: NaN, maxDiscount: NaN, minOrder: NaN,
-    allTheatres: true, theatres: [], applicableDays: [0, 1, 2, 3, 4, 5, 6], firstBookingOnly: false,
+    allTheatres: true, theatres: [], applicableDays: [0, 1, 2, 3, 4, 5, 6], allOccasions: true, occasions: [], firstBookingOnly: false,
     validFrom: today, validUntil: format(addMonths(new Date(), 1), 'yyyy-MM-dd'),
     usageLimit: NaN, perCustomerLimit: NaN,
     isActive: true, isPublic: true, sortOrder: 0,
@@ -76,6 +79,8 @@ export function offerToForm(o: Offer): OfferFormValues {
     allTheatres: o.theatres.length === 0,
     theatres: o.theatres.map((t) => t.id),
     applicableDays: o.applicableDays,
+    allOccasions: !o.occasions?.length,
+    occasions: o.occasions ?? [],
     firstBookingOnly: o.firstBookingOnly,
     validFrom: o.validFrom, validUntil: o.validUntil,
     usageLimit: o.usageLimit ?? NaN,
@@ -95,6 +100,7 @@ export function formToOfferInput(v: OfferFormValues): OfferInput {
     minOrderPaise: paise(v.minOrder),
     theatres: v.allTheatres ? [] : v.theatres,
     applicableDays: v.applicableDays,
+    occasions: v.allOccasions ? [] : v.occasions,
     firstBookingOnly: v.firstBookingOnly,
     validFrom: v.validFrom, validUntil: v.validUntil,
     usageLimit: has(v.usageLimit) ? v.usageLimit : null,

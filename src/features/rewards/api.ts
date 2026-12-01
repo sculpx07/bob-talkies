@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
 import { useCustomerSession } from '@/features/auth/session'
 import { useSiteConfig } from '@/features/site/api'
-import { getFirstTouchUTM, getLastTouchUTM } from '@/features/tracking/utm'
+import { getFirstTouch, getLastTouch } from '@/features/tracking/attribution'
+import { trackEvent } from '@/features/tracking/events'
 
 /*
  * BOB Points (bob-admin services/rewards). One balance per customer (their mobile number):
@@ -84,7 +85,7 @@ export const referralUrl = (code: string, baseUrl = window.location.origin) => `
 
 /** The referral code this visitor arrived with (first link wins, so a later visit cannot replace the friend who referred them). */
 export function arrivedWithReferralCode(): string | undefined {
-  const code = getFirstTouchUTM()?.ref ?? getLastTouchUTM()?.ref
+  const code = getFirstTouch()?.ref ?? getLastTouch()?.ref
   const clean = code?.trim().toUpperCase()
   return clean && /^[A-Z0-9]{4,16}$/.test(clean) ? clean : undefined
 }
@@ -93,13 +94,21 @@ export function arrivedWithReferralCode(): string | undefined {
  * Opens the share sheet (or copies the link). Returns 'shared' | 'copied' | 'dismissed'.
  * Without a referral code (signed out) the plain booking link is shared.
  */
-export async function shareLink({ url, text, title = 'BOB Talkies' }: { url: string; text: string; title?: string }): Promise<'shared' | 'copied' | 'dismissed'> {
+export async function shareLink({ url, text, title = 'BOB Talkies', referralCode }: {
+  url: string
+  text: string
+  title?: string
+  /** the customer's own code, when the link carries it (tracked as a referral share / copy) */
+  referralCode?: string | null
+}): Promise<'shared' | 'copied' | 'dismissed'> {
   try {
     if (navigator.share) {
       await navigator.share({ title, text, url })
+      if (referralCode) trackEvent('share_referral_code', { code: referralCode })
       return 'shared'
     }
     await navigator.clipboard.writeText(url)
+    if (referralCode) trackEvent('copy_referral_code', { code: referralCode })
     return 'copied'
   } catch {
     return 'dismissed'

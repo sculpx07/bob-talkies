@@ -10,6 +10,8 @@ export const OfferSchema = z.object({
   maxDiscountPaise: z.number().int().optional(),
   minOrderPaise: z.number().int().optional(),
   applicableTheatreIds: z.array(z.string()).optional(),
+  /** occasion slugs the code works for (absent = every occasion) */
+  applicableOccasions: z.array(z.string()).optional(),
   validFrom: z.string(),
   validUntil: z.string(),
   isActive: z.boolean(),

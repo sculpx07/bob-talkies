@@ -30,7 +30,7 @@ import { Section, SectionHeader } from '@/components/layout/PageShell'
 import { OCCASIONS } from '@/content/occasions'
 import { HeroBackdropImage } from '@/components/home/HeroBackdropImage'
 import { useOffers, useTheatres } from '@/features/catalog/api'
-import { useWhatsappNumber } from '@/features/site/api'
+import { useCallNumber, useWhatsappNumber } from '@/features/site/api'
 
 const OCCASION_QUICK = OCCASIONS.map((o) => ({ label: o.label, slug: o.slug, emoji: o.emoji }))
 
@@ -57,6 +57,7 @@ const CEL_ROW2 = [
 
 export default function HomePage() {
   const whatsappNumber = useWhatsappNumber()
+  const call = useCallNumber()
   const navigate = useNavigate()
   const { dispatch: bookingDispatch } = useBooking()
   const resetBooking = () => bookingDispatch({ type: 'RESET' })
@@ -790,7 +791,7 @@ export default function HomePage() {
                 <div className="space-y-5">
                   {[
                     { icon: <MapPin size={20} className="text-[#c9a84c]" />, label: 'Address', content: <p className="text-white/75 leading-relaxed">BOB Talkies, Kukatpally,<br />Hyderabad, Telangana 500072</p> },
-                    { icon: <Phone size={20} className="text-[#c9a84c]" />, label: 'Phone & WhatsApp', content: <a href={`tel:+${whatsappNumber}`} className="text-white/75 hover:text-white transition-colors">+91 {whatsappNumber.slice(2)}</a> },
+                    { icon: <Phone size={20} className="text-[#c9a84c]" />, label: 'Phone & WhatsApp', content: <a href={call.href} className="text-white/75 hover:text-white transition-colors">{call.display}</a> },
                     { icon: <CalendarDays size={20} className="text-[#c9a84c]" />, label: 'Operating Hours', content: <><p className="text-white/75">10:00 AM – 1:00 AM</p><p className="text-[#c9a84c] text-xs mt-0.5 font-semibold">Open 365 Days</p></> },
                   ].map((item, i) => (
                     <motion.div key={item.label} className="flex items-start gap-4"

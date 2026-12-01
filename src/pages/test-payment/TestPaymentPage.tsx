@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/Button'
 import { bookingApi, type TestPaymentResult } from '@/features/booking/api'
 import { useBookingStatus } from '@/features/booking/hooks/useBookingStatus'
 import { clearBookingState } from '@/features/booking/state/booking.storage'
-import { trackEvent } from '@/features/tracking/events'
 import { formatINR } from '@/lib/utils/currency'
 import { formatDate, formatTime } from '@/lib/utils/date'
 
@@ -29,7 +28,6 @@ export default function TestPaymentPage() {
     mutationFn: (result: TestPaymentResult) => bookingApi.completeTestPayment(orderId, result),
     onSuccess: (_, result) => {
       if (result === 'success') {
-        trackEvent('purchase', { bookingId, transactionId: orderId, value: amount })
         clearBookingState()
         navigate(`/book/success/${encodeURIComponent(bookingId)}`, { replace: true })
       } else {

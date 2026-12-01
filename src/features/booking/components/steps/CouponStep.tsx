@@ -22,6 +22,7 @@ export function CouponStep({ embedded = false }: { embedded?: boolean }) {
         guests: state.guests + state.kids,
         decoration: state.decoration,
         addonIds: state.addonIds,
+        occasion: state.occasion ?? undefined,
       }),
     onSuccess: (data, c) => {
       dispatch({ type: 'SET_COUPON', couponCode: c })

@@ -3,6 +3,8 @@ import type { Booking } from '@/schemas/booking'
 import type { Offer } from '@/schemas/offer'
 import type { ServerQuote } from './state/booking.reducer'
 import { customerSession } from '@/features/auth/session'
+import type { Attribution } from '@/features/tracking/attribution'
+import type { LandingRef } from '@/features/landing/landing'
 
 export interface QuoteRequest {
   theatreId: string
@@ -14,6 +16,8 @@ export interface QuoteRequest {
   couponCode?: string
   /** spend BOB Points (signed-in customer) */
   usePoints?: boolean
+  /** the occasion, for coupons limited to some occasions */
+  occasion?: string
 }
 
 export interface BookingCreateRequest {
@@ -34,6 +38,10 @@ export interface BookingCreateRequest {
   usePoints?: boolean
   /** the ?ref= code of the referral link the customer arrived with */
   referralCode?: string
+  /** where this visitor came from: first and last source */
+  attribution?: Attribution | null
+  /** the campaign landing page (and version) they came through */
+  landing?: LandingRef | null
 }
 
 export interface PayOrderRequest {

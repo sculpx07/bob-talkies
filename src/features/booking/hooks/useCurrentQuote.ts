@@ -13,6 +13,7 @@ export function useCurrentQuote() {
     decoration: state.decoration,
     addonIds: state.addonIds,
     couponCode: state.couponCode ?? undefined,
+    occasion: state.occasion ?? undefined,
     ...(state.usePoints && { usePoints: true }),
   })
   const quote = query.data

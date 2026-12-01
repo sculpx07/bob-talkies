@@ -22,6 +22,8 @@ const AddonEditPage = lazy(() => import('./features/addons/pages/AddonEditPage')
 const OffersListPage = lazy(() => import('./features/offers/pages/OffersListPage'))
 const OfferCreatePage = lazy(() => import('./features/offers/pages/OfferCreatePage'))
 const OfferEditPage = lazy(() => import('./features/offers/pages/OfferEditPage'))
+const CampaignsPage = lazy(() => import('./features/campaigns/pages/CampaignsPage'))
+const LandingPageEditorPage = lazy(() => import('./features/campaigns/pages/LandingPageEditorPage'))
 const SettingsPage = lazy(() => import('./features/settings/pages/SettingsPage'))
 const BookingsPage = lazy(() => import('./features/bookings/pages/BookingsPage'))
 const BookingDetailPage = lazy(() => import('./features/bookings/pages/BookingDetailPage'))
@@ -81,6 +83,15 @@ const builtRoutes: RouteObject[] = [
       { path: ':id', element: guard([P.OFFERS_VIEW], <OfferEditPage />) },
     ],
   },
+  {
+    // campaign tools sit with offers, so they use the Offers permissions
+    path: 'campaigns',
+    children: [
+      { index: true, element: guard([P.OFFERS_VIEW], <CampaignsPage />) },
+      { path: 'pages/new', element: guard([P.OFFERS_CREATE], <LandingPageEditorPage />) },
+      { path: 'pages/:id', element: guard([P.OFFERS_VIEW], <LandingPageEditorPage />) },
+    ],
+  },
   { path: 'settings', element: guard([P.SETTINGS_VIEW], <SettingsPage />) },
   {
     path: 'bookings',
@@ -115,7 +126,7 @@ const builtRoutes: RouteObject[] = [
   { path: 'account', element: <AccountPage /> },
 ]
 
-const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/staff', '/roles'])
+const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/staff', '/roles'])
 
 const placeholderRoutes: RouteObject[] = NAV_ITEMS.filter((item) => !builtPaths.has(item.path)).map((item) => ({
   path: `${item.path.slice(1)}/*`,

@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { trackAvailabilityCheck } from '@/features/tracking/bookingTracking'
 import { availabilityKeys } from '@/lib/api/queryKeys'
 import { api } from '@/lib/api/client'
 import { withQuery } from '@/lib/api/query'
@@ -23,13 +25,19 @@ export interface CalendarDay {
 }
 
 export function useSlots(theatreId: string | null, date: string | null) {
-  return useQuery({
+  const query = useQuery({
     queryKey: availabilityKeys.slots(theatreId ?? '', date ?? ''),
     queryFn: () =>
       api.get<Slot[]>(withQuery('/availability', { theatre: theatreId, date })),
     enabled: Boolean(theatreId && date),
     staleTime: 30_000,
   })
+  // tracking: the visitor looked at this theatre's slots for this date
+  const slots = query.data
+  useEffect(() => {
+    if (theatreId && date && slots) trackAvailabilityCheck(theatreId, date, slots)
+  }, [theatreId, date, slots])
+  return query
 }
 
 export function useCalendar(theatreId: string | null, month?: string) {
