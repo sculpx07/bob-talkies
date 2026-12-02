@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router-dom'
 import { Header } from '@/components/layout/Header'
 import { SavedDrawer } from '@/components/layout/SavedDrawer'
 import { Footer } from '@/components/layout/Footer'
@@ -7,61 +7,70 @@ import { MobileBottomBar } from '@/components/layout/MobileBottomBar'
 import { WhatsAppFab } from '@/components/layout/WhatsAppFab'
 import { VibeHallFab } from '@/components/layout/VibeHallFab'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
-import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorBoundary } from './error-boundary'
 import { TrackingListener } from '@/features/tracking/TrackingListener'
+import {
+  HomeSkeleton,
+  TheatresSkeleton,
+  DetailPageSkeleton,
+  BookSkeleton,
+  BookSuccessSkeleton,
+  MyBookingSkeleton,
+  OffersSkeleton,
+  GallerySkeleton,
+  ReviewsSkeleton,
+  RewardsSkeleton,
+  LocationsSkeleton,
+  OccasionSkeleton,
+  VibeHallSkeleton,
+  SearchSkeleton,
+  ContentPageSkeleton,
+} from '@/components/ui/PageSkeletons'
 
-const PageLoader = () => (
-  <div className="min-h-[60vh] flex items-center justify-center">
-    <div className="space-y-4 w-full max-w-sm px-4">
-      <Skeleton className="h-8 w-3/4" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-5/6" />
-    </div>
-  </div>
-)
-
-const lazy_ = (factory: () => Promise<{ default: React.ComponentType }>) => {
+const lazy_ = (
+  factory: () => Promise<{ default: React.ComponentType }>,
+  Fallback: React.ComponentType,
+) => {
   const C = lazy(factory)
   return () => (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<Fallback />}>
       <C />
     </Suspense>
   )
 }
 
-// Lazy page imports
-const Home = lazy_(() => import('@/pages/home/HomePage'))
-const Theatres = lazy_(() => import('@/pages/theatres/TheatresPage'))
-const TheatreDetail = lazy_(() => import('@/pages/theatre-detail/TheatreDetailPage'))
-const Celebrations = lazy_(() => import('@/pages/celebrations/CelebrationsPage'))
-const Occasion = lazy_(() => import('@/pages/occasion/OccasionPage'))
-const Packages = lazy_(() => import('@/pages/packages/PackagesPage'))
-const Offers = lazy_(() => import('@/pages/offers/OffersPage'))
-const Gallery = lazy_(() => import('@/pages/gallery/GalleryPage'))
-const Reviews = lazy_(() => import('@/pages/reviews/ReviewsPage'))
-const Locations = lazy_(() => import('@/pages/locations/LocationsPage'))
-const LocationDetail = lazy_(() => import('@/pages/location-detail/LocationDetailPage'))
-const Search = lazy_(() => import('@/pages/search/SearchPage'))
-const Book = lazy_(() => import('@/pages/book/BookPage'))
-const BookSuccess = lazy_(() => import('@/pages/book-success/BookSuccessPage'))
-const BookFailed = lazy_(() => import('@/pages/book-failed/BookFailedPage'))
-const TestPayment = lazy_(() => import('@/pages/test-payment/TestPaymentPage'))
-const MyBooking = lazy_(() => import('@/pages/my-booking/MyBookingPage'))
-const MyBookingDetail = lazy_(() => import('@/pages/my-booking/MyBookingDetailPage'))
-const EditBooking = lazy_(() => import('@/pages/my-booking/EditBookingPage'))
-const Pass = lazy_(() => import('@/pages/pass/PassPage'))
-const About = lazy_(() => import('@/pages/about/AboutPage'))
-const Contact = lazy_(() => import('@/pages/contact/ContactPage'))
-const VibeHall = lazy_(() => import('@/pages/vibe-hall/VibeHallPage'))
-const Faq = lazy_(() => import('@/pages/faq/FaqPage'))
-const Blog = lazy_(() => import('@/pages/blog/BlogPage'))
-const BlogPost = lazy_(() => import('@/pages/blog-post/BlogPostPage'))
-const Legal = lazy_(() => import('@/pages/legal/LegalPage'))
-const Personalise = lazy_(() => import('@/pages/personalise/PersonalisePage'))
-const Rewards = lazy_(() => import('@/pages/rewards/RewardsPage'))
-const Landing = lazy_(() => import('@/pages/landing/LandingPage'))
-const NotFound = lazy_(() => import('@/pages/not-found/NotFoundPage'))
+// Lazy page imports — each wired to its matching skeleton
+const Home = lazy_(() => import('@/pages/home/HomePage'), HomeSkeleton)
+const Theatres = lazy_(() => import('@/pages/theatres/TheatresPage'), TheatresSkeleton)
+const TheatreDetail = lazy_(() => import('@/pages/theatre-detail/TheatreDetailPage'), DetailPageSkeleton)
+const Celebrations = lazy_(() => import('@/pages/celebrations/CelebrationsPage'), OccasionSkeleton)
+const Occasion = lazy_(() => import('@/pages/occasion/OccasionPage'), OccasionSkeleton)
+const Packages = lazy_(() => import('@/pages/packages/PackagesPage'), ContentPageSkeleton)
+const Offers = lazy_(() => import('@/pages/offers/OffersPage'), OffersSkeleton)
+const Gallery = lazy_(() => import('@/pages/gallery/GalleryPage'), GallerySkeleton)
+const Reviews = lazy_(() => import('@/pages/reviews/ReviewsPage'), ReviewsSkeleton)
+const Locations = lazy_(() => import('@/pages/locations/LocationsPage'), LocationsSkeleton)
+const LocationDetail = lazy_(() => import('@/pages/location-detail/LocationDetailPage'), DetailPageSkeleton)
+const Search = lazy_(() => import('@/pages/search/SearchPage'), SearchSkeleton)
+const Book = lazy_(() => import('@/pages/book/BookPage'), BookSkeleton)
+const BookSuccess = lazy_(() => import('@/pages/book-success/BookSuccessPage'), BookSuccessSkeleton)
+const BookFailed = lazy_(() => import('@/pages/book-failed/BookFailedPage'), BookSuccessSkeleton)
+const TestPayment = lazy_(() => import('@/pages/test-payment/TestPaymentPage'), BookSkeleton)
+const MyBooking = lazy_(() => import('@/pages/my-booking/MyBookingPage'), MyBookingSkeleton)
+const MyBookingDetail = lazy_(() => import('@/pages/my-booking/MyBookingDetailPage'), MyBookingSkeleton)
+const EditBooking = lazy_(() => import('@/pages/my-booking/EditBookingPage'), BookSkeleton)
+const Pass = lazy_(() => import('@/pages/pass/PassPage'), ContentPageSkeleton)
+const About = lazy_(() => import('@/pages/about/AboutPage'), ContentPageSkeleton)
+const Contact = lazy_(() => import('@/pages/contact/ContactPage'), ContentPageSkeleton)
+const VibeHall = lazy_(() => import('@/pages/vibe-hall/VibeHallPage'), VibeHallSkeleton)
+const Faq = lazy_(() => import('@/pages/faq/FaqPage'), ContentPageSkeleton)
+const Blog = lazy_(() => import('@/pages/blog/BlogPage'), ContentPageSkeleton)
+const BlogPost = lazy_(() => import('@/pages/blog-post/BlogPostPage'), ContentPageSkeleton)
+const Legal = lazy_(() => import('@/pages/legal/LegalPage'), ContentPageSkeleton)
+const Personalise = lazy_(() => import('@/pages/personalise/PersonalisePage'), ContentPageSkeleton)
+const Rewards = lazy_(() => import('@/pages/rewards/RewardsPage'), RewardsSkeleton)
+const Landing = lazy_(() => import('@/pages/landing/LandingPage'), ContentPageSkeleton)
+const NotFound = lazy_(() => import('@/pages/not-found/NotFoundPage'), ContentPageSkeleton)
 
 function RootLayout() {
   return (
