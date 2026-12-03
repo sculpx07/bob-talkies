@@ -1,16 +1,22 @@
 ﻿import { Play, BadgeCheck } from 'lucide-react'
 
 const HANDLE = 'bob_talkies'
-const IG_URL = 'https://www.instagram.com/bob_talkies/'
+const IG_PROFILE = 'https://www.instagram.com/bob_talkies/'
+const IG_REELS  = 'https://www.instagram.com/bob_talkies/reels/'
 
+/*
+ * Instagram content — placeholder thumbnails until the Instagram Graph API
+ * access token is wired into the backend (GET /api/instagram/reels).
+ * Each card links directly to the @bob_talkies reels page.
+ */
 const POSTS = [
-  { label: 'Surprise Birthday', img: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=600&q=80' },
-  { label: '5th Anniversary', img: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&q=80' },
-  { label: 'She Said Yes!', img: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=600&q=80' },
-  { label: 'Squad Night Out', img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80' },
-  { label: 'Birthday Bash', img: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80' },
-  { label: 'IPL Final', img: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=600&q=80' },
-  { label: 'Date Night', img: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80' },
+  { label: 'Surprise Birthday',  img: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=600&q=80' },
+  { label: '5th Anniversary',    img: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&q=80' },
+  { label: 'She Said Yes!',      img: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=600&q=80' },
+  { label: 'Squad Night Out',    img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80' },
+  { label: 'Birthday Bash',      img: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80' },
+  { label: 'IPL Final',          img: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=600&q=80' },
+  { label: 'Date Night',         img: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80' },
   { label: 'Family Celebration', img: 'https://images.unsplash.com/photo-1536640712-4d4c36ff0e4e?w=600&q=80' },
 ]
 
@@ -45,13 +51,16 @@ export function InstagramSection() {
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="mb-10 flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-[#c9933a]"><InstagramIcon size={16} /> Instagram</p>
-            <h2 className="font-display text-3xl font-medium leading-tight text-white md:text-4xl">Follow us on Instagram</h2>
-            <p className="mt-2 text-white/80">Real celebrations, decor ideas and surprises from our guests — <span className="font-semibold text-[#f5d7a1]">@{HANDLE}</span></p>
+            <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-[#c9933a]"><InstagramIcon size={16} /> Instagram Reels</p>
+            <h2 className="font-display text-3xl font-medium leading-tight text-white md:text-4xl">Watch Our Reels</h2>
+            <p className="mt-2 text-white/80">Real celebrations, decor ideas and surprises — <span className="font-semibold text-[#f5d7a1]">@{HANDLE}</span></p>
           </div>
           <div className="flex items-center gap-3">
-            <a href={IG_URL} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#c9933a,#e8b95c)] !text-[#3d0a24] px-6 text-sm font-bold text-white shadow-[0_12px_26px_rgba(50,16,95,0.3)] transition-transform hover:-translate-y-0.5">
-              <InstagramIcon size={16} /> Follow
+            <a href={IG_REELS} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)] px-6 text-sm font-bold text-white shadow-[0_12px_26px_rgba(50,16,95,0.3)] transition-transform hover:-translate-y-0.5">
+              <InstagramIcon size={16} /> View Reels
+            </a>
+            <a href={IG_PROFILE} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-6 text-sm font-semibold text-white/80 hover:bg-white/10 transition-colors">
+              Follow
             </a>
           </div>
         </div>
@@ -63,7 +72,7 @@ export function InstagramSection() {
           {[...POSTS, ...POSTS].map((p, i) => (
             <a
               key={`${p.label}-${i}`}
-              href={IG_URL}
+              href={IG_REELS}
               target="_blank"
               rel="noopener noreferrer"
               aria-hidden={i >= POSTS.length ? true : undefined}
@@ -81,6 +90,10 @@ export function InstagramSection() {
               <div className="relative aspect-[4/5] overflow-hidden bg-[#f3e8fa]">
                 <img src={p.img} alt={p.label} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#5c1535]/70 via-transparent to-transparent" aria-hidden="true" />
+                {/* Reel badge */}
+                <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow">
+                  <Play size={9} fill="white" strokeWidth={0} /> Reel
+                </span>
                 <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#8b1a3a] shadow-lg transition-transform group-hover:scale-110"><Play size={22} fill="currentColor" /></span>
                 <div className="absolute inset-x-0 bottom-0 p-4 text-center">
                   <p className="mb-2 text-sm font-bold text-white">{p.label}</p>
