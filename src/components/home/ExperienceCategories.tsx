@@ -534,6 +534,70 @@ export function ExperienceCategories() {
         }}
       />
 
+      {/* Scattered sparkle field across the whole section */}
+      {!reduce && [
+        { left: '3%',  top: '8%',  size: 18, delay: 0,    dur: 3.1 },
+        { left: '18%', top: '5%',  size: 11, delay: 1.4,  dur: 2.6 },
+        { left: '31%', top: '12%', size: 14, delay: 0.7,  dur: 3.4 },
+        { left: '47%', top: '3%',  size: 10, delay: 2.1,  dur: 2.9 },
+        { left: '62%', top: '9%',  size: 16, delay: 0.3,  dur: 3.7 },
+        { left: '76%', top: '4%',  size: 12, delay: 1.9,  dur: 2.5 },
+        { left: '91%', top: '7%',  size: 20, delay: 0.9,  dur: 3.3 },
+        { left: '7%',  top: '55%', size: 10, delay: 1.1,  dur: 3.0 },
+        { left: '25%', top: '70%', size: 13, delay: 2.5,  dur: 2.7 },
+        { left: '55%', top: '65%', size: 9,  delay: 0.5,  dur: 3.6 },
+        { left: '79%', top: '58%', size: 15, delay: 1.7,  dur: 2.8 },
+        { left: '94%', top: '72%', size: 11, delay: 3.0,  dur: 3.2 },
+        { left: '40%', top: '88%', size: 12, delay: 0.2,  dur: 2.4 },
+        { left: '68%', top: '82%', size: 8,  delay: 2.3,  dur: 3.5 },
+        { left: '12%', top: '35%', size: 9,  delay: 1.6,  dur: 2.9 },
+        { left: '85%', top: '40%', size: 14, delay: 0.4,  dur: 3.1 },
+      ].map((s, i) => (
+        <motion.span
+          key={`bg-spark-${i}`}
+          aria-hidden
+          className="pointer-events-none absolute select-none text-[#f6e9b8]"
+          style={{ left: s.left, top: s.top, fontSize: s.size }}
+          animate={{ opacity: [0, 0.7, 0], scale: [0.4, 1.2, 0.4], rotate: [0, 30, 0] }}
+          transition={{ duration: s.dur, repeat: Infinity, delay: s.delay, ease: 'easeInOut' }}
+        >
+          ✦
+        </motion.span>
+      ))}
+
+      {/* Soft bokeh glow orbs scattered in the background */}
+      {[
+        { left: '8%',  top: '20%', w: 160, h: 160, color: 'rgba(245,199,106,0.07)' },
+        { left: '72%', top: '10%', w: 200, h: 200, color: 'rgba(167,139,250,0.07)' },
+        { left: '38%', top: '75%', w: 180, h: 180, color: 'rgba(244,114,182,0.06)' },
+        { left: '88%', top: '55%', w: 140, h: 140, color: 'rgba(245,199,106,0.06)' },
+        { left: '20%', top: '60%', w: 120, h: 120, color: 'rgba(167,139,250,0.05)' },
+      ].map((o, i) => (
+        <div
+          key={`orb-${i}`}
+          aria-hidden
+          className="pointer-events-none absolute rounded-full"
+          style={{
+            left: o.left,
+            top: o.top,
+            width: o.w,
+            height: o.h,
+            background: `radial-gradient(circle, ${o.color} 0%, transparent 70%)`,
+            filter: 'blur(24px)',
+            transform: 'translate(-50%, -50%)',
+          }}
+        />
+      ))}
+
+      {/* Thin diagonal accent lines */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.04]"
+        style={{
+          backgroundImage: 'repeating-linear-gradient(135deg, #f6e9b8 0px, #f6e9b8 1px, transparent 1px, transparent 60px)',
+        }}
+      />
+
       <div className="relative mx-auto max-w-7xl px-4 md:px-6">
         {/* Heading */}
         <motion.div
