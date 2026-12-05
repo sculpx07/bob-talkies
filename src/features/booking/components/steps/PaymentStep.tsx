@@ -7,6 +7,7 @@ import { loadRazorpayCheckout } from '../../razorpay'
 import { PriceSummary } from '../PriceSummary'
 import { motion } from 'framer-motion'
 import { formatINR } from '@/lib/utils/currency'
+import { advancePercentText } from '@/features/booking/advance'
 import { Check, CreditCard, Shield, Star } from 'lucide-react'
 import { trackEvent } from '@/features/tracking/events'
 import { clearBookingState } from '../../state/booking.storage'
@@ -27,11 +28,12 @@ export function PaymentStep() {
   const queryClient = useQueryClient()
   const [error, setError] = useState('')
   const { data: site } = useSiteConfig()
-  const advancePercent = site?.pricing.advancePercent
   const allowFullPayment = site?.pricing.allowFullPayment ?? true
 
   const quote = state.serverQuote
   const advanceAmount = quote?.advancePaise ?? 0
+  // the theatre's advance: "30%", or nothing extra for a fixed amount
+  const advanceShare = advancePercentText(quote ? { type: quote.advanceType ?? 'percent', percent: quote.advancePercent } : null)
   const totalAmount = quote?.totalPaise ?? 0
   const payAmount = payFull ? totalAmount : advanceAmount
   // BOB Points the signed-in customer can put towards this booking
@@ -161,7 +163,7 @@ export function PaymentStep() {
   const isLoading = creating || paying || confirming
 
   const options = [
-    { full: false, title: `Pay Advance (${advancePercent ?? '…'}%)`, amount: advanceAmount, note: `Remaining ${formatINR(totalAmount - advanceAmount)} at the venue.` },
+    { full: false, title: advanceShare ? `Pay Advance (${advanceShare})` : 'Pay Advance', amount: advanceAmount, note: `Remaining ${formatINR(totalAmount - advanceAmount)} at the venue.` },
     { full: true, title: 'Pay Full Amount', amount: totalAmount, note: 'Nothing due at the venue.' },
   ].filter((o) => !o.full || allowFullPayment)
 

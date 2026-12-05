@@ -1,5 +1,13 @@
 import { z } from 'zod'
 
+/** Paid online to confirm a booking in this theatre (bob-admin src/utils/advance.js). */
+export const TheatreAdvanceSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('percent'), percent: z.number() }),
+  z.object({ type: z.literal('fixed'), amountPaise: z.number().int() }),
+])
+
+export type TheatreAdvance = z.infer<typeof TheatreAdvanceSchema>
+
 export const TheatreSchema = z.object({
   id: z.string(),
   slug: z.string(),
@@ -22,6 +30,7 @@ export const TheatreSchema = z.object({
   extraGuestPricePaise: z.number().int(),
   /** e.g. "3 hr package" */
   durationNote: z.string().optional(),
+  advance: TheatreAdvanceSchema.optional(),
   images: z.array(z.string()),
   videoUrl: z.string().optional(),
   currentOffer: z.string().optional(),

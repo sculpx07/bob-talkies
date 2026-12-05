@@ -22,7 +22,7 @@ import {
   BOOKING_STATUS_BADGE, EDITABLE_STATUSES, MANUAL_PAYMENT_METHODS, PAYABLE_STATUSES, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_BADGE, SOURCE_LABELS, canMoveTo,
 } from '../constants'
 import type { BookingDetail, BookingPayment, PaymentAttempt } from '../types'
-import { formatCountdown, hoursUntilSlot, useNow, whatsappLink } from '../utils'
+import { advanceRuleText, formatCountdown, hoursUntilSlot, useNow, whatsappLink } from '../utils'
 import {
   CancelBookingModal, CloseBookingModal, ConfirmBookingModal, EditDetailsModal, RecordPaymentModal, RescheduleModal,
 } from '../components/BookingModals'
@@ -51,7 +51,7 @@ function BillCard({ b }: { b: BookingDetail }) {
           ))}
         </ul>
         <div className="mt-2 flex justify-between border-t border-slate-200 pt-2 text-base font-semibold"><span>Total</span><span className="tabular-nums">{formatPaise(b.totalPaise)}</span></div>
-        <p className="mt-1 text-xs text-slate-500">Advance at booking: {formatPaise(b.pricing.advancePaise)} ({b.pricing.advancePercent}%)</p>
+        <p className="mt-1 text-xs text-slate-500">Advance at booking: {formatPaise(b.pricing.advancePaise)} ({advanceRuleText(b.pricing)})</p>
         {b.rewards && (b.rewards.pointsRedeemed > 0 || b.rewards.earnedAt) && (
           <div className="mt-3 space-y-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
             {b.rewards.pointsRedeemed > 0 && (

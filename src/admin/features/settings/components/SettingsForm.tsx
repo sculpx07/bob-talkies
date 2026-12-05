@@ -85,7 +85,7 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
           <FormField label="GST %" required error={e.pricing?.gstPercent?.message}>
             {(f) => <Input {...f} type="number" step="0.01" min={0} max={100} trailing="%" {...register('pricing.gstPercent', num)} />}
           </FormField>
-          <FormField label="Advance paid online" required hint="Share of the total paid to confirm a booking" error={e.pricing?.advancePercent?.message}>
+          <FormField label="Advance paid online" required hint="Share of the total paid to confirm a booking. A theatre can set its own percentage or fixed amount (Theatres → Advance payment)." error={e.pricing?.advancePercent?.message}>
             {(f) => <Input {...f} type="number" min={1} max={100} trailing="%" {...register('pricing.advancePercent', num)} />}
           </FormField>
           <FormField label="Decoration price" required hint={Number.isFinite(decoration) ? `Charged as ${formatPaise(rupeesToPaise(decoration))}` : undefined} error={e.pricing?.decorationPrice?.message}>

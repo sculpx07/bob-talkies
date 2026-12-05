@@ -45,3 +45,7 @@ export function formatCountdown(untilIso: string, now: number): string {
 export function hoursUntilSlot(date: string, time: string, now = Date.now()): number {
   return (new Date(`${date}T${time}:00`).getTime() - now) / 3_600_000
 }
+
+/** How the advance was set: "30%" or "fixed amount" (from a quote or a booking's pricing). */
+export const advanceRuleText = (a: { advanceType?: 'percent' | 'fixed'; advancePercent: number | null }) =>
+  a.advanceType === 'fixed' || a.advancePercent === null ? 'fixed amount' : `${a.advancePercent}%`

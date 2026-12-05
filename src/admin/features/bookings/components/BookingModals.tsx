@@ -16,7 +16,7 @@ import {
 } from '../api'
 import { MANUAL_PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from '../constants'
 import type { BookingDetail, PaymentInput } from '../types'
-import { bookingErrorMessages, hoursUntilSlot, needsOverride } from '../utils'
+import { advanceRuleText, bookingErrorMessages, hoursUntilSlot, needsOverride } from '../utils'
 import { SlotPicker } from './SlotPicker'
 
 interface ModalProps {
@@ -119,7 +119,7 @@ export function ConfirmBookingModal({ booking, open, onOpenChange }: ModalProps)
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting || confirm.isPending}>Confirm booking</Button></>}>
       <div className="space-y-4">
         <ErrorList messages={errorsTop} />
-        <Switch id="withPayment" checked={withPayment} onChange={setWithPayment} label="Record a payment now" description={`Advance is ${formatPaise(booking.pricing.advancePaise)} (${booking.pricing.advancePercent}%).`} />
+        <Switch id="withPayment" checked={withPayment} onChange={setWithPayment} label="Record a payment now" description={`Advance is ${formatPaise(booking.pricing.advancePaise)} (${advanceRuleText(booking.pricing)}).`} />
         {withPayment && (
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Amount" required error={errors.amount?.message}>{(f) => <MoneyInput {...f} {...register('amount', { valueAsNumber: true })} />}</FormField>

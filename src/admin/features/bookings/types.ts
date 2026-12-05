@@ -81,7 +81,10 @@ export interface BookingDetail extends Omit<BookingListItem, 'theatre' | 'slot'>
     gstPercent: number
     pricesIncludeGst: boolean
     gstPaise: number
-    advancePercent: number
+    /** the theatre's rule when booked; older bookings have no type (= percent) */
+    advanceType?: 'percent' | 'fixed'
+    /** null for a fixed amount */
+    advancePercent: number | null
     advancePaise: number
   }
   payments: BookingPayment[]

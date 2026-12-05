@@ -3,6 +3,7 @@ import { Card, CardBody, CardHeader, ErrorState, Skeleton } from '@/admin/compon
 import { formatPaise } from '@/admin/lib/utils/money'
 import { cn } from '@/admin/lib/utils/cn'
 import { OVERRIDABLE_ISSUES, type Quote } from '../quote'
+import { advanceRuleText } from '../utils'
 
 /** Live price: every line, GST, total, advance, and anything that blocks the booking. */
 export function QuotePanel({ quote, loading, error, refreshing, title = 'Price', compareTotalPaise, emptyText = 'Pick a theatre, date and slot to see the price.' }: {
@@ -57,7 +58,7 @@ export function QuotePanel({ quote, loading, error, refreshing, title = 'Price',
               </p>
             )}
             <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              Advance ({quote.advancePercent}%) <strong className="text-slate-900">{formatPaise(quote.advancePaise)}</strong> · balance at venue {formatPaise(quote.balancePaise)}
+              Advance ({advanceRuleText(quote)}) <strong className="text-slate-900">{formatPaise(quote.advancePaise)}</strong> · balance at venue {formatPaise(quote.balancePaise)}
             </div>
           </>
         )}

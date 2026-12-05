@@ -8,6 +8,7 @@ import type { Theatre } from '@/schemas/theatre'
 import { useBooking } from '../../state/booking.context'
 import { useSlots } from '../../hooks/useAvailability'
 import { formatINR } from '@/lib/utils/currency'
+import { advanceOn, advancePercentText, advanceRuleOf } from '@/features/booking/advance'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -84,8 +85,10 @@ function TheatreListingCard({
   const price = pickedSlot?.pricePaise ?? (isWeekend ? theatre.weekendPricePaise : theatre.weekdayPricePaise)
   const extraGuests = Math.max(0, guests - theatre.includedGuests)
   const selected = selectedSlotId !== null
-  // advance to reserve the slot: the advance % (Settings) of theatre price + extra guests (before tax and add-ons)
-  const reservePaise = Math.round(((price + extraGuests * theatre.extraGuestPricePaise) * (site?.pricing.advancePercent ?? 0)) / 100)
+  // advance to reserve the slot: the theatre's rule (percentage or fixed amount) on theatre price + extra guests (before tax and add-ons)
+  const advanceRule = advanceRuleOf(theatre.advance, site?.pricing.advancePercent)
+  const reservePaise = advanceOn(advanceRule, price + extraGuests * theatre.extraGuestPricePaise)
+  const reserveShare = advancePercentText(advanceRule)
   const n = theatre.images.length
   const go = (d: number) => setImg((i) => (i + d + n) % n)
 
@@ -232,7 +235,7 @@ function TheatreListingCard({
               >
                 <div className="mt-3.5 rounded-2xl bg-[#f3ecf8] p-3">
                   <p className="mb-3 text-center text-xs text-[#5b2535]">
-                    You pay only <strong className="text-[#5c1535]">{formatINR(reservePaise)}</strong> ({site?.pricing.advancePercent ?? '…'}%) to reserve the slot
+                    You pay only <strong className="text-[#5c1535]">{formatINR(reservePaise)}</strong> {reserveShare && `(${reserveShare}) `}to reserve the slot
                   </p>
                   <button
                     type="button"

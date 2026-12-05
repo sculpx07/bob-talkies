@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, FormField, FormSection, FullWidth, Input, MoneyInput, Select, Switch, TagInput, Textarea } from '@/admin/components/ui'
+import { Button, FormField, FormSection, FullWidth, Input, MoneyInput, SegmentedControl, Select, Switch, TagInput, Textarea } from '@/admin/components/ui'
 import { FACILITY_SUGGESTIONS, LOCATIONS, OCCASIONS, occasionLabel } from '@/admin/constants/catalog'
 import { useOfferOptions } from '@/admin/features/offers/api'
+import { useSettings } from '@/admin/features/settings/api'
+import type { AdvanceMode } from '../types'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { slugify } from '@/admin/lib/utils/slugify'
 import { THEATRE_FIELD_MAP, THEATRE_FORM_FIELDS, theatreFormSchema, type TheatreFormValues } from '../schema'
@@ -20,6 +22,8 @@ interface TheatreFormProps {
 export function TheatreForm({ defaultValues, submitLabel, onSubmit, onCancel }: TheatreFormProps) {
   const [formErrors, setFormErrors] = useState<string[]>([])
   const offers = useOfferOptions()
+  const settings = useSettings()
+  const generalPercent = settings.data?.pricing.advancePercent
 
   const { register, control, handleSubmit, setError, reset, watch, formState: { errors, isSubmitting, isDirty } } =
     useForm<TheatreFormValues>({ resolver: zodResolver(theatreFormSchema), defaultValues })
@@ -37,6 +41,7 @@ export function TheatreForm({ defaultValues, submitLabel, onSubmit, onCancel }: 
   })
 
   const name = watch('name')
+  const advanceMode = watch('advanceMode')
   const num = { valueAsNumber: true } as const
 
   return (
@@ -103,6 +108,40 @@ export function TheatreForm({ defaultValues, submitLabel, onSubmit, onCancel }: 
             />
           )}
         </FormField>
+      </FormSection>
+
+      <FormSection title="Advance payment" description="What customers pay online to confirm a booking in this theatre. The rest is paid at the venue.">
+        <FullWidth>
+          <Controller control={control} name="advanceMode" render={({ field }) => (
+            <SegmentedControl<AdvanceMode>
+              label="Advance payment"
+              value={field.value}
+              onChange={field.onChange}
+              options={[
+                { value: 'default', label: 'Same as Settings' },
+                { value: 'percent', label: 'Percentage' },
+                { value: 'fixed', label: 'Fixed amount' },
+              ]}
+            />
+          )} />
+        </FullWidth>
+        {advanceMode === 'default' && (
+          <FullWidth>
+            <p className="text-sm text-slate-600">
+              Uses the general advance from Settings → Pricing{generalPercent ? <> (now <strong className="text-slate-900">{generalPercent}%</strong> of the booking total)</> : null}.
+            </p>
+          </FullWidth>
+        )}
+        {advanceMode === 'percent' && (
+          <FormField label="Advance" required hint="Share of the booking total, including add-ons and GST" error={errors.advancePercent?.message}>
+            {(f) => <Input {...f} type="number" min={1} max={100} trailing="%" placeholder="30" {...register('advancePercent', num)} />}
+          </FormField>
+        )}
+        {advanceMode === 'fixed' && (
+          <FormField label="Advance" required hint="Same amount for every booking. If a booking costs less, the whole total is the advance." error={errors.advanceAmount?.message}>
+            {(f) => <MoneyInput {...f} placeholder="1000" {...register('advanceAmount', num)} />}
+          </FormField>
+        )}
       </FormSection>
 
       <FormSection title="Screen & sound">

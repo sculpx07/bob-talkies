@@ -37,6 +37,9 @@ export interface BookingState {
 export interface ServerQuote {
   lineItems: Array<{ label: string; paise: number }>
   totalPaise: number
+  /** how the theatre's advance is set; advancePercent is null for a fixed amount */
+  advanceType?: 'percent' | 'fixed'
+  advancePercent?: number | null
   advancePaise: number
   balancePaise: number
   couponApplied?: string

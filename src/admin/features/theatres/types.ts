@@ -22,6 +22,8 @@ export interface Theatre {
   /** lower of weekday / weekend */
   startingPricePaise: number
   durationNote: string
+  /** advance paid online to confirm a booking; "default" = the percentage in Settings → Pricing */
+  advance: TheatreAdvance
   images: string[]
   videoUrl: string
   currentOffer: string
@@ -38,8 +40,8 @@ export interface Theatre {
 /** Fields the create / update endpoints accept. */
 export type TheatreInput = Omit<
   Theatre,
-  'id' | 'startingPricePaise' | 'images' | 'createdBy' | 'updatedBy' | 'createdAt' | 'updatedAt'
->
+  'id' | 'startingPricePaise' | 'images' | 'advance' | 'createdBy' | 'updatedBy' | 'createdAt' | 'updatedAt'
+> & { advance: AdvanceInput }
 
 export interface TheatreListParams {
   page?: number
@@ -48,3 +50,18 @@ export interface TheatreListParams {
   search?: string
   isActive?: boolean
 }
+
+export type AdvanceMode = 'default' | 'percent' | 'fixed'
+
+/** bob-admin src/constants/advance.js. Only the value of the chosen mode is set. */
+export interface TheatreAdvance {
+  mode: AdvanceMode
+  percent: number | null
+  amountPaise: number | null
+}
+
+/** What the create / update endpoints accept for `advance`. */
+export type AdvanceInput =
+  | { mode: 'default' }
+  | { mode: 'percent'; percent: number }
+  | { mode: 'fixed'; amountPaise: number }

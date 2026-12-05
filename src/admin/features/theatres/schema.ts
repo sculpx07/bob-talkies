@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { LOCATIONS } from '@/admin/constants/catalog'
 import { paiseToRupees, rupeesToPaise } from '@/admin/lib/utils/money'
-import type { Theatre, TheatreInput } from './types'
+import type { AdvanceInput, AdvanceMode, Theatre, TheatreInput } from './types'
 
 const num = (label: string) => z.number({ error: `Enter ${label}` }).finite({ error: `Enter ${label}` })
 const guests = (label: string) => num(label).int('Whole number').min(1, 'At least 1').max(500, 'At most 500')
@@ -28,6 +28,11 @@ export const theatreFormSchema = z
     weekendPrice: rupees('a weekend price'),
     extraGuestPrice: rupees('an extra guest price'),
     durationNote: text(100),
+    advanceMode: z.enum(['default', 'percent', 'fixed']),
+    /** used when advanceMode is "percent" (empty fields are NaN) */
+    advancePercent: z.number().or(z.nan()),
+    /** rupees, used when advanceMode is "fixed" */
+    advanceAmount: z.number().or(z.nan()),
     videoUrl: z.string().trim().refine((v) => !v || /^https?:\/\/\S+$/.test(v), 'Enter a full URL starting with http'),
     currentOffer: z.string(),
     locationId: z.string(),
@@ -37,6 +42,12 @@ export const theatreFormSchema = z
   .superRefine((v, ctx) => {
     if (v.capacityMin > v.capacityMax) ctx.addIssue({ code: 'custom', path: ['capacityMin'], message: 'Cannot be more than the maximum' })
     if (v.includedGuests > v.capacityMax) ctx.addIssue({ code: 'custom', path: ['includedGuests'], message: 'Cannot be more than the maximum' })
+    if (v.advanceMode === 'percent' && !(Number.isInteger(v.advancePercent) && v.advancePercent >= 1 && v.advancePercent <= 100)) {
+      ctx.addIssue({ code: 'custom', path: ['advancePercent'], message: 'Enter a whole percentage from 1 to 100' })
+    }
+    if (v.advanceMode === 'fixed' && !(v.advanceAmount >= 1 && v.advanceAmount <= 1_000_000)) {
+      ctx.addIssue({ code: 'custom', path: ['advanceAmount'], message: 'Enter an amount from ₹1 to ₹10,00,000' })
+    }
   })
 
 export type TheatreFormValues = z.infer<typeof theatreFormSchema>
@@ -49,6 +60,8 @@ export const THEATRE_FIELD_MAP = {
   weekdayPricePaise: 'weekdayPrice',
   weekendPricePaise: 'weekendPrice',
   extraGuestPricePaise: 'extraGuestPrice',
+  'advance.percent': 'advancePercent',
+  'advance.amountPaise': 'advanceAmount',
 } as const
 
 export const emptyTheatreForm: TheatreFormValues = {
@@ -57,7 +70,7 @@ export const emptyTheatreForm: TheatreFormValues = {
   screenSize: '', resolution: '4K', soundSystem: '', seatingType: '',
   facilities: [], suitableFor: [],
   weekdayPrice: NaN, weekendPrice: NaN, extraGuestPrice: 0,
-  durationNote: '', videoUrl: '', currentOffer: '', locationId: LOCATIONS[0].id,
+  durationNote: '', advanceMode: 'default', advancePercent: NaN, advanceAmount: NaN, videoUrl: '', currentOffer: '', locationId: LOCATIONS[0].id,
   sortOrder: 0, isActive: true,
 }
 
@@ -70,18 +83,30 @@ export function theatreToForm(t: Theatre): TheatreFormValues {
     weekdayPrice: Number(paiseToRupees(t.weekdayPricePaise)),
     weekendPrice: Number(paiseToRupees(t.weekendPricePaise)),
     extraGuestPrice: Number(paiseToRupees(t.extraGuestPricePaise)),
-    durationNote: t.durationNote, videoUrl: t.videoUrl, currentOffer: t.currentOffer, locationId: t.locationId,
+    durationNote: t.durationNote,
+    advanceMode: (t.advance?.mode ?? 'default') as AdvanceMode,
+    advancePercent: t.advance?.percent ?? NaN,
+    advanceAmount: t.advance?.amountPaise ? Number(paiseToRupees(t.advance.amountPaise)) : NaN,
+    videoUrl: t.videoUrl, currentOffer: t.currentOffer, locationId: t.locationId,
     sortOrder: t.sortOrder, isActive: t.isActive,
   }
 }
 
 export function formToTheatreInput(v: TheatreFormValues): Partial<TheatreInput> {
-  const { weekdayPrice, weekendPrice, extraGuestPrice, slug, ...rest } = v
+  const { weekdayPrice, weekendPrice, extraGuestPrice, slug, advanceMode, advancePercent, advanceAmount, ...rest } = v
   return {
     ...rest,
+    advance: toAdvanceInput(advanceMode, advancePercent, advanceAmount),
     ...(slug && { slug }), // empty = let the backend make one from the name
     weekdayPricePaise: rupeesToPaise(weekdayPrice) ?? 0,
     weekendPricePaise: rupeesToPaise(weekendPrice) ?? 0,
     extraGuestPricePaise: rupeesToPaise(extraGuestPrice) ?? 0,
   }
+}
+
+/** Only the chosen mode's value is sent; the backend clears the other. */
+function toAdvanceInput(mode: AdvanceMode, percent: number, rupees: number): AdvanceInput {
+  if (mode === 'percent') return { mode, percent }
+  if (mode === 'fixed') return { mode, amountPaise: rupeesToPaise(rupees) ?? 0 }
+  return { mode }
 }

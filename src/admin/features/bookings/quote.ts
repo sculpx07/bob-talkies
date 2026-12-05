@@ -45,7 +45,9 @@ export interface Quote {
   points?: { enabled: boolean; balance: number; usable: number; used: number; discountPaise: number; pointValuePaise: number; earnPoints: number; regularBonusPoints: number; label: string }
   breakdown: { subtotalPaise: number; discountPaise: number; loyaltyPaise?: number; gstPercent: number; pricesIncludeGst: boolean; gstPaise: number }
   totalPaise: number
-  advancePercent: number
+  /** the theatre's advance rule; advancePercent is null for a fixed amount */
+  advanceType: 'percent' | 'fixed'
+  advancePercent: number | null
   advancePaise: number
   balancePaise: number
   allowFullPayment: boolean
