@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorState } from '@/components/ui/EmptyState'
 import { PageShell } from '@/components/layout/PageShell'
 import { formatINR } from '@/lib/utils/currency'
+import { advanceSummary } from '@/features/booking/advance'
 import { formatTime } from '@/lib/utils/date'
 import { BookingInclusions } from '@/features/booking/components/BookingInclusions'
 import { guestRangeText, theatreFacts, theatreSpec } from '@/features/catalog/theatre'
@@ -537,7 +538,9 @@ export default function TheatreDetailPage() {
                     >
                       Book Now <ArrowRight size={14} />
                     </Link>
-                    <p className="text-center text-[10px] text-white/35 mt-2">No advance payment required</p>
+                    {theatre.advance && (
+                      <p className="text-center text-[10px] text-white/50 mt-2">Advance to confirm: {advanceSummary(theatre.advance)} · rest at the venue</p>
+                    )}
                   </div>
                 </div>
               </div>

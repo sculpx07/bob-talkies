@@ -1,6 +1,7 @@
 ﻿import { motion } from 'framer-motion'
 import { useCurrentQuote } from '../hooks/useCurrentQuote'
 import { formatINR } from '@/lib/utils/currency'
+import { advancePercentText } from '@/features/booking/advance'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/utils/cn'
 
@@ -10,6 +11,8 @@ interface PriceSummaryProps {
 
 export function PriceSummary({ compact }: PriceSummaryProps) {
   const { data: quote, isLoading } = useCurrentQuote()
+  // the theatre's advance: "30%", or nothing for a fixed amount (its value is shown below)
+  const advanceShare = advancePercentText(quote ? { type: quote.advanceType ?? 'percent', percent: quote.advancePercent } : null)
 
   if (isLoading) {
     return (
@@ -58,7 +61,7 @@ export function PriceSummary({ compact }: PriceSummaryProps) {
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-[#fce8f0] p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#8b1a3a]">Pay now (30%)</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#8b1a3a]">Pay now{advanceShare && ` (${advanceShare})`}</p>
             <p className="mt-1 text-xl font-bold text-[#5c1535]">{formatINR(quote.advancePaise)}</p>
           </div>
           <div className="rounded-2xl bg-[#fff1d6] p-4">

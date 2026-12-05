@@ -1,4 +1,5 @@
 import type { TheatreAdvance } from '@/schemas/theatre'
+import { formatINR } from '@/lib/utils/currency'
 
 /*
  * Advance paid online to confirm a booking. Each theatre has its own rule
@@ -19,3 +20,7 @@ export function advanceOn(rule: TheatreAdvance | null, amountPaise: number): num
 /** "30%" for a percentage, '' for a fixed amount (its rupee value is shown anyway). */
 export const advancePercentText = (rule: { type: 'percent' | 'fixed'; percent?: number | null } | null | undefined) =>
   rule?.type === 'percent' && rule.percent ? `${rule.percent}%` : ''
+
+/** For theatre pages: "30% of the total" or "₹1,500". */
+export const advanceSummary = (rule: TheatreAdvance) =>
+  rule.type === 'fixed' ? formatINR(rule.amountPaise) : `${rule.percent}% of the total`

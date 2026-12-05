@@ -17,7 +17,7 @@ const ALL_FAQS: Faq[] = [
   { id: 'b4', category: 'booking', question: 'What information do I need to provide while booking?', answer: 'You\'ll need your name, mobile number, occasion type, number of guests, preferred date and time slot. Mobile OTP verification is required to confirm your booking.' },
   { id: 'b5', category: 'booking', question: 'Can I book for someone else as a gift?', answer: 'Yes! You can book on behalf of someone else. Add a special note in the instructions and we\'ll help personalise it as a gift.' },
   // Payment
-  { id: 'p1', category: 'payment', question: 'How much advance do I need to pay?', answer: 'You need to pay 30% of the total amount as an advance to confirm your booking. The remaining 70% is paid at the venue before your session.' },
+  { id: 'p1', category: 'payment', question: 'How much advance do I need to pay?', answer: 'The advance depends on the theatre you pick: a share of the total or a fixed amount. You see the exact amount before you pay, and the rest is paid at the venue before your session.' },
   { id: 'p2', category: 'payment', question: 'What payment methods do you accept?', answer: 'We accept all UPI apps (GPay, PhonePe, Paytm), debit and credit cards, and net banking via our secure Razorpay payment gateway.' },
   { id: 'p3', category: 'payment', question: 'Is my payment secure?', answer: 'Yes. All payments are processed via Razorpay, which is PCI-DSS compliant. We never store your card details.' },
   { id: 'p4', category: 'payment', question: 'Will I get a receipt after payment?', answer: 'Yes, you\'ll receive a booking confirmation via SMS and WhatsApp with full payment details. You can also download your invoice from the My Booking section.' },
