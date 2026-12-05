@@ -1,7 +1,7 @@
 ﻿import { motion } from 'framer-motion'
 import { Check } from 'lucide-react'
 import { useBooking } from '../../state/booking.context'
-import { OCCASIONS } from '@/content/occasions'
+import { useCelebrations } from '@/features/catalog/api'
 import { cn } from '@/lib/utils/cn'
 
 const IMAGES: Record<string, string> = {
@@ -17,12 +17,13 @@ const IMAGES: Record<string, string> = {
 
 export function OccasionStep() {
   const { state, dispatch } = useBooking()
+  const occasions = useCelebrations()
   return (
     <div>
       <h2 className="mb-1 font-display text-3xl font-bold text-[#3d0a24] md:text-4xl">What are you celebrating?</h2>
       <p className="mb-6 text-sm text-[#5b2535]">Pick the occasion and we will tailor the rest of your booking.</p>
       <div role="radiogroup" aria-label="Select occasion" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {OCCASIONS.map((o, i) => {
+        {occasions.map((o, i) => {
           const active = state.occasion === o.slug
           return (
             <motion.button

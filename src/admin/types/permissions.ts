@@ -56,6 +56,11 @@ export const PERMISSIONS = {
   REVIEWS_EDIT: 'reviews.edit',
   REVIEWS_DELETE: 'reviews.delete',
 
+  CONTENT_VIEW: 'content.view',
+  CONTENT_CREATE: 'content.create',
+  CONTENT_EDIT: 'content.edit',
+  CONTENT_DELETE: 'content.delete',
+
   SETTINGS_VIEW: 'settings.view',
   SETTINGS_EDIT: 'settings.edit',
   SETTINGS_PAYMENTS: 'settings.payments',

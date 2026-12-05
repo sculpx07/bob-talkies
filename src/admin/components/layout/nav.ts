@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import {
-  BarChart3, CalendarClock, MessageSquareQuote, ReceiptIndianRupee, Star, Package, CalendarDays, Clapperboard, Gift, LayoutDashboard, Megaphone, Settings, ShieldCheck, Sparkles, TicketPercent, Users, UserRound,
+  BarChart3, CalendarClock, MessageSquareQuote, ReceiptIndianRupee, Star, Package, CalendarDays, Clapperboard, Gift, LayoutDashboard, LayoutTemplate, Megaphone, Settings, ShieldCheck, Sparkles, TicketPercent, Users, UserRound,
 } from 'lucide-react'
 import { PERMISSIONS as P, type Permission } from '@/admin/types/permissions'
 
@@ -48,6 +48,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'Campaigns', path: '/campaigns', icon: Megaphone, permission: P.OFFERS_VIEW, description: 'Landing pages for ads (with A/B versions) and a phone number per campaign.' },
       { label: 'Packages', path: '/packages', icon: Package, permission: P.PACKAGES_VIEW, description: 'Celebration packages on the website.' },
       { label: 'Reviews', path: '/reviews', icon: MessageSquareQuote, permission: P.REVIEWS_VIEW, description: 'Customer testimonials on the website.' },
+      { label: 'Website content', path: '/content', icon: LayoutTemplate, permission: P.CONTENT_VIEW, description: 'Celebrations menu and pages, and Instagram reels on the home page.' },
     ],
   },
   {

@@ -1,24 +1,11 @@
 ﻿import { Play, BadgeCheck } from 'lucide-react'
+import { useInstagramReels } from '@/features/catalog/api'
 
 const HANDLE = 'bob_talkies'
 const IG_PROFILE = 'https://www.instagram.com/bob_talkies/'
 const IG_REELS  = 'https://www.instagram.com/bob_talkies/reels/'
 
-/*
- * Instagram content — placeholder thumbnails until the Instagram Graph API
- * access token is wired into the backend (GET /api/instagram/reels).
- * Each card links directly to the @bob_talkies reels page.
- */
-const POSTS = [
-  { label: 'Surprise Birthday',  img: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=600&q=80' },
-  { label: '5th Anniversary',    img: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&q=80' },
-  { label: 'She Said Yes!',      img: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=600&q=80' },
-  { label: 'Squad Night Out',    img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80' },
-  { label: 'Birthday Bash',      img: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80' },
-  { label: 'IPL Final',          img: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=600&q=80' },
-  { label: 'Date Night',         img: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80' },
-  { label: 'Family Celebration', img: 'https://images.unsplash.com/photo-1536640712-4d4c36ff0e4e?w=600&q=80' },
-]
+// Reel cards (cover picture, caption, link) are managed in Admin → Website content → Instagram reels.
 
 // Instagram's own action icons (outline style, as shown on instagram.com)
 const igProps = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
@@ -46,6 +33,10 @@ function InstagramIcon({ size = 20 }: { size?: number }) {
 }
 
 export function InstagramSection() {
+  const { data: reels = [] } = useInstagramReels()
+  // nothing to show until reels load, or when every reel is hidden
+  if (!reels.length) return null
+
   return (
     <section className="relative overflow-hidden py-16 md:py-24">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
@@ -69,14 +60,14 @@ export function InstagramSection() {
       <style>{`@keyframes ig-marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}@media (prefers-reduced-motion:reduce){.ig-track{animation:none!important}}`}</style>
       <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
         <div className="ig-track flex w-max pb-12 pt-4 hover:[animation-play-state:paused]" style={{ animation: 'ig-marquee 50s linear infinite' }}>
-          {[...POSTS, ...POSTS].map((p, i) => (
+          {[...reels, ...reels].map((p, i) => (
             <a
-              key={`${p.label}-${i}`}
-              href={IG_REELS}
+              key={`${p.id}-${i}`}
+              href={p.url || IG_REELS}
               target="_blank"
               rel="noopener noreferrer"
-              aria-hidden={i >= POSTS.length ? true : undefined}
-              tabIndex={i >= POSTS.length ? -1 : undefined}
+              aria-hidden={i >= reels.length ? true : undefined}
+              tabIndex={i >= reels.length ? -1 : undefined}
               className="group mr-5 w-[270px] shrink-0 overflow-hidden rounded-[1.75rem] glass-card bg-white shadow-[0_18px_44px_rgba(107,35,152,0.16)] ring-1 ring-[#f8dce4] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_60px_rgba(107,35,152,0.26)]"
             >
               <div className="flex items-center gap-2.5 px-4 py-3">
@@ -88,7 +79,7 @@ export function InstagramSection() {
               </div>
 
               <div className="relative aspect-[4/5] overflow-hidden bg-[#f3e8fa]">
-                <img src={p.img} alt={p.label} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img src={p.image} alt={p.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-[#5c1535]/70 via-transparent to-transparent" aria-hidden="true" />
                 {/* Reel badge */}
                 <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow">
@@ -96,7 +87,7 @@ export function InstagramSection() {
                 </span>
                 <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#8b1a3a] shadow-lg transition-transform group-hover:scale-110"><Play size={22} fill="currentColor" /></span>
                 <div className="absolute inset-x-0 bottom-0 p-4 text-center">
-                  <p className="mb-2 text-sm font-bold text-white">{p.label}</p>
+                  <p className="mb-2 text-sm font-bold text-white">{p.title}</p>
                 </div>
               </div>
 

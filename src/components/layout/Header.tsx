@@ -1,4 +1,4 @@
-﻿import { OCCASIONS } from '@/content/occasions'
+﻿import { useMenuCelebrations } from '@/features/catalog/api'
 import { useState, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -17,8 +17,6 @@ const NAV_LINKS = [
   { label: 'Rewards', to: '/rewards' },
   { label: 'Gallery', to: '/gallery' },
 ]
-
-const OCCASION_LINKS = OCCASIONS.map((o) => ({ label: o.label, to: `/celebrations/${o.slug}`, emoji: o.emoji }))
 
 function MyBookingsLink({ navText, heroDark }: { navText: string; heroDark: boolean }) {
   return (
@@ -44,6 +42,8 @@ export function Header() {
   const megaRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
   const { plan: savedPlan } = useSavedPlan()
+  // Celebrations menu, managed in Admin → Website content
+  const occasionLinks = useMenuCelebrations().map((o) => ({ label: o.label, to: `/celebrations/${o.slug}`, emoji: o.emoji }))
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60)
@@ -127,7 +127,7 @@ export function Header() {
                           <Link to="/celebrations" className="text-xs font-semibold text-[#8b1a3a] hover:underline">View all</Link>
                         </div>
                         <div className="grid grid-cols-2 gap-0.5 p-2">
-                          {OCCASION_LINKS.map((o) => (
+                          {occasionLinks.map((o) => (
                             <Link
                               key={o.to}
                               to={o.to}

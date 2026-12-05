@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Bookmark, CalendarDays, MessageCircle, Trash2, Users, X } from 'lucide-react'
 import { formatINR } from '@/lib/utils/currency'
-import { OCCASIONS } from '@/content/occasions'
 import { SAVED_EVENT, useSavedPlan } from '@/features/booking/useSavedPlan'
-import { usePackages, useTheatres } from '@/features/catalog/api'
+import { useCelebration, usePackages, useTheatres } from '@/features/catalog/api'
 import { useWhatsappNumber } from '@/features/site/api'
 
 export const OPEN_SAVED_EVENT = 'bob-open-saved'
@@ -33,7 +32,7 @@ export function SavedDrawer() {
 
   const theatre = theatres.find((t) => t.id === plan?.theatreId) ?? null
   const pkg = packages.find((p) => p.id === plan?.packageId) ?? null
-  const occ = OCCASIONS.find((o) => o.slug === plan?.occasion)
+  const occ = useCelebration(plan?.occasion)
   const pretty = plan ? new Date(`${plan.date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''
 
   function remove() {

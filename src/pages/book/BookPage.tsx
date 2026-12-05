@@ -8,7 +8,6 @@ import { useToast } from '@/components/ui/Toast'
 import { useSlots } from '@/features/booking/hooks/useAvailability'
 import { formatTime } from '@/lib/utils/date'
 import { formatINR } from '@/lib/utils/currency'
-import { OCCASIONS } from '@/content/occasions'
 import { Stepper } from '@/components/ui/Stepper'
 import { Seo } from '@/components/seo/Seo'
 import { useBooking } from '@/features/booking/state/booking.context'
@@ -20,7 +19,7 @@ import { CakeStep } from '@/features/booking/components/steps/CakeStep'
 import { PersonalisedMessageSummary } from '@/features/booking/components/PersonalisedMessage'
 import { BookingSummaryCard } from '@/features/booking/components/BookingSummaryCard'
 import { PaymentStep } from '@/features/booking/components/steps/PaymentStep'
-import { useAddons, useTheatres } from '@/features/catalog/api'
+import { useAddons, useCelebration, useTheatres } from '@/features/catalog/api'
 import { useDraftAutosave } from '@/features/booking/draft'
 
 /* Occasion, guests and date are chosen on the home page finder, so this booking
@@ -106,11 +105,12 @@ export default function BookPage() {
   const chosenAddons = addonList.filter((ad) => state.addonIds.includes(ad.id))
   const hasCakeSelected = chosenAddons.some((ad) => ad.category === 'cake')
 
+  const occasionData = useCelebration(occasion)
+
   if (!occasion || !date) return <Navigate to="/" state={{ highlightPlan: true }} replace />
 
   const step = Math.min(Math.max(state.step, FIRST_STEP), LAST_STEP)
   const visibleSteps = STEPS
-  const occasionData = OCCASIONS.find((o) => o.slug === occasion)
   const prettyDate = date ? new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) : null
 
   const chosenOccasionLabel = occasionData ? `${occasionData.emoji} ${occasionData.label}` : '—'

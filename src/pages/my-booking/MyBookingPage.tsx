@@ -13,9 +13,9 @@ import { formatINR } from '@/lib/utils/currency'
 import { Phone, Ticket, Calendar, ChevronRight, Star, Gift, Users, RotateCcw, Bookmark, ArrowRight, Share2 } from 'lucide-react'
 import { referralUrl, shareLink, useMyRewards } from '@/features/rewards/api'
 import { useSavedPlan } from '@/features/booking/useSavedPlan'
-import { OCCASIONS } from '@/content/occasions'
 import { useRequestOtp, useVerifyOtp } from '@/features/auth/api'
 import { bookingApi } from '@/features/booking/api'
+import { useCelebration } from '@/features/catalog/api'
 import { customerSession } from '@/features/auth/session'
 import { ApiError } from '@/lib/api/client'
 
@@ -29,7 +29,7 @@ function RewardsSidebar({ bookingCount }: { bookingCount: number }) {
   const repeatActive = rewards?.repeatGuest.active ?? false
   const perBooking = rewards?.pointsPerBooking ?? 0
   const { plan, resume } = useSavedPlan()
-  const occasion = plan ? OCCASIONS.find(o => o.slug === plan.occasion) : null
+  const occasion = useCelebration(plan?.occasion) ?? null
 
   function shareRef() {
     if (!rewards?.referral.code) return

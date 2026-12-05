@@ -8,7 +8,9 @@ import { Seo } from '@/components/seo/Seo'
 import { Accordion } from '@/components/ui/Accordion'
 import { TheatreCardSkeleton } from '@/components/ui/Skeleton'
 import { formatINR } from '@/lib/utils/currency'
-import { OCCASIONS, getOccasionBySlug } from '@/content/occasions'
+import { useCelebrationsQuery } from '@/features/catalog/api'
+import NotFoundPage from '@/pages/not-found/NotFoundPage'
+import type { Celebration } from '@/schemas/content'
 import { useOccasionServices, OccasionServiceList } from '@/components/home/OccasionServices'
 import { useTheatres } from '@/features/catalog/api'
 
@@ -34,8 +36,16 @@ export default function OccasionPage() {
 
   // Resolve slug — could be a celebration slug or an SEO landing slug
   const slug = rawSlug ?? SEO_SLUG_MAP[location.pathname.replace('/', '')] ?? 'birthday'
-  const occasion = getOccasionBySlug(slug) ?? OCCASIONS[0]
+  const { data: celebrations, isLoading } = useCelebrationsQuery()
+  const occasion = celebrations?.find((o) => o.slug === slug)
 
+  if (isLoading) return <div className="min-h-screen" aria-busy="true" />
+  if (!occasion) return <NotFoundPage />
+  return <OccasionContent occasion={occasion} slug={slug} rawSlug={rawSlug} pathname={location.pathname} />
+}
+
+/** The page of one celebration (Admin → Website content). */
+function OccasionContent({ occasion, slug, rawSlug, pathname }: { occasion: Celebration; slug: string; rawSlug?: string; pathname: string }) {
   const { data: theatres, isLoading: theatresLoading } = useTheatres()
 
 const heroRef = useRef<HTMLElement>(null)
@@ -46,7 +56,10 @@ const heroRef = useRef<HTMLElement>(null)
 
   const { groups: services } = useOccasionServices(occasion.slug)
 
-  const recommendedTheatres = theatres?.filter((t) => occasion.recommendedTheatres.includes(t.id)) ?? []
+  // in the order set in Admin → Website content; none set = every theatre
+  const recommendedTheatres = occasion.recommendedTheatres.length
+    ? occasion.recommendedTheatres.flatMap((id) => theatres?.find((t) => t.id === id) ?? [])
+    : theatres ?? []
 
   const faqJsonLd = {
     '@context': 'https://schema.org',
@@ -63,7 +76,7 @@ const heroRef = useRef<HTMLElement>(null)
       <Seo
         title={`${occasion.heading} | BOB Talkies Hyderabad`}
         description={occasion.description}
-        canonical={rawSlug ? `/celebrations/${slug}` : location.pathname}
+        canonical={rawSlug ? `/celebrations/${slug}` : pathname}
         ogImage={occasion.heroImage}
       />
       <Helmet>

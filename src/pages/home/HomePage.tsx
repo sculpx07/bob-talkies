@@ -27,12 +27,11 @@ import { Card, CardBody } from '@/components/ui/Card'
 import { PriceTag } from '@/components/ui/PriceTag'
 import { Skeleton, TheatreCardSkeleton } from '@/components/ui/Skeleton'
 import { Section, SectionHeader } from '@/components/layout/PageShell'
-import { OCCASIONS } from '@/content/occasions'
+import { useCelebrations } from '@/features/catalog/api'
 import { HeroBackdropImage } from '@/components/home/HeroBackdropImage'
 import { useOffers, useTheatres } from '@/features/catalog/api'
 import { useCallNumber, useWhatsappNumber } from '@/features/site/api'
 
-const OCCASION_QUICK = OCCASIONS.map((o) => ({ label: o.label, slug: o.slug, emoji: o.emoji }))
 
 const HERO_WORDS = [
   'Celebrations', 'Birthday Parties', 'Sports Nights', 'Movie Premieres',
@@ -56,6 +55,7 @@ const CEL_ROW2 = [
 ]
 
 export default function HomePage() {
+  const occasionOptions = useCelebrations().map((o) => ({ value: o.slug, label: o.label }))
   const whatsappNumber = useWhatsappNumber()
   const call = useCallNumber()
   const navigate = useNavigate()
@@ -299,7 +299,7 @@ export default function HomePage() {
                     placeholder="Select Occasion"
                     label="Occasion"
                     icon={<Clapperboard size={28} strokeWidth={1.6} className="text-[#5c1535]" />}
-                    options={OCCASION_QUICK.map((o) => ({ value: o.slug, label: o.label }))}
+                    options={occasionOptions}
                     className="h-[80px] rounded-full border-0 bg-transparent pl-16 pr-10 text-[#5c1535] transition-colors hover:bg-white/50"
                   />
                 </div>
@@ -363,7 +363,7 @@ export default function HomePage() {
                     onValueChange={setSelectedOccasion}
                     placeholder="Select occasion"
                     icon={<PartyPopper size={18} />}
-                    options={OCCASION_QUICK.map((o) => ({ value: o.slug, label: o.label }))}
+                    options={occasionOptions}
                   />
                   <PartyCounter
                     id="plan-guests-m"

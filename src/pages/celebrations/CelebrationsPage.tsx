@@ -2,11 +2,12 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, Check } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
-import { OCCASIONS } from '@/content/occasions'
+import { useCelebrations } from '@/features/catalog/api'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export default function CelebrationsPage() {
+  const occasions = useCelebrations()
   return (
     <>
       <Seo
@@ -33,7 +34,7 @@ export default function CelebrationsPage() {
 
         {/* Occasion tiles */}
         <ul className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-3 md:mt-16 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-          {OCCASIONS.map((o, i) => (
+          {occasions.map((o, i) => (
             <motion.li
               key={o.slug}
               initial={{ opacity: 0, y: 80, scale: 0.88, rotate: i % 2 ? 4 : -4 }}

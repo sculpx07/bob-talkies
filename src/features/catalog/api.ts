@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
 import { withQuery } from '@/lib/api/query'
-import { addonKeys, offerKeys, packageKeys, reviewKeys, theatreKeys } from '@/lib/api/queryKeys'
+import { addonKeys, contentKeys, offerKeys, packageKeys, reviewKeys, theatreKeys } from '@/lib/api/queryKeys'
 import type { Theatre } from '@/schemas/theatre'
 import type { Addon } from '@/schemas/addon'
 import type { Offer } from '@/schemas/offer'
 import type { Package } from '@/schemas/package'
 import type { ReviewData } from '@/schemas/review'
+import type { Celebration, InstagramReel } from '@/schemas/content'
 
 /*
  * Catalogue data from the backend (bob-admin /api/v1/public). Everything here is
@@ -20,6 +21,8 @@ export const catalogApi = {
   packages: (theatreId?: string | null) => api.get<Package[]>(withQuery('/packages', { theatreId })),
   offers: () => api.get<Offer[]>('/offers'),
   reviews: () => api.get<ReviewData>('/reviews'),
+  celebrations: () => api.get<Celebration[]>('/celebrations'),
+  instagramReels: () => api.get<InstagramReel[]>('/instagram-reels'),
 }
 
 interface Options {
@@ -68,4 +71,29 @@ export function useOffers() {
 
 export function useReviews() {
   return useQuery({ queryKey: reviewKeys.list(), queryFn: catalogApi.reviews, staleTime: STALE })
+}
+
+/** Celebrations (Admin → Website content), in menu order. */
+export function useCelebrationsQuery() {
+  return useQuery({ queryKey: contentKeys.celebrations(), queryFn: catalogApi.celebrations, staleTime: STALE })
+}
+
+/** Celebrations, or none while they load. */
+export function useCelebrations(): Celebration[] {
+  return useCelebrationsQuery().data ?? []
+}
+
+/** Celebrations listed in the header's Celebrations menu. */
+export function useMenuCelebrations(): Celebration[] {
+  return useCelebrations().filter((c) => c.showInMenu !== false)
+}
+
+export function useCelebration(slug: string | null | undefined): Celebration | undefined {
+  const celebrations = useCelebrations()
+  return slug ? celebrations.find((c) => c.slug === slug) : undefined
+}
+
+/** Cards of the home page's Instagram reels strip (Admin → Website content). */
+export function useInstagramReels() {
+  return useQuery({ queryKey: contentKeys.instagramReels(), queryFn: catalogApi.instagramReels, staleTime: STALE })
 }

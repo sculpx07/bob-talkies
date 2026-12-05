@@ -7,14 +7,13 @@ import {
 import type { Theatre } from '@/schemas/theatre'
 import { useBooking } from '../../state/booking.context'
 import { useSlots } from '../../hooks/useAvailability'
-import { OCCASIONS } from '@/content/occasions'
 import { formatINR } from '@/lib/utils/currency'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { BookingInclusions } from '../BookingInclusions'
 import { ADD_ONS_NOTE } from '@/content/bookingInclusions'
-import { useTheatres } from '@/features/catalog/api'
+import { useCelebration, useTheatres } from '@/features/catalog/api'
 import { theatreSpec, theatreTitle } from '@/features/catalog/theatre'
 import { useSiteConfig } from '@/features/site/api'
 
@@ -25,7 +24,7 @@ export function TheatreSlotStep() {
 
   const { data: theatres = [], isLoading } = useTheatres()
 
-  const occasion = OCCASIONS.find((o) => o.slug === state.occasion)
+  const occasion = useCelebration(state.occasion)
   // every theatre is listed, whatever occasion, guests or date was chosen on the home page
   const listed = theatres
 

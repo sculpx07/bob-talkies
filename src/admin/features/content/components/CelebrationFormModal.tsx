@@ -1,0 +1,138 @@
+import { useEffect, useState } from 'react'
+import { Controller, useFieldArray, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Plus, Trash2 } from 'lucide-react'
+import { Button, ChipGroup, FormField, IconButton, Input, Modal, Switch, Textarea, useToast } from '@/admin/components/ui'
+import { useTheatreOptions } from '@/admin/features/theatres/api'
+import { applyServerErrors } from '@/admin/lib/forms'
+import { slugify } from '@/admin/lib/utils/slugify'
+import { celebrationApi } from '../api'
+import { CELEBRATION_FORM_FIELDS, celebrationFormSchema, celebrationToForm, formToCelebration, type CelebrationFormValues } from '../schema'
+import type { Celebration } from '../types'
+import { ImageLinkField } from './ImageLinkField'
+
+/** Add or edit a celebration: its menu item and its page on the website. */
+export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly }: {
+  open: boolean
+  onOpenChange: (o: boolean) => void
+  /** given = edit */
+  celebration?: Celebration
+  readOnly?: boolean
+}) {
+  const toast = useToast()
+  const create = celebrationApi.useCreate()
+  const update = celebrationApi.useUpdate()
+  const theatres = useTheatreOptions()
+  const [formError, setFormError] = useState('')
+  const isNew = !celebration
+
+  const { register, control, handleSubmit, reset, setError, setValue, watch, formState: { errors, isSubmitting, dirtyFields } } = useForm<CelebrationFormValues>({
+    resolver: zodResolver(celebrationFormSchema),
+    defaultValues: celebrationToForm(celebration),
+  })
+  const faqs = useFieldArray({ control, name: 'faqs' })
+  useEffect(() => { if (open) { reset(celebrationToForm(celebration)); setFormError('') } }, [open, celebration, reset])
+
+  // new celebration: the slug follows the label until it is typed in
+  const labelField = register('label', {
+    onChange: (e) => { if (isNew && !dirtyFields.slug) setValue('slug', slugify(e.target.value)) },
+  })
+
+  const submit = handleSubmit(async (v) => {
+    setFormError('')
+    try {
+      const input = formToCelebration(v, isNew)
+      if (celebration) await update.mutateAsync({ id: celebration.id, ...input })
+      else await create.mutateAsync(input as Parameters<typeof create.mutateAsync>[0])
+      toast.success(celebration ? 'Celebration updated' : 'Celebration added')
+      onOpenChange(false)
+    } catch (err) {
+      setFormError(applyServerErrors(err, setError, CELEBRATION_FORM_FIELDS).join(' '))
+    }
+  })
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      size="xl"
+      title={celebration ? `Edit ${celebration.label}` : 'Add celebration'}
+      description="Shown in the website's Celebrations menu, on its own page and as a booking occasion."
+      footer={readOnly
+        ? <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
+        : <><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{celebration ? 'Save' : 'Add celebration'}</Button></>}
+    >
+      <form onSubmit={submit} noValidate>
+        <fieldset disabled={readOnly} className="space-y-5">
+          {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
+
+          <div className="grid gap-4 sm:grid-cols-[6rem_1fr_1fr]">
+            <FormField label="Emoji" hint="Menu icon" error={errors.emoji?.message}>{(f) => <Input {...f} maxLength={16} placeholder="🎂" {...register('emoji')} />}</FormField>
+            <FormField label="Menu label" required hint="e.g. Birthday Parties" error={errors.label?.message}>{(f) => <Input {...f} maxLength={40} {...labelField} />}</FormField>
+            <FormField
+              label="Slug"
+              required
+              hint={isNew ? `Page link: /celebrations/${watch('slug') || '…'}. Cannot be changed later.` : 'Used by bookings and links, so it cannot be changed.'}
+              error={errors.slug?.message}
+            >
+              {(f) => <Input {...f} maxLength={50} disabled={!isNew} {...register('slug')} />}
+            </FormField>
+          </div>
+
+          <div className="flex flex-wrap gap-6 rounded-lg bg-slate-50 px-4 py-3">
+            <Controller control={control} name="isActive" render={({ field }) => (
+              <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="On the website" description="Off hides it everywhere: menu, page and booking." />
+            )} />
+            <Controller control={control} name="showInMenu" render={({ field }) => (
+              <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="In the Celebrations menu" description="Off keeps the page and booking choice." />
+            )} />
+          </div>
+
+          <h3 className="border-b border-slate-100 pb-1 text-sm font-semibold text-slate-900">Page</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="Heading" required error={errors.heading?.message}>{(f) => <Input {...f} maxLength={100} {...register('heading')} />}</FormField>
+            <FormField label="Sub-heading" error={errors.subheading?.message}>{(f) => <Input {...f} maxLength={200} {...register('subheading')} />}</FormField>
+          </div>
+          <FormField label="Description" error={errors.description?.message}>{(f) => <Textarea {...f} rows={4} maxLength={2000} {...register('description')} />}</FormField>
+          <FormField label="Top picture" hint="Upload one, or paste a link. Wide pictures work best." error={errors.heroImage?.message}>
+            {(f) => (
+              <Controller control={control} name="heroImage" render={({ field }) => (
+                <ImageLinkField {...f} value={field.value} onChange={(url) => field.onChange(url)} disabled={readOnly} />
+              )} />
+            )}
+          </FormField>
+          <FormField label="Highlights" hint="One per line, up to 12" error={errors.features?.message}>
+            {(f) => <Textarea {...f} rows={4} {...register('features')} />}
+          </FormField>
+          <FormField label="Suggested theatres" hint="Shown on the page in this order. None picked = all theatres are listed." error={errors.theatres?.message}>
+            {() => (
+              <Controller control={control} name="theatres" render={({ field }) => (
+                <ChipGroup label="Suggested theatres" value={field.value} onChange={field.onChange} options={(theatres.data ?? []).map((t) => ({ value: t.id, label: t.isActive ? t.name : `${t.name} (inactive)` }))} />
+              )} />
+            )}
+          </FormField>
+
+          <div className="flex items-center justify-between border-b border-slate-100 pb-1">
+            <h3 className="text-sm font-semibold text-slate-900">Questions &amp; answers</h3>
+            {!readOnly && faqs.fields.length < 15 && (
+              <Button variant="ghost" size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => faqs.append({ question: '', answer: '' })}>Add question</Button>
+            )}
+          </div>
+          {errors.faqs?.message && <p role="alert" className="text-xs text-red-600">{errors.faqs.message}</p>}
+          {faqs.fields.length === 0 && <p className="text-sm text-slate-500">No questions on this page.</p>}
+          <div className="space-y-3">
+            {faqs.fields.map((item, i) => (
+              <div key={item.id} className="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_auto]">
+                <div className="space-y-3">
+                  <FormField label={`Question ${i + 1}`} error={errors.faqs?.[i]?.question?.message}>{(f) => <Input {...f} maxLength={200} {...register(`faqs.${i}.question`)} />}</FormField>
+                  <FormField label="Answer" error={errors.faqs?.[i]?.answer?.message}>{(f) => <Textarea {...f} rows={2} maxLength={1000} {...register(`faqs.${i}.answer`)} />}</FormField>
+                </div>
+                {!readOnly && <IconButton label={`Remove question ${i + 1}`} onClick={() => faqs.remove(i)}><Trash2 className="h-4 w-4" /></IconButton>}
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      </form>
+    </Modal>
+  )
+}

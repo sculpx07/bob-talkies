@@ -32,6 +32,7 @@ const LeadsPage = lazy(() => import('./features/leads/pages/LeadsPage'))
 const LeadDetailPage = lazy(() => import('./features/leads/pages/LeadDetailPage'))
 const PackagesPage = lazy(() => import('./features/packages/pages/PackagesPage'))
 const ReviewsPage = lazy(() => import('./features/reviews/pages/ReviewsPage'))
+const ContentPage = lazy(() => import('./features/content/pages/ContentPage'))
 const ReportsPage = lazy(() => import('./features/reports/pages/ReportsPage'))
 const PaymentsPage = lazy(() => import('./features/payments/pages/PaymentsPage'))
 const RewardsPage = lazy(() => import('./features/rewards/pages/RewardsPage'))
@@ -113,6 +114,7 @@ const builtRoutes: RouteObject[] = [
   { path: 'reports', element: guard([P.REPORTS_VIEW], <ReportsPage />) },
   { path: 'packages', element: guard([P.PACKAGES_VIEW], <PackagesPage />) },
   { path: 'reviews', element: guard([P.REVIEWS_VIEW], <ReviewsPage />) },
+  { path: 'content', element: guard([P.CONTENT_VIEW], <ContentPage />) },
   { path: 'staff', element: guard([P.STAFF_VIEW], <StaffPage />) },
   {
     path: 'roles',
@@ -126,7 +128,7 @@ const builtRoutes: RouteObject[] = [
   { path: 'account', element: <AccountPage /> },
 ]
 
-const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/staff', '/roles'])
+const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/content', '/staff', '/roles'])
 
 const placeholderRoutes: RouteObject[] = NAV_ITEMS.filter((item) => !builtPaths.has(item.path)).map((item) => ({
   path: `${item.path.slice(1)}/*`,

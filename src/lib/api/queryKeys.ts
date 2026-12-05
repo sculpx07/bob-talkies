@@ -37,3 +37,9 @@ export const reviewKeys = {
   all: ['reviews'] as const,
   list: (page?: number) => [...reviewKeys.all, 'list', page] as const,
 }
+
+export const contentKeys = {
+  all: ['content'] as const,
+  celebrations: () => [...contentKeys.all, 'celebrations'] as const,
+  instagramReels: () => [...contentKeys.all, 'instagram-reels'] as const,
+}

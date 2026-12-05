@@ -6,8 +6,7 @@ import { useBooking } from '../../state/booking.context'
 import { formatINR } from '@/lib/utils/currency'
 import { cn } from '@/lib/utils/cn'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { useAddons } from '@/features/catalog/api'
-import { OCCASIONS } from '@/content/occasions'
+import { useAddons, useCelebration } from '@/features/catalog/api'
 
 // section headings, as on https://bobtalkies.com/add-on/
 const CATEGORY_LABELS: Record<AddonCategory, string> = {
@@ -35,7 +34,7 @@ export function AddonsStep() {
   const shown = addons.filter((a) => a.category !== 'cake' && a.category !== 'decoration')
   // extras the team suggests for this occasion (Admin → Add-ons → Suggest for these occasions)
   const suggested = shown.filter((a) => state.occasion && a.recommendedFor?.includes(state.occasion) && a.isAvailable && !a.isOutOfStock)
-  const occasionName = OCCASIONS.find((o) => o.slug === state.occasion)?.label ?? 'your celebration'
+  const occasionName = useCelebration(state.occasion)?.label ?? 'your celebration'
   const categories = [...new Set(shown.map((a) => a.category))] as AddonCategory[] // keeps the page order
 
   if (isLoading) {
