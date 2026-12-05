@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import { settingKeys } from '../api'
-import type { ConnectionCheck, PaymentSettings, PaymentSettingsPatch } from './types'
+import type { ConnectionCheck, GatewayProvider, PaymentSettings, PaymentSettingsPatch } from './types'
 
 export const paymentSettingKeys = {
   current: () => [...settingKeys.all, 'payments'] as const,
@@ -26,11 +26,11 @@ export function useUpdatePaymentSettings() {
   })
 }
 
-/** Checks the saved Razorpay keys against Razorpay. */
+/** Checks a gateway's saved keys against the gateway. */
 export function useTestPaymentConnection() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: () => api.post<ConnectionCheck>('/settings/payments/test'),
+    mutationFn: (provider: GatewayProvider) => api.post<ConnectionCheck>('/settings/payments/test', { provider }),
     onSuccess: () => qc.invalidateQueries({ queryKey: paymentSettingKeys.current() }),
   })
 }

@@ -17,7 +17,7 @@ import type { PaymentMethod } from '@/admin/features/bookings/types'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { presetRange } from '@/admin/features/reports/utils'
 import { useCheckRefund, usePayments, useRefundQueue, useRefunds } from '../api'
-import { REFUND_METHOD_SHORT, REFUND_STATUS_BADGE } from '../constants'
+import { REFUND_METHOD_SHORT, REFUND_STATUS_BADGE, isGatewayRefund, providerName } from '../constants'
 import { RefundModal } from '../components/RefundModal'
 import type { ReceivedPayment, Refund, RefundMethod, RefundQueueItem, RefundStatus } from '../types'
 
@@ -135,7 +135,7 @@ function QueueTab({ onRefund, canRefund }: { onRefund: (t: RefundTarget) => void
               <span className={`mt-0.5 rounded-lg p-2 ${i.kind === 'order' ? 'bg-amber-50 text-amber-700' : 'bg-violet-50 text-violet-700'}`}><HandCoins className="h-4 w-4" /></span>
               <div className="min-w-0">
                 <BookingCell b={{ id: i.booking.id, bookingNumber: i.booking.bookingNumber, name: `${i.booking.customer.name} · ${i.booking.customer.mobile}`, theatre: i.booking.theatre?.name, date: i.booking.date, slotStart: i.booking.slotStart }} />
-                <p className="mt-1 text-xs text-slate-700">{i.reason}{i.provider === 'razorpay' ? ' · paid via Razorpay' : ''} · {timeAgo(i.since)}</p>
+                <p className="mt-1 text-xs text-slate-700">{i.reason}{i.provider && i.provider !== 'dev' ? ` · paid via ${providerName(i.provider)}` : ''} · {timeAgo(i.since)}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -187,10 +187,10 @@ function RefundsTab({ canRefund }: { canRefund: boolean }) {
       key: 'actions',
       header: <span className="sr-only">Actions</span>,
       align: 'right',
-      cell: (r) => canRefund && r.status === 'pending' && r.method === 'razorpay' ? (
+      cell: (r) => canRefund && r.status === 'pending' && isGatewayRefund(r.method) ? (
         <Button size="sm" variant="secondary" leftIcon={<RefreshCw className="h-4 w-4" />} loading={check.isPending && check.variables === r.id}
           onClick={() => check.mutate(r.id, {
-            onSuccess: (x) => toast.success(x.status === 'processed' ? 'Refund completed' : x.status === 'failed' ? 'Refund failed at Razorpay' : 'Still processing at Razorpay'),
+            onSuccess: (x) => toast.success(x.status === 'processed' ? 'Refund completed' : x.status === 'failed' ? `Refund failed at ${REFUND_METHOD_SHORT[x.method]}` : `Still processing at ${REFUND_METHOD_SHORT[x.method]}`),
             onError: (err) => toast.error('Could not check', errorMessage(err)),
           })}>
           Check status

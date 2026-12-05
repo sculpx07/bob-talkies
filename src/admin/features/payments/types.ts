@@ -4,7 +4,7 @@ import type { BookingStatus, PaymentMethod } from '@/admin/features/bookings/typ
 /** Shapes from bob-admin /payments (money received and refunds). Money is paise. */
 
 export type RefundStatus = 'pending' | 'processed' | 'failed'
-export type RefundMethod = 'razorpay' | 'test' | 'cash' | 'upi' | 'bank_transfer' | 'card'
+export type RefundMethod = 'cashfree' | 'razorpay' | 'test' | 'cash' | 'upi' | 'bank_transfer' | 'card'
 
 export interface ReceivedPayment {
   id: string

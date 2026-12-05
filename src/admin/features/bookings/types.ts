@@ -150,11 +150,11 @@ export interface BookingIssue {
   message: string
 }
 
-/** An online payment attempt (Razorpay order or test-screen payment) for a website booking. */
+/** An online payment attempt (Cashfree / Razorpay order, or test-screen payment) for a website booking. */
 export interface PaymentAttempt {
   id: string
-  provider: 'dev' | 'razorpay'
-  /** Razorpay: 'test' or 'live' keys */
+  provider: 'dev' | 'cashfree' | 'razorpay'
+  /** 'test' or 'live' keys / environment */
   mode: string
   orderId: string
   amountPaise: number

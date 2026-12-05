@@ -53,15 +53,26 @@ export interface PayOrderResponse {
   gatewayOrderId: string
   amount: number
   currency: string
+  /** Cashfree: 'sandbox' | 'production'; Razorpay: the key id */
   key: string
-  /** 'dev' = the test payment screen; 'razorpay' = the real gateway */
-  provider: string
-  /** Razorpay: 'test' or 'live' keys */
+  /** the gateway: 'cashfree' (in use) or 'razorpay' (kept for later) */
+  provider: 'cashfree' | 'razorpay' | (string & {})
+  /** 'test' or 'live' */
   mode?: string
+  /** Cashfree: opens its checkout */
+  paymentSessionId?: string
   /** shown in Razorpay Checkout */
   name?: string
   description?: string
   prefill?: { name?: string; email?: string; contact?: string }
+}
+
+/** Where a Cashfree payment stands, from the backend (which asks Cashfree). */
+export type CashfreePaymentStatus = 'paid' | 'pending' | 'failed' | 'refund_pending'
+
+export interface CashfreeVerifyResponse {
+  status: CashfreePaymentStatus
+  booking: Booking
 }
 
 /** Razorpay Checkout's answer, sent to the backend to verify */
@@ -100,8 +111,6 @@ export interface BookingEditPreview {
   belowPaid: boolean
 }
 
-export type TestPaymentResult = 'success' | 'failed'
-
 export const bookingApi = {
   getQuote: (body: QuoteRequest) =>
     api.post<ServerQuote>('/pricing/quote', body, customerSession.token() ?? undefined),
@@ -116,9 +125,9 @@ export const bookingApi = {
   payBooking: (id: string, body: PayOrderRequest) =>
     api.post<PayOrderResponse>(`/bookings/${encodeURIComponent(id)}/pay`, body),
 
-  /** the test payment screen's answer (only while the backend uses the 'dev' payment provider) */
-  completeTestPayment: (orderId: string, result: TestPaymentResult) =>
-    api.post<Booking>('/payments/dev/complete', { orderId, result }),
+  /** asks the backend to check a Cashfree order with Cashfree (after the popup closes, or on the return page) */
+  verifyCashfreePayment: (orderId: string) =>
+    api.post<CashfreeVerifyResponse>('/payments/cashfree/verify', { orderId }),
 
   /** verifies a Razorpay Checkout payment (signature + payment lookup) and confirms the booking */
   verifyRazorpayPayment: (body: RazorpayVerifyRequest) =>

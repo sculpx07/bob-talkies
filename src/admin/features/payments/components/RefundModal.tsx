@@ -7,13 +7,13 @@ import { formatPaise, paiseToRupees, rupeesToPaise } from '@/admin/lib/utils/mon
 import { cn } from '@/admin/lib/utils/cn'
 import { PAYMENT_METHOD_LABELS } from '@/admin/features/bookings/constants'
 import { useBookingRefunds, useCreateRefund } from '../api'
-import { MANUAL_REFUND_METHODS, REFUND_METHOD_LABELS } from '../constants'
+import { MANUAL_REFUND_METHODS, REFUND_METHOD_LABELS, REFUND_METHOD_SHORT, isGatewayRefund, providerName } from '../constants'
 import type { RefundablePayment, RefundMethod } from '../types'
 
 const keyOf = (p: RefundablePayment) => p.paymentId ?? p.paymentOrderId ?? ''
 
 /**
- * Give money back from one payment of a booking. Online payments go back through Razorpay
+ * Give money back from one payment of a booking. Online payments go back through their gateway (Cashfree / Razorpay)
  * (real money, to the customer's card / UPI); otherwise staff record the refund they made.
  */
 export function RefundModal({ open, onOpenChange, bookingId, bookingNumber, preselect, defaultReason = '' }: {
@@ -81,7 +81,7 @@ export function RefundModal({ open, onOpenChange, bookingId, bookingNumber, pres
       onSuccess: (r) => {
         toast.success(
           r.status === 'processed' ? `${formatPaise(r.amountPaise)} refunded` : `Refund of ${formatPaise(r.amountPaise)} started`,
-          r.status === 'pending' ? 'Razorpay is processing it; banks usually take 5–7 working days.' : undefined,
+          r.status === 'pending' ? `${REFUND_METHOD_SHORT[r.method]} is processing it; banks usually take 5–7 working days.` : undefined,
         )
         onOpenChange(false)
       },
@@ -101,8 +101,8 @@ export function RefundModal({ open, onOpenChange, bookingId, bookingNumber, pres
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={create.isPending}>Cancel</Button>
-          <Button variant={method === 'razorpay' ? 'danger' : 'primary'} onClick={submit} loading={create.isPending} disabled={!payment}>
-            {method === 'razorpay' ? `Refund ${formatPaise(amountPaise)} through Razorpay` : `Record refund of ${formatPaise(amountPaise)}`}
+          <Button variant={isGatewayRefund(method) ? 'danger' : 'primary'} onClick={submit} loading={create.isPending} disabled={!payment}>
+            {isGatewayRefund(method) ? `Refund ${formatPaise(amountPaise)} through ${REFUND_METHOD_SHORT[method]}` : `Record refund of ${formatPaise(amountPaise)}`}
           </Button>
         </>
       }
@@ -121,7 +121,7 @@ export function RefundModal({ open, onOpenChange, bookingId, bookingNumber, pres
                   <input type="radio" className="mt-0.5 accent-violet-600" checked={chosen === keyOf(p)} onChange={() => setChosen(keyOf(p))} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium text-slate-900">
-                      {formatPaise(p.amountPaise)} · {PAYMENT_METHOD_LABELS[p.method]}{p.provider === 'razorpay' ? ' (Razorpay)' : p.provider === 'dev' ? ' (test screen)' : ''}
+                      {formatPaise(p.amountPaise)} · {PAYMENT_METHOD_LABELS[p.method]}{p.provider ? ` (${providerName(p.provider)})` : ''}
                     </span>
                     <span className="block text-xs text-slate-500">
                       {formatDateTime(p.receivedAt)}{p.reference ? ` · ref ${p.reference}` : ''} · {formatPaise(p.refundablePaise)} can be refunded
@@ -145,10 +145,10 @@ export function RefundModal({ open, onOpenChange, bookingId, bookingNumber, pres
             </FormField>
           </div>
 
-          {method === 'razorpay' && (
+          {isGatewayRefund(method) && (
             <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              Razorpay sends this money back to the customer’s card / UPI. It cannot be undone. Banks usually take 5–7 working days.
+              {REFUND_METHOD_SHORT[method]} sends this money back to the customer’s card / UPI. It cannot be undone. Banks usually take 5–7 working days.
             </p>
           )}
 

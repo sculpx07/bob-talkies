@@ -7,6 +7,7 @@ import { loadRazorpayCheckout } from '../../razorpay'
 import { PriceSummary } from '../PriceSummary'
 import { motion } from 'framer-motion'
 import { formatINR } from '@/lib/utils/currency'
+import { openCashfreeCheckout } from '@/features/booking/cashfree'
 import { advancePercentText } from '@/features/booking/advance'
 import { Check, CreditCard, Shield, Star } from 'lucide-react'
 import { trackEvent } from '@/features/tracking/events'
@@ -117,12 +118,22 @@ export function PaymentStep() {
   })
 
   async function openGateway(order: PayOrderResponse, bookingId: string) {
-    // the 'dev' provider (Settings → Payments): test screen with "Payment successful" / "Payment failed"
-    if (order.provider === 'dev') {
-      navigate(`/book/test-payment/${encodeURIComponent(bookingId)}?order=${encodeURIComponent(order.gatewayOrderId)}&amount=${order.amount}`)
+    // Cashfree (in use): popup checkout; however it ends, the return page asks the backend how the payment stands
+    if (order.provider === 'cashfree') {
+      if (!order.paymentSessionId) return failed(new Error('The payment could not start. Please try again.'))
+      try {
+        const result = await openCashfreeCheckout(order.paymentSessionId, order.key)
+        // redirect: Cashfree takes the customer to the return page itself
+        if (!result.redirect) navigate(`/book/payment-return?order_id=${encodeURIComponent(order.gatewayOrderId)}`)
+      } catch (e) {
+        failed(e as Error)
+      }
       return
     }
 
+    if (order.provider !== 'razorpay') return failed(new Error('Online payment is not available right now. Please call or WhatsApp us to book.'))
+
+    // Razorpay (kept for later)
     try {
       const Razorpay = await loadRazorpayCheckout()
       new Razorpay({

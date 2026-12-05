@@ -4,7 +4,7 @@ import {
 } from 'lucide-react'
 import { useBookingRefunds } from '@/admin/features/payments/api'
 import { RefundModal } from '@/admin/features/payments/components/RefundModal'
-import { REFUND_METHOD_SHORT, REFUND_STATUS_BADGE } from '@/admin/features/payments/constants'
+import { REFUND_METHOD_SHORT, REFUND_STATUS_BADGE, providerName } from '@/admin/features/payments/constants'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
   AttributionCard, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, ErrorState, IconButton, LoadingBlock, Menu, StatusBadge, useToast, type MenuItem,
@@ -135,7 +135,7 @@ const ATTEMPT_BADGE = {
 } as const
 
 const VIA_LABEL: Record<PaymentAttempt['confirmedVia'], string> = {
-  '': '', test_screen: 'test screen', checkout: 'Razorpay checkout', webhook: 'Razorpay webhook',
+  '': '', test_screen: 'test screen', checkout: 'checkout', webhook: 'webhook',
 }
 
 /** Online payment attempts (website bookings): what the gateway did, and any refund owed. */
@@ -148,7 +148,7 @@ function OnlinePaymentsCard({ attempts }: { attempts: PaymentAttempt[] }) {
         {refunds.length > 0 && (
           <p role="alert" className="flex gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span><strong>Refund needed:</strong> {refunds.map((a) => `${formatPaise(a.amountPaise)} (${a.gatewayPaymentId})`).join(', ')} was paid after the slot hold expired. Refund it from the Razorpay dashboard.</span>
+            <span><strong>Refund needed:</strong> {refunds.map((a) => `${formatPaise(a.amountPaise)} (${a.gatewayPaymentId})`).join(', ')} was paid after the slot hold expired. Refund it from Payments → Refund queue.</span>
           </p>
         )}
         <ul className="divide-y divide-slate-100 text-sm">
@@ -157,7 +157,7 @@ function OnlinePaymentsCard({ attempts }: { attempts: PaymentAttempt[] }) {
               <div className="min-w-0">
                 <p className="font-medium text-slate-900">
                   {formatPaise(a.amountPaise)} · {a.payFull ? 'full amount' : 'advance'}
-                  <span className="ml-2 text-xs font-normal text-slate-500">{a.provider === 'razorpay' ? `Razorpay${a.mode === 'test' ? ' (test)' : ''}` : 'Test screen'}</span>
+                  <span className="ml-2 text-xs font-normal text-slate-500">{providerName(a.provider)}{a.provider !== 'dev' && a.mode === 'test' ? ' (test)' : ''}</span>
                 </p>
                 <p className="truncate text-xs text-slate-500">
                   {formatDateTime(a.paidAt ?? a.failedAt ?? a.createdAt)} · order {a.orderId}

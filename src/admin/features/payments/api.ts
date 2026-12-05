@@ -56,10 +56,10 @@ function useRefundMutation<TVars>(fn: (vars: TVars) => Promise<Refund>) {
   })
 }
 
-/** Gives money back (through Razorpay for online payments: real money). */
+/** Gives money back (through Cashfree / Razorpay for online payments: real money). */
 export const useCreateRefund = () =>
   useRefundMutation((input: RefundInput) => api.post<{ refund: Refund }>('/payments/refunds', input).then((r) => r.refund))
 
-/** Asks Razorpay for the latest status of a refund. */
+/** Asks the gateway (Cashfree / Razorpay) for the latest status of a refund. */
 export const useCheckRefund = () =>
   useRefundMutation((id: string) => api.post<{ refund: Refund }>(`/payments/refunds/${id}/check`).then((r) => r.refund))
