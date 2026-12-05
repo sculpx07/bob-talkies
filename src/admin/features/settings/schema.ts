@@ -2,7 +2,15 @@ import { z } from 'zod'
 import { paiseToRupees, rupeesToPaise } from '@/admin/lib/utils/money'
 import type { SettingChange, Settings, SettingsPatch, SettingsSection } from './types'
 
-export const SETTINGS_SECTIONS: SettingsSection[] = ['pricing', 'booking', 'contact', 'reviews', 'loyalty', 'rewards']
+/** Sections on the main Settings tab. */
+export const SETTINGS_SECTIONS = ['pricing', 'booking', 'contact', 'reviews', 'loyalty', 'rewards'] as const satisfies SettingsSection[]
+/** Sections on the Website tab (tags, SEO, offer strip). */
+export const WEBSITE_SECTIONS = ['tracking', 'seo', 'promo', 'consent'] as const satisfies SettingsSection[]
+
+/** an https link, or empty for none (mirrors the backend) */
+const optionalUrl = z.string().trim().max(500).refine((v) => v === '' || /^https:\/\/\S+$/i.test(v), 'An https:// link, or leave empty')
+/** an ID in the given format, or empty to switch the tag off */
+const tagId = (re: RegExp, example: string) => z.string().trim().refine((v) => v === '' || re.test(v), `Format: ${example}`)
 
 const whole = (min: number, max: number, label: string) =>
   z.number({ error: `Enter ${label}` }).int('Whole number').min(min, `At least ${min}`).max(max, `At most ${max}`)
@@ -30,11 +38,16 @@ export const settingsFormSchema = z.object({
     phone: z.string().trim().min(5, 'Too short').max(30),
     email: z.string().trim().toLowerCase().email('Enter a valid email'),
     address: z.string().trim().min(5, 'Too short').max(300),
+    openingHours: z.string().trim().max(100),
+    instagramUrl: optionalUrl,
+    facebookUrl: optionalUrl,
+    youtubeUrl: optionalUrl,
   }),
   reviews: z.object({
     googleRating: z.number({ error: 'Enter the rating' }).min(0, 'At least 0').max(5, 'At most 5')
       .refine((n) => Math.abs(n * 10 - Math.round(n * 10)) < 1e-9, 'One decimal place, e.g. 4.9'),
     googleReviewCount: whole(0, 10_000_000, 'the count'),
+    googleReviewsUrl: optionalUrl,
   }),
   loyalty: z.object({
     enabled: z.boolean(),
@@ -88,7 +101,7 @@ export function settingsToForm(s: Settings): SettingsFormValues {
   }
 }
 
-function formToSettings(v: SettingsFormValues): Pick<Settings, SettingsSection> {
+function formToSettings(v: SettingsFormValues): Pick<Settings, (typeof SETTINGS_SECTIONS)[number]> {
   const { decorationPrice, ...pricing } = v.pricing
   return {
     pricing: { ...pricing, decorationPricePaise: rupeesToPaise(decorationPrice) ?? 0 },
@@ -112,12 +125,11 @@ function formToSettings(v: SettingsFormValues): Pick<Settings, SettingsSection> 
   }
 }
 
-/** Only what changed, as a PATCH body plus a readable list of changes. */
-export function diffSettings(current: Settings, values: SettingsFormValues): { patch: SettingsPatch; changes: SettingChange[] } {
-  const next = formToSettings(values)
+/** Only what changed in the given sections, as a PATCH body plus a readable list of changes. */
+function diffSections<S extends SettingsSection>(current: Settings, next: Pick<Settings, S>, sections: readonly S[]): { patch: SettingsPatch; changes: SettingChange[] } {
   const patch: Record<string, Record<string, unknown>> = {}
   const changes: SettingChange[] = []
-  for (const section of SETTINGS_SECTIONS) {
+  for (const section of sections) {
     for (const [field, to] of Object.entries(next[section])) {
       const from = (current[section] as Record<string, unknown>)[field]
       if (from === to) continue
@@ -126,4 +138,50 @@ export function diffSettings(current: Settings, values: SettingsFormValues): { p
     }
   }
   return { patch: patch as SettingsPatch, changes }
+}
+
+/** Main Settings tab: only what changed. */
+export function diffSettings(current: Settings, values: SettingsFormValues) {
+  return diffSections(current, formToSettings(values), SETTINGS_SECTIONS)
+}
+
+// ---------------------------------------------------------------- Website tab
+
+/** Marketing tags, homepage SEO and the offer strip. Limits mirror the backend. */
+export const websiteFormSchema = z.object({
+  tracking: z.object({
+    gtmId: tagId(/^GTM-[A-Z0-9]{4,12}$/, 'GTM-XXXXXXX'),
+    ga4Id: tagId(/^G-[A-Z0-9]{4,15}$/, 'G-XXXXXXXXXX'),
+    metaPixelId: tagId(/^\d{6,20}$/, 'digits only'),
+    googleAdsId: tagId(/^AW-\d{5,15}$/, 'AW-123456789'),
+    googleAdsLabel: tagId(/^[\w-]{4,60}$/, 'the conversion label from Google Ads'),
+  }).refine((t) => !t.googleAdsLabel || t.googleAdsId, { path: ['googleAdsId'], message: 'Enter the conversion ID for this label' }),
+  seo: z.object({
+    homeTitle: z.string().trim().min(10, 'At least 10 characters').max(70, 'At most 70 characters'),
+    homeDescription: z.string().trim().min(50, 'At least 50 characters').max(300, 'At most 300 characters'),
+    ogImageUrl: optionalUrl,
+  }),
+  promo: z.object({
+    enabled: z.boolean(),
+    text: z.string().trim().max(120, 'At most 120 characters'),
+    couponCode: z.string().trim().toUpperCase().refine((v) => v === '' || /^[A-Z0-9_-]{2,30}$/.test(v), 'Letters, digits, - and _'),
+    link: z.string().trim().max(300).refine((v) => v === '' || /^\/(?!\/)/.test(v) || /^https:\/\//i.test(v), 'A site path like /offers or an https:// link'),
+    pages: z.enum(['all', 'home_booking']),
+  }).refine((p) => !p.enabled || p.text.length > 0, { path: ['text'], message: 'Enter the offer text to show the strip' }),
+  consent: z.object({
+    analytics: z.boolean(),
+    marketing: z.boolean(),
+    bannerText: z.string().trim().min(20, 'At least 20 characters').max(300, 'At most 300 characters'),
+    policyUrl: z.string().trim().max(300).refine((v) => v === '' || /^\/(?!\/)/.test(v) || /^https:\/\//i.test(v), 'A site path like /privacy or an https:// link'),
+    version: z.number({ error: 'Enter a number' }).int('Whole number').min(1).max(1000),
+  }),
+})
+
+export type WebsiteFormValues = z.infer<typeof websiteFormSchema>
+
+export const websiteToForm = (s: Settings): WebsiteFormValues => ({ tracking: { ...s.tracking }, seo: { ...s.seo }, promo: { ...s.promo }, consent: { ...s.consent } })
+
+/** Website tab: only what changed (values as the form resolver returns them: trimmed, coupon upper-cased). */
+export function diffWebsite(current: Settings, values: WebsiteFormValues) {
+  return diffSections(current, values, WEBSITE_SECTIONS)
 }

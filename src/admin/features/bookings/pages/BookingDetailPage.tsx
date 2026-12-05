@@ -11,6 +11,7 @@ import {
 } from '@/admin/components/ui'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
+import { BookingMessagesCard } from '@/admin/features/settings/notifications/NotificationLog'
 import { occasionLabel } from '@/admin/constants/catalog'
 import { useDisclosure, useDisclosureWith } from '@/admin/hooks/useDisclosure'
 import { errorMessage } from '@/admin/lib/api/errors'
@@ -373,6 +374,7 @@ export default function BookingDetailPage() {
             landing={b.landing}
             emptyText={b.source === 'website' ? undefined : 'Booked by staff: no website source. Link the enquiry to carry its source over.'}
           />
+          <BookingMessagesCard bookingId={b.id} />
           <HistoryCard b={b} />
         </div>
       </div>

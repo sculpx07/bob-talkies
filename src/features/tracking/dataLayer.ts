@@ -1,4 +1,4 @@
-import { hasConsent } from './consent'
+import { hasAnyConsent } from './consent'
 import { getLastTouch } from './attribution'
 
 type DataLayerEvent = Record<string, unknown> & { event: string }
@@ -24,18 +24,21 @@ function campaignFields(): Record<string, string> {
   return Object.fromEntries(Object.entries(fields).filter(([, v]) => Boolean(v))) as Record<string, string>
 }
 
-/** Pushes to GTM's dataLayer. Does nothing until the visitor has accepted cookies. */
+/** Pushes to GTM's dataLayer. Does nothing until the visitor has allowed analytics or marketing cookies. */
 export function pushDataLayer(event: DataLayerEvent): void {
-  if (!hasConsent()) return
+  if (!hasAnyConsent()) return
   ensureDataLayer()
   window.dataLayer.push({ ...campaignFields(), ...event })
 }
 
 let gtmLoaded = false
 
-/** Loads Google Tag Manager once, after consent. GA4, Google Ads and the Meta Pixel are tags inside the GTM container. */
+/**
+ * Loads Google Tag Manager once, after consent. Tags inside the container follow Google consent
+ * mode, which tags.ts sets from the visitor's choice before this runs.
+ */
 export function initGTM(gtmId: string): void {
-  if (!gtmId || gtmLoaded || !hasConsent()) return
+  if (!gtmId || gtmLoaded || !hasAnyConsent()) return
   gtmLoaded = true
   ensureDataLayer()
   window.dataLayer.push({ event: 'gtm.js', 'gtm.start': Date.now() })

@@ -36,6 +36,10 @@ export const TheatreSchema = z.object({
   currentOffer: z.string().optional(),
   locationId: z.string(),
   isActive: z.boolean(),
+  /** set in the admin; missing = the page makes them from the name, description and first image */
+  seoTitle: z.string().optional(),
+  seoDescription: z.string().optional(),
+  ogImage: z.string().optional(),
 })
 
 export type Theatre = z.infer<typeof TheatreSchema>

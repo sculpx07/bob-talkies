@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import type { Celebration, CelebrationInput, InstagramReel, InstagramReelInput } from './types'
+import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
+import { GALLERY_CATEGORIES, type Celebration, type CelebrationInput, type GalleryPhoto, type GalleryPhotoInput, type InstagramReel, type InstagramReelInput } from './types'
 
 /** Form rules. Limits mirror the backend (bob-admin src/validators/content.validator.js). */
 
@@ -28,6 +29,8 @@ export const celebrationFormSchema = z.object({
     question: z.string().trim().min(3, 'Enter the question').max(200),
     answer: z.string().trim().min(2, 'Enter the answer').max(1000),
   })).max(15, 'At most 15 questions'),
+  seoTitle: z.string().trim().max(SEO_TITLE_MAX, `At most ${SEO_TITLE_MAX} characters`),
+  seoDescription: z.string().trim().max(SEO_DESCRIPTION_MAX, `At most ${SEO_DESCRIPTION_MAX} characters`),
   showInMenu: z.boolean(),
   isActive: z.boolean(),
 })
@@ -47,6 +50,8 @@ export const celebrationToForm = (c?: Celebration): CelebrationFormValues => ({
   features: (c?.features ?? []).join('\n'),
   theatres: c?.theatres.map((t) => t.id) ?? [],
   faqs: c?.faqs ?? [],
+  seoTitle: c?.seoTitle ?? '',
+  seoDescription: c?.seoDescription ?? '',
   showInMenu: c?.showInMenu ?? true,
   isActive: c?.isActive ?? true,
 })
@@ -79,3 +84,25 @@ export const reelToForm = (r?: InstagramReel): ReelFormValues => ({
 })
 
 export const formToReel = (v: ReelFormValues): InstagramReelInput => v
+
+// ---------------------------------------------------------------- gallery photos
+
+export const galleryFormSchema = z.object({
+  image: link.refine((v) => v !== '', 'Add the photo'),
+  alt: z.string().trim().min(3, 'Describe the photo in a few words').max(150),
+  category: z.enum(GALLERY_CATEGORIES),
+  isActive: z.boolean(),
+})
+
+export type GalleryFormValues = z.infer<typeof galleryFormSchema>
+
+export const GALLERY_FORM_FIELDS = Object.keys(galleryFormSchema.shape)
+
+export const galleryToForm = (p?: GalleryPhoto, category?: GalleryPhoto['category']): GalleryFormValues => ({
+  image: p?.image ?? '',
+  alt: p?.alt ?? '',
+  category: p?.category ?? category ?? 'Birthday',
+  isActive: p?.isActive ?? true,
+})
+
+export const formToGallery = (v: GalleryFormValues): GalleryPhotoInput => v

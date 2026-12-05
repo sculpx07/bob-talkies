@@ -1,5 +1,5 @@
-﻿import { useState, useRef } from 'react'
-import { useParams, Link } from 'react-router-dom'
+﻿import { useEffect, useState, useRef } from 'react'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Users, Monitor, Volume2, ChevronLeft, ChevronRight, Check, MapPin, Calendar, Clock, ArrowRight, Star, Play } from 'lucide-react'
 import { format, addMonths, parseISO, getDay } from 'date-fns'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
@@ -95,6 +95,13 @@ export default function TheatreDetailPage() {
   const [currentMonth, setCurrentMonth] = useState(format(new Date(), 'yyyy-MM'))
 
   const { data: theatre, isLoading, isError, refetch } = useTheatre(slug)
+  const navigate = useNavigate()
+
+  // an old link (the theatre's slug was changed in the admin): move to the current address
+  const currentSlug = theatre?.slug
+  useEffect(() => {
+    if (currentSlug && slug && currentSlug !== slug.toLowerCase()) navigate(`/theatres/${currentSlug}`, { replace: true })
+  }, [currentSlug, slug, navigate])
 
   const { data: slots, isLoading: slotsLoading } = useSlots(theatre?.id ?? null, selectedDate)
   const { data: calendar } = useCalendar(theatre?.id ?? null, currentMonth)
@@ -128,10 +135,10 @@ export default function TheatreDetailPage() {
   return (
     <>
       <Seo
-        title={`${theatre.name} — Private Theatre Hyderabad | BOB Talkies`}
-        description={`Book ${theatre.name} at BOB Talkies. ${theatre.screenSize} screen, ${theatre.soundSystem}. Starting from ${formatINR(theatre.startingPricePaise)}.`}
-        canonical={`/theatres/${slug}`}
-        ogImage={theatre.images[0]}
+        title={theatre.seoTitle || `${theatre.name} | BOB Talkies - Private Theatre Hyderabad`}
+        description={theatre.seoDescription || `Book ${theatre.name} at BOB Talkies. ${theatre.screenSize} screen, ${theatre.soundSystem}. Starting from ${formatINR(theatre.startingPricePaise)}.`}
+        canonical={`/theatres/${theatre.slug}`}
+        ogImage={theatre.ogImage || theatre.images[0]}
       />
 
       {/* Sticky bottom bar */}

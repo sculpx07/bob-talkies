@@ -1,17 +1,19 @@
 ﻿import { Link, useLocation, NavLink } from 'react-router-dom'
-import { MessageCircle, Ticket } from 'lucide-react'
+import { Ticket } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/utils/cn'
 import { useWhatsappNumber } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
+
+/** The bar is hidden inside the booking wizard, where the page has its own buttons at the bottom. */
+export const showsMobileBottomBar = (pathname: string) =>
+  !(pathname.startsWith('/book') && pathname !== '/book/success' && pathname !== '/book/failed')
 
 export function MobileBottomBar() {
   const whatsappNumber = useWhatsappNumber()
   const location = useLocation()
 
-  // Hide inside booking wizard
-  if (location.pathname.startsWith('/book') && location.pathname !== '/book/success' && location.pathname !== '/book/failed') {
-    return null
-  }
+  if (!showsMobileBottomBar(location.pathname)) return null
 
   const waMsg = encodeURIComponent(`Hi! I saw your website (${location.pathname}) and would like to know more about BOB Talkies.`)
   const waLink = `https://wa.me/${whatsappNumber}?text=${waMsg}`
@@ -42,7 +44,7 @@ export function MobileBottomBar() {
           className="shrink-0"
         >
           <a href={waLink} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
-            <MessageCircle size={18} aria-hidden="true" />
+            <WhatsAppIcon size={18} aria-hidden="true" />
           </a>
         </Button>
       </div>

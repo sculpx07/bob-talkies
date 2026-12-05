@@ -9,6 +9,8 @@ import { VibeHallFab } from '@/components/layout/VibeHallFab'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { ErrorBoundary } from './error-boundary'
 import { TrackingListener } from '@/features/tracking/TrackingListener'
+import { MarketingTags } from '@/features/tracking/MarketingTags'
+import { PromoStrip } from '@/components/layout/PromoStrip'
 import {
   HomeSkeleton,
   TheatresSkeleton,
@@ -76,6 +78,7 @@ function RootLayout() {
   return (
     <ErrorBoundary>
       <div className="relative isolate">
+        <PromoStrip />
         <Header />
         <SavedDrawer />
         <Outlet />
@@ -86,6 +89,7 @@ function RootLayout() {
         <ScrollToTop />
         <ScrollRestoration />
         <TrackingListener />
+        <MarketingTags />
       </div>
     </ErrorBoundary>
   )

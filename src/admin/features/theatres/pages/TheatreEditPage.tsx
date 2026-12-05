@@ -99,6 +99,7 @@ export default function TheatreEditPage() {
             content: (
               <TheatreForm
                 defaultValues={formDefaults}
+                previousSlugs={theatre.previousSlugs}
                 submitLabel="Save changes"
                 onSubmit={async (values) => {
                   await update.mutateAsync(formToTheatreInput(values))

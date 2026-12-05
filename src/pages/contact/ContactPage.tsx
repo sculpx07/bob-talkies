@@ -12,10 +12,11 @@ import { LeadSchema, type Lead } from '@/schemas/lead'
 import { trackOutcome } from '@/features/tracking/events'
 import { getAttribution } from '@/features/tracking/attribution'
 import { getLanding } from '@/features/landing/landing'
-import { Phone, MessageCircle, Mail, MapPin, Check, ArrowUpRight, Send, Sparkles } from 'lucide-react'
+import { Phone, Mail, MapPin, Check, ArrowUpRight, Send, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useCallNumber, useContact } from '@/features/site/api'
 import { leadApi } from '@/features/leads/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 const OCCASION_OPTIONS = [
   'Birthday', 'Anniversary', 'Proposal', 'Date Night',
@@ -46,7 +47,7 @@ export default function ContactPage() {
 
   const items = [
     { icon: <Phone size={18} />, label: 'Phone', value: call.display, href: call.href },
-    { icon: <MessageCircle size={18} />, label: 'WhatsApp', value: 'Chat with us', href: waLink },
+    { icon: <WhatsAppIcon size={18} />, label: 'WhatsApp', value: 'Chat with us', href: waLink },
     { icon: <Mail size={18} />, label: 'Email', value: email, href: `mailto:${email}` },
     { icon: <MapPin size={18} />, label: 'Location', value: 'Kukatpally, Hyderabad, Telangana', href: 'https://maps.google.com' },
   ]

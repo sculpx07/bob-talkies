@@ -29,6 +29,7 @@ function contactLink(target: EventTarget | null): { kind: 'call' | 'whatsapp'; l
 
 /**
  * Site-wide tracking that does not belong to one page (mounted once in the layout):
+ *   - page_view for every page opened (visits per page in Reports → Website)
  *   - view_landing_page for the first page of a visit, view_key_page for theatre / occasion /
  *     package / gallery / offers / rewards pages
  *   - click_to_call and click_whatsapp for every tel: and WhatsApp link, wherever it is
@@ -40,6 +41,7 @@ export function TrackingListener() {
   useEffect(() => {
     // campaign pages (/lp/...) send their own view_landing_page, with the version shown
     const first = isFirstPageOfSession()
+    trackEvent('page_view', { page: pathname })
     if (first && !pathname.startsWith('/lp/')) trackEvent('view_landing_page', { page: pathname })
     const category = keyPageCategory(pathname)
     if (category) trackEvent('view_key_page', { category, page: pathname })

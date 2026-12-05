@@ -33,6 +33,8 @@ const LeadDetailPage = lazy(() => import('./features/leads/pages/LeadDetailPage'
 const PackagesPage = lazy(() => import('./features/packages/pages/PackagesPage'))
 const ReviewsPage = lazy(() => import('./features/reviews/pages/ReviewsPage'))
 const ContentPage = lazy(() => import('./features/content/pages/ContentPage'))
+const BlogListPage = lazy(() => import('./features/blog/pages/BlogListPage'))
+const BlogEditorPage = lazy(() => import('./features/blog/pages/BlogEditorPage'))
 const ReportsPage = lazy(() => import('./features/reports/pages/ReportsPage'))
 const PaymentsPage = lazy(() => import('./features/payments/pages/PaymentsPage'))
 const RewardsPage = lazy(() => import('./features/rewards/pages/RewardsPage'))
@@ -115,6 +117,14 @@ const builtRoutes: RouteObject[] = [
   { path: 'packages', element: guard([P.PACKAGES_VIEW], <PackagesPage />) },
   { path: 'reviews', element: guard([P.REVIEWS_VIEW], <ReviewsPage />) },
   { path: 'content', element: guard([P.CONTENT_VIEW], <ContentPage />) },
+  {
+    path: 'blog',
+    children: [
+      { index: true, element: guard([P.BLOG_VIEW], <BlogListPage />) },
+      { path: 'new', element: guard([P.BLOG_EDIT], <BlogEditorPage />) },
+      { path: ':id', element: guard([P.BLOG_VIEW], <BlogEditorPage />) },
+    ],
+  },
   { path: 'staff', element: guard([P.STAFF_VIEW], <StaffPage />) },
   {
     path: 'roles',
@@ -128,7 +138,7 @@ const builtRoutes: RouteObject[] = [
   { path: 'account', element: <AccountPage /> },
 ]
 
-const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/content', '/staff', '/roles'])
+const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/content', '/blog', '/staff', '/roles'])
 
 const placeholderRoutes: RouteObject[] = NAV_ITEMS.filter((item) => !builtPaths.has(item.path)).map((item) => ({
   path: `${item.path.slice(1)}/*`,

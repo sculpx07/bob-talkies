@@ -25,13 +25,44 @@ export interface SiteConfig {
     phone: string
     email: string
     address: string
+    openingHours?: string
+    /** full profile links; '' = none */
+    instagramUrl?: string
+    facebookUrl?: string
+    youtubeUrl?: string
   }
+  /** marketing tag IDs ('' = off), loaded after cookie consent (Admin → Settings → Website) */
+  tracking?: TrackingIds
+  /** homepage title / description, default share image */
+  seo?: { homeTitle: string; homeDescription: string; ogImageUrl: string }
+  /** overall Google rating (Admin → Settings → Reviews) */
+  reviews?: { googleRating: number; googleReviewCount: number; googleReviewsUrl?: string }
+  /** cookie banner: groups offered, text, policy link, version */
+  consent?: { analytics: boolean; marketing: boolean; bannerText: string; policyUrl: string; version: number }
+  /** the offer strip across the top, or null when it is off */
+  promo?: PromoStrip | null
   /** numbers shown to visitors of a campaign instead of the usual one (Admin → Campaigns → Phone numbers) */
   campaignNumbers?: CampaignNumber[]
   /** BOB Points rules (Admin → Settings → BOB Points) */
   rewards?: RewardsProgram
   /** regular customers (Admin → Settings → Regular customers) */
   loyalty?: LoyaltyProgram
+}
+
+export interface TrackingIds {
+  gtmId: string
+  ga4Id: string
+  metaPixelId: string
+  googleAdsId: string
+  googleAdsLabel: string
+}
+
+export interface PromoStrip {
+  text: string
+  couponCode: string
+  /** a site path (/offers) or an https link; '' = no link */
+  link: string
+  pages: 'all' | 'home_booking'
 }
 
 /** Blank source / medium / campaign matches any visitor. */
@@ -73,14 +104,18 @@ export function useWhatsappNumber(): string {
   return campaign?.whatsappNumber || data?.contact.whatsappNumber || env.whatsappNumber
 }
 
+const telLink = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
+
 /**
  * The number to call: the campaign's number for visitors of a campaign that has one, else the
- * usual number. `href` is the tel: link, `display` what to show.
+ * phone number from Settings, else the WhatsApp number. `href` is the tel: link, `display` what to show.
  */
 export function useCallNumber(): { href: string; display: string } {
+  const { data } = useSiteConfig()
   const whatsappNumber = useWhatsappNumber()
   const campaign = useCampaignNumber()
-  if (campaign?.phone) return { href: `tel:${campaign.phone.replace(/[^\d+]/g, '')}`, display: campaign.phone }
+  const phone = campaign?.phone || data?.contact.phone
+  if (phone) return { href: telLink(phone), display: phone }
   return { href: `tel:+${whatsappNumber}`, display: `+91 ${whatsappNumber.slice(2)}` }
 }
 
@@ -94,5 +129,9 @@ export function useContact() {
     phone: campaign?.phone || (c?.phone ?? ''),
     email: c?.email ?? '',
     address: c?.address ?? '',
+    openingHours: c?.openingHours ?? '',
+    instagramUrl: c?.instagramUrl ?? '',
+    facebookUrl: c?.facebookUrl ?? '',
+    youtubeUrl: c?.youtubeUrl ?? '',
   }
 }

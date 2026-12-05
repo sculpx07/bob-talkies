@@ -3,24 +3,42 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { X, ArrowRight, Zap } from 'lucide-react'
 import { useWhatsappNumber } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
+import { getConsent } from '@/features/tracking/consent'
 
-// resets on every full page load / refresh, but not when navigating inside the app
-let shownThisLoad = false
+// shown once per browser session (a new tab or visit shows it again; a refresh does not)
+const SEEN_KEY = 'bob_vibe_popup_seen'
+
+function seenThisSession(): boolean {
+  try { return sessionStorage.getItem(SEEN_KEY) === '1' } catch { return false }
+}
+
+function markSeen(): void {
+  try { sessionStorage.setItem(SEEN_KEY, '1') } catch { /* private mode: it may show again */ }
+}
 
 export function VibeHallIntroPopup() {
   const whatsappNumber = useWhatsappNumber()
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    if (shownThisLoad) return
-    const t = setTimeout(() => setOpen(true), 3000)
-    return () => clearTimeout(t)
+    if (seenThisSession()) return
+    // wait for the cookie choice first, so the two never cover each other
+    const show = () => { if (!seenThisSession()) setOpen(true) }
+    if (getConsent() !== 'pending') {
+      const t = setTimeout(show, 3000)
+      return () => clearTimeout(t)
+    }
+    let t: ReturnType<typeof setTimeout> | undefined
+    const onConsent = () => { t = setTimeout(show, 1500) }
+    window.addEventListener('bob:consent', onConsent, { once: true })
+    return () => { window.removeEventListener('bob:consent', onConsent); clearTimeout(t) }
   }, [])
 
-  const dismiss = () => {
-    setOpen(false)
-    shownThisLoad = true
-  }
+  // counted as seen once it opens, however it is closed (or if the visitor just navigates away)
+  useEffect(() => { if (open) markSeen() }, [open])
+
+  const dismiss = () => setOpen(false)
 
   return (
     <AnimatePresence>
@@ -101,7 +119,7 @@ export function VibeHallIntroPopup() {
                   onClick={dismiss}
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-7 py-3.5 text-sm font-semibold text-white/70 hover:bg-white/8 transition-colors"
                 >
-                  Enquire on WhatsApp
+                  <WhatsAppIcon size={15} /> Enquire on WhatsApp
                 </a>
               </div>
             </div>

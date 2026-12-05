@@ -10,7 +10,7 @@ export interface ReportFilterValues {
 }
 
 /** Period preset, custom dates and theatre, all in one row above the charts. */
-export function ReportFilters({ value, onChange }: { value: ReportFilterValues; onChange: (changes: Partial<ReportFilterValues>) => void }) {
+export function ReportFilters({ value, onChange, showTheatre = true }: { value: ReportFilterValues; onChange: (changes: Partial<ReportFilterValues>) => void; showTheatre?: boolean }) {
   const pickPreset = (preset: RangePreset) =>
     onChange(preset === 'custom' ? { preset } : { preset, ...presetRange(preset) })
 
@@ -36,9 +36,11 @@ export function ReportFilters({ value, onChange }: { value: ReportFilterValues; 
         min={value.from}
         onChange={(e) => e.target.value && onChange({ preset: 'custom', to: e.target.value })}
       />
-      <div className="w-48">
-        <TheatreSelect value={value.theatre} onChange={(theatre) => onChange({ theatre })} allLabel="All theatres" />
-      </div>
+      {showTheatre && (
+        <div className="w-48">
+          <TheatreSelect value={value.theatre} onChange={(theatre) => onChange({ theatre })} allLabel="All theatres" />
+        </div>
+      )}
     </div>
   )
 }

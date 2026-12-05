@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { config } from '@/lib/config'
 import { customerSession } from '@/features/auth/session'
 import { pushDataLayer } from './dataLayer'
-import { getConsent } from './consent'
+import { allowsFirstPartyTracking, getConsent } from './consent'
 import { anonymousId, getAttribution, sessionId } from './attribution'
 import { getLanding } from '@/features/landing/landing'
 
@@ -18,7 +18,7 @@ import { getLanding } from '@/features/landing/landing'
  */
 
 export type WebEvent =
-  | 'view_landing_page' | 'view_key_page'
+  | 'page_view' | 'view_landing_page' | 'view_key_page'
   | 'select_occasion' | 'select_guest_count' | 'start_booking' | 'check_availability'
   | 'select_theatre' | 'select_date_time' | 'view_addons' | 'add_addon' | 'apply_coupon'
   | 'begin_checkout' | 'click_to_call' | 'click_whatsapp' | 'payment_initiated'
@@ -68,8 +68,9 @@ export function trackEvent(name: WebEvent, params: EventParams = {}, context: Ev
     ...(valuePaise !== undefined && { value: toRupees(valuePaise), currency: 'INR' }),
   })
 
+  // our own counts: sent unless the visitor refused analytics cookies
+  if (!allowsFirstPartyTracking()) return
   const consent = getConsent()
-  if (consent === 'declined') return
   const token = customerSession.token()
   try {
     fetch(`${config.apiBaseUrl}/track/event`, {

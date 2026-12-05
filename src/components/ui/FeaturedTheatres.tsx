@@ -2,6 +2,8 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Users } from 'lucide-react'
+import { useWhatsappNumber } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { formatINR } from '@/lib/utils/currency'
 import { useTheatres } from '@/features/catalog/api'
 
@@ -43,8 +45,9 @@ function GoldWave({ className, d, sparks, flip }: { className: string; d: string
 
 export function FeaturedTheatres() {
   const reduce = useReducedMotion()
-  const { data: theatres = [] } = useTheatres()
+  const { data: theatres = [], isLoading, refetch } = useTheatres()
   const featured = theatres.filter((t) => t.images[0]).slice(0, 5)
+  const whatsappNumber = useWhatsappNumber()
   const stripRef = useRef<HTMLUListElement>(null)
 
   // slow auto-scroll to the left, looping seamlessly over a duplicated list; pauses on hover
@@ -128,7 +131,34 @@ export function FeaturedTheatres() {
           </Link>
         </div>
 
-        {/* ── Cards strip ── */}
+        {/* ── Cards strip (placeholders while loading; a way forward if theatres cannot load) ── */}
+        {featured.length === 0 ? (
+          isLoading ? (
+            <ul className="flex gap-6 overflow-hidden px-3" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <li key={i} className="h-[380px] w-[270px] shrink-0 animate-pulse rounded-[2rem] border border-[#F5C76A]/30 bg-white/10 sm:w-[300px]" />
+              ))}
+            </ul>
+          ) : (
+            <div className="rounded-[2rem] border border-[#F5C76A]/40 bg-white/10 p-8 text-center backdrop-blur-sm">
+              <p className="font-display text-2xl font-bold text-white">Private theatres for every celebration</p>
+              <p className="mt-2 text-white/75">The theatre list did not load just now. Try again, or ask us on WhatsApp for photos and prices.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button type="button" onClick={() => refetch()} className="rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white hover:bg-white/10">
+                  Try again
+                </button>
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi! Please share photos and prices of your theatres.')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-white hover:brightness-110"
+                >
+                  <WhatsAppIcon size={16} /> Ask on WhatsApp
+                </a>
+              </div>
+            </div>
+          )
+        ) : (
         <div
           className="relative -my-10 overflow-hidden py-10"
           style={{
@@ -198,6 +228,7 @@ export function FeaturedTheatres() {
             ))}
           </ul>
         </div>
+        )}
       </motion.div>
     </section>
   )

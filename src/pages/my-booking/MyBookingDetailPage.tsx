@@ -1,7 +1,7 @@
 ﻿import type { CSSProperties } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, MessageCircle, Pencil, Ticket, Users, Clock, MapPin } from 'lucide-react'
+import { ArrowRight, Pencil, Ticket, Users, Clock, MapPin } from 'lucide-react'
 import { useBookingStatus } from '@/features/booking/hooks/useBookingStatus'
 import { Seo } from '@/components/seo/Seo'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -12,6 +12,7 @@ import { formatINR } from '@/lib/utils/currency'
 import { cn } from '@/lib/utils/cn'
 import { useTheatres } from '@/features/catalog/api'
 import { useWhatsappNumber } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const NOTCH = 16 // px radius of the ticket cut-outs
@@ -169,7 +170,7 @@ export default function MyBookingDetailPage() {
                   !booking.passToken && 'sm:col-span-2',
                 )}
               >
-                <MessageCircle size={16} /> Support on WhatsApp
+                <WhatsAppIcon size={16} /> Support on WhatsApp
               </a>
             </div>
             {booking.canEdit && (

@@ -2,9 +2,10 @@
 import { motion } from 'framer-motion'
 import { Seo } from '@/components/seo/Seo'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
-import { Mail, MapPin, Phone, PhoneCall, MessageCircle, Clock, Car, ArrowRight } from 'lucide-react'
+import { Mail, MapPin, Phone, PhoneCall, Clock, Car, ArrowRight } from 'lucide-react'
 import type { SVGProps } from 'react'
 import { useContact } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 const LOCATIONS = [
   {
@@ -46,15 +47,16 @@ function YoutubeIcon({ size = 20 }: { size?: number }) {
   )
 }
 
-const SOCIALS = [
-  { label: 'Instagram', href: 'https://www.instagram.com/bob_talkies/', Icon: InstagramIcon },
-  { label: 'YouTube', href: 'https://www.youtube.com/@Bobtalkies-privatetheatres', Icon: YoutubeIcon },
-  { label: 'Facebook', href: 'https://www.facebook.com/people/Bob-Talkies/61563074844760/', Icon: FacebookIcon },
-]
-
 type Contact = ReturnType<typeof useContact>
 
-const contactCards = ({ whatsappNumber: waNumber, phone, email }: Contact) => [
+/** Profile links from Admin → Settings → Contact; an empty one is left out. */
+const socials = ({ instagramUrl, youtubeUrl, facebookUrl }: Contact) => [
+  { label: 'Instagram', href: instagramUrl, Icon: InstagramIcon },
+  { label: 'YouTube', href: youtubeUrl, Icon: YoutubeIcon },
+  { label: 'Facebook', href: facebookUrl, Icon: FacebookIcon },
+].filter((s) => s.href)
+
+const contactCards = ({ whatsappNumber: waNumber, phone, email, instagramUrl }: Contact) => [
   {
     icon: PhoneCall,
     title: phone || `+${waNumber}`,
@@ -63,7 +65,7 @@ const contactCards = ({ whatsappNumber: waNumber, phone, email }: Contact) => [
     href: `tel:${(phone || `+${waNumber}`).replace(/[^\d+]/g, '')}`,
   },
   {
-    icon: MessageCircle,
+    icon: WhatsAppIcon,
     title: 'WhatsApp Us',
     text: 'Chat with our team for quick answers and instant help with your booking.',
     cta: 'Chat Now',
@@ -82,7 +84,7 @@ const contactCards = ({ whatsappNumber: waNumber, phone, email }: Contact) => [
     title: 'bob_talkies',
     text: 'See our latest celebrations, decor ideas and special offers on Instagram.',
     cta: 'Follow Us',
-    href: 'https://www.instagram.com/bob_talkies/',
+    href: instagramUrl || 'https://www.instagram.com/bob_talkies/',
     external: true,
   },
 ]
@@ -116,7 +118,7 @@ export default function LocationsPage() {
 
         {/* Social links */}
         <div className="mb-12 flex justify-center gap-3 md:mb-16">
-          {SOCIALS.map(({ label, href, Icon }, i) => (
+          {socials(contact).map(({ label, href, Icon }, i) => (
             <motion.a
               key={label}
               initial={{ opacity: 0, scale: 0, rotate: -90 }}
@@ -171,7 +173,7 @@ export default function LocationsPage() {
         {LOCATIONS.map((loc) => {
           const details = [
             { icon: MapPin, label: 'Address', value: contact.address },
-            { icon: Clock, label: 'Opening Hours', value: loc.hours },
+            { icon: Clock, label: 'Opening Hours', value: contact.openingHours || loc.hours },
             { icon: Car, label: 'Parking & Landmarks', value: `${loc.parking} · ${loc.landmarks}` },
             { icon: Phone, label: 'Phone', value: contact.phone, href: `tel:${contact.phone.replace(/\s/g, '')}` },
           ]

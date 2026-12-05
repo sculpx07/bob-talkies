@@ -11,6 +11,7 @@ import { openCashfreeCheckout } from '@/features/booking/cashfree'
 import { advancePercentText } from '@/features/booking/advance'
 import { Check, CreditCard, Shield, Star } from 'lucide-react'
 import { trackEvent } from '@/features/tracking/events'
+import { metaBrowserIds } from '@/features/tracking/tags'
 import { clearBookingState } from '../../state/booking.storage'
 import { ApiError } from '@/lib/api/client'
 import { useSiteConfig } from '@/features/site/api'
@@ -81,7 +82,8 @@ export function PaymentStep() {
     mutationFn: (bookingId: string) => bookingApi.payBooking(bookingId, { payFull }),
     onSuccess: (order, bookingId) => {
       // an attempt only: the backend records payment_success when the money really arrives
-      trackEvent('payment_initiated', { payFull, provider: order.provider }, { bookingRef: bookingId, occasion: state.occasion, valuePaise: order.amount })
+      // Meta browser ids (only with marketing consent) let the server copy of the purchase be matched
+      trackEvent('payment_initiated', { payFull, provider: order.provider, ...metaBrowserIds() }, { bookingRef: bookingId, occasion: state.occasion, valuePaise: order.amount })
       openGateway(order, bookingId)
     },
     onError: (e: Error) => failed(e),

@@ -1,8 +1,9 @@
 ﻿import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { ArrowRight, MessageCircle, Zap } from 'lucide-react'
+import { ArrowRight, Zap } from 'lucide-react'
 import { useWhatsappNumber } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 const USE_CASES = [
   { emoji: '🎂', label: 'Large Birthday Parties' },
@@ -122,7 +123,7 @@ export function VibeHallSpotlight() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-7 py-3.5 text-sm font-semibold text-white/80 hover:bg-white/10 transition-colors"
               >
-                <MessageCircle size={14} /> Enquire for Group Events
+                <WhatsAppIcon size={14} /> Enquire for Group Events
               </a>
             </div>
           </motion.div>

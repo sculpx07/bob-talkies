@@ -12,6 +12,8 @@ import type { SettingChange, Settings } from '../types'
 
 const num = { valueAsNumber: true } as const
 const EXAMPLE_PAISE = 100_000 // ₹1,000 booking for the worked example
+/** the placeholder number a fresh database starts with */
+const DEMO_WHATSAPP = '919876543210'
 
 /** What a ₹1,000 booking would cost with the values on screen (same maths as the backend). */
 function PricingExample({ gst, included, advance }: { gst: number; included: boolean; advance: number }) {
@@ -129,6 +131,13 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
         </FormSection>
 
         <FormSection title="Contact" description="Shown to customers on the website and in messages.">
+          {settings.contact.whatsappNumber === DEMO_WHATSAPP && (
+            <FullWidth>
+              <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                The WhatsApp number is still the demo number. Every WhatsApp button on the website uses it: enter the real business number.
+              </p>
+            </FullWidth>
+          )}
           <FormField label="WhatsApp number" required hint="Digits only, with country code" error={e.contact?.whatsappNumber?.message}>
             {(f) => <Input {...f} inputMode="numeric" placeholder="919876543210" {...register('contact.whatsappNumber')} />}
           </FormField>
@@ -145,6 +154,18 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
               {(f) => <Textarea {...f} rows={2} {...register('contact.address')} />}
             </FormField>
           </FullWidth>
+          <FormField label="Opening hours" hint="Shown on the website, e.g. 10:00 AM – 1:30 AM (next day)" error={e.contact?.openingHours?.message}>
+            {(f) => <Input {...f} maxLength={100} {...register('contact.openingHours')} />}
+          </FormField>
+          <FormField label="Instagram" hint="Full profile link; empty hides the icon" error={e.contact?.instagramUrl?.message}>
+            {(f) => <Input {...f} type="url" placeholder="https://www.instagram.com/…" {...register('contact.instagramUrl')} />}
+          </FormField>
+          <FormField label="Facebook" error={e.contact?.facebookUrl?.message}>
+            {(f) => <Input {...f} type="url" placeholder="https://www.facebook.com/…" {...register('contact.facebookUrl')} />}
+          </FormField>
+          <FormField label="YouTube" error={e.contact?.youtubeUrl?.message}>
+            {(f) => <Input {...f} type="url" placeholder="https://www.youtube.com/@…" {...register('contact.youtubeUrl')} />}
+          </FormField>
         </FormSection>
 
         <FormSection title="Regular customers" description="Rewards for customers who have celebrated with you before, counted by completed bookings on their mobile number. Staff bookings use the number typed in; on the website it applies once the customer signs in with OTP.">
@@ -245,6 +266,11 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
           <FormField label="Number of Google reviews" required error={e.reviews?.googleReviewCount?.message}>
             {(f) => <Input {...f} type="number" min={0} {...register('reviews.googleReviewCount', num)} />}
           </FormField>
+          <FullWidth>
+            <FormField label="Google reviews link" hint="Optional: the rating badge on the website opens it (Google Business profile → Share → reviews link)" error={e.reviews?.googleReviewsUrl?.message}>
+              {(f) => <Input {...f} type="url" placeholder="https://g.page/r/…" {...register('reviews.googleReviewsUrl')} />}
+            </FormField>
+          </FullWidth>
         </FormSection>
       </fieldset>
 

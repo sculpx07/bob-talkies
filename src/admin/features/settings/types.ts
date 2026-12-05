@@ -24,11 +24,48 @@ export interface Settings {
     phone: string
     email: string
     address: string
+    openingHours: string
+    /** full profile links; '' hides the icon */
+    instagramUrl: string
+    facebookUrl: string
+    youtubeUrl: string
+  }
+  /** marketing tags the website loads after cookie consent ('' = off) */
+  tracking: {
+    gtmId: string
+    ga4Id: string
+    metaPixelId: string
+    googleAdsId: string
+    googleAdsLabel: string
+  }
+  /** homepage title / description and the default share image */
+  seo: {
+    homeTitle: string
+    homeDescription: string
+    ogImageUrl: string
+  }
+  /** cookie banner: which groups are offered; raising the version asks every visitor again */
+  consent: {
+    analytics: boolean
+    marketing: boolean
+    bannerText: string
+    policyUrl: string
+    version: number
+  }
+  /** offer strip across the top of the website */
+  promo: {
+    enabled: boolean
+    text: string
+    couponCode: string
+    link: string
+    pages: PromoPages
   }
   /** overall rating shown on the website's Reviews page */
   reviews: {
     googleRating: number
     googleReviewCount: number
+    /** link the website's rating badge opens; '' = no link */
+    googleReviewsUrl: string
   }
   /** automatic discount for regular customers (counted by completed bookings on the same mobile) */
   loyalty: {
@@ -63,7 +100,9 @@ export interface Settings {
 
 export type LoyaltyRewardType = 'discount' | 'points' | 'both'
 
-export type SettingsSection = 'pricing' | 'booking' | 'contact' | 'reviews' | 'loyalty' | 'rewards'
+export type PromoPages = 'all' | 'home_booking'
+
+export type SettingsSection = 'pricing' | 'booking' | 'contact' | 'reviews' | 'loyalty' | 'rewards' | 'tracking' | 'seo' | 'promo' | 'consent'
 
 /** Any subset of sections and fields, e.g. { pricing: { gstPercent: 12 } } */
 export type SettingsPatch = { [S in SettingsSection]?: Partial<Settings[S]> }
@@ -80,4 +119,30 @@ export interface SettingHistoryEntry {
   changes: SettingChange[]
   changedBy: UserRef | null
   createdAt: string
+}
+
+/** One cookie choice made on the website (GET /settings/consent-log). */
+export interface ConsentRecord {
+  id: string
+  anonymousId: string
+  analytics: boolean
+  marketing: boolean
+  action: 'accept_all' | 'reject_all' | 'custom'
+  version: number
+  pagePath: string
+  ipPrefix: string
+  userAgent: string
+  createdAt: string
+}
+
+/** Meta Conversions API (GET/PATCH /settings/meta-capi). The token itself never comes back. */
+export interface MetaCapiSettings {
+  enabled: boolean
+  hasToken: boolean
+  tokenLast4: string
+  testEventCode: string
+  pixelId: string
+  canStoreSecrets: boolean
+  lastSentAt: string | null
+  lastError: { message: string; at: string } | null
 }

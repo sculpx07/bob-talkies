@@ -26,6 +26,12 @@ export interface Theatre {
   advance: TheatreAdvance
   images: string[]
   videoUrl: string
+  /** search-result title / description and share image; '' = made from the name, description and first image */
+  seoTitle: string
+  seoDescription: string
+  ogImage: string
+  /** slugs used before; their /theatres/<old> links still open this theatre */
+  previousSlugs: string[]
   currentOffer: string
   locationId: string
   sortOrder: number
@@ -40,7 +46,7 @@ export interface Theatre {
 /** Fields the create / update endpoints accept. */
 export type TheatreInput = Omit<
   Theatre,
-  'id' | 'startingPricePaise' | 'images' | 'advance' | 'createdBy' | 'updatedBy' | 'createdAt' | 'updatedAt'
+  'id' | 'startingPricePaise' | 'images' | 'advance' | 'previousSlugs' | 'createdBy' | 'updatedBy' | 'createdAt' | 'updatedAt'
 > & { advance: AdvanceInput }
 
 export interface TheatreListParams {

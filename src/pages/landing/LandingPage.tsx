@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Check, Copy, MessageCircle, Phone, Sparkles, Ticket } from 'lucide-react'
+import { Check, Copy, Phone, Sparkles, Ticket } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
@@ -12,6 +12,7 @@ import { getAttribution } from '@/features/tracking/attribution'
 import { trackEvent, trackOutcome } from '@/features/tracking/events'
 import { chooseVariant, rememberLanding, type LandingPageData } from '@/features/landing/landing'
 import NotFoundPage from '@/pages/not-found/NotFoundPage'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 const GOLD = 'bg-[linear-gradient(135deg,#f5d7a1_0%,#e0a94a_55%,#c9933a_100%)] !text-[#3d0a24]'
 
@@ -94,7 +95,7 @@ export default function LandingPage() {
 
   const cta =
     variant.ctaType === 'whatsapp' ? (
-      <a href={waLink} target="_blank" rel="noopener noreferrer" className={ctaClass}><MessageCircle size={18} aria-hidden="true" /> {variant.ctaLabel}</a>
+      <a href={waLink} target="_blank" rel="noopener noreferrer" className={ctaClass}><WhatsAppIcon size={18} aria-hidden="true" /> {variant.ctaLabel}</a>
     ) : variant.ctaType === 'call' ? (
       <a href={call.href} className={ctaClass}><Phone size={18} aria-hidden="true" /> {variant.ctaLabel}</a>
     ) : variant.ctaType === 'enquiry' && page.showEnquiryForm ? (

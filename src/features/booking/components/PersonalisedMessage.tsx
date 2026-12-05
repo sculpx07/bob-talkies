@@ -1,8 +1,9 @@
 ﻿import { useState, useRef, useEffect } from 'react'
 import type { UseFormRegisterReturn } from 'react-hook-form'
-import { Pencil, Sparkles, Info, X, MessageCircle, Video, Heart, ImagePlus, Film, Trash2 } from 'lucide-react'
+import { Pencil, Sparkles, Info, X, Video, Heart, ImagePlus, Film, Trash2 } from 'lucide-react'
 import { useBooking } from '../state/booking.context'
 import { mediaStore } from '../mediaStore'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 export const PERSONAL_MESSAGE_MAX = 250
 
@@ -98,7 +99,7 @@ function PersonaliseInfoPopup({ onClose }: { onClose: () => void }) {
           </li>
           <li className="flex items-start gap-3">
             <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e8f5e9]">
-              <MessageCircle size={14} className="text-[#2e7d32]" />
+              <WhatsAppIcon size={14} className="text-[#2e7d32]" />
             </div>
             <div>
               <p className="text-sm font-semibold text-[#3d0a24]">Delivered via WhatsApp</p>
@@ -186,7 +187,7 @@ export function PersonalisedMessage({ registration, value, error }: Props) {
         {/* WhatsApp nudge */}
         <div className="mb-4 flex items-start gap-2.5 rounded-2xl bg-white/70 px-3 py-2.5 ring-1 ring-[#f5d5e0]">
           <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e8f5e9]">
-            <MessageCircle size={13} className="text-[#2e7d32]" />
+            <WhatsAppIcon size={13} className="text-[#2e7d32]" />
           </div>
           <p className="text-xs leading-relaxed text-[#5a2035]">
             <span className="font-semibold text-[#3d0a24]">Your personalised videos &amp; photos go on the big screen — </span>

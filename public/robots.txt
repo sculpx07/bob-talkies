@@ -1,0 +1,10 @@
+# BOB Talkies (https://bobtalkies.com)
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /book
+Disallow: /my-booking
+Disallow: /pass/
+Disallow: /api/
+
+Sitemap: https://bobtalkies.com/sitemap.xml

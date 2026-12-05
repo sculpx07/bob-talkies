@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Clock3, Loader2, MessageCircle, ShieldAlert } from 'lucide-react'
+import { Clock3, Loader2, ShieldAlert } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
 import { Button } from '@/components/ui/Button'
 import { bookingApi } from '@/features/booking/api'
 import { clearBookingState } from '@/features/booking/state/booking.storage'
 import { useWhatsappNumber } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 /** While the bank is still working, ask again every few seconds for up to two minutes. */
 const POLL_MS = 4000
@@ -83,7 +84,7 @@ export default function PaymentReturnPage() {
           {settled && (
             <div className="mt-6 space-y-3">
               <Button asChild variant="whatsapp" fullWidth size="lg">
-                <a href={waLink} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> Message us on WhatsApp</a>
+                <a href={waLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={16} /> Message us on WhatsApp</a>
               </Button>
               <Button asChild variant="secondary" fullWidth>
                 <Link to={status === 'refund_pending' ? '/book' : '/my-booking'}>{status === 'refund_pending' ? 'Book again' : 'My Bookings'}</Link>

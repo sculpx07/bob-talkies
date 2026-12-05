@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Bookmark, CalendarDays, MessageCircle, Trash2, Users, X } from 'lucide-react'
+import { ArrowRight, Bookmark, CalendarDays, Trash2, Users, X } from 'lucide-react'
 import { formatINR } from '@/lib/utils/currency'
 import { SAVED_EVENT, useSavedPlan } from '@/features/booking/useSavedPlan'
 import { useCelebration, usePackages, useTheatres } from '@/features/catalog/api'
 import { useWhatsappNumber } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 export const OPEN_SAVED_EVENT = 'bob-open-saved'
 
@@ -147,7 +148,7 @@ export function SavedDrawer() {
                       rel="noopener noreferrer"
                       className="flex items-center gap-1.5 rounded-full border border-white/40 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10"
                     >
-                      <MessageCircle size={15} /> Enquire
+                      <WhatsAppIcon size={15} /> Enquire
                     </a>
                     <button
                       type="button"

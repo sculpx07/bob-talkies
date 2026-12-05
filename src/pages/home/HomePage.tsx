@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronRight, MapPin, Phone, MessageCircle, Sparkles, PartyPopper, CalendarDays, Users, Clapperboard, ArrowRight } from 'lucide-react'
+import { ChevronRight, MapPin, Phone, Sparkles, PartyPopper, CalendarDays, Users, Clapperboard, ArrowRight } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
 import { ReviewsSection } from '@/components/home/ReviewsSection'
 import { CelebrationGallery } from '@/components/home/CelebrationGallery'
@@ -30,7 +30,9 @@ import { Section, SectionHeader } from '@/components/layout/PageShell'
 import { useCelebrations } from '@/features/catalog/api'
 import { HeroBackdropImage } from '@/components/home/HeroBackdropImage'
 import { useOffers, useTheatres } from '@/features/catalog/api'
-import { useCallNumber, useWhatsappNumber } from '@/features/site/api'
+import { useCallNumber, useSiteConfig, useWhatsappNumber } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
+import { GoogleRatingBadge } from '@/components/ui/GoogleRatingBadge'
 
 
 const HERO_WORDS = [
@@ -74,6 +76,13 @@ export default function HomePage() {
   const [selectedOccasion, setSelectedOccasion] = useState('')
   const [guests, setGuests] = useState('2')
   const [date, setDate] = useState('')
+  /** Book Now was pressed with the occasion or date missing */
+  const [planTried, setPlanTried] = useState(false)
+  const missing = !selectedOccasion && !date ? 'an occasion and a date' : !selectedOccasion ? 'an occasion' : !date ? 'a date' : ''
+  // the message follows what is still missing, and goes once both are chosen
+  const planError = planTried && missing ? `Please select ${missing} to continue.` : ''
+  // homepage title and description from Admin → Settings → Website
+  const { data: siteConfig } = useSiteConfig()
   const offersScrollRef = useRef<HTMLDivElement>(null)
   const [offersActiveIndex, setOffersActiveIndex] = useState(0)
   const celRow1Ref = useRef<HTMLDivElement>(null)
@@ -188,7 +197,15 @@ export default function HomePage() {
     }
   }, [offers])
 
-  function handleQuickBook() {
+  function handleQuickBook(e: React.MouseEvent<HTMLButtonElement>) {
+    if (missing) {
+      setPlanTried(true)
+      // open the first missing field (desktop and mobile have their own copies)
+      const mobile = (e.currentTarget.dataset.variant ?? '') === 'mobile'
+      const id = `plan-${!selectedOccasion ? 'occasion' : 'date'}${mobile ? '-m' : ''}`
+      document.getElementById(id)?.focus()
+      return
+    }
     const params = new URLSearchParams()
     if (selectedOccasion) params.set('occasion', selectedOccasion)
     params.set('guests', guests || '2')
@@ -204,8 +221,8 @@ export default function HomePage() {
     <>
       <VibeHallIntroPopup />
       <Seo
-        title="BOB Talkies — Premium Private Theatre in Hyderabad"
-        description="Book a private theatre in Hyderabad for birthdays, anniversaries, proposals, date nights and all celebrations. 4K projection, Dolby Atmos, in-house decoration and photography. Book online in minutes."
+        title={siteConfig?.seo?.homeTitle || 'BOB Talkies — Premium Private Theatre in Hyderabad'}
+        description={siteConfig?.seo?.homeDescription || 'Book a private theatre in Hyderabad for birthdays, anniversaries, proposals and date nights. 4K projection, Dolby Atmos, decoration and photography.'}
         canonical="/"
       />
 
@@ -250,6 +267,9 @@ export default function HomePage() {
             <Sparkles size={12} />
             Hyderabad's #1 Private Celebrations Venue
           </Badge>
+          <div className="mb-5 -mt-2">
+            <GoogleRatingBadge />
+          </div>
           <h1 className="mb-4 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
             <span className="block text-white">Your Theatre </span>
             <span className="block">
@@ -342,16 +362,21 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={handleQuickBook}
-                  disabled={!selectedOccasion || !date}
+                  aria-describedby={planError ? 'plan-error' : undefined}
                   className="ml-2 flex h-[56px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full
                     bg-[linear-gradient(135deg,#5c1535_0%,#7b1535_100%)] px-6 text-[15px] font-semibold text-white
                     shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_18px_rgba(59,18,120,0.35)]
-                    transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                    transition-all hover:brightness-110"
                 >
                   Book Now <ArrowRight size={16} />
                 </button>
               </div>
             </div>
+            {planError && (
+              <p id="plan-error" role="alert" className="mt-3 hidden text-center text-sm font-medium text-[#f5d7a1] md:block">
+                {planError}
+              </p>
+            )}
 
             {/* Mobile: stacked card */}
             <div className={`md:hidden relative rounded-[2rem] bg-[linear-gradient(135deg,#a81a3a,#f472b6_50%,#f5bd61)] p-[2px] shadow-[0_24px_60px_rgba(107,35,152,0.22)] ${planHighlight ? 'animate-plan-pulse' : ''}`}>
@@ -382,14 +407,16 @@ export default function HomePage() {
                   />
                   <button
                     type="button"
+                    data-variant="mobile"
                     onClick={handleQuickBook}
-                    disabled={!selectedOccasion || !date}
-                    className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#3d0a24] px-7 text-sm font-semibold text-white shadow-[0_12px_26px_rgba(42,14,79,0.30)] transition-all hover:bg-[#6b1535] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#3d0a24] px-7 text-sm font-semibold text-white shadow-[0_12px_26px_rgba(42,14,79,0.30)] transition-all hover:bg-[#6b1535]"
                   >
                     Book Now <ChevronRight size={18} />
                   </button>
                 </div>
-                {(!selectedOccasion || !date) && (
+                {planError ? (
+                  <p role="alert" className="mt-3 text-xs font-semibold text-[#b3261e]">{planError}</p>
+                ) : (!selectedOccasion || !date) && (
                   <p className="mt-3 text-xs text-[#5b2535]">Choose an occasion and a date to see available theatres.</p>
                 )}
               </div>
@@ -816,7 +843,7 @@ export default function HomePage() {
                 </Button>
                 <Button asChild variant="whatsapp" size="lg" className="w-full sm:w-auto">
                   <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle size={18} /> WhatsApp
+                    <WhatsAppIcon size={18} /> WhatsApp
                   </a>
                 </Button>
               </div>

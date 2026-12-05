@@ -42,4 +42,11 @@ export const contentKeys = {
   all: ['content'] as const,
   celebrations: () => [...contentKeys.all, 'celebrations'] as const,
   instagramReels: () => [...contentKeys.all, 'instagram-reels'] as const,
+  gallery: () => [...contentKeys.all, 'gallery'] as const,
+}
+
+export const blogKeys = {
+  all: ['blog'] as const,
+  list: () => [...blogKeys.all, 'list'] as const,
+  detail: (slug: string) => [...blogKeys.all, 'detail', slug] as const,
 }

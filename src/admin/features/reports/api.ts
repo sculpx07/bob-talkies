@@ -2,12 +2,13 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import { saveBlob } from '@/admin/lib/utils/download'
 import type { BookingStatus } from '@/admin/features/bookings/types'
-import type { ReportOverview, ReportRange, ReportSummary } from './types'
+import type { ReportOverview, ReportRange, ReportSummary, WebsiteReport } from './types'
 
 export const reportKeys = {
   all: ['reports'] as const,
   overview: () => [...reportKeys.all, 'overview'] as const,
   summary: (range: ReportRange) => [...reportKeys.all, 'summary', range] as const,
+  website: (range: ReportRange) => [...reportKeys.all, 'website', range] as const,
 }
 
 /** Dashboard numbers: today, the next 7 days, unpaid upcoming bookings. */
@@ -23,6 +24,16 @@ export function useReportSummary(range: ReportRange, enabled = true) {
   return useQuery({
     queryKey: reportKeys.summary(range),
     queryFn: ({ signal }) => api.get<ReportSummary>('/reports/summary', { ...range }, signal),
+    placeholderData: keepPreviousData,
+    enabled,
+  })
+}
+
+/** Website visits, pages, sources, booking funnel and WhatsApp / call clicks. */
+export function useWebsiteReport(range: Pick<ReportRange, 'from' | 'to'>, enabled = true) {
+  return useQuery({
+    queryKey: reportKeys.website(range),
+    queryFn: ({ signal }) => api.get<WebsiteReport>('/reports/website', { ...range }, signal),
     placeholderData: keepPreviousData,
     enabled,
   })

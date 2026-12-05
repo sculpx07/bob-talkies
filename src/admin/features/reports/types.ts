@@ -74,3 +74,16 @@ export interface ReportOverview {
   activeHolds: number
   unpaidUpcoming: { count: number; amountPaise: number; bookings: UnpaidBooking[] }
 }
+
+/** Reports → Website (bob-admin services/websiteReport.service.js). Only visitors who did not decline cookies. */
+export interface WebsiteReport {
+  range: { from: string; to: string }
+  totals: { visits: number; visitors: number; returningVisitors: number; newVisitors: number; whatsappClicks: number; callClicks: number }
+  daily: { date: string; visits: number; visitors: number }[]
+  topPages: { page: string; views: number; visits: number }[]
+  entryPages: { page: string; visits: number }[]
+  sources: { channel: string; source: string; medium: string; visits: number }[]
+  /** visits reaching each booking step, then confirmed bookings */
+  funnel: { step: string; label: string; count: number; ofStarted: number; dropOff: number }[]
+  contactClicks: { page: string; whatsapp: number; calls: number; total: number }[]
+}

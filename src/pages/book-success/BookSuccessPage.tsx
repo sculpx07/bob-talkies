@@ -7,10 +7,12 @@ import { Seo } from '@/components/seo/Seo'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { formatINR } from '@/lib/utils/currency'
 import { formatDate, formatTime } from '@/lib/utils/date'
-import { Check, Calendar, MapPin, MessageCircle, QrCode, Users, ArrowRight, Sparkles, Gift, Share2, Star } from 'lucide-react'
+import { Check, Calendar, MapPin, QrCode, Users, ArrowRight, Sparkles, Gift, Share2, Star } from 'lucide-react'
 import { referralUrl, shareLink, useMyRewards, useRewardsProgram } from '@/features/rewards/api'
 import { useWhatsappNumber } from '@/features/site/api'
 import { trackEvent, trackOutcome } from '@/features/tracking/events'
+import { trackBookingConversion } from '@/features/tracking/tags'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const CONFETTI = [
@@ -51,6 +53,8 @@ export default function BookSuccessPage() {
     const details = { occasion: booking.occasion, theatre: booking.theatreName, date: booking.date, guests: booking.guests, coupon: booking.couponCode }
     if (booking.advancePaidPaise > 0) trackOutcome('payment_success', bookingNumber, details, booking.advancePaidPaise)
     trackOutcome('booking_confirmed', bookingNumber, details, booking.totalPaise)
+    // tags loaded straight from Settings → Website (Google Ads conversion, GA4, Meta Pixel)
+    trackBookingConversion({ bookingNumber, valuePaise: booking.totalPaise })
   }, [confirmed, bookingNumber]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // the customer's own referral code is on screen
@@ -247,7 +251,7 @@ export default function BookSuccessPage() {
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(37,211,102,0.35)]"
                 >
-                  <MessageCircle size={16} /> WhatsApp Support
+                  <WhatsAppIcon size={16} /> WhatsApp Support
                 </a>
               </motion.div>
 

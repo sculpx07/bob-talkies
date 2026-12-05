@@ -4,9 +4,15 @@
   RewriteEngine On
   RewriteBase /
 
-  # real files and folders are served as they are
+  # real files are served as they are
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
+
+  # pages the build wrote with their own title and share tags (scripts/prerender-seo.mjs), e.g.
+  # /theatres/delight -> /theatres/delight/index.html. Rewritten straight to the file so Apache
+  # does not first redirect to a trailing-slash URL that would differ from the canonical one.
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(.+?)/?$ /$1/index.html [L]
 
   RewriteRule ^admin(/.*)?$ /admin/index.html [L]
   RewriteRule ^ /index.html [L]

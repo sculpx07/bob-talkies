@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# made by scripts/generate-sitemap.mjs on every build
+public/sitemap.xml

@@ -7,8 +7,10 @@ import { formatDateTime } from '@/admin/lib/utils/date'
 import { useSettings } from '../api'
 import { HistoryTab } from '../components/HistoryTab'
 import { SettingsForm } from '../components/SettingsForm'
+import { WebsiteSettingsForm } from '../components/WebsiteSettingsForm'
 import { PaymentSettingsPanel } from '../payments/PaymentSettingsPanel'
 import { CrmSettingsPanel } from '../crm/CrmSettingsPanel'
+import { NotificationsPanel } from '../notifications/NotificationsPanel'
 
 export default function SettingsPage() {
   const { can } = useAuth()
@@ -33,9 +35,12 @@ export default function SettingsPage() {
           onValueChange={(value) => setParams(value === 'settings' ? {} : { tab: value }, { replace: true })}
           items={[
             { value: 'settings', label: 'Settings', content: <SettingsForm settings={s} canEdit={can(PERMISSIONS.SETTINGS_EDIT)} /> },
+            { value: 'website', label: 'Website', content: <WebsiteSettingsForm settings={s} canEdit={can(PERMISSIONS.SETTINGS_EDIT)} /> },
             { value: 'payments', label: 'Payments', content: <PaymentSettingsPanel canEdit={can(PERMISSIONS.SETTINGS_PAYMENTS)} /> },
             // the CRM connection holds a secret, so it has its own permission
             ...(can(PERMISSIONS.SETTINGS_INTEGRATIONS) ? [{ value: 'crm', label: 'CRM', content: <CrmSettingsPanel canEdit /> }] : []),
+            // email / SMS / WhatsApp accounts hold passwords and tokens: same permission as the CRM
+            ...(can(PERMISSIONS.SETTINGS_INTEGRATIONS) ? [{ value: 'notifications', label: 'Notifications', content: <NotificationsPanel canEdit /> }] : []),
             { value: 'history', label: 'Change history', content: <HistoryTab /> },
           ]}
         />

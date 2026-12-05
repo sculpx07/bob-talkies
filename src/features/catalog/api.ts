@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { api } from '@/lib/api/client'
+import { api, ApiError } from '@/lib/api/client'
 import { withQuery } from '@/lib/api/query'
-import { addonKeys, contentKeys, offerKeys, packageKeys, reviewKeys, theatreKeys } from '@/lib/api/queryKeys'
+import { addonKeys, blogKeys, contentKeys, offerKeys, packageKeys, reviewKeys, theatreKeys } from '@/lib/api/queryKeys'
 import type { Theatre } from '@/schemas/theatre'
 import type { Addon } from '@/schemas/addon'
 import type { Offer } from '@/schemas/offer'
 import type { Package } from '@/schemas/package'
 import type { ReviewData } from '@/schemas/review'
-import type { Celebration, InstagramReel } from '@/schemas/content'
+import type { Celebration, GalleryPhoto, InstagramReel } from '@/schemas/content'
+import type { BlogPost, BlogPostSummary } from '@/schemas/blog'
 
 /*
  * Catalogue data from the backend (bob-admin /api/v1/public). Everything here is
@@ -23,6 +24,9 @@ export const catalogApi = {
   reviews: () => api.get<ReviewData>('/reviews'),
   celebrations: () => api.get<Celebration[]>('/celebrations'),
   instagramReels: () => api.get<InstagramReel[]>('/instagram-reels'),
+  gallery: () => api.get<GalleryPhoto[]>('/gallery'),
+  blogPosts: () => api.get<BlogPostSummary[]>('/blog'),
+  blogPost: (slug: string) => api.get<BlogPost>(`/blog/${encodeURIComponent(slug)}`),
 }
 
 interface Options {
@@ -96,4 +100,26 @@ export function useCelebration(slug: string | null | undefined): Celebration | u
 /** Cards of the home page's Instagram reels strip (Admin → Website content). */
 export function useInstagramReels() {
   return useQuery({ queryKey: contentKeys.instagramReels(), queryFn: catalogApi.instagramReels, staleTime: STALE })
+}
+
+/** Gallery page photos (Admin → Website content → Gallery), in display order. */
+export function useGalleryPhotos() {
+  return useQuery({ queryKey: contentKeys.gallery(), queryFn: catalogApi.gallery, staleTime: STALE })
+}
+
+/** Published blog posts, newest first (Admin → Blog). */
+export function useBlogPosts() {
+  return useQuery({ queryKey: blogKeys.list(), queryFn: catalogApi.blogPosts, staleTime: STALE })
+}
+
+/** One published post; a post's old slug also finds it (its `slug` is then the current one). */
+export function useBlogPost(slug: string | undefined) {
+  return useQuery({
+    queryKey: blogKeys.detail(slug ?? ''),
+    queryFn: () => catalogApi.blogPost(slug!),
+    staleTime: STALE,
+    enabled: Boolean(slug),
+    // a missing post is an answer, not a failure: show "not found" at once
+    retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 2,
+  })
 }

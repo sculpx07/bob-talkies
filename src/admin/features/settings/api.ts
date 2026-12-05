@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
-import type { SettingChange, SettingHistoryEntry, Settings, SettingsPatch } from './types'
+import type { ConsentRecord, MetaCapiSettings, SettingChange, SettingHistoryEntry, Settings, SettingsPatch } from './types'
 
 export const settingKeys = {
   all: ['settings'] as const,
@@ -33,5 +33,46 @@ export function useUpdateSettings() {
       qc.setQueryData(settingKeys.current(), settings)
       qc.invalidateQueries({ queryKey: [...settingKeys.all, 'history'] })
     },
+  })
+}
+
+// ---------------------------------------------------------------- Website tab extras
+
+export type ConsentLog = Paginated<'records', ConsentRecord> & { last30Days: Record<ConsentRecord['action'], number> }
+
+/** Cookie choices made on the website, newest first. */
+export function useConsentLog(page: number) {
+  return useQuery({
+    queryKey: [...settingKeys.all, 'consent-log', page],
+    queryFn: () => api.get<ConsentLog>('/settings/consent-log', { page, limit: 10 }),
+    placeholderData: keepPreviousData,
+  })
+}
+
+const metaCapiKey = [...settingKeys.all, 'meta-capi'] as const
+
+/** Needs "Integrations". */
+export function useMetaCapi(enabled = true) {
+  return useQuery({
+    queryKey: metaCapiKey,
+    queryFn: () => api.get<{ metaCapi: MetaCapiSettings }>('/settings/meta-capi').then((r) => r.metaCapi),
+    enabled,
+  })
+}
+
+export function useUpdateMetaCapi() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { enabled?: boolean; accessToken?: string; testEventCode?: string }) =>
+      api.patch<{ metaCapi: MetaCapiSettings }>('/settings/meta-capi', body).then((r) => r.metaCapi),
+    onSuccess: (data) => qc.setQueryData(metaCapiKey, data),
+  })
+}
+
+export function useTestMetaCapi() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post<{ ok: boolean; message: string }>('/settings/meta-capi/test'),
+    onSettled: () => qc.invalidateQueries({ queryKey: metaCapiKey }),
   })
 }

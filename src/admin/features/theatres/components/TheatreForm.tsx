@@ -6,12 +6,16 @@ import { FACILITY_SUGGESTIONS, LOCATIONS, OCCASIONS, occasionLabel } from '@/adm
 import { useOfferOptions } from '@/admin/features/offers/api'
 import { useSettings } from '@/admin/features/settings/api'
 import type { AdvanceMode } from '../types'
+import { CharCount, SeoPreview } from '@/admin/components/ui/SeoPreview'
+import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { slugify } from '@/admin/lib/utils/slugify'
 import { THEATRE_FIELD_MAP, THEATRE_FORM_FIELDS, theatreFormSchema, type TheatreFormValues } from '../schema'
 
 interface TheatreFormProps {
   defaultValues: TheatreFormValues
+  /** slugs the theatre used before (edit only); their links still open it */
+  previousSlugs?: string[]
   submitLabel: string
   /** throw to show errors; resolve to mark the form saved */
   onSubmit: (values: TheatreFormValues) => Promise<void>
@@ -19,7 +23,7 @@ interface TheatreFormProps {
 }
 
 /** Create / edit form for a theatre. */
-export function TheatreForm({ defaultValues, submitLabel, onSubmit, onCancel }: TheatreFormProps) {
+export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, onSubmit, onCancel }: TheatreFormProps) {
   const [formErrors, setFormErrors] = useState<string[]>([])
   const offers = useOfferOptions()
   const settings = useSettings()
@@ -42,6 +46,9 @@ export function TheatreForm({ defaultValues, submitLabel, onSubmit, onCancel }: 
 
   const name = watch('name')
   const advanceMode = watch('advanceMode')
+  const [slug, tagline, description, seoTitle, seoDescription] = watch(['slug', 'tagline', 'description', 'seoTitle', 'seoDescription'])
+  const path = `/theatres/${slug || slugify(name || '') || '…'}`
+  const isEdit = Boolean(defaultValues.slug)
   const num = { valueAsNumber: true } as const
 
   return (
@@ -56,7 +63,15 @@ export function TheatreForm({ defaultValues, submitLabel, onSubmit, onCancel }: 
         <FormField label="Name" required error={errors.name?.message}>
           {(f) => <Input {...f} placeholder="e.g. Delight" {...register('name')} />}
         </FormField>
-        <FormField label="URL slug" hint={`Website address: /theatres/${watch('slug') || slugify(name || '') || '…'}`} error={errors.slug?.message}>
+        <FormField
+          label="URL slug"
+          hint={<>
+            Website address: {path}
+            {isEdit && <> · Changing it keeps the old link working.</>}
+            {previousSlugs.length > 0 && <> Old links that still work: {previousSlugs.map((s) => `/theatres/${s}`).join(', ')}</>}
+          </>}
+          error={errors.slug?.message}
+        >
           {(f) => <Input {...f} placeholder={slugify(name || '') || 'made from the name'} {...register('slug')} />}
         </FormField>
         <FullWidth>
@@ -190,6 +205,33 @@ export function TheatreForm({ defaultValues, submitLabel, onSubmit, onCancel }: 
               )} />
             )}
           </FormField>
+        </FullWidth>
+      </FormSection>
+
+      <FormSection title="SEO" description="How this theatre's page appears in Google and when shared. Leave empty to use the name, description and first picture.">
+        <FullWidth>
+          <FormField label="Page title" hint={<CharCount value={seoTitle} max={SEO_TITLE_MAX} />} error={errors.seoTitle?.message}>
+            {(f) => <Input {...f} maxLength={SEO_TITLE_MAX} placeholder={`${name || 'Theatre'} | BOB Talkies - Private Theatre Hyderabad`} {...register('seoTitle')} />}
+          </FormField>
+        </FullWidth>
+        <FullWidth>
+          <FormField label="Meta description" hint={<CharCount value={seoDescription} max={SEO_DESCRIPTION_MAX} />} error={errors.seoDescription?.message}>
+            {(f) => <Textarea {...f} rows={2} maxLength={SEO_DESCRIPTION_MAX} {...register('seoDescription')} />}
+          </FormField>
+        </FullWidth>
+        <FullWidth>
+          <FormField label="Share image (OG image)" hint="Optional full image URL. Empty = the first theatre picture." error={errors.ogImage?.message}>
+            {(f) => <Input {...f} type="url" placeholder="https://" {...register('ogImage')} />}
+          </FormField>
+        </FullWidth>
+        <FullWidth>
+          <SeoPreview
+            path={path}
+            title={seoTitle}
+            description={seoDescription}
+            fallbackTitle={`${name || 'Theatre'} | BOB Talkies - Private Theatre Hyderabad`}
+            fallbackDescription={(description || tagline || '').slice(0, SEO_DESCRIPTION_MAX)}
+          />
         </FullWidth>
       </FormSection>
 

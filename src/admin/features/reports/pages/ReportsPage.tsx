@@ -10,6 +10,7 @@ import { formatPaise } from '@/admin/lib/utils/money'
 import { useExportBookings, useReportSummary } from '../api'
 import { BreakdownCards } from '../components/BreakdownCards'
 import { ReportFilters } from '../components/ReportFilters'
+import { WebsiteReportView } from '../components/WebsiteReportView'
 import type { DailyPoint } from '../types'
 import { presetRange, rangeLabel, shortDate } from '../utils'
 
@@ -20,15 +21,22 @@ const METRICS: { value: Metric; label: string; title: string; description: strin
   { value: 'bookings', label: 'Bookings', title: 'Bookings by celebration date', description: 'Sold bookings on each day.' },
 ]
 
-/** Sales, occupancy, add-ons, offers and leads for any date range, with CSV export. */
+type View = 'sales' | 'website'
+const VIEWS: { value: View; label: string }[] = [
+  { value: 'sales', label: 'Sales' },
+  { value: 'website', label: 'Website' },
+]
+
+/** Sales, occupancy, add-ons, offers and leads for any date range, with CSV export; and website traffic. */
 export default function ReportsPage() {
   const toast = useToast()
   const initial = presetRange('last30')
-  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '' })
+  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales' })
   const [metric, setMetric] = useState<Metric>('revenuePaise')
   const range = { from: f.from, to: f.to, ...(f.theatre && { theatre: f.theatre }) }
   const invalid = f.to < f.from
-  const query = useReportSummary(range, !invalid)
+  const view: View = f.view === 'website' ? 'website' : 'sales'
+  const query = useReportSummary(range, !invalid && view === 'sales')
   const exporter = useExportBookings()
   const s = query.data
 
@@ -46,22 +54,31 @@ export default function ReportsPage() {
     <>
       <PageHeader
         title="Reports"
-        description={s ? `${rangeLabel(s.range.from, s.range.to)} · compared with ${rangeLabel(s.previousRange.from, s.previousRange.to)}` : 'Sales, occupancy and leads.'}
+        description={view === 'website'
+          ? `Website traffic · ${rangeLabel(f.from, f.to)}`
+          : s ? `${rangeLabel(s.range.from, s.range.to)} · compared with ${rangeLabel(s.previousRange.from, s.previousRange.to)}` : 'Sales, occupancy and leads.'}
         actions={
-          <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCsv} loading={exporter.isPending} disabled={invalid}>
-            Export bookings (CSV)
-          </Button>
+          <>
+            <SegmentedControl label="Report" options={VIEWS} value={view} onChange={(v) => setFilters({ view: v })} />
+            {view === 'sales' && (
+              <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCsv} loading={exporter.isPending} disabled={invalid}>
+                Export bookings (CSV)
+              </Button>
+            )}
+          </>
         }
       />
 
       <Card className="mb-6">
         <CardBody>
-          <ReportFilters value={f} onChange={setFilters} />
+          <ReportFilters value={f} onChange={setFilters} showTheatre={view === 'sales'} />
           {invalid && <p role="alert" className="mt-2 text-sm text-red-600">The end date must be on or after the start date.</p>}
         </CardBody>
       </Card>
 
-      {query.error && !s ? (
+      {view === 'website' ? (
+        <WebsiteReportView from={f.from} to={f.to} enabled={!invalid} />
+      ) : query.error && !s ? (
         <ErrorState error={query.error} retry={() => query.refetch()} />
       ) : !s ? (
         <LoadingBlock />

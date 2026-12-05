@@ -74,8 +74,8 @@ const heroRef = useRef<HTMLElement>(null)
   return (
     <>
       <Seo
-        title={`${occasion.heading} | BOB Talkies Hyderabad`}
-        description={occasion.description}
+        title={occasion.seoTitle || `Book for ${occasion.label} in Hyderabad | BOB Talkies`}
+        description={occasion.seoDescription || occasion.description}
         canonical={rawSlug ? `/celebrations/${slug}` : pathname}
         ogImage={occasion.heroImage}
       />

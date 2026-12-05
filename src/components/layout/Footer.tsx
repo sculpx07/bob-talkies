@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
-import { Camera, PlayCircle, Globe, MessageCircle, Phone, MapPin, Mail } from 'lucide-react'
-import { useCallNumber, useWhatsappNumber } from '@/features/site/api'
+import { Camera, PlayCircle, Globe, Phone, MapPin, Mail } from 'lucide-react'
+import { useCallNumber, useContact, useWhatsappNumber } from '@/features/site/api'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
+import { useConsent } from '@/app/providers/ConsentProvider'
+import { GoogleRatingBadge } from '@/components/ui/GoogleRatingBadge'
 
 const THEATRE_LINKS = [
   { label: 'The Delight', to: '/theatres/delight' },
@@ -44,6 +47,14 @@ const LEGAL_LINKS = [
 export function Footer() {
   const whatsappNumber = useWhatsappNumber()
   const call = useCallNumber()
+  const contact = useContact()
+  const { openPreferences } = useConsent()
+  // profile links from Admin → Settings → Contact; an empty one hides its icon
+  const socials = [
+    { icon: <Camera size={18} />, href: contact.instagramUrl, label: 'Instagram' },
+    { icon: <Globe size={18} />, href: contact.facebookUrl, label: 'Facebook' },
+    { icon: <PlayCircle size={18} />, href: contact.youtubeUrl, label: 'YouTube' },
+  ].filter((s) => s.href)
   const year = new Date().getFullYear()
   const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi! I\'d like to know more about BOB Talkies.')}`
   return (
@@ -63,18 +74,15 @@ export function Footer() {
                 <Phone size={14} /> {call.display}
               </a>
               <a href={waLink} className="flex items-center gap-2 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">
-                <MessageCircle size={14} /> WhatsApp Us
+                <WhatsAppIcon size={14} /> WhatsApp Us
               </a>
               <div className="flex items-center gap-2">
                 <MapPin size={14} /> Kukatpally, Hyderabad
               </div>
             </div>
+            <GoogleRatingBadge compact className="mt-5" />
             <div className="flex items-center gap-3 mt-5">
-              {[
-                { icon: <Camera size={18} />, href: '#', label: 'Instagram' },
-                { icon: <Globe size={18} />, href: '#', label: 'Facebook' },
-                { icon: <PlayCircle size={18} />, href: '#', label: 'YouTube' },
-              ].map((s) => (
+              {socials.map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
@@ -159,6 +167,9 @@ export function Footer() {
                 {l.label}
               </Link>
             ))}
+            <button type="button" onClick={openPreferences} className="text-white/80 hover:text-white transition-colors">
+              Cookie settings
+            </button>
           </div>
         </div>
       </div>

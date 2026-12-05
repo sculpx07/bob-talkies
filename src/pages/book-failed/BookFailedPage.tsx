@@ -1,9 +1,10 @@
 import { useParams, Link } from 'react-router-dom'
 import { Seo } from '@/components/seo/Seo'
 import { Button } from '@/components/ui/Button'
-import { XCircle, RefreshCw, MessageCircle } from 'lucide-react'
+import { XCircle, RefreshCw } from 'lucide-react'
 import { useWhatsappNumber } from '@/features/site/api'
 import { useBookingStatus } from '@/features/booking/hooks/useBookingStatus'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 export default function BookFailedPage() {
   const whatsappNumber = useWhatsappNumber()
@@ -35,7 +36,7 @@ export default function BookFailedPage() {
             </Button>
             <Button asChild variant="whatsapp" fullWidth size="lg">
               <a href={waLink} target="_blank" rel="noopener noreferrer">
-                <MessageCircle size={16} /> Get Help on WhatsApp
+                <WhatsAppIcon size={16} /> Get Help on WhatsApp
               </a>
             </Button>
             <Button asChild variant="ghost" fullWidth size="md">

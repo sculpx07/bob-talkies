@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { LOCATIONS } from '@/admin/constants/catalog'
 import { paiseToRupees, rupeesToPaise } from '@/admin/lib/utils/money'
+import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import type { AdvanceInput, AdvanceMode, Theatre, TheatreInput } from './types'
 
 const num = (label: string) => z.number({ error: `Enter ${label}` }).finite({ error: `Enter ${label}` })
@@ -34,6 +35,9 @@ export const theatreFormSchema = z
     /** rupees, used when advanceMode is "fixed" */
     advanceAmount: z.number().or(z.nan()),
     videoUrl: z.string().trim().refine((v) => !v || /^https?:\/\/\S+$/.test(v), 'Enter a full URL starting with http'),
+    seoTitle: text(SEO_TITLE_MAX),
+    seoDescription: text(SEO_DESCRIPTION_MAX),
+    ogImage: z.string().trim().refine((v) => !v || /^https?:\/\/\S+$/.test(v), 'Enter a full URL starting with http'),
     currentOffer: z.string(),
     locationId: z.string(),
     sortOrder: z.number({ error: 'Enter a number' }).int().min(0).max(10000),
@@ -70,7 +74,8 @@ export const emptyTheatreForm: TheatreFormValues = {
   screenSize: '', resolution: '4K', soundSystem: '', seatingType: '',
   facilities: [], suitableFor: [],
   weekdayPrice: NaN, weekendPrice: NaN, extraGuestPrice: 0,
-  durationNote: '', advanceMode: 'default', advancePercent: NaN, advanceAmount: NaN, videoUrl: '', currentOffer: '', locationId: LOCATIONS[0].id,
+  durationNote: '', advanceMode: 'default', advancePercent: NaN, advanceAmount: NaN, videoUrl: '',
+  seoTitle: '', seoDescription: '', ogImage: '', currentOffer: '', locationId: LOCATIONS[0].id,
   sortOrder: 0, isActive: true,
 }
 
@@ -87,7 +92,9 @@ export function theatreToForm(t: Theatre): TheatreFormValues {
     advanceMode: (t.advance?.mode ?? 'default') as AdvanceMode,
     advancePercent: t.advance?.percent ?? NaN,
     advanceAmount: t.advance?.amountPaise ? Number(paiseToRupees(t.advance.amountPaise)) : NaN,
-    videoUrl: t.videoUrl, currentOffer: t.currentOffer, locationId: t.locationId,
+    videoUrl: t.videoUrl,
+    seoTitle: t.seoTitle ?? '', seoDescription: t.seoDescription ?? '', ogImage: t.ogImage ?? '',
+    currentOffer: t.currentOffer, locationId: t.locationId,
     sortOrder: t.sortOrder, isActive: t.isActive,
   }
 }

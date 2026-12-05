@@ -1,6 +1,6 @@
 /*
  * Website content managed in Admin → Website content
- * (bob-admin GET /public/celebrations and /public/instagram-reels).
+ * (bob-admin GET /public/celebrations, /public/instagram-reels and /public/gallery).
  */
 
 /** A celebration type: an item of the Celebrations menu and its page at /celebrations/<slug>. */
@@ -18,6 +18,9 @@ export interface Celebration {
   faqs: Array<{ question: string; answer: string }>
   /** false = left out of the header menu (the page and booking choice remain); missing = shown */
   showInMenu?: boolean
+  /** search-result title / description set in the admin; missing = made from the label and description */
+  seoTitle?: string
+  seoDescription?: string
 }
 
 /** A card of the home page's "Watch Our Reels" strip. */
@@ -28,4 +31,13 @@ export interface InstagramReel {
   image: string
   /** the reel (or the account's reels page) on Instagram */
   url: string
+}
+
+/** A photo of the Gallery page, under one of its tabs. */
+export interface GalleryPhoto {
+  id: string
+  src: string
+  alt: string
+  /** a tab of the page, e.g. "Birthday" */
+  category: string
 }

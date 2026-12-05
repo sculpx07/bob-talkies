@@ -4,6 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button, ChipGroup, FormField, IconButton, Input, Modal, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
+import { CharCount, SeoPreview } from '@/admin/components/ui/SeoPreview'
+import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { slugify } from '@/admin/lib/utils/slugify'
 import { celebrationApi } from '../api'
@@ -37,6 +39,8 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
   const labelField = register('label', {
     onChange: (e) => { if (isNew && !dirtyFields.slug) setValue('slug', slugify(e.target.value)) },
   })
+
+  const [slug, label, description, seoTitle, seoDescription] = watch(['slug', 'label', 'description', 'seoTitle', 'seoDescription'])
 
   const submit = handleSubmit(async (v) => {
     setFormError('')
@@ -111,6 +115,24 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
               )} />
             )}
           </FormField>
+
+          <div className="border-b border-slate-100 pb-1">
+            <h3 className="text-sm font-semibold text-slate-900">SEO</h3>
+            <p className="text-xs text-slate-500">How this page appears in Google. Leave empty to use the label and description.</p>
+          </div>
+          <FormField label="Page title" hint={<CharCount value={seoTitle} max={SEO_TITLE_MAX} />} error={errors.seoTitle?.message}>
+            {(f) => <Input {...f} maxLength={SEO_TITLE_MAX} placeholder={`Book for ${label || 'this celebration'} in Hyderabad | BOB Talkies`} {...register('seoTitle')} />}
+          </FormField>
+          <FormField label="Meta description" hint={<CharCount value={seoDescription} max={SEO_DESCRIPTION_MAX} />} error={errors.seoDescription?.message}>
+            {(f) => <Textarea {...f} rows={2} maxLength={SEO_DESCRIPTION_MAX} {...register('seoDescription')} />}
+          </FormField>
+          <SeoPreview
+            path={`/celebrations/${slug || '…'}`}
+            title={seoTitle}
+            description={seoDescription}
+            fallbackTitle={`Book for ${label || 'this celebration'} in Hyderabad | BOB Talkies`}
+            fallbackDescription={(description ?? '').slice(0, SEO_DESCRIPTION_MAX)}
+          />
 
           <div className="flex items-center justify-between border-b border-slate-100 pb-1">
             <h3 className="text-sm font-semibold text-slate-900">Questions &amp; answers</h3>
