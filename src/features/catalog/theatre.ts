@@ -14,9 +14,9 @@ export function theatreSpec(t: Pick<Theatre, 'screenSize' | 'resolution' | 'soun
   return [screen && `${screen} screen`, t.soundSystem].filter(Boolean).join(', ')
 }
 
-/** "2–4 Guests" */
+/** "2–4 Guests"; returns '' when neither value is set so callers can conditionally hide the element. */
 export const guestRangeText = (t: Pick<Theatre, 'capacityMin' | 'capacityMax'>, unit = 'Guests') =>
-  `${t.capacityMin}–${t.capacityMax}${unit ? ` ${unit}` : ''}`
+  t.capacityMin && t.capacityMax ? `${t.capacityMin}–${t.capacityMax}${unit ? ` ${unit}` : ''}` : ''
 
 /** Short facts for chips and lists: screen and sound, guests in the base price, package length, then the facilities list. */
 export function theatreFacts(t: Theatre): string[] {

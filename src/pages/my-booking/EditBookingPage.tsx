@@ -119,8 +119,8 @@ export default function EditBookingPage() {
     return next
   })
 
-  const min = rules?.minGuests ?? 1
-  const max = rules?.maxGuests ?? 20
+  const min = rules?.minGuests ?? theatre?.capacityMin ?? 1
+  const max = rules?.maxGuests ?? theatre?.capacityMax ?? 100
   const decorationPrice = site?.pricing.decorationPricePaise ?? 0
 
   return (

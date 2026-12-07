@@ -7,6 +7,7 @@ import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { formatINR } from '@/lib/utils/currency'
 import { useTheatres } from '@/features/catalog/api'
 import { THEATRE_THEMES } from '@/content/theatreThemes'
+import { guestRangeText } from '@/features/catalog/theatre'
 
 // palette: Deep Burgundy #260018, Dark Wine #3B002A, Rich Magenta #87004F, Champagne Gold #F5C76A, Warm Gold #E8A83E
 
@@ -211,10 +212,12 @@ export function FeaturedTheatres() {
                             {THEATRE_THEMES[t.slug].name}
                           </p>
                         )}
-                        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/75">
-                          <Users size={16} className="shrink-0 text-[#F5C76A]" />
-                          {t.capacityMin} – {t.capacityMax} Guests
-                        </p>
+                        {guestRangeText(t) && (
+                          <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/75">
+                            <Users size={16} className="shrink-0 text-[#F5C76A]" />
+                            {guestRangeText(t)}
+                          </p>
+                        )}
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="text-[10px] font-medium leading-none text-white/60">From</p>

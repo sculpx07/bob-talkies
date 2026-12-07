@@ -29,8 +29,8 @@ export function TheatreSlotStep() {
   const { data: theatres = [], isLoading } = useTheatres()
 
   const occasion = useCelebration(state.occasion)
-  // every theatre is listed, whatever occasion, guests or date was chosen on the home page
-  const listed = theatres
+  // only show theatres whose capacity range fits the selected group size
+  const listed = theatres.filter((t) => t.capacityMin <= state.guests && t.capacityMax >= state.guests)
 
   // the date arrives from the URL on first load; wait for it before rendering date-dependent cards
   if (isLoading || !state.date) {
@@ -50,7 +50,9 @@ export function TheatreSlotStep() {
       </p>
 
       {listed.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[#ddd0f5] px-4 py-10 text-center text-sm text-[#7d4555]">No theatres are available right now.</p>
+        <p className="rounded-2xl border border-dashed border-[#ddd0f5] px-4 py-10 text-center text-sm text-[#7d4555]">
+          No theatres available for <strong>{state.guests} guests</strong>. Please go back and reduce your group size.
+        </p>
       ) : (
         <div className="grid gap-7 sm:grid-cols-2">
           {listed.map((t, i) => (
@@ -210,7 +212,10 @@ function TheatreListingCard({
         </div>
 
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] leading-snug text-[#5b2535]">
-          <li className="flex items-center gap-2"><Users size={15} className="shrink-0 text-[#a81a3a]" />{`Max ${rules.maxGuests} People`}{guests > rules.maxGuests && <strong className="text-[#c2255c]"> (your group is larger)</strong>}</li>
+          <li className="flex items-center gap-2"><Users size={15} className="shrink-0 text-[#a81a3a]" />
+            {rules.minGuests > 1 ? `${rules.minGuests}–${rules.maxGuests} People` : `Max ${rules.maxGuests} People`}
+            {guests > rules.maxGuests && <strong className="text-[#c2255c]"> (your group is larger)</strong>}
+          </li>
           <li className="flex items-center gap-2"><Palette size={15} className="shrink-0 text-[#a81a3a]" />Decor {site ? formatINR(site.pricing.decorationPricePaise) : '…'} extra</li>
           <li className="flex items-center gap-2"><UserPlus size={15} className="shrink-0 text-[#a81a3a]" />{rules.extraGuestPricePaise > 0 && rules.maxGuests > rules.includedGuests ? `Extra guests: ${formatINR(rules.extraGuestPricePaise)} each` : 'No extra guest charge'}</li>
           <li className="flex items-center gap-2"><Monitor size={15} className="shrink-0 text-[#a81a3a]" />{theatreSpec(theatre)}</li>

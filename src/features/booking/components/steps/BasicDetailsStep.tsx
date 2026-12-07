@@ -61,7 +61,7 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
   const { data: slots = [] } = useSlots(state.theatreId, state.date)
   const slot = slots.find((s) => s.id === state.slotId)
   // the picked slot's maximum (a Vibe Hall option can differ from the theatre's)
-  const capacity = slot?.maxGuests ?? theatre?.capacityMax ?? 40
+  const capacity = slot?.maxGuests ?? theatre?.capacityMax ?? 100
 
   // every theatre is listed on the previous page, so a larger group may have picked a smaller room: trim to fit
   useEffect(() => {
