@@ -23,6 +23,8 @@ import type { Slot } from '../../hooks/useAvailability'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
+const CATERING_SLUGS = new Set(['cosmos', 'vibe-hall'])
+
 export function TheatreSlotStep() {
   const { state, dispatch } = useBooking()
 
@@ -222,6 +224,17 @@ function TheatreListingCard({
           <li className="flex items-center gap-2"><Cake size={15} className="shrink-0 text-[#a81a3a]" />{ADD_ONS_NOTE}</li>
         </ul>
 
+        {/* Catering note for Cosmos & Vibe Hall */}
+        {CATERING_SLUGS.has(theatre.slug) && (
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#c9a84c]/40 px-3 py-2.5" style={{ background: 'rgba(201,168,76,0.07)' }}>
+            <span className="mt-0.5 text-sm leading-none">🍽</span>
+            <p className="text-xs leading-relaxed text-[#8b5e1a]">
+              <span className="font-bold text-[#6b4010]">Catering Available</span> · Min 20 plates · Contact customer support{' '}
+              <a href="tel:9888994989" className="font-semibold hover:underline">98889 94989</a> for details
+            </p>
+          </div>
+        )}
+
         {/* What's included (collapsed by default; does not affect slot selection) */}
         <button
           type="button"
@@ -248,7 +261,10 @@ function TheatreListingCard({
                   {/* a theatre sold in options (e.g. the Vibe Hall): each option with its length, price and guests */}
                   {group.option && (
                     <p className="mb-1.5 text-xs leading-snug text-[#5b2535]">
-                      <strong className="text-[#3d0a24]">{group.option}</strong> · {optionSummary(group.slots)}
+                      <strong className="text-[#3d0a24] whitespace-nowrap">{group.option}</strong>
+                      {optionSummary(group.slots).split(' · ').map((part, i) => (
+                        <span key={i} className="whitespace-nowrap"> · {part}</span>
+                      ))}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-2">{group.slots.map(renderSlot)}</div>

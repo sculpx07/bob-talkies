@@ -429,6 +429,23 @@ export default function TheatreDetailPage() {
                 </StaggerGrid>
               </RevealSection>
 
+              {/* Catering note for Cosmos & Vibe Hall */}
+              {(theatre.slug === 'cosmos' || theatre.slug === 'vibe-hall') && (
+                <RevealSection>
+                  <div className="flex items-start gap-3 rounded-2xl border border-[#c9a84c]/40 px-4 py-3.5" style={{ background: 'rgba(201,168,76,0.08)' }}>
+                    <span className="mt-0.5 text-lg leading-none">🍽</span>
+                    <div>
+                      <p className="font-bold text-[#c9a84c] text-sm uppercase tracking-wide">Catering Available</p>
+                      <p className="mt-1 text-sm text-white/70 leading-relaxed">
+                        Minimum 20 plates. Contact our customer support at{' '}
+                        <a href="tel:9888994989" className="font-semibold text-[#c9a84c] hover:underline">98889 94989</a>{' '}
+                        for menu options and pricing details.
+                      </p>
+                    </div>
+                  </div>
+                </RevealSection>
+              )}
+
               {/* What's included in my booking */}
               <RevealSection>
                 <SectionTitle>What's Included in My Booking</SectionTitle>
