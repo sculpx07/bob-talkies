@@ -472,7 +472,7 @@ export default function BookPage() {
                       saved ? 'border-transparent bg-[#5c1535] text-white' : 'border-[#5c1535]/25 text-[#5c1535] hover:bg-[#5c1535]/5'
                     }`}
                   >
-                    {saved ? <><BookmarkCheck size={15} /> Saved</> : <><Bookmark size={15} /> Save</>}
+                    {saved ? <><BookmarkCheck size={15} /> Saved</> : <><Bookmark size={15} /> Save Details</>}
                   </button>
                 </div>
                 <Link
