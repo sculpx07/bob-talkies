@@ -57,9 +57,16 @@ export function PartySelect({ id, value, onValueChange, options, placeholder, ic
           side="bottom"
           avoidCollisions
           collisionPadding={{ top: 80 }}
-          className="z-[200] w-[var(--radix-select-trigger-width)] min-w-[200px] overflow-hidden rounded-2xl border border-[#f5d5e0] bg-white p-1.5 shadow-[0_24px_50px_rgba(107,35,152,0.22)] data-[state=open]:animate-fade-in"
+          className="z-[200] w-[var(--radix-select-trigger-width)] min-w-[200px] overflow-hidden rounded-2xl border border-[#f5d5e0] bg-white shadow-[0_24px_50px_rgba(107,35,152,0.22)] data-[state=open]:animate-fade-in"
         >
-          <Select.Viewport className="max-h-[300px]">
+          {/* top scroll shadow */}
+          <Select.ScrollUpButton className="flex h-7 cursor-default items-center justify-center bg-white text-[#8b1a3a]">
+            ▲
+          </Select.ScrollUpButton>
+
+          <Select.Viewport
+            className="max-h-[280px] overflow-y-auto p-1.5 [scrollbar-color:#e9b4c8_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#e9b4c8] [&::-webkit-scrollbar-track]:bg-transparent"
+          >
             {options.map((o) => (
               <Select.Item
                 key={o.value}
@@ -73,6 +80,11 @@ export function PartySelect({ id, value, onValueChange, options, placeholder, ic
               </Select.Item>
             ))}
           </Select.Viewport>
+
+          {/* bottom scroll shadow */}
+          <Select.ScrollDownButton className="flex h-7 cursor-default items-center justify-center bg-gradient-to-t from-white to-transparent text-[#8b1a3a]">
+            ▼
+          </Select.ScrollDownButton>
         </Select.Content>
       </Select.Portal>
     </Select.Root>

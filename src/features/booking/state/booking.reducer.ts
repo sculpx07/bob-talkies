@@ -16,6 +16,8 @@ export interface BookingState {
   customRequest: string
   addonRequest: string
   personalMessage: string
+  nickname1: string
+  nickname2: string
   couponCode: string | null
   customerName: string
   customerMobile: string
@@ -69,6 +71,7 @@ export type BookingAction =
   | { type: 'SET_CUSTOM_REQUEST'; text: string }
   | { type: 'SET_ADDON_REQUEST'; text: string }
   | { type: 'SET_PERSONAL_MESSAGE'; text: string }
+  | { type: 'SET_NICKNAMES'; nickname1: string; nickname2: string }
   | { type: 'SET_COUPON'; couponCode: string | null }
   | { type: 'SET_CUSTOMER'; name: string; mobile: string; email: string; instructions: string; consentTnC: boolean; consentWhatsapp: boolean }
   | { type: 'SET_BOOKING_ID'; bookingId: string; expiresAt: string }
@@ -99,6 +102,8 @@ export const initialBookingState: BookingState = {
   customRequest: '',
   addonRequest: '',
   personalMessage: '',
+  nickname1: '',
+  nickname2: '',
   couponCode: null,
   customerName: '',
   customerMobile: '',
@@ -140,6 +145,7 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
     case 'SET_ADDONS': return { ...state, addonIds: action.addonIds, ...newBooking }
     case 'SET_ADDON_REQUEST': return { ...state, addonRequest: action.text }
     case 'SET_PERSONAL_MESSAGE': return { ...state, personalMessage: action.text }
+    case 'SET_NICKNAMES': return { ...state, nickname1: action.nickname1, nickname2: action.nickname2 }
     case 'SET_CUSTOM_REQUEST': return { ...state, customRequest: action.text }
     case 'SET_COUPON': return { ...state, couponCode: action.couponCode, ...newBooking }
     case 'SET_CUSTOMER': return {

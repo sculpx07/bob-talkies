@@ -30,6 +30,36 @@ type DetailsForm = z.infer<typeof DetailsSchema>
 
 const field = '!rounded-2xl !border-[#f5d5e0] !bg-white !py-3 !text-[#3d0a24] placeholder:!text-[#b0a0c8] hover:!border-[#c58be6] focus:!border-[#c0125a] focus:!ring-2 focus:!ring-[#c0125a]/25'
 
+const NICK_MAX = 8
+
+interface NickField { label: string; placeholder: string }
+
+const OCCASION_NICK: Record<string, NickField[]> = {
+  'birthday':          [{ label: "Birthday Person's Nickname", placeholder: 'e.g. Ravi' }],
+  'cradle-ceremony':   [{ label: "Baby's Nickname", placeholder: 'e.g. Bunny' }],
+  'baby-shower':       [{ label: "Mom-to-be's Nickname", placeholder: 'e.g. Priya' }],
+  'anniversary':       [{ label: "Partner 1's Nickname", placeholder: 'e.g. Priya' }, { label: "Partner 2's Nickname", placeholder: 'e.g. Raj' }],
+  'bride-to-be':       [{ label: "Bride-to-be's Nickname", placeholder: 'e.g. Meera' }],
+  'groom-to-be':       [{ label: "Groom-to-be's Nickname", placeholder: 'e.g. Raj' }],
+  'mom-to-be':         [{ label: "Mom-to-be's Nickname", placeholder: 'e.g. Priya' }],
+  'dad-to-be':         [{ label: "Dad-to-be's Nickname", placeholder: 'e.g. Raj' }],
+  'half-saree':        [{ label: "Special Person's Nickname", placeholder: 'e.g. Deepa' }],
+  'sangeeth':          [{ label: "Bride's Nickname", placeholder: 'e.g. Meera' }, { label: "Groom's Nickname", placeholder: 'e.g. Raj' }],
+  'marriage':          [{ label: "Bride's Nickname", placeholder: 'e.g. Meera' }, { label: "Groom's Nickname", placeholder: 'e.g. Raj' }],
+  'reception':         [{ label: "Bride's Nickname", placeholder: 'e.g. Meera' }, { label: "Groom's Nickname", placeholder: 'e.g. Raj' }],
+  'engagement':        [{ label: "Partner 1's Nickname", placeholder: 'e.g. Priya' }, { label: "Partner 2's Nickname", placeholder: 'e.g. Raj' }],
+  'proposal':          [{ label: "Your Nickname", placeholder: 'e.g. Raj' }, { label: "Special Person's Nickname", placeholder: 'e.g. Priya' }],
+  'couple-date':       [{ label: "Partner 1's Nickname", placeholder: 'e.g. Priya' }, { label: "Partner 2's Nickname", placeholder: 'e.g. Raj' }],
+  'date-night':        [{ label: "Partner 1's Nickname", placeholder: 'e.g. Priya' }, { label: "Partner 2's Nickname", placeholder: 'e.g. Raj' }],
+  'farewells':         [{ label: "Person's Nickname", placeholder: 'e.g. Ravi' }],
+  'kitty-party':       [{ label: "Host's Nickname", placeholder: 'e.g. Priya' }],
+  'mehendi':           [{ label: "Bride's Nickname", placeholder: 'e.g. Meera' }],
+  'sports':            [{ label: 'Player / Team Nickname', placeholder: 'e.g. Eagles' }],
+  'school-annual-day': [{ label: 'School / Institution Name', placeholder: 'e.g. DPS Hyderabad' }],
+  'corporate-meetings':[{ label: 'Company / Team Name', placeholder: 'e.g. Team Infosys' }],
+  'friends':           [{ label: 'Group Nickname', placeholder: 'e.g. The Gang' }],
+}
+
 function Counter({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
   return (
     <div>
@@ -52,6 +82,8 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
   const [otpError, setOtpError] = useState('')
+  const [nick1, setNick1] = useState(state.nickname1 ?? '')
+  const [nick2, setNick2] = useState(state.nickname2 ?? '')
 
   const { data: theatres = [] } = useTheatres()
   const { data: site } = useSiteConfig()
@@ -109,11 +141,14 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
     if (otpSent && otp.length === 6 && !verifying) verifyOtp({ mobile: getValues('mobile'), code: otp })
   }, [otp]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const nickConfig = OCCASION_NICK[state.occasion ?? ''] ?? null
+
   function save(d: DetailsForm) {
     dispatch({
       type: 'SET_CUSTOMER', name: d.name, mobile: d.mobile, email: d.email,
       instructions: state.specialInstructions, consentTnC: d.consentTnC, consentWhatsapp: state.consentWhatsapp,
     })
+    dispatch({ type: 'SET_NICKNAMES', nickname1: nick1.trim(), nickname2: nick2.trim() })
   }
 
   // "Next step": a number already verified on this device (with its login saved) goes straight on; others get the OTP first
@@ -169,7 +204,46 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
             <option value="yes">Yes</option>
             <option value="no">No</option>
           </select>
+          <div className="mt-2 flex items-start gap-2.5 rounded-xl border border-[#c9a84c]/40 px-3 py-2.5" style={{ background: 'rgba(201,168,76,0.08)' }}>
+            <span className="mt-0.5 text-base leading-none">✦</span>
+            <p className="text-xs leading-relaxed text-[#c9a84c]">
+              <span className="font-bold">Note:</span> Decorations are fully customisable — our team will personalise them for your occasion.
+            </p>
+          </div>
         </div>
+
+        {nickConfig && (
+          <div className="space-y-3 rounded-2xl border border-[#f5d5e0] bg-[#fdf6ff] p-4">
+            <p className="text-sm font-bold text-[#3d0a24]">
+              🎀 Occasion Details
+              <span className="ml-2 text-xs font-normal text-[#7d4555]">Max {NICK_MAX} characters each</span>
+            </p>
+            {nickConfig[0] && (
+              <div>
+                <label htmlFor="nick1" className="mb-1 block text-sm font-semibold text-[#3d0a24]">{nickConfig[0].label}</label>
+                <input
+                  id="nick1" type="text" maxLength={NICK_MAX} value={nick1}
+                  onChange={(e) => setNick1(e.target.value.slice(0, NICK_MAX))}
+                  placeholder={nickConfig[0].placeholder}
+                  className="h-11 w-full rounded-2xl border border-[#f5d5e0] bg-white px-4 text-[15px] text-[#3d0a24] outline-none placeholder:text-[#b0a0c8] hover:border-[#c58be6] focus:border-[#c0125a] focus:ring-2 focus:ring-[#c0125a]/25"
+                />
+                <p className="mt-0.5 text-right text-[11px] text-[#7d4555]">{nick1.length}/{NICK_MAX}</p>
+              </div>
+            )}
+            {nickConfig[1] && (
+              <div>
+                <label htmlFor="nick2" className="mb-1 block text-sm font-semibold text-[#3d0a24]">{nickConfig[1].label}</label>
+                <input
+                  id="nick2" type="text" maxLength={NICK_MAX} value={nick2}
+                  onChange={(e) => setNick2(e.target.value.slice(0, NICK_MAX))}
+                  placeholder={nickConfig[1].placeholder}
+                  className="h-11 w-full rounded-2xl border border-[#f5d5e0] bg-white px-4 text-[15px] text-[#3d0a24] outline-none placeholder:text-[#b0a0c8] hover:border-[#c58be6] focus:border-[#c0125a] focus:ring-2 focus:ring-[#c0125a]/25"
+                />
+                <p className="mt-0.5 text-right text-[11px] text-[#7d4555]">{nick2.length}/{NICK_MAX}</p>
+              </div>
+            )}
+          </div>
+        )}
 
         <PersonalisedMessage registration={register('personalMessage')} value={watch('personalMessage') ?? ''} error={errors.personalMessage?.message} />
 
