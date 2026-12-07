@@ -3,6 +3,7 @@ import {
   BarChart3, CalendarClock, MessageSquareQuote, ReceiptIndianRupee, Star, Package, CalendarDays, Clapperboard, Gift, LayoutDashboard, LayoutTemplate, Megaphone, Newspaper, Settings, ShieldCheck, Sparkles, TicketPercent, Users, UserRound,
 } from 'lucide-react'
 import { PERMISSIONS as P, type Permission } from '@/admin/types/permissions'
+import { LOGO_URL } from '@/lib/brand'
 
 export interface NavItem {
   label: string
@@ -65,4 +66,4 @@ export const NAV_SECTIONS: NavSection[] = [
 export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((s) => s.items)
 
 /** Brand mark used in the sidebar and on the login page. */
-export const BRAND = { name: 'BOB Talkies', product: 'Admin', logo: '/logo.png', icon: Sparkles }
+export const BRAND = { name: 'BOB Talkies', product: 'Admin', logo: LOGO_URL, icon: Sparkles }

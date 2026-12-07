@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LOGO_URL } from '@/lib/brand'
 
 interface Props { onDone: () => void }
 
@@ -191,7 +192,7 @@ export function SplashScreen({ onDone }: Props) {
           opacity: (phase === 'logo' || phase === 'hold') ? undefined : 0,
           filter: 'drop-shadow(0 0 32px rgba(201,168,76,0.5))',
         }}>
-          <img src="/logo.png" alt="BOB Talkies" style={{ height: 110, width: 'auto' }} />
+          <img src={LOGO_URL} alt="BOB Talkies" style={{ height: 110, width: 'auto' }} />
         </div>
 
         {/* Gold shimmer bar */}

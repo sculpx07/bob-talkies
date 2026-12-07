@@ -47,8 +47,8 @@ export const hoursText = (minutes: number) => `${Number((minutes / 60).toFixed(1
 
 /**
  * One line about an option, from its slots:
- *   "3 hrs · ₹7,999 for up to 20 guests · ₹300 per extra guest (max 40)"
- *   "4 hrs · ₹10,999–₹12,999 for up to 40 guests"
+ *   "3 hrs · ₹7,999 for up to 20 guests · ₹300 per extra guest · 1–40 guests"
+ *   "4 hrs · ₹10,999–₹12,999 for up to 40 guests · 1–40 guests"
  */
 export function optionSummary(slots: Slot[]): string {
   const [first] = slots
@@ -62,8 +62,10 @@ export function optionSummary(slots: Slot[]): string {
     durations.size === 1 && first.durationMinutes ? hoursText(first.durationMinutes) : '',
     first.includedGuests ? `${price} for up to ${first.includedGuests} guests` : price,
     first.extraGuestPricePaise && first.maxGuests && first.maxGuests > (first.includedGuests ?? 0)
-      ? `${formatINR(first.extraGuestPricePaise)} per extra guest (max ${first.maxGuests})`
+      ? `${formatINR(first.extraGuestPricePaise)} per extra guest`
       : '',
+    // who can book this option (each slot's own minimum and maximum)
+    first.minGuests && first.maxGuests ? `${first.minGuests}–${first.maxGuests} guests` : '',
   ]
   return parts.filter(Boolean).join(' · ')
 }

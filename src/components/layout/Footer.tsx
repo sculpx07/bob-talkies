@@ -4,6 +4,7 @@ import { useCallNumber, useContact, useWhatsappNumber } from '@/features/site/ap
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { useConsent } from '@/app/providers/ConsentProvider'
 import { GoogleRatingBadge } from '@/components/ui/GoogleRatingBadge'
+import { LOGO_URL } from '@/lib/brand'
 
 const THEATRE_LINKS = [
   { label: 'The Delight', to: '/theatres/delight' },
@@ -66,7 +67,7 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-3 lg:col-span-2">
             <Link to="/" className="flex items-center mb-4">
-              <img src="/logo.png" alt="BOB Talkies" className="h-20 w-auto" />
+              <img src={LOGO_URL} alt="BOB Talkies" className="h-20 w-auto" />
             </Link>
             <p className="text-white/70 text-sm leading-relaxed mb-5 max-w-xs">
               Hyderabad's most loved private theatre experience for birthdays, anniversaries, proposals and every celebration worth remembering.

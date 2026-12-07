@@ -11,6 +11,7 @@ import { useClubBenefits } from '@/features/rewards/benefits'
 import { useCallNumber, useWhatsappNumber } from '@/features/site/api'
 import { PROMO_STRIP_HEIGHT, usePromoStrip } from '@/features/site/promo'
 import { OPEN_SAVED_EVENT } from '@/components/layout/SavedDrawer'
+import { LOGO_URL } from '@/lib/brand'
 
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
@@ -158,7 +159,7 @@ export function Header() {
         <div className="flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] h-16 md:h-20">
           {/* Logo */}
           <Link to="/" className="shrink-0 justify-self-start" aria-label="BOB Talkies home">
-            <img src="/logo 2.png" alt="BOB Talkies" className="h-14 md:h-16 w-auto" />
+            <img src={LOGO_URL} alt="BOB Talkies" className="h-14 md:h-16 w-auto" />
           </Link>
 
           {/* Desktop nav */}
