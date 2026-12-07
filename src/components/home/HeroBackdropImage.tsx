@@ -1,4 +1,7 @@
 import { useState, useEffect } from 'react'
+// imported (not in public/) so each build names it after its content: a changed frame is never
+// hidden behind an old copy kept by the browser or the CDN
+import heroFrame from '@/assets/hero-frame.png'
 
 const W = 1672
 const H = 941
@@ -111,7 +114,7 @@ export function HeroBackdropImage() {
 
         {/* ── Wave PNG sits on top; its opaque areas mask the slideshow ── */}
         <img
-          src="/bg-1-clean.png"
+          src={heroFrame}
           alt=""
           draggable={false}
           className="block h-full w-full select-none"
