@@ -216,12 +216,9 @@ export function FeaturedTheatres() {
                           {t.capacityMin} – {t.capacityMax} Guests
                         </p>
                       </div>
-                      <div
-                        className="shrink-0 rounded-2xl px-3 py-1.5 text-center"
-                        style={{ background: 'rgba(38,0,24,0.45)', backdropFilter: 'blur(8px)', border: '1px solid rgba(245,199,106,0.4)', boxShadow: '0 0 14px rgba(245,199,106,0.16)' }}
-                      >
-                        <p className="text-[10px] font-medium leading-none text-white/85">From</p>
-                        <p className="mt-1 text-lg font-black leading-none text-[#F5C76A]">{formatINR(t.startingPricePaise)}</p>
+                      <div className="shrink-0 text-right">
+                        <p className="text-[10px] font-medium leading-none text-white/60">From</p>
+                        <p className="mt-0.5 text-lg font-black leading-none text-[#F5C76A]">{formatINR(t.startingPricePaise)}</p>
                       </div>
                     </div>
                     <span
