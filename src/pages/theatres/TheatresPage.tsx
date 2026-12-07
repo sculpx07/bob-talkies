@@ -351,7 +351,8 @@ export default function TheatresPage() {
         }
       `}</style>
 
-      <PageShell fullWidth>
+      {/* no top padding: the hero photo runs behind the transparent header */}
+      <PageShell fullWidth className="!pt-0">
         {isError ? (
           <div className="min-h-screen flex items-center justify-center px-4">
             <ErrorState title="Failed to Load Theatres" retry={refetch} />

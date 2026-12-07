@@ -18,6 +18,15 @@ const CATEGORIES = ['Birthday', 'Anniversary', 'Couple', 'Proposal', 'Friends', 
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
+/** Bundled Birthday photos (public/Images/Birthday), shown first in the Birthday tab. */
+const BIRTHDAY_FILES = ['1.webp', '2.jpg', '3.webp', '4.webp', '5.jpg', '6.jpg', '7.jpg', '8.jpg', '9.webp']
+const BIRTHDAY_PHOTOS: GalleryPhoto[] = BIRTHDAY_FILES.map((file, i) => ({
+  id: `local-birthday-${i + 1}`,
+  src: `/Images/Birthday/${file}`,
+  alt: `Birthday celebration at BOB Talkies ${i + 1}`,
+  category: 'Birthday',
+}))
+
 /** "All" takes one photo from every tab in turn, as many as the mosaic holds. */
 function mixOfTabs(byTab: GalleryPhoto[][]): GalleryPhoto[] {
   const out: GalleryPhoto[] = []
@@ -56,7 +65,11 @@ export default function GalleryPage() {
   const [albumIndex, setAlbumIndex] = useState<number | null>(null)
   const { data: photos = [], isLoading, isError, refetch } = useGalleryPhotos()
 
-  const byTab = CATEGORIES.map((c) => photos.filter((p) => p.category === c))
+  const byTab = CATEGORIES.map((c) => {
+    // the Birthday tab shows only the bundled photos (admin-added Birthday photos are not shown)
+    if (c === 'Birthday') return BIRTHDAY_PHOTOS
+    return photos.filter((p) => p.category === c)
+  })
   const tabs = ['All', ...CATEGORIES.filter((_, i) => byTab[i].length > 0)]
   const tab = tabs.includes(activeCategory) ? activeCategory : 'All'
   const shown = tab === 'All' ? mixOfTabs(byTab) : byTab[CATEGORIES.indexOf(tab)]
