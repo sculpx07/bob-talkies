@@ -147,7 +147,7 @@ function AddonCard({ addon, selected, onToggle, index, recommended }: { addon: A
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className="text-[15px] font-semibold leading-snug text-[#3d0a24]">{addon.name}</span>
+        <span className="text-[15px] font-semibold leading-snug !text-[#3d0a24]">{addon.name}</span>
         {recommended && <span className="w-fit rounded-full bg-[#3d0a24] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f5d7a1]">Recommended</span>}
         <span className="flex items-center gap-2">
           <span className="rounded-full bg-[linear-gradient(135deg,#f5d7a1_0%,#e0a94a_55%,#c9933a_100%)] px-3 py-1 text-sm font-bold !text-[#3d0a24]">{formatINR(addon.pricePaise)}</span>
