@@ -64,7 +64,7 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-3 lg:col-span-2">
             <Link to="/" className="flex items-center mb-4">
-              <img src="/logo.png" alt="BOB Talkies" className="h-14 w-auto" />
+              <img src="/logo.png" alt="BOB Talkies" className="h-12 w-auto" style={{ filter: 'drop-shadow(0 0 3px rgba(212,175,55,0.9)) drop-shadow(0 0 1px rgba(212,175,55,1))' }} />
             </Link>
             <p className="text-white/70 text-sm leading-relaxed mb-5 max-w-xs">
               Hyderabad's most loved private theatre experience for birthdays, anniversaries, proposals and every celebration worth remembering.

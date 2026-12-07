@@ -189,9 +189,9 @@ export function SplashScreen({ onDone }: Props) {
         <div style={{
           animation: (phase === 'logo' || phase === 'hold') ? 'logoPop 0.65s cubic-bezier(0.34,1.56,0.64,1) forwards' : undefined,
           opacity: (phase === 'logo' || phase === 'hold') ? undefined : 0,
-          filter: 'drop-shadow(0 0 32px rgba(201,168,76,0.5))',
+          filter: 'drop-shadow(0 0 32px rgba(201,168,76,0.5)) drop-shadow(0 0 3px rgba(212,175,55,0.95)) drop-shadow(0 0 1px rgba(212,175,55,1))',
         }}>
-          <img src="/logo.png" alt="BOB Talkies" style={{ height: 100, width: 'auto' }} />
+          <img src="/logo.png" alt="BOB Talkies" style={{ height: 110, width: 'auto' }} />
         </div>
 
         {/* Gold shimmer bar */}
