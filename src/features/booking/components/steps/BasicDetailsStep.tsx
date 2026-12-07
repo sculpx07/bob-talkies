@@ -23,7 +23,7 @@ const DetailsSchema = z.object({
   name: z.string().trim().min(2, 'Please enter the booking name'),
   mobile: z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit WhatsApp number'),
   email: z.string().trim().email('Enter a valid email address'),
-  personalMessage: z.string().trim().min(1, 'Please enter your personalised message').max(250, 'Maximum 250 characters'),
+  personalMessage: z.string().trim().max(250, 'Maximum 250 characters').optional().default(''),
   consentTnC: z.boolean().refine((v) => v === true, { message: 'You must accept the Terms & Conditions' }),
 })
 type DetailsForm = z.infer<typeof DetailsSchema>

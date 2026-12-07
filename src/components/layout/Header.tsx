@@ -27,32 +27,49 @@ function useNavLinks() {
   return NAV_LINKS.map((l) => (l.to === '/rewards' && !rewardsOn ? { label: 'Offers', to: '/offers' } : l))
 }
 
-/** Call and WhatsApp in the header (the number itself on wide screens). Phones get the call icon; WhatsApp is in their bottom bar. */
-function HeaderContact() {
+/** Polished contact strip above the main nav */
+function TopContactBar() {
   const call = useCallNumber()
   const whatsappNumber = useWhatsappNumber()
   const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to know more about BOB Talkies.")}`
   return (
-    <>
-      <a
-        href={call.href}
-        aria-label={`Call ${call.display}`}
-        title={call.display}
-        className="flex items-center gap-1.5 rounded-full p-2 text-sm font-semibold text-white transition-colors hover:bg-white/10 2xl:px-3"
-      >
-        <Phone size={16} aria-hidden="true" />
-        <span className="hidden whitespace-nowrap 2xl:inline">{call.display}</span>
-      </a>
-      <a
-        href={waLink}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="hidden h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-white transition-transform hover:scale-105 md:flex"
-      >
-        <WhatsAppIcon size={18} />
-      </a>
-    </>
+    <div className="hidden md:block overflow-hidden" style={{ background: 'linear-gradient(90deg,#1a0025 0%,#3a0845 50%,#1a0025 100%)' }}>
+      <style>{`
+        @keyframes ticker { 0% { transform: translateX(0) } 100% { transform: translateX(-50%) } }
+        .top-ticker { animation: ticker 28s linear infinite; }
+        .top-ticker:hover { animation-play-state: paused; }
+      `}</style>
+      <div className="flex items-center h-12">
+        {/* Scrolling ticker */}
+        <div className="flex-1 overflow-hidden" style={{ maskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)' }}>
+          <div className="top-ticker flex items-center whitespace-nowrap">
+            {[...Array(2)].map((_, ri) => (
+              <span key={ri} className="flex items-center">
+                {["✦ Hyderabad's #1 Private Celebrations Venue", '🎬 5 Exclusive Private Theatres', '📍 Kukatpally, Hyderabad', '⭐ 4.9 Google Rating · 847 Reviews', '🎂 Birthdays · Anniversaries · Proposals', '🕐 Open 9 AM – 11 PM Daily'].map((item, i) => (
+                  <span key={i} className="flex items-center">
+                    <span className="px-10 text-xs font-semibold tracking-widest text-[#e8d5a3]">{item}</span>
+                    <span className="text-[#c9a84c] text-[8px]">◆</span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+        {/* Contact pills */}
+        <div className="flex items-center gap-3 px-6 shrink-0" style={{ borderLeft: '1px solid rgba(201,168,76,0.3)' }}>
+          <a href={call.href} aria-label={`Call ${call.display}`}
+            className="flex items-center gap-2.5 rounded-full px-5 py-1.5 text-sm font-black text-[#1a0025] transition-all hover:scale-105"
+            style={{ background: 'linear-gradient(135deg,#f5d7a1,#c9933a)', boxShadow: '0 2px 12px rgba(201,168,76,0.4)' }}>
+            <Phone size={13} />{call.display}
+          </a>
+          <a href={waLink} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
+            className="flex items-center gap-2.5 rounded-full px-5 py-1.5 text-sm font-black text-white transition-all hover:scale-105"
+            style={{ background: 'linear-gradient(135deg,#25D366,#128C4A)', boxShadow: '0 2px 12px rgba(37,211,102,0.35)' }}>
+            <WhatsAppIcon size={13} />WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -136,6 +153,7 @@ export function Header() {
       )}
       style={promo ? { top: stripOffset } : undefined}
     >
+      <TopContactBar />
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] h-16 md:h-20">
           {/* Logo */}
@@ -210,8 +228,6 @@ export function Header() {
 
           {/* CTA + Mobile toggle */}
           <div className="flex items-center gap-2 justify-self-end">
-            <HeaderContact />
-
             {/* Animated Book Now CTA */}
             <Link
               to="/"

@@ -89,15 +89,15 @@ const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdat
     sections: [
       {
         heading: 'Overview',
-        body: `An advance amount of ₹750 (Delight / Heavens / Filmdom), ₹1,250 (Cosmos) or ₹1,750 (Vibe Hall) is collected to confirm your booking. A partial advance of ₹500 (Delight / Heavens / Filmdom), ₹1,000 (Cosmos) or ₹1,250 (Vibe Hall) is refundable if you cancel your slot at least 72 hours prior to the booking time.\n\nPlease be aware that refunds are not provided for cancellations made after the 72-hour window. Additionally, no refunds are given for no-shows or late arrivals.`,
+        body: `An advance amount of ₹750/– (Delight / Heavens / Filmdom) to ₹1,250/– (Cosmos) & ₹1,750/– (Vibe Hall) is collected to confirm your booking. A partial advance of ₹500/– (Delight / Heavens / Filmdom), ₹1,000/– (Cosmos) & ₹1,250/– (Vibe Hall) is refundable if you cancel your slot 72 hours prior to the booking.\n\nPlease be aware that refunds are not provided for cancellations made after the 72-hour window. Additionally, no refunds are given for no-shows or late arrivals.`,
       },
       {
         heading: '1. Advance Payment & Booking Confirmation',
-        body: `To confirm a booking, an advance payment is required based on the selected hall:\n\nDelight / Heavens / Filmdom – ₹750\nCosmos – ₹1,250\nVibe Hall – ₹1,750`,
+        body: `To confirm a booking, an advance payment is required based on the selected hall:\n\nDelight / Heavens / Filmdom – ₹750/–\nCosmos – ₹1,250/–\nVibe Hall – ₹1,750/–`,
       },
       {
         heading: '2. Cancellation & Refund Eligibility',
-        body: `If you need to cancel your booking, you may be eligible for a partial refund depending on when you make the cancellation.\n\nRefundable Amounts (if cancelled at least 72 hours before booking time):\n\nDelight / Heavens / Filmdom – ₹500 refunded\nCosmos – ₹1,000 refunded\nVibe Hall – ₹1,250 refunded`,
+        body: `If you need to cancel your booking, you may be eligible for a partial refund depending on when you make the cancellation.\n\nRefundable amounts (if cancelled at least 72 hours before booking time):\n\nDelight / Heavens / Filmdom – ₹500/– refunded\nCosmos – ₹1,000/– refunded\nVibe Hall – ₹1,250/– refunded`,
       },
       {
         heading: '3. Non-Refundable Scenarios',
@@ -105,7 +105,7 @@ const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdat
       },
       {
         heading: '4. How to Request a Cancellation & Refund',
-        body: `If you need to cancel your booking, please contact us as soon as possible via:\n\n📱 WhatsApp: 9888 99 49 89\n\nWhen making a cancellation request, please provide:\n• Your full name\n• Booking date and time\n• The venue / hall name`,
+        body: `If you need to cancel your booking, kindly reach out to us at the earliest via WhatsApp (9888 99 49 89), so that we can facilitate your refund. Refunds will be processed within 7 business days upon receipt of your cancellation request.`,
       },
       {
         heading: '5. Refund Processing Timeline',
@@ -117,7 +117,7 @@ const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdat
       },
       {
         heading: 'Contact Us',
-        body: `If you have any questions or concerns regarding our refund policy, please feel free to reach out. We are always happy to assist!\n\n📞 WhatsApp: 9888 99 49 89\n\n📍 BOB Talkies (Private Theatres)\nPlot 2 & 3, 4th Floor, SR A2Z Heights\nGokul Plots Junction, near KPHB 9th Phase\nKukatpally, Hyderabad – 500085\n\nThank you for choosing BOB Talkies! We look forward to providing you with a fantastic entertainment experience.`,
+        body: `If you have any inquiries or concerns regarding our refund policy, please feel free to contact us. We are dedicated to assisting you!\n\n📞 WhatsApp: 9888 99 49 89\n\n📍 BOB Talkies (Private Theatres)\nPlot 2 & 3, 4th Floor, SR A2Z Heights\nGokul Plots Junction, near KPHB 9th Phase\nKukatpally, Hyderabad – 500085`,
       },
     ],
   },
@@ -143,17 +143,17 @@ export default function LegalPage() {
       <PageShell>
         <div className="mx-auto max-w-5xl p-2 sm:p-6 md:px-14 md:py-8">
           <div className="mb-10">
-            <p className="text-xs text-text-muted uppercase tracking-widest font-medium mb-2">Legal</p>
-            <h1 className="font-display text-4xl font-medium text-text-primary mb-2 md:text-5xl">{content.title}</h1>
-            <p className="text-sm text-text-muted">Last updated: {content.lastUpdated}</p>
+            <p className="text-xs text-[#f5c76a] uppercase tracking-widest font-medium mb-2">Legal</p>
+            <h1 className="font-display text-4xl font-medium text-white mb-2 md:text-5xl">{content.title}</h1>
+            <p className="text-sm text-white/50">Last updated: {content.lastUpdated}</p>
           </div>
 
           <div className="space-y-10 md:space-y-12">
             {content.sections.map((section) => (
               <div key={section.heading}>
-                <h2 className="font-display text-xl text-text-primary mb-3 md:text-2xl">{section.heading}</h2>
+                <h2 className="font-display text-xl text-white mb-3 md:text-2xl">{section.heading}</h2>
                 {section.body.split('\n\n').map((para, i) => (
-                  <p key={i} className="text-text-secondary leading-relaxed mb-3 text-sm md:text-base whitespace-pre-line">
+                  <p key={i} className="text-white/75 leading-relaxed mb-3 text-sm md:text-base whitespace-pre-line">
                     {para}
                   </p>
                 ))}
@@ -161,12 +161,12 @@ export default function LegalPage() {
             ))}
           </div>
 
-          <div className="mt-14 pt-8 border-t border-border-subtle">
-            <p className="text-xs text-text-muted">
+          <div className="mt-14 pt-8 border-t border-white/10">
+            <p className="text-xs text-white/50">
               For any questions about this {content.title.toLowerCase()}, contact us at{' '}
-              <a href={`mailto:${contact.email}`} className="text-gold-400 hover:underline">{contact.email}</a>{' '}
+              <a href={`mailto:${contact.email}`} className="text-[#f5c76a] hover:underline">{contact.email}</a>{' '}
               or WhatsApp{' '}
-              <a href={`https://wa.me/${contact.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-gold-400 hover:underline">{contact.phone || `+${contact.whatsappNumber}`}</a>.
+              <a href={`https://wa.me/${contact.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-[#f5c76a] hover:underline">{contact.phone || `+${contact.whatsappNumber}`}</a>.
             </p>
           </div>
         </div>

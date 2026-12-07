@@ -17,6 +17,7 @@ import { ADD_ONS_NOTE } from '@/content/bookingInclusions'
 import { useCelebration, useTheatres } from '@/features/catalog/api'
 import { theatreSpec, theatreTitle } from '@/features/catalog/theatre'
 import { useSiteConfig } from '@/features/site/api'
+import { THEATRE_THEMES } from '@/content/theatreThemes'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -141,6 +142,13 @@ function TheatreListingCard({
       {/* Details */}
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
         <h3 className="font-display text-xl font-bold leading-tight text-[#3d0a24]">{theatreTitle(theatre)}</h3>
+        {THEATRE_THEMES[theatre.slug] && (
+          <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wide"
+            style={{ background: THEATRE_THEMES[theatre.slug].badgeBg, color: THEATRE_THEMES[theatre.slug].accent, border: `1px solid ${THEATRE_THEMES[theatre.slug].accent}50` }}>
+            <span>{THEATRE_THEMES[theatre.slug].emoji}</span>
+            {THEATRE_THEMES[theatre.slug].name}
+          </span>
+        )}
 
         <div className="mt-2.5">
           <p className="text-base text-[#3d0a24]">

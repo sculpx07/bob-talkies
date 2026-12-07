@@ -27,13 +27,13 @@ export function BookingInclusions({ theatre, className, dark }: { theatre: Theat
     : [{ text: CONFIRM_TEXT, pending: true }]
 
   const rows: Row[] = [
-    { id: 'duration', icon: <Clock size={16} />, title: 'Theatre duration', lines: getDurationLines(theatre) },
-    { id: 'capacity', icon: <Users size={16} />, title: 'Guest capacity', lines: getCapacityLines(theatre) },
-    { id: 'screen', icon: <Monitor size={16} />, title: 'Screen & sound', lines: getScreenSoundLines(theatre) },
-    { id: 'food', icon: <UtensilsCrossed size={16} />, title: 'Food', lines: getFoodLines() },
-    { id: 'decor', icon: <Palette size={16} />, title: 'Decoration', lines: getDecorationLines(site?.pricing.decorationPricePaise) },
-    { id: 'addons', icon: <Gift size={16} />, title: 'Add-on options', lines: addonLines },
-    { id: 'extra', icon: <UserPlus size={16} />, title: 'Extra guest charges', lines: getExtraGuestLines(theatre) },
+    { id: 'duration', icon: <Clock size={16} className="text-[#f5c76a]" />, title: 'Theatre duration', lines: getDurationLines(theatre) },
+    { id: 'capacity', icon: <Users size={16} className="text-[#a78bfa]" />, title: 'Guest capacity', lines: getCapacityLines(theatre) },
+    { id: 'screen', icon: <Monitor size={16} className="text-[#38bdf8]" />, title: 'Screen & sound', lines: getScreenSoundLines(theatre) },
+    { id: 'food', icon: <UtensilsCrossed size={16} className="text-[#fb923c]" />, title: 'Food', lines: getFoodLines() },
+    { id: 'decor', icon: <Palette size={16} className="text-[#f472b6]" />, title: 'Decoration', lines: getDecorationLines(site?.pricing.decorationPricePaise) },
+    { id: 'addons', icon: <Gift size={16} className="text-[#34d399]" />, title: 'Add-on options', lines: addonLines },
+    { id: 'extra', icon: <UserPlus size={16} className="text-[#f87171]" />, title: 'Extra guest charges', lines: getExtraGuestLines(theatre) },
   ]
   // hidden until the business confirms which cancellation / rescheduling policy applies
   if (CANCELLATION_LINES) rows.push({ id: 'policy', icon: <ShieldCheck size={16} />, title: 'Cancellation & rescheduling', lines: CANCELLATION_LINES })
@@ -56,7 +56,7 @@ export function BookingInclusions({ theatre, className, dark }: { theatre: Theat
                 aria-expanded={isOpen}
                 className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors', dark ? 'hover:bg-white/8' : 'hover:bg-white/70')}
               >
-                <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#a81a3a]', dark ? 'bg-white/10' : 'bg-white shadow-sm')}>{r.icon}</span>
+                <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', dark ? 'bg-white/15 ring-1 ring-white/20' : 'bg-white shadow-sm')}>{r.icon}</span>
                 <span className={cn('flex-1 text-sm font-semibold', dark ? 'text-white/90' : 'text-[#3d0a24]')}>{r.title}</span>
                 <ChevronDown size={16} className={cn('shrink-0 transition-transform', dark ? 'text-white/50' : 'text-[#7d4555]', isOpen && 'rotate-180')} />
               </button>
