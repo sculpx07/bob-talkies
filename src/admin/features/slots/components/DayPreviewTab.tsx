@@ -52,7 +52,7 @@ export function DayPreviewTab({ theatre, date, onDateChange }: { theatre: Theatr
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-semibold text-slate-900">{formatTime(s.startTime)} – {formatTime(s.endTime)}</p>
-                    <p className="text-xs text-slate-500">{formatDuration(s.durationMinutes)}{s.label ? ` · ${s.label}` : ''}</p>
+                    <p className="text-xs text-slate-500">{formatDuration(s.durationMinutes)}{s.option ? ` · ${s.option}` : ''}{s.note ? ` (${s.note})` : ''}{s.label ? ` · ${s.label}` : ''}</p>
                   </div>
                   <StatusBadge status={s.status} map={SCHEDULE_STATUS_BADGE} />
                 </div>

@@ -30,6 +30,15 @@ export interface Slot {
   startTime: string // "HH:mm"
   endTime: string // at or before startTime = ends after midnight
   label: string
+  /** option the slot belongs to, e.g. "3-hour party" ('' = the theatre's usual slots) */
+  option: string
+  /** shown with the slot on the website, e.g. "Including screen" */
+  note: string
+  /** guest rules; null = the theatre's */
+  minGuests: number | null
+  maxGuests: number | null
+  includedGuests: number | null
+  extraGuestPricePaise: number | null
   daysOfWeek: number[] // 0 = Sunday ... 6 = Saturday
   /** null = use the theatre's price */
   weekdayPricePaise: number | null
@@ -48,6 +57,15 @@ export interface SlotInput {
   startTime: string
   endTime: string
   label: string
+  /** option the slot belongs to, e.g. "3-hour party" ('' = the theatre's usual slots) */
+  option: string
+  /** shown with the slot on the website, e.g. "Including screen" */
+  note: string
+  /** guest rules; null = the theatre's */
+  minGuests: number | null
+  maxGuests: number | null
+  includedGuests: number | null
+  extraGuestPricePaise: number | null
   daysOfWeek: number[]
   weekdayPricePaise: number | null
   weekendPricePaise: number | null
@@ -102,7 +120,15 @@ export interface DaySchedule {
     startTime: string
     endTime: string
     label: string
+    /** option the slot belongs to, e.g. "3-hour party" ('' = none), and its note */
+    option: string
+    note: string
     durationMinutes: number
+    /** the slot's guest rules (the theatre's where the slot has none) */
+    minGuests: number
+    maxGuests: number
+    includedGuests: number
+    extraGuestPricePaise: number
     pricePaise: number
     priceSource: 'slot' | 'theatre'
     /** the slot offer that applies on this date, with the price after it */

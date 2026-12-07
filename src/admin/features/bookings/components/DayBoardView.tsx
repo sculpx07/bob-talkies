@@ -24,7 +24,7 @@ type BoardSlot = DaySchedule['slots'][number]
 function SlotCell({ slot, now, theatreId, date }: { slot: BoardSlot; now: number; theatreId: string; date: string }) {
   const body = (
     <>
-      <p className="text-xs font-semibold">{formatTime(slot.startTime)}</p>
+      <p className="text-xs font-semibold">{formatTime(slot.startTime)}{slot.option && <span className="font-normal opacity-80"> · {slot.option}</span>}</p>
       {slot.booking ? (
         <>
           <p className="mt-0.5 truncate text-sm font-medium">{slot.booking.customerName}</p>
