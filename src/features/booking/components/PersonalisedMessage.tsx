@@ -197,14 +197,13 @@ export function PersonalisedMessage({ registration, value, error }: Props) {
 
         {/* Message textarea */}
         <label htmlFor="personal-message" className="mb-1.5 block text-sm font-semibold text-[#3d0a24]">
-          Personalised Message <span className="text-[#c2255c]" aria-hidden="true">*</span>
+          Personalised Message <span className="text-[#7d4555] font-normal text-xs">(optional)</span>
         </label>
         <textarea
           id="personal-message"
           rows={3}
           maxLength={PERSONAL_MESSAGE_MAX}
           placeholder="E.g. It's Sarah's 25th birthday — surprise her with our favourite memories together!"
-          aria-required="true"
           aria-invalid={error ? true : undefined}
           aria-describedby="personal-message-help"
           {...registration}
