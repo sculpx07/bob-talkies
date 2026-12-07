@@ -61,6 +61,11 @@ const heroRef = useRef<HTMLElement>(null)
     ? occasion.recommendedTheatres.flatMap((id) => theatres?.find((t) => t.id === id) ?? [])
     : theatres ?? []
 
+  // bundled photos used on the page instead of the admin's "Top picture"
+  const isBirthday = occasion.slug === 'birthday'
+  const bannerImage = isBirthday ? '/IMG_2988.webp' : occasion.heroImage
+  const aboutImage = isBirthday ? '/IMG_3029.webp' : occasion.heroImage
+
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -102,12 +107,12 @@ const heroRef = useRef<HTMLElement>(null)
         {/* Hero */}
         <section ref={heroRef} className="relative flex min-h-[72vh] items-end overflow-hidden px-4 pb-14 pt-32 md:px-6 md:pb-20" style={{ maskImage: 'linear-gradient(to bottom, black 84%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 84%, transparent 100%)' }}>
           <motion.img
-            src={occasion.heroImage}
+            src={bannerImage}
             alt=""
             initial={{ scale: 1.2 }}
             animate={{ scale: 1 }}
             transition={{ duration: 2.2, ease: EASE }}
-            style={{ y: imgY }}
+            style={{ y: imgY, objectPosition: isBirthday ? 'center 20%' : undefined }}
             className="absolute inset-0 h-[125%] w-full object-cover"
           />
           <span className="absolute inset-0 bg-gradient-to-t from-[#1b0b3a]/95 via-[#1b0b3a]/55 to-[#1b0b3a]/25" />
@@ -200,7 +205,7 @@ const heroRef = useRef<HTMLElement>(null)
             transition={{ duration: 1, ease: EASE }}
           >
             <img
-              src={occasion.heroImage}
+              src={aboutImage}
               alt={`${occasion.label} at BOB Talkies`}
               loading="lazy"
               className="h-72 w-full rounded-[2rem] object-cover shadow-[0_24px_60px_rgba(107,35,152,0.25)] md:h-[26rem]"

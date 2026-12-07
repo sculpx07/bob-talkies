@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 // imported (not in public/) so each build names it after its content: a changed frame is never
 // hidden behind an old copy kept by the browser or the CDN
-import heroFrame from '@/assets/hero-frame.png'
+import heroFrame from '@/assets/hero-frame.webp'
 
 const W = 1672
 const H = 941

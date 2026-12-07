@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils/cn'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 /** for a post without a cover picture */
-const FALLBACK_COVER = '/bg.png'
+const FALLBACK_COVER = '/bg.webp'
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
 /** Posts from Admin → Blog, newest first: the newest is featured, the rest can be filtered by category. */

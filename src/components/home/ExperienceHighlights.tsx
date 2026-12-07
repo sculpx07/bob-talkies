@@ -5,26 +5,26 @@ import { ArrowRight, ChevronDown, Sparkles } from 'lucide-react'
 
 const HIGHLIGHTS = [
   {
-    id: 'sports',
+    id: 'Engagement',
     accent: '#fbbf24',
-    img: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=900&q=80',
-    eyebrow: 'Sports & Fan Nights',
-    tagline: 'Big Matches. Bigger Screens.',
-    desc: 'Cricket, football, IPL and World Cup watch parties on a 250" screen with your crew.',
-    items: ['🏏 Cricket Screenings', '⚽ Football Nights', '🏆 IPL Parties', '🌍 World Cup Watch', '📣 Fan Gatherings'],
-    cta: 'Plan Your Sports Night',
-    link: '/book?occasion=sports-screening',
+    img: '/Tender Wedding Hands and Bangles.webp',
+    eyebrow: 'Engagement Celebrations',
+    tagline: 'Celebrate the Beginning of Forever',
+    desc: 'Celebrate your special engagement with an unforgettable experience, beautiful ambience, and your loved ones on a 250" screen',
+    items: ['💍 Engagement Celebrations', '❤️ Couple Moments', '🎉 Ring Ceremony', '📸 Special Memories'],
+    cta: 'Plan Your Engagement',
+    link: '/book?occasion=proposal',
   },
   {
-    id: 'movies',
+    id: 'Baby Shower',
     accent: '#a78bfa',
-    img: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=900&q=80',
-    eyebrow: 'Movie & Fan Experiences',
-    tagline: "More Than a Movie. It's a Fan Moment.",
-    desc: 'Private screenings, OTT nights, movie marathons and teaser reveals — your content, your cinema.',
-    items: ['🎬 Private Screenings', '📺 OTT Movie Nights', '🍿 Movie Marathons', '👥 Fan Gatherings', '🎞️ Teaser Launches'],
-    cta: 'Explore Screening Experiences',
-    link: '/book?occasion=movie-night',
+    img: '/Expectant Mother Celebration Cake.webp',
+    eyebrow:'Baby Shower Celebrations',
+    tagline: "Welcoming Little Miracles",
+    desc: 'Celebrate the joy of welcoming your little one with beautiful decor, a warm ambience, and unforgettable moments shared with family and friends on a 250" screen',
+    items: [ '🍼 Baby Shower Celebrations', '💗 Mom-to-Be Moments', '🎀 Beautiful Baby Decor',  '👨‍👩‍👧 Family Gatherings', '📸 Precious Memories'],
+    cta: 'Plan Your Baby Shower',
+    link: '/book?occasion=baby-shower',
   },
   {
     id: 'vibe',
@@ -42,7 +42,7 @@ const HIGHLIGHTS = [
 export function ExperienceHighlights() {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-100px' })
-  const [active, setActive] = useState('sports')
+  const [active, setActive] = useState(HIGHLIGHTS[0].id)
   const ulRef = useRef<HTMLUListElement>(null)
   const liRefs = useRef<(HTMLLIElement | null)[]>([])
   const [ballY, setBallY] = useState<number | null>(null)
@@ -110,7 +110,7 @@ export function ExperienceHighlights() {
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.09, duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               className="text-2xl md:text-3xl font-black text-white"
-            >Every Experience. One Venue.</motion.h2>
+            >Every Experience One Venue </motion.h2>
           </div>
         </motion.div>
 

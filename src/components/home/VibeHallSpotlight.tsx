@@ -61,7 +61,7 @@ export function VibeHallSpotlight() {
             style={{ minHeight: 380 }}
           >
             <img
-              src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&q=80"
+              src="/Images/Vibe hall/0F1A0062.webp"
               alt="Vibe Hall at BOB Talkies"
               className="absolute inset-0 w-full h-full object-cover"
             />

@@ -5,14 +5,13 @@ import { useCelebration } from '@/features/catalog/api'
 import { useOccasionServices } from './OccasionServices'
 import { cn } from '@/lib/utils/cn'
 
-const img = (id: string) => `https://images.unsplash.com/photo-${id}?w=1000&q=80&auto=format&fit=crop`
 
 /** Experiences offered on the homepage. Each one maps to an existing occasion page (or the celebrations hub). */
 const PICKS = [
-  { slug: 'birthday', to: '/celebrations/birthday', image: img('1464349153735-7db50ed83c84'), span: 'lg:col-span-5 lg:row-span-2', chips: 4 },
-  { slug: 'proposal', to: '/celebrations/proposal', image: img('1515934751635-c81c6bc9a2d8'), span: 'lg:col-span-7', chips: 4 },
-  { slug: 'private-screenings', to: '/celebrations/private-screenings', image: img('1517604931442-7e0c8ed2963c'), span: 'lg:col-span-4', chips: 2 },
-  { slug: 'grand-gatherings', to: '/celebrations', image: img('1511795409834-ef04bbd61622'), span: 'lg:col-span-3', chips: 0, label: 'Celebrations', blurb: 'Every celebration we host, in one place.', cta: 'See all' },
+  { slug: 'birthday', to: '/celebrations/birthday', image: '/IMG_3010.webp', span: 'lg:col-span-5 lg:row-span-2', chips: 4 },
+  { slug: 'proposal', to: '/celebrations/proposal', image: '/IMG_0108 - Copy.webp', position: 'center 35%', span: 'lg:col-span-7', chips: 4 },
+  { slug: 'private-screenings', to: '/celebrations/private-screenings', image: '/Energetic Cinema Crowd Celebration.webp', span: 'lg:col-span-4', chips: 2 },
+  { slug: 'grand-gatherings', to: '/celebrations', image: '/IMG_3017.webp', span: 'lg:col-span-3', chips: 0, label: 'Celebrations', blurb: 'Every celebration we host, in one place.', cta: 'See all' },
 ] as const
 
 type Pick = (typeof PICKS)[number]
@@ -38,7 +37,7 @@ function Card({ pick, index }: { pick: Pick; index: number }) {
         aria-label={`${label}: ${'cta' in pick ? pick.cta : 'Explore Experience'}`}
         className="group relative flex h-full min-h-[280px] flex-col justify-between overflow-hidden rounded-[2rem] bg-[#1b0b3a] p-5 text-white shadow-[0_18px_44px_rgba(50,16,95,0.22)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_rgba(107,35,152,0.38)]"
       >
-        <img src={pick.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
+        <img src={pick.image} alt="" loading="lazy" style={'position' in pick ? { objectPosition: pick.position } : undefined} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
         <span className="absolute inset-0 bg-gradient-to-t from-[#1b0b3a]/90 via-[#1b0b3a]/25 to-transparent" aria-hidden="true" />
 
         {/* top row */}
