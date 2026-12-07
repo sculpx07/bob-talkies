@@ -60,18 +60,19 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
   const theatre = theatres.find((t) => t.id === state.theatreId)
   const { data: slots = [] } = useSlots(state.theatreId, state.date)
   const slot = slots.find((s) => s.id === state.slotId)
-  const capacity = theatre?.capacityMax ?? 40
+  // the picked slot's maximum (a Vibe Hall option can differ from the theatre's)
+  const capacity = slot?.maxGuests ?? theatre?.capacityMax ?? 40
 
   // every theatre is listed on the previous page, so a larger group may have picked a smaller room: trim to fit
   useEffect(() => {
     if (!theatre) return
-    if (state.guests > theatre.capacityMax) {
-      dispatch({ type: 'SET_PEOPLE', guests: theatre.capacityMax })
+    if (state.guests > capacity) {
+      dispatch({ type: 'SET_PEOPLE', guests: capacity })
       if (state.kids > 0) dispatch({ type: 'SET_KIDS', kids: 0 })
-    } else if (state.guests + state.kids > theatre.capacityMax) {
-      dispatch({ type: 'SET_KIDS', kids: Math.max(0, theatre.capacityMax - state.guests) })
+    } else if (state.guests + state.kids > capacity) {
+      dispatch({ type: 'SET_KIDS', kids: Math.max(0, capacity - state.guests) })
     }
-  }, [theatre?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [theatre?.id, capacity]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // names asked for by the occasion (Admin → Website content → Celebrations)
   const { labels } = useNameFields(state.occasion)
@@ -169,7 +170,7 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
           <Counter label="People (Above 10 yrs)" value={state.guests} min={1} max={Math.max(1, capacity - state.kids)} onChange={(n) => dispatch({ type: 'SET_PEOPLE', guests: n })} />
           <Counter label="Kids (3-10 yrs)" value={state.kids} min={0} max={Math.max(0, capacity - state.guests)} onChange={(n) => dispatch({ type: 'SET_KIDS', kids: n })} />
         </div>
-        {theatre && <p className="-mt-2 text-xs text-[#7d4555]">{theatre.name} holds up to {theatre.capacityMax} guests.</p>}
+        {theatre && <p className="-mt-2 text-xs text-[#7d4555]">{theatre.name}{slot?.option ? ` (${slot.option})` : ''} holds up to {capacity} guests.</p>}
 
         <Input label="WhatsApp Number" required placeholder="Type here" inputMode="numeric" maxLength={10} error={errors.mobile?.message} className={field} {...register('mobile')} />
         <Input label="Email ID" required type="email" placeholder="Type here" error={errors.email?.message} className={field} {...register('email')} />

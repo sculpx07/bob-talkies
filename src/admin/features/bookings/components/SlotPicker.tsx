@@ -43,6 +43,7 @@ export function SlotPicker({ theatreId, date, value, onChange, currentSlotId, in
             )}
           >
             <span className="font-medium">{formatTime(s.startTime)} – {formatTime(s.endTime)}</span>
+            {s.option && <span className="text-xs font-medium text-violet-700">{s.option}{s.note ? ` · ${s.note}` : ''}</span>}
             <span className="text-xs text-slate-500">
               {current ? 'Current slot' : free ? `Open · ${formatPaise(s.pricePaise)}` : s.booking ? `${STATUS_TEXT[s.status]} · ${s.booking.customerName}` : STATUS_TEXT[s.status]}
             </span>

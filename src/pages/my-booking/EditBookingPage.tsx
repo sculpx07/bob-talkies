@@ -11,6 +11,8 @@ import { useToast } from '@/components/ui/Toast'
 import { useBookingStatus } from '@/features/booking/hooks/useBookingStatus'
 import { bookingApi, type BookingEditRequest } from '@/features/booking/api'
 import { useAddons, useTheatres } from '@/features/catalog/api'
+import { useSlots } from '@/features/booking/hooks/useAvailability'
+import { guestRules } from '@/features/booking/slotOptions'
 import { useSiteConfig } from '@/features/site/api'
 import { useCustomerSession } from '@/features/auth/session'
 import { bookingKeys } from '@/lib/api/queryKeys'
@@ -56,6 +58,9 @@ export default function EditBookingPage() {
   const { data: booking, isLoading, isError, refetch } = useBookingStatus(bookingId || null)
   const { data: theatres = [] } = useTheatres()
   const theatre = theatres.find((t) => t.id === booking?.theatreId)
+  // the booked slot's own guest rules (e.g. a Vibe Hall option), else the theatre's
+  const { data: daySlots = [] } = useSlots(booking?.theatreId ?? null, booking?.date ?? null)
+  const rules = theatre ? guestRules(daySlots.find((s) => s.id === booking?.slotId), theatre) : null
   const { data: addons = [] } = useAddons(booking?.theatreId)
   const { data: site } = useSiteConfig()
 
@@ -114,8 +119,8 @@ export default function EditBookingPage() {
     return next
   })
 
-  const min = theatre?.capacityMin ?? 1
-  const max = theatre?.capacityMax ?? 20
+  const min = rules?.minGuests ?? 1
+  const max = rules?.maxGuests ?? 20
   const decorationPrice = site?.pricing.decorationPricePaise ?? 0
 
   return (
@@ -157,7 +162,7 @@ export default function EditBookingPage() {
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
                           <p className="flex items-center gap-2 font-bold text-[#3d0a24]"><Users size={16} /> Guests</p>
-                          <p className="mt-0.5 text-xs text-[#7d4555]">{theatre ? `${theatre.name} fits ${min}–${max} guests. ${theatre.includedGuests} included, ${formatINR(theatre.extraGuestPricePaise)} per extra guest.` : 'Everyone attending, kids included.'}</p>
+                          <p className="mt-0.5 text-xs text-[#7d4555]">{theatre && rules ? `${theatre.name} fits ${min}–${max} guests. ${rules.includedGuests} included${rules.extraGuestPricePaise > 0 && max > rules.includedGuests ? `, ${formatINR(rules.extraGuestPricePaise)} per extra guest` : ''}.` : 'Everyone attending, kids included.'}</p>
                         </div>
                         <Stepper value={guests ?? 1} min={1} max={max} onChange={setGuests} label="guests" />
                       </div>

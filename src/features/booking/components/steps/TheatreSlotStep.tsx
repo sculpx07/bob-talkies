@@ -18,6 +18,8 @@ import { useCelebration, useTheatres } from '@/features/catalog/api'
 import { theatreSpec, theatreTitle } from '@/features/catalog/theatre'
 import { useSiteConfig } from '@/features/site/api'
 import { THEATRE_THEMES } from '@/content/theatreThemes'
+import { groupByOption, guestRules, optionSummary } from '../../slotOptions'
+import type { Slot } from '../../hooks/useAvailability'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -84,14 +86,64 @@ function TheatreListingCard({
   // price for the chosen date: the picked slot's own price (custom price / slot offer), else the theatre price
   const pickedSlot = slots.find((s) => s.id === selectedSlotId)
   const price = pickedSlot?.pricePaise ?? (isWeekend ? theatre.weekendPricePaise : theatre.weekdayPricePaise)
-  const extraGuests = Math.max(0, guests - theatre.includedGuests)
+  // the picked slot's guest rules (e.g. the Vibe Hall's 3-hour party vs 4-hour full hall), else the theatre's
+  const rules = guestRules(pickedSlot, theatre)
+  const extraGuests = Math.max(0, guests - rules.includedGuests)
   const selected = selectedSlotId !== null
   // advance to reserve the slot: the theatre's rule (percentage or fixed amount) on theatre price + extra guests (before tax and add-ons)
   const advanceRule = advanceRuleOf(theatre.advance, site?.pricing.advancePercent)
-  const reservePaise = advanceOn(advanceRule, price + extraGuests * theatre.extraGuestPricePaise)
+  const reservePaise = advanceOn(advanceRule, price + extraGuests * rules.extraGuestPricePaise)
   const reserveShare = advancePercentText(advanceRule)
   const n = theatre.images.length
   const go = (d: number) => setImg((i) => (i + d + n) % n)
+
+  /** One slot button: time, price (struck through with a slot offer), the slot's note. */
+  const renderSlot = (slot: Slot) => {
+    const booked = slot.status === 'booked' || slot.status === 'held'
+    // this slot's option holds fewer people than the group
+    const tooSmall = slot.maxGuests != null && guests > slot.maxGuests
+    const hot = slot.status === 'high_demand'
+    const active = selectedSlotId === slot.id
+    const onOffer = !booked && slot.originalPricePaise != null && slot.originalPricePaise > slot.pricePaise
+    return (
+      <button
+        key={slot.id}
+        type="button"
+        disabled={booked || tooSmall}
+        aria-pressed={active}
+        title={tooSmall ? `For up to ${slot.maxGuests} guests` : slot.offerLabel && !booked ? slot.offerLabel : hot && !booked ? 'Filling fast' : slot.note || undefined}
+        onClick={() => onPickSlot(slot.id)}
+        className={cn(
+          'relative w-[5.2rem] rounded-xl border px-1 py-1.5 text-center text-[10.5px] font-semibold leading-snug transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0125a]',
+          booked && 'cursor-not-allowed border-[#eee6f1] bg-[#faf6fb] text-[#b9aac9] line-through',
+          tooSmall && !booked && 'cursor-not-allowed opacity-45',
+          !booked && !active && (hot ? 'border-[#f5a3c4] bg-[#fff6f9] text-[#c2255c] hover:border-[#c2255c]' : 'border-[#d9c4e3] bg-white text-[#5c1535] hover:border-[#c0125a]'),
+          active && 'border-transparent bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] text-white shadow-[0_6px_14px_rgba(107,35,152,0.35)]',
+        )}
+      >
+        {formatTime(slot.start)} -<br />{formatTime(slot.end)}
+        <span className="mt-0.5 block text-[9px] font-bold leading-tight">
+          {onOffer && (
+            <s className={cn('mr-0.5 opacity-50', active ? 'text-white' : 'text-[#9a6575]')}>
+              {formatINR(slot.originalPricePaise!)}
+            </s>
+          )}
+          <span className={cn(active ? 'text-white/90' : booked ? 'text-[#b9aac9]' : onOffer ? 'text-[#c2255c]' : 'text-[#9a6575]')}>
+            {formatINR(slot.pricePaise)}
+          </span>
+        </span>
+        {onOffer && (
+          <span className={cn('block truncate text-[8.5px] font-bold uppercase leading-tight tracking-wide', active ? 'text-white/90' : 'text-[#c2255c]')}>
+            {slot.offerLabel}
+          </span>
+        )}
+        {slot.note && (
+          <span className={cn('block truncate text-[8.5px] font-semibold leading-tight', active ? 'text-white/90' : 'text-[#7d4555]')}>{slot.note}</span>
+        )}
+        {hot && !active && !booked && <Zap size={10} className="absolute -right-1 -top-1 rounded-full bg-white text-[#c2255c]" />}
+      </button>
+    )
+  }
 
   return (
     <motion.article
@@ -152,15 +204,15 @@ function TheatreListingCard({
 
         <div className="mt-2.5">
           <p className="text-base text-[#3d0a24]">
-            <strong>{formatINR(price)} for {theatre.includedGuests} people</strong> <span className="text-sm text-[#7d4555]">(including taxes)</span>
+            <strong>{formatINR(price)} for {pickedSlot?.option ? 'up to ' : ''}{rules.includedGuests} people</strong> <span className="text-sm text-[#7d4555]">(including taxes)</span>
             <span className="ml-2 rounded-full bg-[#e7f7ee] px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-emerald-700">Your date</span>
           </p>
         </div>
 
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] leading-snug text-[#5b2535]">
-          <li className="flex items-center gap-2"><Users size={15} className="shrink-0 text-[#a81a3a]" />{`Max ${theatre.capacityMax} People`}{guests > theatre.capacityMax && <strong className="text-[#c2255c]"> (your group is larger)</strong>}</li>
+          <li className="flex items-center gap-2"><Users size={15} className="shrink-0 text-[#a81a3a]" />{`Max ${rules.maxGuests} People`}{guests > rules.maxGuests && <strong className="text-[#c2255c]"> (your group is larger)</strong>}</li>
           <li className="flex items-center gap-2"><Palette size={15} className="shrink-0 text-[#a81a3a]" />Decor {site ? formatINR(site.pricing.decorationPricePaise) : '…'} extra</li>
-          <li className="flex items-center gap-2"><UserPlus size={15} className="shrink-0 text-[#a81a3a]" />Extra guests: {formatINR(theatre.extraGuestPricePaise)} each</li>
+          <li className="flex items-center gap-2"><UserPlus size={15} className="shrink-0 text-[#a81a3a]" />{rules.extraGuestPricePaise > 0 && rules.maxGuests > rules.includedGuests ? `Extra guests: ${formatINR(rules.extraGuestPricePaise)} each` : 'No extra guest charge'}</li>
           <li className="flex items-center gap-2"><Monitor size={15} className="shrink-0 text-[#a81a3a]" />{theatreSpec(theatre)}</li>
           <li className="flex items-center gap-2"><Cake size={15} className="shrink-0 text-[#a81a3a]" />{ADD_ONS_NOTE}</li>
         </ul>
@@ -185,47 +237,18 @@ function TheatreListingCard({
           ) : slots.length === 0 ? (
             <p className="text-sm text-[#7d4555]">No slots on this date.</p>
           ) : (
-            <div className="flex flex-wrap gap-2">
-              {slots.map((slot) => {
-                const booked = slot.status === 'booked' || slot.status === 'held'
-                const hot = slot.status === 'high_demand'
-                const active = selectedSlotId === slot.id
-                const onOffer = !booked && slot.originalPricePaise != null && slot.originalPricePaise > slot.pricePaise
-                return (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    disabled={booked}
-                    aria-pressed={active}
-                    title={slot.offerLabel && !booked ? slot.offerLabel : hot && !booked ? 'Filling fast' : undefined}
-                    onClick={() => onPickSlot(slot.id)}
-                    className={cn(
-                      'relative w-[5.2rem] rounded-xl border px-1 py-1.5 text-center text-[10.5px] font-semibold leading-snug transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0125a]',
-                      booked && 'cursor-not-allowed border-[#eee6f1] bg-[#faf6fb] text-[#b9aac9] line-through',
-                      !booked && !active && (hot ? 'border-[#f5a3c4] bg-[#fff6f9] text-[#c2255c] hover:border-[#c2255c]' : 'border-[#d9c4e3] bg-white text-[#5c1535] hover:border-[#c0125a]'),
-                      active && 'border-transparent bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] text-white shadow-[0_6px_14px_rgba(107,35,152,0.35)]',
-                    )}
-                  >
-                    {formatTime(slot.start)} -<br />{formatTime(slot.end)}
-                    <span className="mt-0.5 block text-[9px] font-bold leading-tight">
-                      {onOffer && (
-                        <s className={cn('mr-0.5 opacity-50', active ? 'text-white' : 'text-[#9a6575]')}>
-                          {formatINR(slot.originalPricePaise!)}
-                        </s>
-                      )}
-                      <span className={cn(active ? 'text-white/90' : booked ? 'text-[#b9aac9]' : onOffer ? 'text-[#c2255c]' : 'text-[#9a6575]')}>
-                        {formatINR(slot.pricePaise)}
-                      </span>
-                    </span>
-                    {onOffer && (
-                      <span className={cn('block truncate text-[8.5px] font-bold uppercase leading-tight tracking-wide', active ? 'text-white/90' : 'text-[#c2255c]')}>
-                        {slot.offerLabel}
-                      </span>
-                    )}
-                    {hot && !active && !booked && <Zap size={10} className="absolute -right-1 -top-1 rounded-full bg-white text-[#c2255c]" />}
-                  </button>
-                )
-              })}
+            <div className="space-y-3">
+              {groupByOption(slots).map((group) => (
+                <div key={group.option || 'slots'}>
+                  {/* a theatre sold in options (e.g. the Vibe Hall): each option with its length, price and guests */}
+                  {group.option && (
+                    <p className="mb-1.5 text-xs leading-snug text-[#5b2535]">
+                      <strong className="text-[#3d0a24]">{group.option}</strong> · {optionSummary(group.slots)}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap gap-2">{group.slots.map(renderSlot)}</div>
+                </div>
+              ))}
             </div>
           )}
         </div>

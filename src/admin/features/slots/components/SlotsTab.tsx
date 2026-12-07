@@ -24,6 +24,8 @@ export function SlotsTab({ theatre }: { theatre: TheatreRef }) {
   const add = useDisclosure()
   const edit = useDisclosureWith<Slot>()
   const confirmDelete = useDisclosureWith<Slot>()
+  // option names in use, suggested when adding or editing a slot
+  const optionNames = [...new Set((slots.data ?? []).map((s) => s.option).filter(Boolean))]
 
   const toggle = (s: Slot) =>
     setActive.mutate(
@@ -57,7 +59,31 @@ export function SlotsTab({ theatre }: { theatre: TheatreRef }) {
         </div>
       ),
     },
+    {
+      key: 'option',
+      header: 'Option',
+      cell: (s) => (s.option ? (
+        <div className="text-xs">
+          <p className="font-medium text-slate-900">{s.option}</p>
+          {s.note && <p className="text-slate-500">{s.note}</p>}
+        </div>
+      ) : <span className="text-slate-400">—</span>),
+    },
     { key: 'duration', header: 'Length', cell: (s) => formatDuration(s.durationMinutes), hideOnMobile: true },
+    {
+      key: 'guests',
+      header: 'Guests',
+      hideOnMobile: true,
+      cell: (s) => {
+        const own = [
+          s.minGuests != null && `min ${s.minGuests}`,
+          s.maxGuests != null && `max ${s.maxGuests}`,
+          s.includedGuests != null && `${s.includedGuests} included`,
+          s.extraGuestPricePaise != null && `${formatPaise(s.extraGuestPricePaise)}/extra`,
+        ].filter(Boolean)
+        return own.length ? <span className="text-xs text-slate-700">{own.join(' · ')}</span> : <span className="text-slate-500">Theatre's</span>
+      },
+    },
     { key: 'days', header: 'Runs on', cell: (s) => formatDays(s.daysOfWeek) },
     {
       key: 'price',
@@ -110,7 +136,7 @@ export function SlotsTab({ theatre }: { theatre: TheatreRef }) {
     <Card className="overflow-hidden">
       <CardHeader
         title={`${theatre.name} slots`}
-        description="Repeat every day they run. Overlapping active slots are not allowed."
+        description="Repeat every day they run. Active slots of the same option cannot overlap; slots of different options (e.g. the Vibe Hall's 3-hour party and 4-hour full hall) can, and a booking takes the overlapping ones off sale for that day."
         actions={<Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Add slot</Button></Can>}
       />
       <DataTable
@@ -123,8 +149,8 @@ export function SlotsTab({ theatre }: { theatre: TheatreRef }) {
         empty={<EmptyState icon={<CalendarClock className="h-5 w-5" />} title="No slots yet" description="Add the time slots customers can book." action={<Can permission={PERMISSIONS.SLOTS_EDIT}><Button onClick={add.open}>Add slot</Button></Can>} />}
       />
 
-      <SlotFormModal open={add.isOpen} onOpenChange={add.setOpen} theatre={theatre} />
-      <SlotFormModal open={edit.isOpen} onOpenChange={(o) => !o && edit.close()} theatre={theatre} slot={edit.item ?? undefined} />
+      <SlotFormModal open={add.isOpen} onOpenChange={add.setOpen} theatre={theatre} options={optionNames} />
+      <SlotFormModal open={edit.isOpen} onOpenChange={(o) => !o && edit.close()} theatre={theatre} slot={edit.item ?? undefined} options={optionNames} />
       <ConfirmDialog
         open={confirmDelete.isOpen}
         onOpenChange={(o) => !o && confirmDelete.close()}

@@ -17,6 +17,16 @@ export interface Slot {
   /** with a slot offer: the usual price, shown struck through, and the offer's name */
   originalPricePaise?: number
   offerLabel?: string
+  /** the option it belongs to, e.g. "3-hour party" (features/booking/slotOptions.ts) */
+  option?: string
+  /** e.g. "Including screen" */
+  note?: string
+  durationMinutes?: number
+  /** the slot's guest rules (the theatre's unless the slot has its own) */
+  minGuests?: number
+  maxGuests?: number
+  includedGuests?: number
+  extraGuestPricePaise?: number
 }
 
 export interface CalendarDay {

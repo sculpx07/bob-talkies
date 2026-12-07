@@ -14,12 +14,20 @@ const optionalRupees = z.number().min(0, 'Cannot be negative').max(10_000_000).o
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
 const OFFER_MAX_PERCENT = 90
+/** a guest count, or empty (NaN) for the theatre's */
+const optionalGuests = z.number().int('Whole number').min(1, 'At least 1').max(500).or(z.nan())
 
 const schema = z
   .object({
     startTime: z.string().regex(TIME, 'Pick a start time'),
     endTime: z.string().regex(TIME, 'Pick an end time'),
     label: z.string().trim().max(50),
+    option: z.string().trim().max(40, 'At most 40 characters'),
+    note: z.string().trim().max(60, 'At most 60 characters'),
+    minGuests: optionalGuests,
+    maxGuests: optionalGuests,
+    includedGuests: optionalGuests,
+    extraGuestPrice: optionalRupees,
     daysOfWeek: z.array(z.number()).min(1, 'Pick at least one day'),
     customPrice: z.boolean(),
     weekdayPrice: optionalRupees,
@@ -39,6 +47,12 @@ const schema = z
     if (TIME.test(v.startTime) && TIME.test(v.endTime)) {
       const minutes = durationBetween(v.startTime, v.endTime)
       if (minutes < 30 || minutes > 12 * 60) ctx.addIssue({ code: 'custom', path: ['endTime'], message: 'A slot must be 30 minutes to 12 hours long' })
+    }
+    if (!Number.isNaN(v.minGuests) && !Number.isNaN(v.maxGuests) && v.minGuests > v.maxGuests) {
+      ctx.addIssue({ code: 'custom', path: ['minGuests'], message: 'More than the maximum' })
+    }
+    if (!Number.isNaN(v.includedGuests) && !Number.isNaN(v.maxGuests) && v.includedGuests > v.maxGuests) {
+      ctx.addIssue({ code: 'custom', path: ['includedGuests'], message: 'More than the maximum' })
     }
     if (v.customPrice && Number.isNaN(v.weekdayPrice) && Number.isNaN(v.weekendPrice)) {
       ctx.addIssue({ code: 'custom', path: ['weekdayPrice'], message: 'Enter at least one price, or use the theatre price' })
@@ -63,6 +77,12 @@ function toForm(slot?: Slot): FormValues {
     startTime: slot?.startTime ?? '',
     endTime: slot?.endTime ?? '',
     label: slot?.label ?? '',
+    option: slot?.option ?? '',
+    note: slot?.note ?? '',
+    minGuests: slot?.minGuests ?? NaN,
+    maxGuests: slot?.maxGuests ?? NaN,
+    includedGuests: slot?.includedGuests ?? NaN,
+    extraGuestPrice: slot?.extraGuestPricePaise != null ? Number(paiseToRupees(slot.extraGuestPricePaise)) : NaN,
     daysOfWeek: slot?.daysOfWeek ?? [0, 1, 2, 3, 4, 5, 6],
     customPrice: hasCustom,
     weekdayPrice: slot?.weekdayPricePaise != null ? Number(paiseToRupees(slot.weekdayPricePaise)) : NaN,
@@ -102,6 +122,7 @@ function offerFromForm(v: FormValues): SlotOffer | null {
 const SERVER_FIELDS: Record<string, string> = {
   weekdayPricePaise: 'weekdayPrice',
   weekendPricePaise: 'weekendPrice',
+  extraGuestPricePaise: 'extraGuestPrice',
   offer: 'offerLabel',
   'offer.label': 'offerLabel',
   'offer.discountValue': 'offerValue',
@@ -111,14 +132,17 @@ const SERVER_FIELDS: Record<string, string> = {
 }
 
 const priceOrNull = (custom: boolean, rupees: number) => (custom && !Number.isNaN(rupees) ? rupeesToPaise(rupees) : null)
+const countOrNull = (n: number) => (Number.isNaN(n) ? null : n)
 
 /** Add or edit a daily slot of one theatre. */
-export function SlotFormModal({ open, onOpenChange, theatre, slot }: {
+export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   theatre: TheatreRef
   /** given = edit */
   slot?: Slot
+  /** option names already used by this theatre's slots, offered as suggestions */
+  options?: string[]
 }) {
   const toast = useToast()
   const create = useCreateSlot()
@@ -141,6 +165,12 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot }: {
       startTime: v.startTime,
       endTime: v.endTime,
       label: v.label,
+      option: v.option,
+      note: v.note,
+      minGuests: countOrNull(v.minGuests),
+      maxGuests: countOrNull(v.maxGuests),
+      includedGuests: countOrNull(v.includedGuests),
+      extraGuestPricePaise: Number.isNaN(v.extraGuestPrice) ? null : rupeesToPaise(v.extraGuestPrice),
       daysOfWeek: v.daysOfWeek,
       weekdayPricePaise: priceOrNull(v.customPrice, v.weekdayPrice),
       weekendPricePaise: priceOrNull(v.customPrice, v.weekendPrice),
@@ -190,6 +220,39 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot }: {
         <FormField label="Label" hint='Optional, e.g. "Late night"' error={errors.label?.message}>
           {(f) => <Input {...f} {...register('label')} />}
         </FormField>
+
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            label="Option"
+            hint="Optional, e.g. 3-hour party. Slots of different options may overlap: booking one takes the overlapping ones off sale."
+            error={errors.option?.message}
+          >
+            {(f) => <Input {...f} list="slot-options" maxLength={40} placeholder="Usual slots" {...register('option')} />}
+          </FormField>
+          <FormField label="Note" hint='Shown with the slot, e.g. "Including screen"' error={errors.note?.message}>
+            {(f) => <Input {...f} maxLength={60} {...register('note')} />}
+          </FormField>
+        </div>
+        <datalist id="slot-options">{options.map((o) => <option key={o} value={o} />)}</datalist>
+
+        <div className="rounded-xl border border-slate-200 p-4">
+          <p className="text-sm font-medium text-slate-900">Guests</p>
+          <p className="mb-3 text-xs text-slate-500">Leave empty to use {theatre.name}'s own numbers.</p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <FormField label="Minimum" error={errors.minGuests?.message}>
+              {(f) => <Input {...f} type="number" min={1} {...register('minGuests', { valueAsNumber: true })} />}
+            </FormField>
+            <FormField label="Maximum" error={errors.maxGuests?.message}>
+              {(f) => <Input {...f} type="number" min={1} {...register('maxGuests', { valueAsNumber: true })} />}
+            </FormField>
+            <FormField label="Included" hint="In the slot price" error={errors.includedGuests?.message}>
+              {(f) => <Input {...f} type="number" min={1} {...register('includedGuests', { valueAsNumber: true })} />}
+            </FormField>
+            <FormField label="Per extra guest" error={errors.extraGuestPrice?.message}>
+              {(f) => <MoneyInput {...f} {...register('extraGuestPrice', { valueAsNumber: true })} />}
+            </FormField>
+          </div>
+        </div>
 
         <FormField label="Runs on" required error={errors.daysOfWeek?.message}>
           {() => (
