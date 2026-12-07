@@ -212,6 +212,27 @@ export default function BookSuccessPage() {
                 </div>
               </motion.div>
 
+              {/* Check-in instructions reminder */}
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.15, duration: 0.6, ease: EASE }}
+                className="mt-5 flex items-center gap-4 rounded-2xl p-4 ring-1 ring-[#c9a84c]/30"
+                style={{ background: 'rgba(201,168,76,0.08)' }}
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl" aria-hidden="true">📋</span>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-white text-sm">Check-in Instructions</p>
+                  <p className="text-xs text-white/60">Please read our theatre rules before your visit</p>
+                </div>
+                <Link
+                  to="/checkin"
+                  className="shrink-0 rounded-full border border-[#c9a84c]/50 px-3 py-1.5 text-xs font-semibold text-[#f5c76a] hover:bg-[#c9a84c]/15 transition-colors"
+                >
+                  Read →
+                </Link>
+              </motion.div>
+
               {/* Digital pass */}
               {booking.passToken && (
                 <motion.div

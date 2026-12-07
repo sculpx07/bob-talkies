@@ -34,6 +34,7 @@ const SUPPORT_LINKS = [
   { label: 'Contact', to: '/contact' },
   { label: 'Corporate & Groups', to: '/vibe-hall' },
   { label: 'FAQ', to: '/faq' },
+  { label: 'Check-in Instructions', to: '/checkin' },
   { label: 'Blog', to: '/blog' },
   { label: 'Locations', to: '/locations' },
 ]
