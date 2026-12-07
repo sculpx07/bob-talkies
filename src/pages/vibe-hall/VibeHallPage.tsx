@@ -125,10 +125,10 @@ export default function VibeHallPage() {
           <div className="md:col-span-5">
             <GoldRule />
             <p className="mt-5 font-cursive text-3xl text-[#c9933a]">The venue</p>
-            <h2 className="mt-1 font-display text-4xl font-medium leading-[1.08] text-[#3d0a24] md:text-6xl">
+            <h2 className="mt-1 font-display text-4xl font-medium leading-[1.08] text-white md:text-6xl">
               A private hall with a cinema's heart.
             </h2>
-            <p className="mt-6 text-base leading-relaxed text-[#4a3a66] md:text-lg">
+            <p className="mt-6 text-base leading-relaxed text-white/75 md:text-lg">
               Vibe Hall is BOB Talkies' private space for celebrations, group events and corporate gatherings. It is yours alone for the whole slot, with a 180-inch screen, 4K visuals and high-fidelity sound for your guests.
             </p>
             <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
@@ -140,7 +140,7 @@ export default function VibeHallPage() {
               ].map(({ icon: Icon, k, v }) => (
                 <li key={v} className="flex items-center gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#3d0a24] text-[#f5d7a1]"><Icon size={18} aria-hidden="true" /></span>
-                  <span><span className="block font-display text-xl font-semibold leading-none text-[#3d0a24]">{k}</span><span className="text-xs text-[#6b5a86]">{v}</span></span>
+                  <span><span className="block font-display text-xl font-semibold leading-none text-white">{k}</span><span className="text-xs text-white/55">{v}</span></span>
                 </li>
               ))}
             </ul>

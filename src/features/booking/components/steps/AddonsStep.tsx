@@ -67,11 +67,11 @@ export function AddonsStep() {
       )}
 
       {suggested.length > 0 && (
-        <section className="mb-9 rounded-3xl bg-[linear-gradient(135deg,#fff6e0,#fdf0f7)] p-4 ring-1 ring-[#f1d9a8]">
-          <h3 className="mb-1 flex items-center gap-2 text-sm font-bold text-[#3d0a24]">
-            <Sparkles size={16} className="text-[#c9933a]" aria-hidden="true" /> Popular for {occasionName}
+        <section className="mb-9 rounded-3xl p-4 ring-1 ring-[#f5c76a]/40" style={{ background: 'rgba(201,168,76,0.12)' }}>
+          <h3 className="mb-1 flex items-center gap-2 text-sm font-bold text-white">
+            <Sparkles size={16} className="text-[#f5c76a]" aria-hidden="true" /> Popular for {occasionName}
           </h3>
-          <p className="mb-3 text-xs text-[#5b2535]">Guests celebrating this occasion often add these.</p>
+          <p className="mb-3 text-xs text-white/65">Guests celebrating this occasion often add these.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {suggested.map((addon, i) => (
               <AddonCard
@@ -90,7 +90,7 @@ export function AddonsStep() {
       <div className="space-y-9">
         {categories.map((category) => (
           <section key={category}>
-            <h3 className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#8b1a3a]">
+            <h3 className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#f5c76a]">
               {CATEGORY_LABELS[category]}
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
