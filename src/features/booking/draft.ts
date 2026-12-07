@@ -43,7 +43,8 @@ function startNewDraft() {
 // ---------------------------------------------------------------- what is typed in the details form
 
 /** The details form keeps its values to itself until "Next step"; it reports them here as they are typed. */
-export interface TypedDetails { name?: string; mobile?: string; email?: string; personalMessage?: string }
+/** `names`: the celebration names as "Birthday person: Priya" lines (celebrationNames.ts describeNames) */
+export interface TypedDetails { name?: string; mobile?: string; email?: string; names?: string }
 
 let typed: TypedDetails = {}
 const listeners = new Set<() => void>()
@@ -82,7 +83,8 @@ function payloadFrom(state: BookingState, details: TypedDetails): DraftPayload |
     decoration: state.decoration,
     addonIds: state.addonIds,
     couponCode: state.couponCode ?? '',
-    personalMessage: (details.personalMessage ?? state.personalMessage ?? '').slice(0, 500),
+    // the draft's free-text field: the celebration names typed so far
+    personalMessage: (details.names ?? '').slice(0, 500),
     step: state.step,
     // an unfinished booking is a lead too: keep where the visitor came from
     attribution: getAttribution(),

@@ -16,7 +16,7 @@ import { TheatreSlotStep } from '@/features/booking/components/steps/TheatreSlot
 import { AddonsStep } from '@/features/booking/components/steps/AddonsStep'
 import { BasicDetailsStep } from '@/features/booking/components/steps/BasicDetailsStep'
 import { CakeStep } from '@/features/booking/components/steps/CakeStep'
-import { PersonalisedMessageSummary } from '@/features/booking/components/PersonalisedMessage'
+import { CelebrationNamesSummary } from '@/features/booking/components/PersonaliseSection'
 import { BookingSummaryCard } from '@/features/booking/components/BookingSummaryCard'
 import { PaymentStep } from '@/features/booking/components/steps/PaymentStep'
 import { useAddons, useCelebration, useTheatres } from '@/features/catalog/api'
@@ -390,7 +390,7 @@ export default function BookPage() {
                   )}
                 </li>
               </ul>
-              <PersonalisedMessageSummary />
+              <CelebrationNamesSummary />
               {step >= 4 && step < LAST_STEP && <div className="px-4 pb-4"><BookingSummaryCard /></div>}
 
               {/* Rewards strip */}

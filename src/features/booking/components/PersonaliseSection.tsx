@@ -2,35 +2,37 @@
 import type { UseFormRegisterReturn } from 'react-hook-form'
 import { Pencil, Sparkles, Info, X, Video, Heart, ImagePlus, Film, Trash2 } from 'lucide-react'
 import { useBooking } from '../state/booking.context'
+import { NAME_MAX, tidyName, useNameFields } from '../celebrationNames'
 import { mediaStore } from '../mediaStore'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
-export const PERSONAL_MESSAGE_MAX = 250
-
-interface Props {
-  /** react-hook-form registration for the `personalMessage` field (drives validation) */
+/** One name box of the form: what it is called, its react-hook-form registration and state. */
+export interface NameInput {
+  label: string
   registration: UseFormRegisterReturn
   /** live value, for the character counter */
   value: string
   error?: string
 }
 
-/** Right-hand summary preview of the message, with an Edit shortcut. Renders nothing when empty. */
-export function PersonalisedMessageSummary() {
+const nameInputId = (i: number) => `celebration-name-${i}`
+
+/** Right-hand summary of the names given, with an Edit shortcut. Renders nothing until one is typed. */
+export function CelebrationNamesSummary() {
   const { state, dispatch } = useBooking()
-  const message = (state.personalMessage ?? '').trim()
-  if (!message) return null
+  const { labels } = useNameFields(state.occasion)
+  const rows = labels.map((label, i) => ({ label, name: tidyName(state.celebrationNames[i] ?? '') })).filter((r) => r.name)
+  if (!rows.length) return null
 
   function edit() {
-    // the textarea only exists on the Booking Details step: go back there first if needed
-    if (!document.getElementById('personal-message')) dispatch({ type: 'GO_STEP', step: 4 })
+    // the name boxes only exist on the Booking Details step: go back there first if needed
+    if (!document.getElementById(nameInputId(0))) dispatch({ type: 'GO_STEP', step: 4 })
     const started = performance.now()
     const tryFocus = () => {
-      const el = document.getElementById('personal-message') as HTMLTextAreaElement | null
+      const el = document.getElementById(nameInputId(0)) as HTMLInputElement | null
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' })
         el.focus({ preventScroll: true })
-        el.setSelectionRange(el.value.length, el.value.length)
       } else if (performance.now() - started < 2000) {
         setTimeout(tryFocus, 80)
       }
@@ -41,12 +43,19 @@ export function PersonalisedMessageSummary() {
   return (
     <div className="mx-4 mb-4 rounded-2xl bg-[#fce8f0] p-4 ring-1 ring-[#f5d5e0]">
       <div className="mb-1.5 flex items-center justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#7d4555]">Personalised Message</p>
-        <button type="button" onClick={edit} aria-label="Edit personalised message" className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-[#8b1a3a] transition-colors hover:bg-white">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#7d4555]">{rows.length > 1 ? 'Names' : 'Name'}</p>
+        <button type="button" onClick={edit} aria-label="Edit names" className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-[#8b1a3a] transition-colors hover:bg-white">
           <Pencil size={12} /> Edit
         </button>
       </div>
-      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[#3d0a24] [overflow-wrap:anywhere]">{message}</p>
+      <dl className="space-y-0.5 text-sm text-[#3d0a24]">
+        {rows.map((r) => (
+          <div key={r.label} className="flex justify-between gap-3">
+            <dt className="text-[#7d4555]">{r.label}</dt>
+            <dd className="font-semibold">{r.name}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }
@@ -111,8 +120,8 @@ function PersonaliseInfoPopup({ onClose }: { onClose: () => void }) {
               <Heart size={14} className="text-[#c0125a]" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#3d0a24]">Your Message, Your Way</p>
-              <p className="text-xs leading-relaxed text-[#7d4555]">Use the box below to tell us the occasion, the names, and anything special — we'll craft the perfect experience around it.</p>
+              <p className="text-sm font-semibold text-[#3d0a24]">Their Name, Their Moment</p>
+              <p className="text-xs leading-relaxed text-[#7d4555]">Tell us who you are celebrating — the birthday person, the bride to be, the couple — and we'll personalise the celebration with their name.</p>
             </div>
           </li>
         </ul>
@@ -132,9 +141,11 @@ function PersonaliseInfoPopup({ onClose }: { onClose: () => void }) {
 const MAX_FILES = 10
 const ACCEPTED = 'image/*,video/*'
 
-/** Mandatory "Personalise Your Experience" block, shared by every booking type. */
-export function PersonalisedMessage({ registration, value, error }: Props) {
-  const { dispatch } = useBooking()
+/**
+ * "Personalise Your Experience" block of the booking details step: the names the occasion asks
+ * for (required, up to NAME_MAX characters each) and optional photos / videos for the screen.
+ */
+export function PersonaliseSection({ names }: { names: NameInput[] }) {
   const [showInfo, setShowInfo] = useState(false)
 
   // Media files for the personalised surprise upload
@@ -195,30 +206,35 @@ export function PersonalisedMessage({ registration, value, error }: Props) {
           </p>
         </div>
 
-        {/* Message textarea */}
-        <label htmlFor="personal-message" className="mb-1.5 block text-sm font-semibold text-[#3d0a24]">
-          Personalised Message <span className="text-[#c2255c]" aria-hidden="true">*</span>
-        </label>
-        <textarea
-          id="personal-message"
-          rows={3}
-          maxLength={PERSONAL_MESSAGE_MAX}
-          placeholder="E.g. It's Sarah's 25th birthday — surprise her with our favourite memories together!"
-          aria-required="true"
-          aria-invalid={error ? true : undefined}
-          aria-describedby="personal-message-help"
-          {...registration}
-          onChange={(e) => {
-            registration.onChange(e)
-            dispatch({ type: 'SET_PERSONAL_MESSAGE', text: e.target.value.slice(0, PERSONAL_MESSAGE_MAX) })
-          }}
-          className={`w-full resize-none rounded-2xl border bg-white px-4 py-3 text-[15px] text-[#3d0a24] outline-none placeholder:text-[#b0a0c8] focus:ring-2 ${error ? 'border-[#c2255c] focus:border-[#c2255c] focus:ring-[#c2255c]/20' : 'border-[#f5d5e0] hover:border-[#c58be6] focus:border-[#c0125a] focus:ring-[#c0125a]/25'}`}
-        />
-        {error && <p role="alert" className="mt-1.5 text-xs text-[#c2255c]">{error}</p>}
-        <div className="mt-1 flex items-start justify-between gap-3 text-xs text-[#7d4555]">
-          <p id="personal-message-help">Tell us the occasion, names, and anything special.</p>
-          <span className="shrink-0 tabular-nums" aria-live="polite">{value.length}/{PERSONAL_MESSAGE_MAX}</span>
-        </div>
+        {/* Names for the celebration (Admin → Website content → Celebrations → Names to ask) */}
+        {names.length > 0 && (
+          <fieldset className={names.length > 1 ? 'grid gap-3 sm:grid-cols-2' : ''}>
+            <legend className="sr-only">Names for the celebration</legend>
+            {names.map((n, i) => (
+              <div key={n.label}>
+                <label htmlFor={nameInputId(i)} className="mb-1.5 block text-sm font-semibold text-[#3d0a24]">
+                  {n.label} <span className="text-[#c2255c]" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id={nameInputId(i)}
+                  type="text"
+                  maxLength={NAME_MAX}
+                  autoComplete="off"
+                  placeholder="Name"
+                  aria-required="true"
+                  aria-invalid={n.error ? true : undefined}
+                  aria-describedby={`${nameInputId(i)}-help`}
+                  {...n.registration}
+                  className={`w-full rounded-2xl border bg-white px-4 py-3 text-[15px] font-semibold text-[#3d0a24] outline-none placeholder:font-normal placeholder:text-[#b0a0c8] focus:ring-2 ${n.error ? 'border-[#c2255c] focus:border-[#c2255c] focus:ring-[#c2255c]/20' : 'border-[#f5d5e0] hover:border-[#c58be6] focus:border-[#c0125a] focus:ring-[#c0125a]/25'}`}
+                />
+                <div id={`${nameInputId(i)}-help`} className="mt-1 flex items-start justify-between gap-3 text-xs text-[#7d4555]">
+                  {n.error ? <p role="alert" className="text-[#c2255c]">{n.error}</p> : <p>Up to {NAME_MAX} letters</p>}
+                  <span className="shrink-0 tabular-nums" aria-live="polite">{n.value.length}/{NAME_MAX}</span>
+                </div>
+              </div>
+            ))}
+          </fieldset>
+        )}
 
         {/* ── Photo / Video upload ── */}
         <div className="mt-4">

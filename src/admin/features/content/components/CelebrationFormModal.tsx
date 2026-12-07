@@ -108,6 +108,13 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
           <FormField label="Highlights" hint="One per line, up to 12" error={errors.features?.message}>
             {(f) => <Textarea {...f} rows={4} {...register('features')} />}
           </FormField>
+          <FormField
+            label="Names to ask when booking"
+            hint="One per line, up to 4, e.g. Birthday person · Bride · Partner 1 and Partner 2. Customers must fill each one, up to 8 letters. Leave empty to ask no names."
+            error={errors.nameFields?.message}
+          >
+            {(f) => <Textarea {...f} rows={3} placeholder="Birthday person" {...register('nameFields')} />}
+          </FormField>
           <FormField label="Suggested theatres" hint="Shown on the page in this order. None picked = all theatres are listed." error={errors.theatres?.message}>
             {() => (
               <Controller control={control} name="theatres" render={({ field }) => (

@@ -16,6 +16,8 @@ export interface Celebration {
   /** public theatre ids, e.g. "th-delight" */
   recommendedTheatres: string[]
   faqs: Array<{ question: string; answer: string }>
+  /** names the booking form asks for, one per label, e.g. ["Birthday person"]; empty = none */
+  nameFields?: string[]
   /** false = left out of the header menu (the page and booking choice remain); missing = shown */
   showInMenu?: boolean
   /** search-result title / description set in the admin; missing = made from the label and description */

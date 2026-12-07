@@ -71,6 +71,8 @@ export interface BookingDetail extends Omit<BookingListItem, 'theatre' | 'slot'>
   coupon: { code: string; offer: { id: string; code: string; title: string } | null; discountPaise: number } | null
   consentWhatsapp: boolean
   specialInstructions: string
+  /** names for the celebration, e.g. [{ label: 'Bride', name: 'Priya' }] */
+  celebrationNames?: CelebrationName[]
   cakeRequest: string
   addonRequest: string
   internalNotes: string
@@ -169,4 +171,10 @@ export interface PaymentAttempt {
   paidAt: string | null
   failedAt: string | null
   createdAt: string
+}
+
+/** A name given for the celebration when booking (Admin → Website content → Celebrations → Names to ask). */
+export interface CelebrationName {
+  label: string
+  name: string
 }

@@ -322,6 +322,19 @@ export default function BookingDetailPage() {
                 <Row label="Decoration">{b.decoration ? 'Yes' : 'No'}</Row>
                 {b.coupon && <Row label="Coupon"><Badge tone="brand">{b.coupon.code}</Badge> −{formatPaise(b.coupon.discountPaise)}</Row>}
               </dl>
+              {(b.celebrationNames?.length ?? 0) > 0 && (
+                <div className="mt-4 border-t border-slate-100 pt-3">
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Names for the celebration</p>
+                  <dl className="flex flex-wrap gap-2">
+                    {b.celebrationNames!.map((n) => (
+                      <div key={n.label} className="rounded-lg bg-violet-50 px-3 py-1.5 text-sm ring-1 ring-violet-100">
+                        <dt className="text-xs text-violet-700">{n.label}</dt>
+                        <dd className="font-semibold text-slate-900">{n.name}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
               {b.addons.length > 0 && (
                 <div className="mt-4 border-t border-slate-100 pt-3">
                   <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Add-ons</p>

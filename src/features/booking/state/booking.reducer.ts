@@ -15,7 +15,8 @@ export interface BookingState {
   addonIds: string[]
   customRequest: string
   addonRequest: string
-  personalMessage: string
+  /** names for the celebration, in the order of the occasion's name fields (celebrationNames.ts) */
+  celebrationNames: string[]
   couponCode: string | null
   customerName: string
   customerMobile: string
@@ -68,7 +69,7 @@ export type BookingAction =
   | { type: 'SET_ADDONS'; addonIds: string[] }
   | { type: 'SET_CUSTOM_REQUEST'; text: string }
   | { type: 'SET_ADDON_REQUEST'; text: string }
-  | { type: 'SET_PERSONAL_MESSAGE'; text: string }
+  | { type: 'SET_CELEBRATION_NAMES'; names: string[] }
   | { type: 'SET_COUPON'; couponCode: string | null }
   | { type: 'SET_CUSTOMER'; name: string; mobile: string; email: string; instructions: string; consentTnC: boolean; consentWhatsapp: boolean }
   | { type: 'SET_BOOKING_ID'; bookingId: string; expiresAt: string }
@@ -98,7 +99,7 @@ export const initialBookingState: BookingState = {
   addonIds: [],
   customRequest: '',
   addonRequest: '',
-  personalMessage: '',
+  celebrationNames: [],
   couponCode: null,
   customerName: '',
   customerMobile: '',
@@ -126,7 +127,8 @@ const downstreamReset = {
 
 export function bookingReducer(state: BookingState, action: BookingAction): BookingState {
   switch (action.type) {
-    case 'SET_OCCASION': return { ...state, occasion: action.occasion }
+    // another occasion asks for other names
+    case 'SET_OCCASION': return { ...state, occasion: action.occasion, ...(action.occasion !== state.occasion && { celebrationNames: [] }) }
     // changing guests / date invalidates everything chosen downstream of them
     case 'SET_GUESTS': return action.guests === state.guests ? state : { ...state, guests: action.guests, ...downstreamReset }
     case 'SET_LOCATION': return { ...state, locationId: action.locationId }
@@ -139,7 +141,7 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
     }
     case 'SET_ADDONS': return { ...state, addonIds: action.addonIds, ...newBooking }
     case 'SET_ADDON_REQUEST': return { ...state, addonRequest: action.text }
-    case 'SET_PERSONAL_MESSAGE': return { ...state, personalMessage: action.text }
+    case 'SET_CELEBRATION_NAMES': return { ...state, celebrationNames: action.names }
     case 'SET_CUSTOM_REQUEST': return { ...state, customRequest: action.text }
     case 'SET_COUPON': return { ...state, couponCode: action.couponCode, ...newBooking }
     case 'SET_CUSTOMER': return {

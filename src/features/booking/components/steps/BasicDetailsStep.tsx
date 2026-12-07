@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -8,7 +8,8 @@ import { format, parseISO } from 'date-fns'
 import { useBooking } from '../../state/booking.context'
 import { useSlots } from '../../hooks/useAvailability'
 import { CouponStep } from './CouponStep'
-import { PersonalisedMessage } from '../PersonalisedMessage'
+import { PersonaliseSection } from '../PersonaliseSection'
+import { describeNames, namesSchema, useNameFields } from '../../celebrationNames'
 import { Input } from '@/components/ui/Input'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
@@ -19,14 +20,15 @@ import { useRequestOtp, useVerifyOtp } from '@/features/auth/api'
 import { isSignedInAs } from '@/features/auth/session'
 import { draftDetails } from '../../draft'
 
-const DetailsSchema = z.object({
+/** The details form; `labels` are the names the chosen occasion asks for (e.g. the birthday person). */
+const detailsSchema = (labels: string[]) => z.object({
   name: z.string().trim().min(2, 'Please enter the booking name'),
   mobile: z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit WhatsApp number'),
   email: z.string().trim().email('Enter a valid email address'),
-  personalMessage: z.string().trim().min(1, 'Please enter your personalised message').max(250, 'Maximum 250 characters'),
+  celebrationNames: namesSchema(labels),
   consentTnC: z.boolean().refine((v) => v === true, { message: 'You must accept the Terms & Conditions' }),
 })
-type DetailsForm = z.infer<typeof DetailsSchema>
+type DetailsForm = z.infer<ReturnType<typeof detailsSchema>>
 
 const field = '!rounded-2xl !border-[#f5d5e0] !bg-white !py-3 !text-[#3d0a24] placeholder:!text-[#b0a0c8] hover:!border-[#c58be6] focus:!border-[#c0125a] focus:!ring-2 focus:!ring-[#c0125a]/25'
 
@@ -71,18 +73,34 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
     }
   }, [theatre?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // names asked for by the occasion (Admin → Website content → Celebrations)
+  const { labels } = useNameFields(state.occasion)
+  const schema = useMemo(() => detailsSchema(labels), [labels.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const { register, handleSubmit, getValues, watch, formState: { errors } } = useForm<DetailsForm>({
-    resolver: zodResolver(DetailsSchema),
-    defaultValues: { name: state.customerName, mobile: state.customerMobile, email: state.customerEmail, personalMessage: state.personalMessage ?? '', consentTnC: state.consentTnC },
+    resolver: zodResolver(schema),
+    defaultValues: { name: state.customerName, mobile: state.customerMobile, email: state.customerEmail, celebrationNames: state.celebrationNames ?? [], consentTnC: state.consentTnC },
   })
 
-  // report what is typed so far, so an unfinished booking is still saved as a lead (see draft.ts)
+  // keep the names in the booking (summary, payment) and report what is typed so far, so an
+  // unfinished booking is still saved as a lead (see draft.ts)
   useEffect(() => {
-    const report = (v: Partial<DetailsForm>) => draftDetails.set({ name: v.name ?? '', mobile: v.mobile ?? '', email: v.email ?? '', personalMessage: v.personalMessage ?? '' })
+    const report = (v: Partial<DetailsForm>) => {
+      const names = (v.celebrationNames ?? []).map((n) => n ?? '')
+      dispatch({ type: 'SET_CELEBRATION_NAMES', names })
+      draftDetails.set({ name: v.name ?? '', mobile: v.mobile ?? '', email: v.email ?? '', names: describeNames(labels, names) })
+    }
     report(getValues())
-    const sub = watch((v) => report(v))
+    const sub = watch((v) => report(v as Partial<DetailsForm>))
     return () => sub.unsubscribe()
-  }, [watch, getValues])
+  }, [watch, getValues, labels.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const nameInputs = labels.map((label, i) => ({
+    label,
+    registration: register(`celebrationNames.${i}`),
+    value: watch(`celebrationNames.${i}`) ?? '',
+    error: errors.celebrationNames?.[i]?.message,
+  }))
 
   const requestOtp = useRequestOtp()
   const verify = useVerifyOtp()
@@ -171,7 +189,7 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
           </select>
         </div>
 
-        <PersonalisedMessage registration={register('personalMessage')} value={watch('personalMessage') ?? ''} error={errors.personalMessage?.message} />
+        <PersonaliseSection names={nameInputs} />
 
         <CouponStep embedded />
 

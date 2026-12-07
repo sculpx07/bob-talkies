@@ -12,6 +12,7 @@ import { advancePercentText } from '@/features/booking/advance'
 import { Check, CreditCard, Shield, Star } from 'lucide-react'
 import { trackEvent } from '@/features/tracking/events'
 import { metaBrowserIds } from '@/features/tracking/tags'
+import { tidyName } from '../../celebrationNames'
 import { clearBookingState } from '../../state/booking.storage'
 import { ApiError } from '@/lib/api/client'
 import { useSiteConfig } from '@/features/site/api'
@@ -56,9 +57,10 @@ export function PaymentStep() {
         customerName: state.customerName,
         customerMobile: state.customerMobile,
         customerEmail: state.customerEmail || undefined,
+        // checked again by the backend against the occasion's name fields
+        celebrationNames: state.celebrationNames.map(tidyName),
         specialInstructions: [
           state.kids > 0 && `Kids (3-10 yrs): ${state.kids}`,
-          state.personalMessage?.trim() && `Personalised message: ${state.personalMessage.trim()}`,
           state.customRequest && `Cake request: ${state.customRequest}`,
           state.addonRequest && `Add-on request: ${state.addonRequest}`,
           state.specialInstructions,

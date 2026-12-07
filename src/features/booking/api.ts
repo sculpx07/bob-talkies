@@ -33,6 +33,8 @@ export interface BookingCreateRequest {
   customerMobile: string
   customerEmail?: string
   specialInstructions?: string
+  /** the names the occasion asks for, in order (e.g. the birthday person) */
+  celebrationNames: string[]
   consentTnC: boolean
   consentWhatsapp: boolean
   usePoints?: boolean

@@ -224,6 +224,11 @@ const detailsSchema = z.object({
   cakeRequest: z.string().trim().max(400),
   addonRequest: z.string().trim().max(400),
   internalNotes: z.string().trim().max(2000),
+  /** same rules as the website: required, up to 8 characters, letters only */
+  celebrationNames: z.array(z.object({
+    label: z.string(),
+    name: z.string().trim().min(1, 'Enter the name').max(8, 'At most 8 characters').regex(/^[\p{L}\p{M}]+(?: [\p{L}\p{M}]+)*$/u, 'Letters only'),
+  })),
 })
 type DetailsValues = z.infer<typeof detailsSchema>
 
@@ -234,6 +239,7 @@ export function EditDetailsModal({ booking, open, onOpenChange }: ModalProps) {
   const defaults = (): DetailsValues => ({
     ...booking.customer, occasion: booking.occasion, kids: booking.kids, consentWhatsapp: booking.consentWhatsapp,
     specialInstructions: booking.specialInstructions, cakeRequest: booking.cakeRequest, addonRequest: booking.addonRequest, internalNotes: booking.internalNotes,
+    celebrationNames: booking.celebrationNames ?? [],
   })
   const { register, control, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<DetailsValues>({ resolver: zodResolver(detailsSchema), defaultValues: defaults() })
   useEffect(() => { if (open) { reset(defaults()); setErrorsTop([]) } }, [open, booking]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -266,6 +272,15 @@ export function EditDetailsModal({ booking, open, onOpenChange }: ModalProps) {
             )} />
           </div>
         </div>
+        {(booking.celebrationNames?.length ?? 0) > 0 && (
+          <div className="grid gap-4 sm:grid-cols-4">
+            {booking.celebrationNames!.map((n, i) => (
+              <FormField key={n.label} label={n.label} hint="Up to 8 letters" error={errors.celebrationNames?.[i]?.name?.message}>
+                {(f) => <Input {...f} maxLength={8} {...register(`celebrationNames.${i}.name`)} />}
+              </FormField>
+            ))}
+          </div>
+        )}
         <FormField label="Special instructions" error={errors.specialInstructions?.message}>{(f) => <Textarea {...f} rows={2} {...register('specialInstructions')} />}</FormField>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Cake request" error={errors.cakeRequest?.message}>{(f) => <Textarea {...f} rows={2} {...register('cakeRequest')} />}</FormField>

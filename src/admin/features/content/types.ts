@@ -15,6 +15,8 @@ export interface Celebration {
   /** suggested theatres, in order */
   theatres: Array<{ id: string; name: string; slug: string; isActive: boolean }>
   faqs: Array<{ question: string; answer: string }>
+  /** names the booking form asks for, one per label, e.g. ["Birthday person"]; empty = none */
+  nameFields: string[]
   /** search-result title / description of the page; '' = made from the label */
   seoTitle: string
   seoDescription: string

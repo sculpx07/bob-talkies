@@ -24,6 +24,10 @@ export const celebrationFormSchema = z.object({
   heroImage: link,
   /** one feature per line */
   features: z.string().refine((v) => lines(v).length <= 12, 'At most 12 features').refine((v) => lines(v).every((l) => l.length <= 150), 'Keep each feature under 150 characters'),
+  /** names asked when booking, one label per line (each name: up to 8 characters, printed on the decoration) */
+  nameFields: z.string()
+    .refine((v) => lines(v).length <= 4, 'At most 4 names')
+    .refine((v) => lines(v).every((l) => l.length >= 2 && l.length <= 30), 'Each label 2 to 30 characters'),
   theatres: z.array(z.string()),
   faqs: z.array(z.object({
     question: z.string().trim().min(3, 'Enter the question').max(200),
@@ -48,6 +52,7 @@ export const celebrationToForm = (c?: Celebration): CelebrationFormValues => ({
   description: c?.description ?? '',
   heroImage: c?.heroImage ?? '',
   features: (c?.features ?? []).join('\n'),
+  nameFields: (c?.nameFields ?? ['Name']).join('\n'),
   theatres: c?.theatres.map((t) => t.id) ?? [],
   faqs: c?.faqs ?? [],
   seoTitle: c?.seoTitle ?? '',
@@ -57,9 +62,10 @@ export const celebrationToForm = (c?: Celebration): CelebrationFormValues => ({
 })
 
 /** The slug is only sent when creating: it cannot change afterwards. */
-export const formToCelebration = ({ slug, features, ...v }: CelebrationFormValues, isNew: boolean): Partial<CelebrationInput> => ({
+export const formToCelebration = ({ slug, features, nameFields, ...v }: CelebrationFormValues, isNew: boolean): Partial<CelebrationInput> => ({
   ...v,
   features: lines(features),
+  nameFields: lines(nameFields),
   ...(isNew && { slug }),
 })
 
