@@ -15,7 +15,13 @@ export interface InclusionLine {
 export const ADD_ONS_NOTE = 'Add Cakes and Photography in the next step'
 
 export function getDurationLines(t: Theatre): InclusionLine[] {
-  return t.durationNote ? [{ text: t.durationNote }] : [{ text: CONFIRM_TEXT, pending: true }]
+  if (t.slug === 'vibe-hall') {
+    return [
+      { text: '3 hours package' },
+      { text: '4 hours package' },
+    ]
+  }
+  return [{ text: '3 hours' }]
 }
 
 export function getCapacityLines(t: Theatre): InclusionLine[] {
@@ -32,7 +38,7 @@ export function getScreenSoundLines(t: Theatre): InclusionLine[] {
 
 export function getFoodLines(): InclusionLine[] {
   return [
-    { text: 'Outside food and beverages are welcome' },
+    { text: 'Outside food and beverages are not allowed' },
     { text: `Food included in the booking: ${CONFIRM_TEXT}`, pending: true },
   ]
 }
