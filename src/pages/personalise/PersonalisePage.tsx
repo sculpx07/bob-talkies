@@ -62,12 +62,12 @@ function VideoBg() {
 
 // Floating "memory" photos that drift away as the screen opens
 const POLAROIDS = [
-  { src: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=400&q=70', left: '6%',  top: '24%', rot: -8, depth: 1.0, hideMobile: false },
-  { src: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400&q=70', left: '80%', top: '20%', rot: 7,  depth: 0.7, hideMobile: false },
-  { src: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=400&q=70', left: '2%',  top: '56%', rot: 5,  depth: 1.3, hideMobile: false },
-  { src: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=400&q=70', left: '85%', top: '54%', rot: -6, depth: 1.1, hideMobile: false },
-  { src: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=400&q=70', left: '19%', top: '74%', rot: 9,  depth: 0.8, hideMobile: true },
-  { src: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&q=70', left: '70%', top: '76%', rot: -9, depth: 1.2, hideMobile: true },
+  { src: '/Images/Personalise/1.webp', left: '6%',  top: '24%', rot: -8, depth: 1.0, hideMobile: false },
+  { src: '/Images/Personalise/2.webp', left: '80%', top: '20%', rot: 7,  depth: 0.7, hideMobile: false },
+  { src: '/Images/Personalise/3.webp', left: '2%',  top: '56%', rot: 5,  depth: 1.3, hideMobile: false },
+  { src: '/Images/Personalise/4.webp', left: '85%', top: '54%', rot: -6, depth: 1.1, hideMobile: false },
+  { src: '/Images/Personalise/5.webp', left: '19%', top: '74%', rot: 9,  depth: 0.8, hideMobile: true },
+  { src: '/Images/Personalise/6.webp', left: '70%', top: '76%', rot: -9, depth: 1.2, hideMobile: true },
 ]
 
 // Stage timeline (0 → 1 of the pinned scroll range)
@@ -455,7 +455,7 @@ const EXPERIENCES: Scene[] = [
     tagline: 'A Journey Called Life.',
     screenLabel: '"A Journey Called Life"',
     color: '#a78bfa',
-    img: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=1200&q=80',
+    img: '/Images/Vibe%20hall/DSC09620.webp',
   },
   {
     id: 'video-wishes',
@@ -464,7 +464,7 @@ const EXPERIENCES: Scene[] = [
     tagline: 'Everyone. Even Those Far Away.',
     screenLabel: '"Surprise Messages Just for You"',
     color: '#34d399',
-    img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200&q=80',
+    img: '/Images/Delight/review-2.webp',
   },
   {
     id: 'big-proposal',
@@ -473,7 +473,7 @@ const EXPERIENCES: Scene[] = [
     tagline: 'Will You Be Mine Forever?',
     screenLabel: '"Will you be mine forever?"',
     color: '#f43f5e',
-    img: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=1200&q=80',
+    img: '/Images/Delight/0F1A0021.webp',
   },
   {
     id: 'birthday-surprise',
@@ -482,7 +482,7 @@ const EXPERIENCES: Scene[] = [
     tagline: 'Happy Birthday — You Are Loved.',
     screenLabel: '"Happy Birthday! You are loved more than you know."',
     color: '#fbbf24',
-    img: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=1200&q=80',
+    img: '/Images/Cosmos/review-1.webp',
   },
   {
     id: 'love-story',
@@ -491,7 +491,7 @@ const EXPERIENCES: Scene[] = [
     tagline: 'From the First Photo to Forever.',
     screenLabel: '"Our Story, Our Screen"',
     color: '#f472b6',
-    img: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80',
+    img: '/Images/Personalise/couple.webp',
   },
   {
     id: 'grand-reveal',
@@ -500,7 +500,7 @@ const EXPERIENCES: Scene[] = [
     tagline: 'Some News Deserves the Big Screen.',
     screenLabel: '"We Have Something to Tell You..."',
     color: '#c9a84c',
-    img: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80',
+    img: '/Images/Filmdom/0F1A0056.webp',
   },
   {
     id: 'friendship-reunion',
@@ -509,7 +509,7 @@ const EXPERIENCES: Scene[] = [
     tagline: 'Old Friends. New Memories.',
     screenLabel: '"Here\'s to the Best Crew Ever"',
     color: '#818cf8',
-    img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200&q=80',
+    img: '/Images/Filmdom/review-1.webp',
   },
   {
     id: 'custom-screen',
@@ -518,7 +518,7 @@ const EXPERIENCES: Scene[] = [
     tagline: 'Your Idea. Your Screen. Your Moment.',
     screenLabel: '"Your Story, Your Way"',
     color: '#fb923c',
-    img: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&q=80',
+    img: '/Images/Delight/0F1A0029.webp',
   },
 ]
 

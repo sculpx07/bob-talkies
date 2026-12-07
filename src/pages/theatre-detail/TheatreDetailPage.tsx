@@ -162,36 +162,36 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 const DETAIL_REVIEWS: Record<string, {
   name: string; occasion: string; stars: number; text: string;
-  avatar: string; thumb: string; hasVideo: boolean;
+  avatar: string; thumb: string; hasVideo: boolean; video?: string; thumbPos?: string;
 }[]> = {
   delight: [
-    { name: 'Priya & Arjun', occasion: 'Surprise Proposal 💍', stars: 5, text: 'Absolutely magical! The intimate setting made every moment feel so personal. The decor was breathtaking.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=480&q=80', hasVideo: true },
-    { name: 'Sneha R.', occasion: 'Anniversary 🌹', stars: 5, text: 'Perfect cosy theatre for two. The rose petals, the LED board with our names — it was everything I dreamed of.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=480&q=80', hasVideo: false },
-    { name: 'Rahul M.', occasion: 'Birthday Surprise 🎂', stars: 5, text: 'My girlfriend had no idea. She walked in to her favourite song on the big screen. She cried happy tears!', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=480&q=80', hasVideo: true },
+    { name: 'Priya & Arjun', occasion: 'Surprise Proposal 💍', stars: 5, text: 'Absolutely magical! The intimate setting made every moment feel so personal. The decor was breathtaking.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Delight/review-1.webp', hasVideo: false },
+    { name: 'Sneha R.', occasion: 'Anniversary 🌹', stars: 5, text: 'Perfect cosy theatre for two. The rose petals, the LED board with our names — it was everything I dreamed of.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Delight/review-2.webp', hasVideo: false },
+    { name: 'Rahul M.', occasion: 'Birthday Surprise 🎂', stars: 5, text: 'My girlfriend had no idea. She walked in to her favourite song on the big screen. She cried happy tears!', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Delight/0F1A0020.webp', video: '/Images/Delight/VID-20251128-WA0002.mp4', hasVideo: true },
     { name: 'Kavitha S.', occasion: 'Friendship Day 🎊', stars: 5, text: 'Booked Delight for a surprise for my best friend. The staff helped set everything up perfectly. 10/10!', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=480&q=80', hasVideo: false },
   ],
   heavens: [
-    { name: 'Divya & Group', occasion: 'Bachelorette 🥂', stars: 5, text: 'We were 6 girls and Heavens was perfect. Great vibes, the screen is huge and staff handled everything so smoothly.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=480&q=80', hasVideo: false },
-    { name: 'Kartik & Friends', occasion: 'Reunion Night 🎉', stars: 5, text: 'Old college gang back together after 5 years. We screened our trip photos and it was so emotional.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&q=80', hasVideo: true },
-    { name: 'Meena Family', occasion: 'Family Movie Night 🍿', stars: 5, text: 'Everyone from grandparents to kids had a blast. Clean, comfortable and the sound was amazing.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=480&q=80', hasVideo: false },
+    { name: 'Divya & Group', occasion: 'Bachelorette 🥂', stars: 5, text: 'We were 6 girls and Heavens was perfect. Great vibes, the screen is huge and staff handled everything so smoothly.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Heavens/review-1.webp', thumbPos: 'center 22%', hasVideo: false },
+    { name: 'Kartik & Friends', occasion: 'Reunion Night 🎉', stars: 5, text: 'Old college gang back together after 5 years. We screened our trip photos and it was so emotional.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Heavens/reel-poster.webp', thumbPos: 'center 4%', video: '/Images/Heavens/heavens-reel.mp4', hasVideo: true },
+    { name: 'Meena Family', occasion: 'Family Movie Night 🍿', stars: 5, text: 'Everyone from grandparents to kids had a blast. Clean, comfortable and the sound was amazing.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Heavens/review-3.webp', thumbPos: 'center 8%', hasVideo: false },
     { name: 'Rohit & Swathi', occasion: 'Date Night 💕', stars: 5, text: 'Surprise date for my wife at Heavens. She loved the whole setup. Already planning a second visit!', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=480&q=80', hasVideo: true },
   ],
   filmdom: [
-    { name: 'Suresh & 10 Friends', occasion: 'Birthday Bash 🎊', stars: 5, text: 'Big group, big screen, big fun! Filmdom lived up to its cinematic name. Stunning picture quality.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=480&q=80', hasVideo: true },
-    { name: 'Ananya K.', occasion: 'Farewell Party 🌟', stars: 5, text: 'The personal video reel on that giant screen had the whole room in tears. Unforgettable evening.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=480&q=80', hasVideo: false },
-    { name: 'Vignesh B.', occasion: 'Team Outing 🎬', stars: 5, text: 'Used Filmdom for a team outing. Much better than a multiplex — private, premium and everyone gets the best seat.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&q=80', hasVideo: true },
+    { name: 'Suresh & 10 Friends', occasion: 'Birthday Bash 🎊', stars: 5, text: 'Big group, big screen, big fun! Filmdom lived up to its cinematic name. Stunning picture quality.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Filmdom/review-1.webp', thumbPos: 'center 70%', hasVideo: false },
+    { name: 'Ananya K.', occasion: 'Farewell Party 🌟', stars: 5, text: 'The personal video reel on that giant screen had the whole room in tears. Unforgettable evening.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Filmdom/review-2.webp', thumbPos: 'center 45%', hasVideo: false },
+    { name: 'Vignesh B.', occasion: 'Team Outing 🎬', stars: 5, text: 'Used Filmdom for a team outing. Much better than a multiplex — private, premium and everyone gets the best seat.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Filmdom/reel-poster.webp', thumbPos: 'center 45%', video: '/Images/Filmdom/filmdom-reel.mp4', hasVideo: true },
     { name: 'Nisha & Crew', occasion: 'Girls Trip 🛫', stars: 5, text: 'Started the trip with a movie at Filmdom. What a way to kick off the vacation! Absolutely stunning setup.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=480&q=80', hasVideo: false },
   ],
   cosmos: [
-    { name: 'Harsha Family', occasion: 'Grand Anniversary 👑', stars: 5, text: 'Parents\' 25th anniversary in Cosmos was unforgettable. The sheer grandeur made them feel like royalty.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=480&q=80', hasVideo: true },
-    { name: 'Reena & 15 Guests', occasion: 'Baby Shower 🌸', stars: 5, text: 'Cosmos is so spacious and elegant. We had 15 guests and it still felt luxurious. Screen quality blew everyone away.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=480&q=80', hasVideo: false },
-    { name: 'Nikhil S.', occasion: 'Proposal 💍', stars: 5, text: 'Cosmos was the most dramatic and beautiful setting. She said yes immediately when she saw the screen message!', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=480&q=80', hasVideo: true },
+    { name: 'Harsha Family', occasion: 'Grand Anniversary 👑', stars: 5, text: 'Parents\' 25th anniversary in Cosmos was unforgettable. The sheer grandeur made them feel like royalty.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Cosmos/review-1.webp', thumbPos: 'center 72%', hasVideo: false },
+    { name: 'Reena & 15 Guests', occasion: 'Baby Shower 🌸', stars: 5, text: 'Cosmos is so spacious and elegant. We had 15 guests and it still felt luxurious. Screen quality blew everyone away.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Cosmos/review-2.webp', thumbPos: 'center 58%', hasVideo: false },
+    { name: 'Nikhil S.', occasion: 'Proposal 💍', stars: 5, text: 'Cosmos was the most dramatic and beautiful setting. She said yes immediately when she saw the screen message!', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Cosmos/reel-poster.webp', thumbPos: 'center 65%', video: '/Images/Cosmos/cosmos-reel.mp4', hasVideo: true },
     { name: 'Preethi M.', occasion: 'Mom\'s Birthday 🎂', stars: 5, text: 'Booked Cosmos to celebrate my mom\'s 60th. She felt like a celebrity! The staff made it extra special.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=480&q=80', hasVideo: false },
   ],
   'vibe-hall': [
-    { name: 'Rohit & 30 Friends', occasion: 'IPL Watch Party 🏏', stars: 5, text: 'Rented Vibe Hall for the IPL final. 30 of us watching on that massive screen — better than the stadium!', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=480&q=80', hasVideo: true },
-    { name: 'TechCorp HR Team', occasion: 'Team Outing 💼', stars: 5, text: 'Used it for a team-building session and movie. Great sound, comfortable seating — everyone loved it.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=480&q=80', hasVideo: false },
-    { name: 'Swathi\'s Birthday Crew', occasion: 'Big Birthday Party 🎈', stars: 5, text: '40 people, one epic party. Vibe Hall delivered on every front. Everyone kept asking where we booked!', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=480&q=80', hasVideo: true },
+    { name: 'Rohit & 30 Friends', occasion: 'IPL Watch Party 🏏', stars: 5, text: 'Rented Vibe Hall for the IPL final. 30 of us watching on that massive screen — better than the stadium!', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Vibe%20hall/review-1.webp', thumbPos: 'center 32%', hasVideo: false },
+    { name: 'TechCorp HR Team', occasion: 'Team Outing 💼', stars: 5, text: 'Used it for a team-building session and movie. Great sound, comfortable seating — everyone loved it.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Vibe%20hall/review-2.webp', thumbPos: 'center 28%', hasVideo: false },
+    { name: 'Swathi\'s Birthday Crew', occasion: 'Big Birthday Party 🎈', stars: 5, text: '40 people, one epic party. Vibe Hall delivered on every front. Everyone kept asking where we booked!', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Vibe%20hall/reel-poster.webp', thumbPos: 'center 67%', video: '/Images/Vibe%20hall/vibe-reel.mp4', hasVideo: true },
     { name: 'Arun & Squad', occasion: 'New Year Bash 🎆', stars: 5, text: 'New Year party at Vibe Hall was a dream. The screen, the sound, the whole vibe — absolutely electric!', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=480&q=80', hasVideo: false },
   ],
 }
@@ -199,7 +199,7 @@ const DETAIL_REVIEWS: Record<string, {
 export default function TheatreDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const [activeImg, setActiveImg] = useState(0)
-  const [videoReview, setVideoReview] = useState<{ name: string; occasion: string; thumb: string } | null>(null)
+  const [videoReview, setVideoReview] = useState<{ name: string; occasion: string; thumb: string; video?: string } | null>(null)
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
   const [currentMonth, setCurrentMonth] = useState(format(new Date(), 'yyyy-MM'))
 
@@ -474,7 +474,7 @@ export default function TheatreDetailPage() {
                             className="relative h-36 overflow-hidden cursor-pointer"
                             onClick={() => r.hasVideo && setVideoReview(r)}
                           >
-                            <img src={r.thumb} alt={r.occasion} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                            <img src={r.thumb} alt={r.occasion} style={{ objectPosition: r.thumbPos }} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                             <span className="absolute top-3 left-3 text-[9px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 text-white bg-[#c9a84c]">{r.occasion}</span>
                             {r.hasVideo && (
@@ -531,6 +531,9 @@ export default function TheatreDetailPage() {
                       style={{ boxShadow: '0 32px 80px rgba(0,0,0,0.5), 0 0 0 2px #c9a84c' }}
                     >
                       <div className="relative bg-[#0d0618]" style={{ aspectRatio: '16/9' }}>
+                        {videoReview.video ? (
+                          <video src={videoReview.video} controls autoPlay playsInline className="relative z-10 w-full h-full object-contain" />
+                        ) : (<>
                         <img src={videoReview.thumb} alt="" className="w-full h-full object-cover opacity-70" />
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                           <motion.div
@@ -544,6 +547,7 @@ export default function TheatreDetailPage() {
                             <p className="text-white font-black text-sm">{videoReview.name} · {videoReview.occasion}</p>
                           </div>
                         </div>
+                        </>)}
                         <div className="absolute top-0 inset-x-0 h-1 bg-[#c9a84c]" />
                       </div>
                     </motion.div>
