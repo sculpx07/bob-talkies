@@ -58,6 +58,8 @@ export function PaymentStep() {
         customerEmail: state.customerEmail || undefined,
         specialInstructions: [
           state.kids > 0 && `Kids (3-10 yrs): ${state.kids}`,
+          state.nickname1?.trim() && `Nickname 1: ${state.nickname1.trim()}`,
+          state.nickname2?.trim() && `Nickname 2: ${state.nickname2.trim()}`,
           state.personalMessage?.trim() && `Personalised message: ${state.personalMessage.trim()}`,
           state.customRequest && `Cake request: ${state.customRequest}`,
           state.addonRequest && `Add-on request: ${state.addonRequest}`,
