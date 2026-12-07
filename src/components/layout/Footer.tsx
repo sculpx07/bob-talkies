@@ -1,18 +1,11 @@
 import { Link } from 'react-router-dom'
 import { Camera, PlayCircle, Globe, Phone, MapPin, Mail } from 'lucide-react'
 import { useCallNumber, useContact, useWhatsappNumber } from '@/features/site/api'
+import { useTheatres } from '@/features/catalog/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { useConsent } from '@/app/providers/ConsentProvider'
 import { GoogleRatingBadge } from '@/components/ui/GoogleRatingBadge'
 import { LOGO_URL } from '@/lib/brand'
-
-const THEATRE_LINKS = [
-  { label: 'The Delight', to: '/theatres/delight' },
-  { label: 'Heavens', to: '/theatres/heavens' },
-  { label: 'Filmdom', to: '/theatres/filmdom' },
-  { label: 'The Cosmos', to: '/theatres/cosmos' },
-  { label: 'The Vibe Hall', to: '/theatres/vibe-hall' },
-]
 
 const BOOKING_LINKS = [
   { label: 'Book Now', to: '/book' },
@@ -52,6 +45,8 @@ export function Footer() {
   const call = useCallNumber()
   const contact = useContact()
   const { openPreferences } = useConsent()
+  const { data: theatres = [] } = useTheatres()
+  const theatreLinks = theatres.map((t) => ({ label: t.name, to: `/theatres/${t.slug}` }))
   // profile links from Admin → Settings → Contact; an empty one hides its icon
   const socials = [
     { icon: <Camera size={18} />, href: contact.instagramUrl, label: 'Instagram' },
@@ -104,7 +99,7 @@ export function Footer() {
           <div>
             <h3 className="text-white font-semibold text-sm mb-4">Our Theatres</h3>
             <ul className="space-y-2">
-              {THEATRE_LINKS.map((l) => (
+              {theatreLinks.map((l) => (
                 <li key={l.to}>
                   <Link to={l.to} className="text-sm text-white/60 hover:text-white transition-colors">
                     {l.label}
