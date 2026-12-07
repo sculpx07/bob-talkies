@@ -16,6 +16,115 @@ import { guestRangeText, theatreFacts, theatreSpec } from '@/features/catalog/th
 import { useTheatre } from '@/features/catalog/api'
 import { useCalendar, useSlots } from '@/features/booking/hooks/useAvailability'
 
+// ─── Per-theatre theme config ─────────────────────────────────────────────────
+const THEATRE_THEMES: Record<string, {
+  name: string; tagline: string; description: string; emoji: string
+  palette: { from: string; to: string; accent: string; text: string; badgeBg: string }
+  motifs: string[]
+}> = {
+  delight: {
+    name: 'LOVABLE HEART & Flowers Theme',
+    tagline: 'Romance blooms in every corner',
+    description: 'Adorned with romantic hearts, lush florals, and warm rose-gold lighting — Delight sets the perfect stage for every love-filled celebration.',
+    emoji: '💖',
+    palette: { from: '#6b0a30', to: '#2d0010', accent: '#ff5b8d', text: '#ffd6e8', badgeBg: 'rgba(255,91,141,0.15)' },
+    motifs: ['🌹', '💐', '❤️', '🕯️'],
+  },
+  heavens: {
+    name: 'Heavenly Cloud Theme',
+    tagline: 'Float above the ordinary',
+    description: "Soft cloud-white drapes, celestial blue lighting, and an ethereal ambiance — Heavens makes you feel like you're celebrating among the clouds.",
+    emoji: '☁️',
+    palette: { from: '#0a357a', to: '#04142e', accent: '#74b9ff', text: '#d6eeff', badgeBg: 'rgba(116,185,255,0.15)' },
+    motifs: ['☁️', '✨', '🌤️', '🕊️'],
+  },
+  filmdom: {
+    name: 'Luminous Lighting Theme',
+    tagline: 'Lights, camera, celebration!',
+    description: 'Cinematic spotlights, warm amber glows, and professional-grade screen tech — Filmdom is a true tribute to the timeless magic of movies.',
+    emoji: '🎬',
+    palette: { from: '#7c4500', to: '#2e1800', accent: '#f5a623', text: '#ffe8c0', badgeBg: 'rgba(245,166,35,0.15)' },
+    motifs: ['🎬', '🎞️', '💡', '⭐'],
+  },
+  cosmos: {
+    name: 'Cosmic Night - SKY & Moon Theme',
+    tagline: 'A universe of memories awaits',
+    description: 'Midnight blues, shimmering stars, and a glowing moon backdrop — Cosmos is where grand celebrations reach for the sky and beyond.',
+    emoji: '🌙',
+    palette: { from: '#08093a', to: '#02020f', accent: '#a78bfa', text: '#e4deff', badgeBg: 'rgba(167,139,250,0.15)' },
+    motifs: ['🌙', '⭐', '🌌', '✨'],
+  },
+  'vibe-hall': {
+    name: "Hyderabad's BIGGEST PRIVATE THEATRE",
+    tagline: 'Go big or go home',
+    description: 'The largest private theatre in Hyderabad — Vibe Hall delivers epic scale, thunderous sound, and room for everyone who matters to you.',
+    emoji: '🏆',
+    palette: { from: '#430948', to: '#160020', accent: '#c9a84c', text: '#ffefc0', badgeBg: 'rgba(201,168,76,0.15)' },
+    motifs: ['🏆', '👑', '🎉', '🔥'],
+  },
+}
+
+function ThemeBanner({ slug }: { slug: string }) {
+  const theme = THEATRE_THEMES[slug]
+  if (!theme) return null
+  const { palette } = theme
+  return (
+    <RevealSection>
+      <div className="relative rounded-2xl overflow-hidden" style={{
+        background: `linear-gradient(140deg, ${palette.from} 0%, ${palette.to} 100%)`,
+        border: `1px solid ${palette.accent}55`,
+        boxShadow: `0 0 48px ${palette.accent}22, 0 2px 24px rgba(0,0,0,0.5)`,
+      }}>
+        {/* Big ghost emoji bg */}
+        <div className="pointer-events-none absolute -right-4 -top-4 text-[9rem] leading-none opacity-[0.07] select-none">{theme.emoji}</div>
+
+        {/* Animated shimmer line */}
+        <div className="absolute inset-x-0 top-0 h-[2px]" style={{ background: `linear-gradient(90deg, transparent, ${palette.accent}, transparent)` }} />
+
+        <div className="relative px-6 py-6 md:py-7">
+          {/* Badge */}
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.25em]"
+            style={{ background: palette.badgeBg, color: palette.accent, border: `1px solid ${palette.accent}44` }}>
+            <span className="text-sm">{theme.emoji}</span>
+            Signature Theme
+          </div>
+
+          {/* Theme name */}
+          <h3 className="font-display text-2xl md:text-3xl font-black leading-tight mb-1.5" style={{ color: palette.text }}>
+            {theme.name}
+          </h3>
+
+          {/* Tagline */}
+          <p className="text-sm font-semibold italic mb-4" style={{ color: palette.accent }}>
+            "{theme.tagline}"
+          </p>
+
+          {/* Divider */}
+          <div className="mb-4 h-px w-16 rounded-full" style={{ background: `linear-gradient(90deg, ${palette.accent}, transparent)` }} />
+
+          {/* Description */}
+          <p className="text-sm leading-relaxed mb-5" style={{ color: palette.text + 'bb' }}>
+            {theme.description}
+          </p>
+
+          {/* Motif chips */}
+          <div className="flex flex-wrap gap-2">
+            {theme.motifs.map((m, i) => (
+              <span key={i} className="rounded-full px-3 py-1 text-base select-none"
+                style={{ background: palette.badgeBg, border: `1px solid ${palette.accent}30` }}>
+                {m}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom accent bar */}
+        <div className="h-[3px]" style={{ background: `linear-gradient(90deg, ${palette.accent}, ${palette.accent}60, transparent)` }} />
+      </div>
+    </RevealSection>
+  )
+}
+
 const fadeUp = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } }
 const stagger = { show: { transition: { staggerChildren: 0.07 } } }
 
@@ -233,6 +342,20 @@ export default function TheatreDetailPage() {
                 className="mt-3 flex items-center gap-3">
                 <div className="h-[2px] w-10 bg-gradient-to-r from-[#c9a84c] to-[#eed98a] rounded-full" />
                 <span className="text-white/60 text-sm">{guestRangeText(theatre, 'guests')}</span>
+                {THEATRE_THEMES[slug ?? ''] && (
+                  <>
+                    <span className="h-3 w-px bg-white/20" />
+                    <span className="flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest"
+                      style={{
+                        background: THEATRE_THEMES[slug ?? ''].palette.badgeBg,
+                        color: THEATRE_THEMES[slug ?? ''].palette.accent,
+                        border: `1px solid ${THEATRE_THEMES[slug ?? ''].palette.accent}50`,
+                      }}>
+                      <span>{THEATRE_THEMES[slug ?? ''].emoji}</span>
+                      {THEATRE_THEMES[slug ?? ''].name}
+                    </span>
+                  </>
+                )}
               </motion.div>
             </motion.div>
           </div>
@@ -277,6 +400,9 @@ export default function TheatreDetailPage() {
 
             {/* ── Left column ── */}
             <div className="space-y-12">
+
+              {/* Theme banner */}
+              <ThemeBanner slug={slug ?? ''} />
 
               {/* About */}
               <RevealSection>
