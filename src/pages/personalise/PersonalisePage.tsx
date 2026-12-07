@@ -166,8 +166,9 @@ export function PersonaliseHero({ experiences }: { experiences: Scene[] }) {
   const hintOpacity = useTransform(p, [0, 0.06], [1, 0])
 
   // Screen reveal
-  const screenScale = useTransform(p, [0, 0.3], [0.52, 1])
-  const screenY = useTransform(p, [0, 0.3], ['25svh', '-2svh'])
+  // starts small and low so it sits clear of the headline buttons
+  const screenScale = useTransform(p, [0, 0.3], [0.42, 1])
+  const screenY = useTransform(p, [0, 0.3], ['29svh', '-2svh'])
   const screenRadius = useTransform(p, [0, 0.3], [32, 18])
   const idlePlay = useTransform(p, [0.02, 0.18], [1, 0])
   const screenUi = useTransform(p, [0.24, 0.34], [0, 1])
@@ -230,7 +231,7 @@ export function PersonaliseHero({ experiences }: { experiences: Scene[] }) {
 
         {/* ── Headline block ── */}
         <motion.div
-          className="absolute inset-x-0 top-0 z-[5] mx-auto flex max-w-3xl flex-col items-center px-5 pt-16 text-center md:pt-20"
+          className="absolute inset-x-0 top-0 z-[5] mx-auto flex max-w-3xl flex-col items-center px-5 pt-24 text-center md:pt-28"
           style={{ opacity: headOpacity, y: headY, filter: headBlur }}
         >
           <motion.div

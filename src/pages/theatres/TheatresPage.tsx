@@ -351,7 +351,8 @@ export default function TheatresPage() {
         }
       `}</style>
 
-      <PageShell fullWidth>
+      {/* no top padding: the hero photo runs behind the transparent header */}
+      <PageShell fullWidth className="!pt-0">
         {isError ? (
           <div className="min-h-screen flex items-center justify-center px-4">
             <ErrorState title="Failed to Load Theatres" retry={refetch} />
@@ -449,12 +450,6 @@ export default function TheatresPage() {
                   {id.desc}
                 </p>
 
-                <p
-                  className="tp-rise mt-2 max-w-md text-sm leading-relaxed text-white/55 line-clamp-2"
-                  style={{ animationDelay: '.32s' }}
-                >
-                  {current.description}
-                </p>
 
                 <div className="tp-rise mt-7 flex flex-wrap items-center gap-4" style={{ animationDelay: '.40s' }}>
                   <Link
@@ -484,7 +479,7 @@ export default function TheatresPage() {
                     <Images size={13} /> Gallery
                   </button>
                   <span className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/60">
-                    From <PriceTag paise={current.startingPricePaise} />
+                    From <PriceTag paise={current.startingPricePaise} prefix="" />
                   </span>
                 </div>
               </div>

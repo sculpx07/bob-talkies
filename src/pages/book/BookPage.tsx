@@ -214,7 +214,7 @@ export default function BookPage() {
         .book-glass, .book-glass * { color: rgba(255,255,255,0.92); }
         .book-glass :is(h1,h2,h3,h4,strong,legend) { color: #fff; }
         .book-glass [class*="text-[#8b1a3a]"], .book-glass [class*="text-[#c0125a]"], .book-glass [class*="text-[#c2255c]"], .book-glass [class*="text-[#a81a3a]"] { color: #F5C76A !important; }
-        .book-glass [class*="bg-white"], .book-glass [class*="bg-white"] *, .book-glass input, .book-glass textarea, .book-glass select, .book-glass [class*="bg-[#fff"], .book-glass [class*="bg-[#fff"] *, .book-glass [class*="bg-[#fdf"], .book-glass [class*="bg-[#fdf"] *, .book-glass [class*="bg-[#faf"], .book-glass [class*="bg-[#faf"] * { color: #3d0a24 !important; }
+        .book-glass [class*="bg-white"], .book-glass [class*="bg-white"] *, .book-glass input, .book-glass textarea, .book-glass select, .book-glass [class*="bg-[#fff"], .book-glass [class*="bg-[#fff"] *, .book-glass [class*="bg-[#fdf"], .book-glass [class*="bg-[#fdf"] *, .book-glass [class*="bg-[#faf"], .book-glass [class*="bg-[#faf"] *, .book-glass [class*="bg-[linear-gradient(135deg,#faf"], .book-glass [class*="bg-[linear-gradient(135deg,#faf"] * { color: #3d0a24 !important; }
         .book-glass [class*="bg-white"] [class*="text-[#8b1a3a]"], .book-glass [class*="bg-white"] [class*="text-[#c2255c]"], .book-glass [class*="bg-[#fdf"] [class*="text-[#8b1a3a]"] { color: #8b1a3a !important; }
         .book-glass [class*="bg-[#fce8f0]"], .book-glass [class*="bg-[#fff6f9]"] { background: rgba(255,255,255,0.12) !important; }
         /* glass inputs */

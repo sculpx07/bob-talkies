@@ -187,6 +187,12 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
             <option value="yes">Yes</option>
             <option value="no">No</option>
           </select>
+          <div className="mt-2 flex items-start gap-2.5 rounded-xl border border-[#c9a84c]/40 px-3 py-2.5" style={{ background: 'rgba(201,168,76,0.08)' }}>
+            <span className="mt-0.5 text-base leading-none">✦</span>
+            <p className="text-xs leading-relaxed text-[#c9a84c]">
+              <span className="font-bold">Note:</span> Decorations are fully customisable — our team will personalise them for your occasion.
+            </p>
+          </div>
         </div>
 
         <PersonaliseSection names={nameInputs} />
