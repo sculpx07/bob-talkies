@@ -140,7 +140,7 @@ export function Header() {
         <div className="flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] h-16 md:h-20">
           {/* Logo */}
           <Link to="/" className="shrink-0 justify-self-start" aria-label="BOB Talkies home">
-            <img src="/logo 2.png" alt="BOB Talkies" className="h-14 md:h-16 w-auto" style={{ filter: 'drop-shadow(0 0 3px rgba(212,175,55,0.9)) drop-shadow(0 0 1px rgba(212,175,55,1))' }} />
+            <img src="/logo 2.png" alt="BOB Talkies" className="h-14 md:h-16 w-auto" />
           </Link>
 
           {/* Desktop nav */}

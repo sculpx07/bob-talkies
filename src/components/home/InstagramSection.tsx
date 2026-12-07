@@ -72,7 +72,7 @@ export function InstagramSection() {
             >
               <div className="flex items-center gap-2.5 px-4 py-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#5c1535,#a81a3a)] p-[2px]">
-                  <img src="/logo.png" alt="" className="h-full w-full rounded-full bg-white object-contain p-0.5" style={{ filter: 'drop-shadow(0 0 2px rgba(212,175,55,0.8))' }} />
+                  <img src="/logo.png" alt="" className="h-full w-full rounded-full bg-white object-contain p-0.5" />
                 </span>
                 <span className="flex min-w-0 flex-1 items-center gap-1 text-sm font-semibold text-[#3d0a24]"><span className="truncate">{HANDLE}</span><BadgeCheck size={15} className="shrink-0 text-[#3b82f6]" /></span>
                 <span className="text-lg leading-none text-[#9a6575]">···</span>
