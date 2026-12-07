@@ -57,15 +57,25 @@ const QUICK_PICKS = [
   { label: 'Corporate Team Event',        guests: 20, occasion: 'Corporate'    },
 ]
 
-function recommend(theatres: FinderTheatre[], guests: number): FinderTheatre | null {
-  if (!theatres.length) return null
-  const exact = theatres.filter(t => guests >= t.minGuests && guests <= t.maxGuests)
-  if (exact.length > 0) return exact[0]
-  return theatres.reduce((best, t) => {
-    const tMid = (t.minGuests + t.maxGuests) / 2
-    const bMid = (best.minGuests + best.maxGuests) / 2
-    return Math.abs(tMid - guests) < Math.abs(bMid - guests) ? t : best
-  })
+const middle = (t: FinderTheatre) => (t.minGuests + t.maxGuests) / 2
+
+/**
+ * Theatres for a group, best first.
+ *  - Theatres whose guest range includes the group, the one where the group sits closest to the
+ *    middle of the range first (10 guests: Filmdom 6–13 before Heavens 4–10, where they would be
+ *    at the very limit); on a tie the smaller room.
+ *  - No range includes the group: the smallest theatre that still holds them (a group below its
+ *    minimum simply pays for the minimum), else the largest one.
+ * Never a theatre too small for the group, and the same answer whatever order the theatres come in.
+ */
+function rankTheatres(theatres: FinderTheatre[], guests: number): FinderTheatre[] {
+  const fits = theatres.filter((t) => guests >= t.minGuests && guests <= t.maxGuests)
+  if (fits.length) {
+    return [...fits].sort((a, b) => Math.abs(middle(a) - guests) - Math.abs(middle(b) - guests) || a.maxGuests - b.maxGuests)
+  }
+  const holds = theatres.filter((t) => t.maxGuests >= guests).sort((a, b) => a.maxGuests - b.maxGuests)
+  if (holds.length) return holds.slice(0, 1)
+  return [...theatres].sort((a, b) => b.maxGuests - a.maxGuests).slice(0, 1)
 }
 
 export function TheatreFinder() {
@@ -78,7 +88,10 @@ export function TheatreFinder() {
 
   const { data } = useTheatres()
   const theatres = useMemo(() => (data ?? []).map(toFinderTheatre), [data])
-  const result = recommend(theatres, guests)
+  const ranked = rankTheatres(theatres, guests)
+  const result = ranked[0] ?? null
+  // the other theatres that suit this group too
+  const alsoFits = ranked.slice(1)
   const setG = (n: number) => { setGuests(Math.min(40, Math.max(1, n))); setShowResult(false) }
 
   return (
@@ -221,6 +234,18 @@ export function TheatreFinder() {
                   <h3 className="mb-1 text-2xl font-black text-[#3d0a24]">{result.name}</h3>
                   <p className="mb-3 text-sm text-[#5b2535]">{result.capacity}</p>
                   <p className="mb-5 text-sm leading-relaxed text-[#5b2535]">{result.desc}</p>
+                  {alsoFits.length > 0 && (
+                    <p className="mb-5 text-xs text-[#5b2535]">
+                      Also fits {guests} guests:{' '}
+                      {alsoFits.map((t, i) => (
+                        <span key={t.slug}>
+                          {i > 0 && ', '}
+                          <Link to={`/theatres/${t.slug}`} className="font-semibold underline underline-offset-2 hover:text-[#a81a3a]">{t.name}</Link>{' '}
+                          <span className="opacity-75">({t.minGuests}–{t.maxGuests})</span>
+                        </span>
+                      ))}
+                    </p>
+                  )}
                   <Link
                     to={`/theatres/${result.slug}`}
                     className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] px-6 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(50,16,95,0.28)] transition-transform hover:-translate-y-0.5"
