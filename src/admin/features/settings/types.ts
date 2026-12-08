@@ -136,6 +136,21 @@ export interface ConsentRecord {
 }
 
 /** Meta Conversions API (GET/PATCH /settings/meta-capi). The token itself never comes back. */
+/** Live Google rating and reviews (Places API). The API key never comes back, only its last 4 characters. */
+export interface GoogleReviewsSettings {
+  enabled: boolean
+  placeId: string
+  hasApiKey: boolean
+  apiKeyLast4: string
+  /** Google reviews below this many stars are not shown on the website */
+  minRating: number
+  canStoreSecrets: boolean
+  lastFetchedAt: string | null
+  lastError: { message: string; at: string } | null
+  /** what the server holds right now; null until the first fetch */
+  live: { rating: number; reviewCount: number; reviewsReturned: number; reviewsShown: number } | null
+}
+
 export interface MetaCapiSettings {
   enabled: boolean
   hasToken: boolean

@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
-import type { ConsentRecord, MetaCapiSettings, SettingChange, SettingHistoryEntry, Settings, SettingsPatch } from './types'
+import type { ConsentRecord, GoogleReviewsSettings, MetaCapiSettings, SettingChange, SettingHistoryEntry, Settings, SettingsPatch } from './types'
 
 export const settingKeys = {
   all: ['settings'] as const,
@@ -46,6 +46,35 @@ export function useConsentLog(page: number) {
     queryKey: [...settingKeys.all, 'consent-log', page],
     queryFn: () => api.get<ConsentLog>('/settings/consent-log', { page, limit: 10 }),
     placeholderData: keepPreviousData,
+  })
+}
+
+const googleReviewsKey = [...settingKeys.all, 'google-reviews'] as const
+
+/** Needs "Integrations". */
+export function useGoogleReviewsSettings(enabled = true) {
+  return useQuery({
+    queryKey: googleReviewsKey,
+    queryFn: () => api.get<{ googleReviews: GoogleReviewsSettings }>('/settings/google-reviews').then((r) => r.googleReviews),
+    enabled,
+  })
+}
+
+export function useUpdateGoogleReviews() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { enabled?: boolean; placeId?: string; apiKey?: string; minRating?: number }) =>
+      api.patch<{ googleReviews: GoogleReviewsSettings }>('/settings/google-reviews', body).then((r) => r.googleReviews),
+    onSuccess: (data) => qc.setQueryData(googleReviewsKey, data),
+  })
+}
+
+/** Fetches from Google now and reports what came back. */
+export function useTestGoogleReviews() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post<{ ok: boolean; message: string; googleReviews: GoogleReviewsSettings }>('/settings/google-reviews/test'),
+    onSuccess: (r) => qc.setQueryData(googleReviewsKey, r.googleReviews),
   })
 }
 

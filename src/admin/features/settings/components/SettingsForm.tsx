@@ -259,7 +259,7 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
           )}
         </FormSection>
 
-        <FormSection title="Reviews" description="The overall rating on the website's Reviews page, e.g. “4.9 · 847 reviews on Google”. Copy it from your Google Business profile.">
+        <FormSection title="Reviews" description="The overall rating on the website, e.g. “4.9 · 847 reviews on Google”. Copy it from your Google Business profile. When Google reviews is switched on (Settings → Website), the live rating from Google is shown instead and these numbers are only the fallback.">
           <FormField label="Google rating" required hint="0 to 5, one decimal" error={e.reviews?.googleRating?.message}>
             {(f) => <Input {...f} type="number" min={0} max={5} step="0.1" trailing="★" {...register('reviews.googleRating', num)} />}
           </FormField>

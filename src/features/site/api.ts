@@ -35,8 +35,8 @@ export interface SiteConfig {
   tracking?: TrackingIds
   /** homepage title / description, default share image */
   seo?: { homeTitle: string; homeDescription: string; ogImageUrl: string }
-  /** overall Google rating (Admin → Settings → Reviews) */
-  reviews?: { googleRating: number; googleReviewCount: number; googleReviewsUrl?: string }
+  /** overall Google rating: live from Google when connected (Settings → Website → Google reviews), else Settings → Reviews */
+  reviews?: { googleRating: number; googleReviewCount: number; googleReviewsUrl?: string; writeReviewUrl?: string; source?: 'google' | 'manual' }
   /** cookie banner: groups offered, text, policy link, version */
   consent?: { analytics: boolean; marketing: boolean; bannerText: string; policyUrl: string; version: number }
   /** the offer strip across the top, or null when it is off */

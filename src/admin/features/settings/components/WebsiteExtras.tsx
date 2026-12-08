@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Send } from 'lucide-react'
-import { Badge, Button, Card, CardBody, CardHeader, DataTable, ErrorState, FormField, Input, LoadingBlock, Pagination, Switch, useToast, type Column } from '@/admin/components/ui'
+import { RefreshCw, Send } from 'lucide-react'
+import { Badge, Button, Card, CardBody, CardHeader, DataTable, ErrorState, FormField, Input, LoadingBlock, Pagination, Select, Switch, useToast, type Column } from '@/admin/components/ui'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
 import { ApiError, errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime, timeAgo } from '@/admin/lib/utils/date'
-import { useConsentLog, useMetaCapi, useTestMetaCapi, useUpdateMetaCapi } from '../api'
-import type { ConsentRecord, MetaCapiSettings } from '../types'
+import { useConsentLog, useGoogleReviewsSettings, useMetaCapi, useTestGoogleReviews, useTestMetaCapi, useUpdateGoogleReviews, useUpdateMetaCapi } from '../api'
+import type { ConsentRecord, GoogleReviewsSettings, MetaCapiSettings } from '../types'
 
 /**
  * Meta Conversions API: the server reports confirmed website bookings to Meta (only for visitors
@@ -85,6 +85,102 @@ export function MetaCapiCard() {
   if (query.isLoading) return <LoadingBlock />
   if (query.error || !query.data) return <ErrorState error={query.error} retry={() => query.refetch()} />
   return <MetaCapiForm s={query.data} />
+}
+
+const MIN_RATING_OPTIONS = [
+  { value: '1', label: 'All reviews (1 ★ and up)' },
+  { value: '3', label: '3 ★ and up' },
+  { value: '4', label: '4 ★ and up' },
+  { value: '5', label: '5 ★ only' },
+]
+
+/**
+ * Google reviews: the live Google rating, review count and latest reviews (Places API), shown on
+ * the website's rating badge, homepage and Reviews page. Replaces the rating typed in under
+ * Settings → Reviews while it works.
+ */
+function GoogleReviewsForm({ s }: { s: GoogleReviewsSettings }) {
+  const toast = useToast()
+  const update = useUpdateGoogleReviews()
+  const test = useTestGoogleReviews()
+  const [apiKey, setApiKey] = useState('')
+  const [placeId, setPlaceId] = useState(s.placeId)
+  const [minRating, setMinRating] = useState(String(s.minRating))
+  const [error, setError] = useState('')
+  useEffect(() => setPlaceId(s.placeId), [s.placeId])
+  useEffect(() => setMinRating(String(s.minRating)), [s.minRating])
+
+  const onError = (err: unknown) => setError(err instanceof ApiError && Object.keys(err.fieldErrors).length
+    ? Object.values(err.fieldErrors).join(' · ')
+    : errorMessage(err))
+
+  const save = () => {
+    setError('')
+    update.mutate({ placeId: placeId.trim(), minRating: Number(minRating), ...(apiKey.trim() && { apiKey: apiKey.trim() }) }, {
+      onSuccess: () => { setApiKey(''); toast.success('Google reviews saved') },
+      onError,
+    })
+  }
+
+  const toggle = (enabled: boolean) => {
+    setError('')
+    update.mutate({ enabled }, { onSuccess: () => toast.success(enabled ? 'The website now shows the live Google rating' : 'The website shows the rating from Settings → Reviews'), onError })
+  }
+
+  const runTest = () => test.mutate(undefined, {
+    onSuccess: (r) => (r.ok ? toast.success('Fetched from Google', r.message) : toast.error('Google refused the request', r.message)),
+    onError: (err) => toast.error(errorMessage(err)),
+  })
+
+  const dirty = apiKey.trim() !== '' || placeId.trim() !== s.placeId || Number(minRating) !== s.minRating
+  return (
+    <Card>
+      <CardHeader
+        title="Google reviews"
+        description="Shows your live Google rating, review count and latest reviews on the website (rating badge, homepage and Reviews page), refreshed every 6 hours. Google sends at most 5 reviews, the ones it finds most relevant. While this is on, it replaces the rating typed in under Settings → Reviews."
+      />
+      <CardBody className="space-y-4">
+        {!s.canStoreSecrets && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">SETTINGS_ENCRYPTION_KEY is not set on the server, so the API key cannot be saved.</p>}
+        <Switch id="googleReviewsEnabled" checked={s.enabled} onChange={toggle} disabled={update.isPending} label="Show the live Google rating and reviews" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Place ID" hint="Find it with Google's Place ID Finder (search “Place ID Finder”) by typing your business name. Starts with ChIJ.">
+            {(f) => <Input {...f} autoComplete="off" value={placeId} onChange={(e) => setPlaceId(e.target.value)} placeholder="ChIJ…" />}
+          </FormField>
+          <FormField label="Google Maps API key" hint={s.hasApiKey ? `Saved, ends in …${s.apiKeyLast4}. Leave empty to keep it.` : 'Google Cloud console → APIs & Services → Credentials. Enable “Places API (New)” and restrict the key to it.'}>
+            {(f) => <Input {...f} type="password" autoComplete="off" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={s.hasApiKey ? '••••••••' : ''} />}
+          </FormField>
+          <FormField label="Reviews to show" hint="The rating and count always include every review.">
+            {(f) => <Select {...f} options={MIN_RATING_OPTIONS} value={minRating} onChange={(e) => setMinRating(e.target.value)} />}
+          </FormField>
+        </div>
+        {s.live && (
+          <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+            Showing <span className="font-semibold">{s.live.rating.toFixed(1)} ★</span> from {s.live.reviewCount.toLocaleString('en-IN')} Google reviews · {s.live.reviewsShown} of the {s.live.reviewsReturned} latest reviews on the website.
+          </p>
+        )}
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={save} disabled={!dirty} loading={update.isPending}>Save</Button>
+          <Button variant="secondary" leftIcon={<RefreshCw className="h-4 w-4" />} onClick={runTest} loading={test.isPending} disabled={!s.hasApiKey || !s.placeId}>Fetch now</Button>
+          <span className="text-xs text-slate-500">
+            {s.lastError ? <span className="text-red-600">Last error {timeAgo(s.lastError.at)}: {s.lastError.message}</span>
+              : s.lastFetchedAt ? `Last fetched ${timeAgo(s.lastFetchedAt)}` : 'Not fetched yet'}
+          </span>
+        </div>
+      </CardBody>
+    </Card>
+  )
+}
+
+export function GoogleReviewsCard() {
+  const { can } = useAuth()
+  const allowed = can(PERMISSIONS.SETTINGS_INTEGRATIONS)
+  const query = useGoogleReviewsSettings(allowed)
+  // the API key is an integration secret: only roles with "Integrations" see this card
+  if (!allowed) return null
+  if (query.isLoading) return <LoadingBlock />
+  if (query.error || !query.data) return <ErrorState error={query.error} retry={() => query.refetch()} />
+  return <GoogleReviewsForm s={query.data} />
 }
 
 const ACTIONS: Record<ConsentRecord['action'], { label: string; tone: 'success' | 'danger' | 'info' }> = {

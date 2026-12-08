@@ -8,7 +8,7 @@ import { useUpdateSettings } from '../api'
 import { formatSettingValue, settingLabel } from '../labels'
 import { WEBSITE_SECTIONS, diffWebsite, websiteFormSchema, websiteToForm, type WebsiteFormValues } from '../schema'
 import type { SettingChange, Settings } from '../types'
-import { ConsentLogCard, MetaCapiCard } from './WebsiteExtras'
+import { ConsentLogCard, GoogleReviewsCard, MetaCapiCard } from './WebsiteExtras'
 
 /** "12 / 70" under a text field, amber once it is over the length search engines show. */
 function Counter({ value = '', max }: { value?: string; max: number }) {
@@ -207,6 +207,7 @@ export function WebsiteSettingsForm({ settings, canEdit }: { settings: Settings;
       </ConfirmDialog>
     </form>
     <MetaCapiCard />
+    <GoogleReviewsCard />
     <ConsentLogCard />
     </div>
   )

@@ -1,13 +1,33 @@
-﻿import { useState, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { CinemaFloatBackground } from './CinemaFloatBackground'
 import { BadgeCheck, RefreshCw, Play, X, ChevronRight, Quote } from 'lucide-react'
+import { useSiteConfig } from '@/features/site/api'
+import { useReviews } from '@/features/catalog/api'
+import { GoogleG } from '@/components/ui/GoogleRatingBadge'
 
 const FILTERS = ['All', 'Birthday', 'Anniversary', 'Proposal', 'Friends', 'Vibe Hall'] as const
 type Filter = typeof FILTERS[number]
 
-const REVIEWS = [
+interface CardReview {
+  id: string
+  name: string
+  avatar: string
+  /** occasion, or for a Google review how long ago it was written */
+  occasion: string
+  verified: boolean
+  repeat: boolean
+  rating: number
+  text: string
+  /** Google reviews: author photo and profile link (Google requires the attribution) */
+  photo?: string
+  authorUrl?: string
+  google?: boolean
+}
+
+/** Shown until Google reviews is connected (Admin → Settings → Website → Google reviews). */
+const REVIEWS: CardReview[] = [
   { id: '1', name: 'Priya & Rohit',  avatar: 'P', occasion: 'Anniversary'  as Filter, verified: true,  repeat: false, rating: 5, text: 'We booked The Delight for our 5th anniversary and it was absolutely magical. Rose petals, fairy lights, a custom banner — when my husband walked in, he was in tears. Best anniversary ever!' },
   { id: '2', name: 'Karthik S.',     avatar: 'K', occasion: 'Birthday'     as Filter, verified: true,  repeat: false, rating: 5, text: 'BOB Talkies made it effortless. Balloons, a photo wall, the cake — everything. When she walked in and saw 12 friends, she burst out crying. Never seen her so happy.' },
   { id: '3', name: 'Meera & Arjun', avatar: 'M', occasion: 'Proposal'     as Filter, verified: true,  repeat: false, rating: 5, text: 'I proposed here and she said YES! Roses, candles, our favourite song playing — the entire theatre was ours. The team made the moment absolutely perfect.' },
@@ -32,7 +52,29 @@ export function ReviewsSection() {
   const [showAll, setShowAll] = useState(false)
   const [playingId, setPlayingId] = useState<string | null>(null)
 
-  const filtered = activeFilter === 'All' ? REVIEWS : REVIEWS.filter(r => r.occasion === activeFilter)
+  const { data: site } = useSiteConfig()
+  const { data: reviewData } = useReviews()
+  const rating = site?.reviews?.googleRating ?? 4.9
+  const reviewCount = site?.reviews?.googleReviewCount ?? 847
+  const googleUrl = site?.reviews?.googleReviewsUrl || reviewData?.reviewsUrl || ''
+
+  // live Google reviews when connected; they have no occasion, so the filters are hidden
+  const googleReviews: CardReview[] = (reviewData?.googleReviews ?? []).map((g) => ({
+    id: g.id,
+    name: g.authorName,
+    avatar: g.authorName[0] ?? 'G',
+    occasion: g.relativeTime,
+    verified: false,
+    repeat: false,
+    rating: g.rating,
+    text: g.text,
+    photo: g.authorPhotoUrl,
+    authorUrl: g.authorUrl,
+    google: true,
+  }))
+  const fromGoogle = googleReviews.length > 0
+  const all = fromGoogle ? googleReviews : REVIEWS
+  const filtered = fromGoogle || activeFilter === 'All' ? all : all.filter(r => r.occasion === activeFilter)
   const displayed = showAll ? filtered : filtered.slice(0, 6)
 
   return (
@@ -87,16 +129,20 @@ export function ReviewsSection() {
             </div>
 
             <div className="relative mt-5 flex items-end gap-3">
-              <span className="font-display text-7xl font-bold leading-none text-[#f5d7a1]">4.9</span>
+              <span className="font-display text-7xl font-bold leading-none text-[#f5d7a1]">{rating.toFixed(1)}</span>
               <div className="pb-2">
                 <div className="flex gap-0.5">
                   {[1,2,3,4,5].map(st => (
-                    <svg key={st} width="16" height="16" viewBox="0 0 24 24" fill={st <= 4 ? '#f5d7a1' : 'none'} stroke="#f5d7a1" strokeWidth="1.5">
+                    <svg key={st} width="16" height="16" viewBox="0 0 24 24" fill={st <= Math.round(rating) ? '#f5d7a1' : 'none'} stroke="#f5d7a1" strokeWidth="1.5">
                       <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
                     </svg>
                   ))}
                 </div>
-                <p className="mt-1 text-xs text-white/70">847+ reviews</p>
+                {googleUrl ? (
+                  <a href={googleUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block text-xs text-white/70 underline-offset-2 hover:text-white hover:underline">{reviewCount.toLocaleString('en-IN')} reviews on Google</a>
+                ) : (
+                  <p className="mt-1 text-xs text-white/70">{reviewCount.toLocaleString('en-IN')} reviews on Google</p>
+                )}
               </div>
             </div>
 
@@ -123,7 +169,7 @@ export function ReviewsSection() {
 
           {/* Right: filters + staggered quote cards */}
           <div>
-            <motion.div
+            {!fromGoogle && <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.15, duration: 0.4 }}
@@ -145,7 +191,7 @@ export function ReviewsSection() {
                   </button>
                 )
               })}
-            </motion.div>
+            </motion.div>}
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <AnimatePresence mode="popLayout">
@@ -170,14 +216,20 @@ export function ReviewsSection() {
                     </div>
                     <p className="relative flex-1 pr-8 text-[15px] leading-relaxed text-white/90 line-clamp-5">{r.text}</p>
                     <div className="relative mt-5 flex items-center gap-3 border-t border-white/20 pt-4">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] text-sm font-bold text-white">{r.avatar}</span>
+                      {r.photo ? (
+                        <img src={r.photo} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+                      ) : (
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] text-sm font-bold text-white">{r.avatar}</span>
+                      )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <p className="truncate text-sm font-bold text-[#3d0a24]">{r.name}</p>
+                          <p className="truncate text-sm font-bold text-[#3d0a24]">
+                            {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">{r.name}</a> : r.name}
+                          </p>
                           {r.verified && <BadgeCheck size={14} className="shrink-0 text-[#4285F4]" />}
                           {r.repeat && <RefreshCw size={12} className="shrink-0 text-[#c9a84c]" />}
                         </div>
-                        <p className="text-xs text-[#5b2535]">{r.occasion}</p>
+                        <p className="flex items-center gap-1 text-xs text-[#5b2535]">{r.google && <GoogleG size={12} />}{r.occasion}</p>
                       </div>
                     </div>
                   </motion.div>

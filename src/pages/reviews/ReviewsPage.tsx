@@ -5,8 +5,44 @@ import { Badge } from '@/components/ui/Badge'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { Button } from '@/components/ui/Button'
 import { Link } from 'react-router-dom'
-import { Star } from 'lucide-react'
+import { ExternalLink, PenLine } from 'lucide-react'
 import { useReviews } from '@/features/catalog/api'
+import { GoogleG } from '@/components/ui/GoogleRatingBadge'
+import type { GoogleReview } from '@/schemas/review'
+
+/** One review from Google, with the author's name, photo and link as Google requires. */
+function GoogleReviewCard({ review }: { review: GoogleReview }) {
+  const name = review.authorUrl
+    ? <a href={review.authorUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">{review.authorName}</a>
+    : review.authorName
+  return (
+    <div className="bg-bg-surface border border-border-subtle rounded-card p-6 flex flex-col">
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex items-center gap-3 min-w-0">
+          {review.authorPhotoUrl ? (
+            <img src={review.authorPhotoUrl} alt="" referrerPolicy="no-referrer" loading="lazy" className="w-10 h-10 rounded-full object-cover shrink-0" />
+          ) : (
+            <div className="w-10 h-10 shrink-0 rounded-full bg-gold-500/20 border border-gold-500/30 flex items-center justify-center font-bold text-gold-400">
+              {review.authorName[0]}
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="font-semibold text-text-primary text-sm truncate">{name}</p>
+            <p className="text-xs text-text-muted">{review.relativeTime}</p>
+          </div>
+        </div>
+        <GoogleG size={18} />
+      </div>
+      <Rating value={review.rating} size="sm" className="mb-3" />
+      <p className="text-text-secondary text-sm leading-relaxed flex-1 line-clamp-[8]">{review.text}</p>
+      {review.url && (
+        <a href={review.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs text-text-muted hover:text-text-primary">
+          Read on Google <ExternalLink size={12} />
+        </a>
+      )}
+    </div>
+  )
+}
 
 export default function ReviewsPage() {
   const { data, isLoading } = useReviews()
@@ -30,10 +66,33 @@ export default function ReviewsPage() {
             <>
               <div className="font-display text-7xl font-bold text-gold-400 mb-2">{data.averageRating.toFixed(1)}</div>
               <Rating value={data.averageRating} size="lg" className="justify-center mb-2" />
-              <p className="text-text-secondary">{data.totalCount.toLocaleString()} reviews on Google</p>
+              <p className="text-text-secondary">{data.totalCount.toLocaleString('en-IN')} reviews on Google</p>
+              {(data.reviewsUrl || data.writeReviewUrl) && (
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  {data.reviewsUrl && (
+                    <Button asChild variant="secondary" size="sm">
+                      <a href={data.reviewsUrl} target="_blank" rel="noopener noreferrer"><GoogleG size={14} /> See all on Google</a>
+                    </Button>
+                  )}
+                  {data.writeReviewUrl && (
+                    <Button asChild variant="secondary" size="sm">
+                      <a href={data.writeReviewUrl} target="_blank" rel="noopener noreferrer"><PenLine size={14} /> Write a review</a>
+                    </Button>
+                  )}
+                </div>
+              )}
             </>
           ) : null}
         </div>
+
+        {data?.googleReviews && data.googleReviews.length > 0 && (
+          <section className="mb-16">
+            <SectionHeader title="Latest on Google" centered />
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {data.googleReviews.map((review) => <GoogleReviewCard key={review.id} review={review} />)}
+            </div>
+          </section>
+        )}
 
         <SectionHeader title="What Our Guests Are Saying" centered />
 
