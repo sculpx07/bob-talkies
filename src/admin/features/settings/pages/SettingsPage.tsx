@@ -11,6 +11,7 @@ import { WebsiteSettingsForm } from '../components/WebsiteSettingsForm'
 import { PaymentSettingsPanel } from '../payments/PaymentSettingsPanel'
 import { CrmSettingsPanel } from '../crm/CrmSettingsPanel'
 import { NotificationsPanel } from '../notifications/NotificationsPanel'
+import { StoragePanel } from '../storage/StoragePanel'
 
 export default function SettingsPage() {
   const { can } = useAuth()
@@ -41,6 +42,8 @@ export default function SettingsPage() {
             ...(can(PERMISSIONS.SETTINGS_INTEGRATIONS) ? [{ value: 'crm', label: 'CRM', content: <CrmSettingsPanel canEdit /> }] : []),
             // email / SMS / WhatsApp accounts hold passwords and tokens: same permission as the CRM
             ...(can(PERMISSIONS.SETTINGS_INTEGRATIONS) ? [{ value: 'notifications', label: 'Notifications', content: <NotificationsPanel canEdit /> }] : []),
+            // S3 keys are secrets too: same permission
+            ...(can(PERMISSIONS.SETTINGS_INTEGRATIONS) ? [{ value: 'storage', label: 'Storage', content: <StoragePanel canEdit /> }] : []),
             { value: 'history', label: 'Change history', content: <HistoryTab /> },
           ]}
         />
