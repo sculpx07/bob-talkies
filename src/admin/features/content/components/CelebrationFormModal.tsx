@@ -12,6 +12,7 @@ import { celebrationApi } from '../api'
 import { CELEBRATION_FORM_FIELDS, celebrationFormSchema, celebrationToForm, formToCelebration, type CelebrationFormValues } from '../schema'
 import type { Celebration } from '../types'
 import { ImageLinkField } from './ImageLinkField'
+import { suggestNameFields } from '../nameFields'
 
 /** Add or edit a celebration: its menu item and its page on the website. */
 export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly }: {
@@ -28,17 +29,27 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
   const [formError, setFormError] = useState('')
   const isNew = !celebration
 
-  const { register, control, handleSubmit, reset, setError, setValue, watch, formState: { errors, isSubmitting, dirtyFields } } = useForm<CelebrationFormValues>({
+  const { register, control, handleSubmit, reset, setError, setValue, getValues, watch, formState: { errors, isSubmitting, dirtyFields } } = useForm<CelebrationFormValues>({
     resolver: zodResolver(celebrationFormSchema),
     defaultValues: celebrationToForm(celebration),
   })
   const faqs = useFieldArray({ control, name: 'faqs' })
   useEffect(() => { if (open) { reset(celebrationToForm(celebration)); setFormError('') } }, [open, celebration, reset])
 
+  // new celebration: the names to ask follow the kind of event (two for a couple, the bride ...)
+  // until they are typed in
+  const suggestNames = (nextSlug: string, nextLabel: string) => {
+    if (isNew && !dirtyFields.nameFields) setValue('nameFields', suggestNameFields(nextSlug, nextLabel).join('\n'))
+  }
   // new celebration: the slug follows the label until it is typed in
   const labelField = register('label', {
-    onChange: (e) => { if (isNew && !dirtyFields.slug) setValue('slug', slugify(e.target.value)) },
+    onChange: (e) => {
+      const nextSlug = isNew && !dirtyFields.slug ? slugify(e.target.value) : getValues('slug')
+      if (isNew && !dirtyFields.slug) setValue('slug', nextSlug)
+      suggestNames(nextSlug, e.target.value)
+    },
   })
+  const slugField = register('slug', { onChange: (e) => suggestNames(e.target.value, getValues('label')) })
 
   const [slug, label, description, seoTitle, seoDescription] = watch(['slug', 'label', 'description', 'seoTitle', 'seoDescription'])
 
@@ -79,7 +90,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
               hint={isNew ? `Page link: /celebrations/${watch('slug') || '…'}. Cannot be changed later.` : 'Used by bookings and links, so it cannot be changed.'}
               error={errors.slug?.message}
             >
-              {(f) => <Input {...f} maxLength={50} disabled={!isNew} {...register('slug')} />}
+              {(f) => <Input {...f} maxLength={50} disabled={!isNew} {...slugField} />}
             </FormField>
           </div>
 
@@ -110,7 +121,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
           </FormField>
           <FormField
             label="Names to ask when booking"
-            hint="One per line, up to 4, e.g. Birthday person · Bride · Partner 1 and Partner 2. Customers must fill each one, up to 8 letters. Leave empty to ask no names."
+            hint="One per line, up to 4. For a new celebration this fills in from its name: two for couple events (anniversary, date, engagement…), Bride and Groom for weddings, the bride, the birthday person… Change it if needed. Customers must fill each one, up to 8 letters. Leave empty to ask no names."
             error={errors.nameFields?.message}
           >
             {(f) => <Textarea {...f} rows={3} placeholder="Birthday person" {...register('nameFields')} />}
