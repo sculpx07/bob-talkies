@@ -40,6 +40,12 @@ export const TheatreSchema = z.object({
   seoTitle: z.string().optional(),
   seoDescription: z.string().optional(),
   ogImage: z.string().optional(),
+  /** Contact info managed in Admin → Theatres */
+  address: z.string().optional(),
+  phone: z.string().optional(),
+  whatsapp: z.string().optional(),
+  operatingHours: z.string().optional(),
+  operatingDays: z.string().optional(),
 })
 
 export type Theatre = z.infer<typeof TheatreSchema>

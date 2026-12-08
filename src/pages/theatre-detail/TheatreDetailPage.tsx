@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Users, Monitor, Volume2, ChevronLeft, ChevronRight, Check, MapPin, Calendar, Clock, ArrowRight, Star, Play } from 'lucide-react'
+import { Users, Monitor, Volume2, ChevronLeft, ChevronRight, Check, MapPin, Calendar, Clock, ArrowRight, Star, Play, Phone, MessageCircle } from 'lucide-react'
 import { format, addMonths, parseISO, getDay } from 'date-fns'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Seo } from '@/components/seo/Seo'
@@ -465,6 +465,58 @@ export default function TheatreDetailPage() {
                   ))}
                 </StaggerGrid>
               </RevealSection>
+
+              {/* Find Us */}
+              {(theatre.address || theatre.phone || theatre.operatingHours) && (
+                <RevealSection>
+                  <SectionTitle>Find Us</SectionTitle>
+                  <div className="grid sm:grid-cols-3 gap-4">
+                    {(theatre.address) && (
+                      <div className="flex items-start gap-3 rounded-2xl border border-white/15 px-4 py-4" style={{ background: 'rgba(255,255,255,0.07)' }}>
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c9a84c]/15 border border-[#c9a84c]/30">
+                          <MapPin size={15} className="text-[#c9a84c]" />
+                        </span>
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-widest text-[#c9a84c] mb-1">Address</p>
+                          <p className="text-sm text-white/80 leading-relaxed whitespace-pre-line">{theatre.address}</p>
+                        </div>
+                      </div>
+                    )}
+                    {(theatre.phone || theatre.whatsapp) && (
+                      <div className="flex items-start gap-3 rounded-2xl border border-white/15 px-4 py-4" style={{ background: 'rgba(255,255,255,0.07)' }}>
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c9a84c]/15 border border-[#c9a84c]/30">
+                          <Phone size={15} className="text-[#c9a84c]" />
+                        </span>
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-widest text-[#c9a84c] mb-1">Phone &amp; WhatsApp</p>
+                          {theatre.phone && (
+                            <a href={`tel:${theatre.phone.replace(/\s/g, '')}`} className="block text-sm font-semibold text-white/90 hover:text-[#c9a84c] transition-colors">
+                              {theatre.phone}
+                            </a>
+                          )}
+                          {theatre.whatsapp && theatre.whatsapp !== theatre.phone && (
+                            <a href={`https://wa.me/${theatre.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center gap-1.5 text-sm text-white/70 hover:text-[#c9a84c] transition-colors">
+                              <MessageCircle size={12} /> {theatre.whatsapp}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    {(theatre.operatingHours || theatre.operatingDays) && (
+                      <div className="flex items-start gap-3 rounded-2xl border border-white/15 px-4 py-4" style={{ background: 'rgba(255,255,255,0.07)' }}>
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c9a84c]/15 border border-[#c9a84c]/30">
+                          <Clock size={15} className="text-[#c9a84c]" />
+                        </span>
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-widest text-[#c9a84c] mb-1">Operating Hours</p>
+                          {theatre.operatingHours && <p className="text-sm font-semibold text-white/90">{theatre.operatingHours}</p>}
+                          {theatre.operatingDays && <p className="text-sm text-white/60 mt-0.5">{theatre.operatingDays}</p>}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </RevealSection>
+              )}
 
               {/* Reviews */}
               {(() => {
