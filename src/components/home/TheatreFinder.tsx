@@ -89,9 +89,6 @@ export function TheatreFinder() {
   const { data } = useTheatres()
   const theatres = useMemo(() => (data ?? []).map(toFinderTheatre), [data])
   const ranked = rankTheatres(theatres, guests)
-  const result = ranked[0] ?? null
-  // the other theatres that suit this group too
-  const alsoFits = ranked.slice(1)
   const setG = (n: number) => { setGuests(Math.min(40, Math.max(1, n))); setShowResult(false) }
 
   return (
@@ -211,48 +208,54 @@ export function TheatreFinder() {
           </div>
         </motion.div>
 
-        {/* Result */}
+        {/* Results */}
         <AnimatePresence>
-          {showResult && result && (
+          {showResult && ranked.length > 0 && (
             <motion.div
-              initial={{ opacity: 0, y: 24, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.45 }}
-              className="overflow-hidden rounded-[2rem] glass-card bg-white shadow-[0_24px_60px_rgba(107,35,152,0.18)] ring-1 ring-[#f8dce4]"
             >
-              <div className="flex flex-col sm:flex-row">
-                <div className="relative h-44 shrink-0 overflow-hidden sm:h-auto sm:w-60">
-                  <img src={result.image} alt={result.name} className="absolute inset-0 h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-white" style={{ background: result.accent }}>
-                    {result.label}
-                  </span>
-                </div>
-                <div className="flex-1 p-6 md:p-7">
-                  <p className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-[#a81a3a]">Our Recommendation</p>
-                  <h3 className="mb-1 text-2xl font-black text-[#3d0a24]">{result.name}</h3>
-                  <p className="mb-3 text-sm text-[#5b2535]">{result.capacity}</p>
-                  <p className="mb-5 text-sm leading-relaxed text-[#5b2535]">{result.desc}</p>
-                  {alsoFits.length > 0 && (
-                    <p className="mb-5 text-xs text-[#5b2535]">
-                      Also fits {guests} guests:{' '}
-                      {alsoFits.map((t, i) => (
-                        <span key={t.slug}>
-                          {i > 0 && ', '}
-                          <Link to={`/theatres/${t.slug}`} className="font-semibold underline underline-offset-2 hover:text-[#a81a3a]">{t.name}</Link>{' '}
-                          <span className="opacity-75">({t.minGuests}–{t.maxGuests})</span>
-                        </span>
-                      ))}
-                    </p>
-                  )}
-                  <Link
-                    to={`/theatres/${result.slug}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] px-6 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(50,16,95,0.28)] transition-transform hover:-translate-y-0.5"
+              <p className="mb-4 text-center text-sm font-semibold text-white/70">
+                {ranked.length === 1
+                  ? '1 theatre fits your group'
+                  : `${ranked.length} theatres fit your group of ${guests}`}
+              </p>
+              <div className={`grid gap-4 ${ranked.length === 1 ? '' : ranked.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
+                {ranked.map((t, i) => (
+                  <motion.div
+                    key={t.slug}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.08, duration: 0.4 }}
+                    className="overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(107,35,152,0.15)] ring-1 ring-[#f8dce4]"
                   >
-                    Book {result.name} <ChevronRight size={14} />
-                  </Link>
-                </div>
+                    <div className="relative h-36 overflow-hidden">
+                      <img src={t.image} alt={t.name} className="absolute inset-0 h-full w-full object-cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                      <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-white" style={{ background: t.accent }}>
+                        {t.label}
+                      </span>
+                      {i === 0 && ranked.length > 1 && (
+                        <span className="absolute right-3 top-3 rounded-full bg-[#f5d7a1] px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.15em] text-[#5c1535]">
+                          Best Match
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-4">
+                      <h3 className="text-lg font-black text-[#3d0a24]">{t.name}</h3>
+                      <p className="mb-2 text-xs font-semibold text-[#9a6575]">{t.capacity}</p>
+                      <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-[#5b2535]">{t.desc}</p>
+                      <Link
+                        to={`/theatres/${t.slug}`}
+                        className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] py-2.5 text-sm font-bold text-white shadow-[0_6px_18px_rgba(50,16,95,0.28)] transition-transform hover:-translate-y-0.5"
+                      >
+                        Book {t.name} <ChevronRight size={13} />
+                      </Link>
+                    </div>
+                  </motion.div>
+                ))}
               </div>
             </motion.div>
           )}

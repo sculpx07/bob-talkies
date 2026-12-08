@@ -146,14 +146,14 @@ export function Header() {
   return (
     <header
       className={cn(
-        'fixed top-0 left-0 right-0 z-40 transition-[background-color,backdrop-filter,border-color,box-shadow] duration-300',
+        'fixed top-0 left-0 right-0 z-40 transition-[background-color,border-color,box-shadow] duration-300',
         (scrolled || !/^\/($|theatres|celebrations\/|personalise|rewards|gallery|book$|book\/success|pass\/|my-booking|vibe-hall)/.test(location.pathname))
-          ? 'backdrop-blur-xl border-b border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.35)]'
+          ? 'border-b border-[#c9a84c]/25 shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
           : 'bg-transparent',
       )}
       style={
         (scrolled || !/^\/($|theatres|celebrations\/|personalise|rewards|gallery|book$|book\/success|pass\/|my-booking|vibe-hall)/.test(location.pathname))
-          ? { background: 'linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(200,180,220,0.10) 100%)', ...(promo ? { top: stripOffset } : {}) }
+          ? { background: 'linear-gradient(180deg, #130020 0%, #1e0030 100%)', ...(promo ? { top: stripOffset } : {}) }
           : promo ? { top: stripOffset } : undefined
       }
     >
@@ -162,12 +162,7 @@ export function Header() {
         <div className="flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] h-16 md:h-20">
           {/* Logo */}
           <Link to="/" className="shrink-0 justify-self-start" aria-label="BOB Talkies home">
-            <img
-              src={LOGO_URL}
-              alt="BOB Talkies"
-              className="h-14 md:h-16 w-auto"
-              style={{ filter: 'drop-shadow(0 0 0.6px rgba(255,255,255,0.9)) drop-shadow(0 0 0.6px rgba(255,255,255,0.7)) drop-shadow(0 0 6px rgba(201,168,76,0.5))' }}
-            />
+            <img src={LOGO_URL} alt="BOB Talkies" className="h-16 md:h-20 w-auto" />
           </Link>
 
           {/* Desktop nav */}
