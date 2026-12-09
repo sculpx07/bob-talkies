@@ -44,7 +44,10 @@ const FILMDOM_IMAGES = ['0F1A0046', '0F1A0050', '0F1A0052', '0F1A0054', '0F1A005
 const COSMOS_IMAGES = ['0F1A0033', '0F1A0035', '0F1A0037', '0F1A0040', '0F1A0041'].map((n) => `/Images/Cosmos/${n}.webp`)
 
 /** Same for Delight (public/Images/Delight). */
-const DELIGHT_IMAGES = ['0F1A0020', '0F1A0021', '0F1A0026', '0F1A0028', '0F1A0029', '0F1A0030'].map((n) => `/Images/Delight/${n}.webp`)
+const DELIGHT_IMAGES = [
+  '/Images/Delight/delight-main.webp',
+  ...['0F1A0020', '0F1A0021', '0F1A0026', '0F1A0028', '0F1A0029', '0F1A0030'].map((n) => `/Images/Delight/${n}.webp`),
+]
 
 /** Same for Heavens (public/Images/Heavens). */
 const HEAVENS_IMAGES = ['0F1A0004', '0F1A0007', '0F1A0009', '0F1A0010', '0F1A0016', '0F1A0018', 'heavens-extra'].map((n) => `/Images/Heavens/${n}.webp`)
