@@ -199,15 +199,7 @@ export function ExperienceHighlights() {
                     animate={inView ? { scale: 1, opacity: 1 } : {}}
                     transition={{ delay: 0.2, duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {(h as { video?: string }).video ? (
-                      <video
-                        src={(h as { video?: string }).video}
-                        className="h-full w-full object-cover"
-                        autoPlay muted loop playsInline
-                      />
-                    ) : (
-                      <img src={h.img} alt={h.eyebrow} className="h-full w-full object-cover" loading="lazy" />
-                    )}
+                    <img src={h.img} alt={h.eyebrow} className="h-full w-full object-cover" loading="lazy" />
                     <span className="absolute inset-0 bg-gradient-to-t from-[#140930]/40 to-transparent" />
                     <span className="absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-[#3d0a24]" style={{ background: h.accent }}>{h.eyebrow}</span>
                   </motion.div>
@@ -288,11 +280,7 @@ export function ExperienceHighlights() {
                         className="relative"
                         style={{ background: 'linear-gradient(135deg,#3d0a24,#6b1535)' }}
                       >
-                        {(h as { video?: string }).video ? (
-                          <video src={(h as { video?: string }).video} className="w-full h-36 object-cover opacity-30" autoPlay muted loop playsInline />
-                        ) : (
-                          <img src={h.img} alt={h.eyebrow} className="w-full h-36 object-cover opacity-30" />
-                        )}
+                        <img src={h.img} alt={h.eyebrow} className="w-full h-36 object-cover opacity-30" />
                         <div className="p-4 pt-3">
                           <h3 className="text-white font-black text-base mb-1.5">{h.tagline}</h3>
                           <p className="text-white/55 text-xs leading-relaxed mb-3">{h.desc}</p>
