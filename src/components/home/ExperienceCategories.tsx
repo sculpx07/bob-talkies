@@ -72,13 +72,13 @@ const CATEGORIES: Category[] = [
     icon: Heart,
     headline: 'Make every moment unforgettable',
     sub: 'Birthdays, dates and proposals — wrapped in your own private big screen.',
-    img: u('1464349153735-7db50ed83c84'),
+    img: '/Images/Delight/review-3.webp',
     glow: '#f472b6',
     events: [
-      { label: 'Birthday Parties', slug: 'birthday-parties', icon: Cake, tag: 'Most booked', img: u('1464349153735-7db50ed83c84'), desc: 'Balloons, cake and a movie of your choice on a giant private screen.' },
-      { label: 'Date Nights', slug: 'date-nights', icon: Moon, img: u('1414235077428-338989a2e8c0'), desc: 'A cosy, candle-lit evening for two — just you, the screen and the moment.' },
-      { label: 'Proposal Moments', slug: 'proposal-moments', icon: Gem, tag: 'She said yes', img: u('1515934751635-c81c6bc9a2d8'), desc: 'We stage the surprise, you ask the question. Photography included.' },
-      { label: 'Grand Gatherings', slug: 'grand-gatherings', icon: Crown, img: u('1511795409834-ef04bbd61622'), desc: 'Anniversaries and big family occasions, celebrated in style.' },
+      { label: 'Birthday Parties', slug: 'birthday-parties', icon: Cake, tag: 'Most booked', img: '/Images/Delight/review-3.webp', desc: 'Balloons, cake and a movie of your choice on a giant private screen.' },
+      { label: 'Date Nights', slug: 'date-nights', icon: Moon, img: '/Images/date-night.webp', desc: 'A cosy, candle-lit evening for two — just you, the screen and the moment.' },
+      { label: 'Proposal Moments', slug: 'proposal-moments', icon: Gem, tag: 'She said yes', img: '/Images/proposal-moments.webp', desc: 'We stage the surprise, you ask the question. Photography included.' },
+      { label: 'Grand Gatherings', slug: 'grand-gatherings', icon: Crown, img: '/Images/grand-gathering.webp', desc: 'Anniversaries and big family occasions, celebrated in style.' },
     ],
   },
   {
