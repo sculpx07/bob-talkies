@@ -12,11 +12,12 @@ import { LeadSchema, type Lead } from '@/schemas/lead'
 import { trackOutcome } from '@/features/tracking/events'
 import { getAttribution } from '@/features/tracking/attribution'
 import { getLanding } from '@/features/landing/landing'
-import { Phone, Mail, MapPin, Check, ArrowUpRight, Send, Sparkles } from 'lucide-react'
+import { Phone, Mail, MapPin, Check, ArrowUpRight, Send, Sparkles, Users, CalendarDays } from 'lucide-react'
 import { useState } from 'react'
 import { useCallNumber, useContact } from '@/features/site/api'
 import { leadApi } from '@/features/leads/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
+import { PartyCounter } from '@/components/ui/PartyCounter'
 
 const OCCASION_OPTIONS = [
   'Birthday', 'Anniversary', 'Proposal', 'Date Night',
@@ -24,7 +25,7 @@ const OCCASION_OPTIONS = [
 ]
 
 export default function ContactPage() {
-  const { whatsappNumber, email } = useContact()
+  const { whatsappNumber, email, address } = useContact()
   const call = useCallNumber()
   const [submitted, setSubmitted] = useState(false)
   const { toast } = useToast()
@@ -49,7 +50,7 @@ export default function ContactPage() {
     { icon: <Phone size={18} />, label: 'Phone', value: call.display, href: call.href },
     { icon: <WhatsAppIcon size={18} />, label: 'WhatsApp', value: 'Chat with us', href: waLink },
     { icon: <Mail size={18} />, label: 'Email', value: email, href: `mailto:${email}` },
-    { icon: <MapPin size={18} />, label: 'Location', value: 'Kukatpally, Hyderabad, Telangana', href: 'https://maps.google.com' },
+    { icon: <MapPin size={18} />, label: 'Location', value: address || 'Kukatpally, Hyderabad, Telangana', href: 'https://maps.google.com' },
   ]
 
   return (
@@ -104,7 +105,7 @@ export default function ContactPage() {
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-[#f5d7a1]">{item.icon}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[11px] font-semibold uppercase tracking-wider text-white/60">{item.label}</span>
-                        <span className="block truncate text-[15px] font-semibold">{item.value}</span>
+                        <span className={`block text-[15px] font-semibold ${item.label === 'Location' ? 'break-words leading-snug' : 'truncate'}`}>{item.value}</span>
                       </span>
                       <ArrowUpRight size={16} className="shrink-0 text-white/50 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
                     </motion.a>
@@ -141,6 +142,36 @@ export default function ContactPage() {
                         placeholder="Select (optional)"
                         icon={<Sparkles size={16} />}
                         className="h-[46px] rounded-xl text-[15px]"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="contact-date" className="text-sm font-medium text-text-secondary">Preferred Date <span className="text-red-500">*</span></label>
+                      <div className="relative flex flex-col gap-1">
+                        <div className="relative flex items-center">
+                          <CalendarDays size={16} className="pointer-events-none absolute left-3.5 text-[#8b1a3a]" />
+                          <input
+                            id="contact-date"
+                            type="date"
+                            min={new Date().toISOString().split('T')[0]}
+                            className="h-[46px] w-full rounded-xl border border-[#e9d5e0] bg-white pl-10 pr-3 text-[15px] text-[#3d0a24] outline-none focus:border-[#8b1a3a] focus:ring-2 focus:ring-[#8b1a3a]/20"
+                            {...register('date')}
+                          />
+                        </div>
+                        {errors.date && <p className="text-xs text-red-500">{errors.date.message}</p>}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="contact-guests" className="text-sm font-medium text-text-secondary">No. of Guests <span className="text-red-500">*</span></label>
+                      <PartyCounter
+                        id="contact-guests"
+                        value={watch('guests') ?? '2'}
+                        onValueChange={(v) => setValue('guests', v, { shouldValidate: true })}
+                        min={1}
+                        max={40}
+                        icon={<Users size={16} className="text-[#8b1a3a]" />}
+                        className="h-[46px] rounded-xl border border-[#e9d5e0] bg-white text-[15px] text-[#3d0a24]"
                       />
                     </div>
                   </div>

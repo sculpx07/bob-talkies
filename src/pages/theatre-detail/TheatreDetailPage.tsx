@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Users, Monitor, Volume2, ChevronLeft, ChevronRight, Check, MapPin, Calendar, Clock, ArrowRight, Star, Play, Phone, MessageCircle } from 'lucide-react'
+import { Users, Monitor, Volume2, ChevronLeft, ChevronRight, Check, MapPin, Calendar, Clock, ArrowRight, Star, Play, Phone, MessageCircle, Clapperboard } from 'lucide-react'
 import { format, addMonths, parseISO, getDay } from 'date-fns'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Seo } from '@/components/seo/Seo'
@@ -13,8 +13,10 @@ import { advanceSummary } from '@/features/booking/advance'
 import { formatTime } from '@/lib/utils/date'
 import { BookingInclusions } from '@/features/booking/components/BookingInclusions'
 import { guestRangeText, theatreFacts, theatreSpec } from '@/features/catalog/theatre'
-import { useTheatre } from '@/features/catalog/api'
+import { useTheatre, useCelebrations } from '@/features/catalog/api'
 import { useCalendar, useSlots } from '@/features/booking/hooks/useAvailability'
+import { PartySelect } from '@/components/ui/PartySelect'
+import { PartyCounter } from '@/components/ui/PartyCounter'
 
 // ─── Per-theatre theme config ─────────────────────────────────────────────────
 const THEATRE_THEMES: Record<string, {
@@ -203,6 +205,11 @@ export default function TheatreDetailPage() {
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
   const [currentMonth, setCurrentMonth] = useState(format(new Date(), 'yyyy-MM'))
 
+  const [selectedOccasion, setSelectedOccasion] = useState('')
+  const [guests, setGuests] = useState('2')
+
+  const occasionOptions = useCelebrations().map((o) => ({ value: o.slug, label: o.label }))
+
   const { data: theatre, isLoading, isError, refetch } = useTheatre(slug)
   const navigate = useNavigate()
 
@@ -260,7 +267,7 @@ export default function TheatreDetailPage() {
           </div>
           <div className="flex items-center gap-5">
             <PriceTag paise={theatre.startingPricePaise} dark />
-            <Link to={`/book?theatre=${theatre.id}`} className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] text-white text-sm font-bold px-6 py-2.5 hover:opacity-90 transition-opacity shadow-[0_4px_16px_rgba(50,16,95,0.4)]">
+            <Link to={`/book?theatre=${theatre.id}&date=${selectedDate}${selectedOccasion ? `&occasion=${selectedOccasion}` : ''}&guests=${guests}`} className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] text-white text-sm font-bold px-6 py-2.5 hover:opacity-90 transition-opacity shadow-[0_4px_16px_rgba(50,16,95,0.4)]">
               Book Now <ArrowRight size={14} />
             </Link>
           </div>
@@ -640,6 +647,35 @@ export default function TheatreDetailPage() {
                 </div>
 
                 <div className="p-5 space-y-5">
+
+                  {/* Occasion */}
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-white/45 mb-1.5">Occasion</p>
+                    <PartySelect
+                      id="detail-occasion"
+                      value={selectedOccasion}
+                      onValueChange={setSelectedOccasion}
+                      placeholder="Select (optional)"
+                      options={occasionOptions}
+                      icon={<Clapperboard size={16} className="text-[#c9a84c]" />}
+                      className="rounded-xl border border-white/15 bg-white/8 text-white/90 h-11 text-sm"
+                    />
+                  </div>
+
+                  {/* Guests */}
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-white/45 mb-1.5">Guests</p>
+                    <PartyCounter
+                      id="detail-guests"
+                      value={guests}
+                      onValueChange={setGuests}
+                      min={1}
+                      max={theatre.capacityMax ?? 40}
+                      icon={<Users size={16} className="text-[#c9a84c]" />}
+                      className="rounded-xl border border-white/15 bg-white/8 text-white/90 h-11 text-sm"
+                    />
+                  </div>
+
                   {/* Mini calendar */}
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -701,7 +737,7 @@ export default function TheatreDetailPage() {
                         {slots?.map((slot) => (
                           <Link
                             key={slot.id}
-                            to={`/book?theatre=${theatre.id}&date=${selectedDate}&slot=${slot.id}`}
+                            to={`/book?theatre=${theatre.id}&date=${selectedDate}&slot=${slot.id}${selectedOccasion ? `&occasion=${selectedOccasion}` : ''}&guests=${guests}`}
                             className={`flex items-center justify-between px-3 py-2.5 rounded-xl border text-sm transition-all ${
                               slot.status === 'booked' || slot.status === 'held'
                                 ? 'border-white/8 text-white/25 cursor-not-allowed pointer-events-none bg-white/4'
@@ -739,7 +775,7 @@ export default function TheatreDetailPage() {
                       <PriceTag paise={theatre.startingPricePaise} prefix="" dark />
                     </div>
                     <Link
-                      to={`/book?theatre=${theatre.id}&date=${selectedDate}`}
+                      to={`/book?theatre=${theatre.id}&date=${selectedDate}${selectedOccasion ? `&occasion=${selectedOccasion}` : ''}&guests=${guests}`}
                       className="flex items-center justify-center gap-2 w-full rounded-xl bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] text-white text-sm font-bold py-3 hover:opacity-90 transition-opacity shadow-[0_4px_20px_rgba(50,16,95,0.5)]"
                     >
                       Book Now <ArrowRight size={14} />
