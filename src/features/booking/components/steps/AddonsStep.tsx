@@ -88,24 +88,40 @@ export function AddonsStep() {
       )}
 
       <div className="space-y-9">
-        {categories.map((category) => (
-          <section key={category}>
-            <h3 className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#f5c76a]">
-              {CATEGORY_LABELS[category]}
-            </h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {shown.filter((a) => a.category === category).map((addon, i) => (
-                <AddonCard
-                  key={addon.id}
-                  index={i}
-                  addon={addon}
-                  selected={state.addonIds.includes(addon.id)}
-                  onToggle={() => dispatch({ type: 'TOGGLE_ADDON', addonId: addon.id })}
-                />
-              ))}
-            </div>
-          </section>
-        ))}
+        {categories.map((category) => {
+          const categoryAddons = shown.filter((a) => a.category === category)
+          const photoIds = category === 'photography' ? categoryAddons.map((a) => a.id) : []
+
+          function handleToggle(addonId: string) {
+            if (category === 'photography') {
+              // single-select: deselect all other photography picks, then toggle this one
+              const otherIds = state.addonIds.filter((id) => !photoIds.includes(id))
+              const alreadySelected = state.addonIds.includes(addonId)
+              dispatch({ type: 'SET_ADDONS', addonIds: alreadySelected ? otherIds : [...otherIds, addonId] })
+            } else {
+              dispatch({ type: 'TOGGLE_ADDON', addonId })
+            }
+          }
+
+          return (
+            <section key={category}>
+              <h3 className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#f5c76a]">
+                {CATEGORY_LABELS[category]}
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {categoryAddons.map((addon, i) => (
+                  <AddonCard
+                    key={addon.id}
+                    index={i}
+                    addon={addon}
+                    selected={state.addonIds.includes(addon.id)}
+                    onToggle={() => handleToggle(addon.id)}
+                  />
+                ))}
+              </div>
+            </section>
+          )
+        })}
       </div>
     </div>
   )
