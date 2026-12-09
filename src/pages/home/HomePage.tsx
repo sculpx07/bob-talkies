@@ -44,16 +44,26 @@ const HERO_WORDS = [
 ]
 
 const CEL_ROW1 = [
-  { slug: 'birthday',    label: 'Birthday',    sub: 'Celebrate',  img: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=600&q=80', overlay: 'from-[#a855f7]/80' },
-  { slug: 'anniversary', label: 'Anniversary', sub: 'Book for',   img: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&q=80', overlay: 'from-[#ec4899]/80' },
-  { slug: 'date-night',  label: 'Date Night',  sub: 'Book for',   img: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80', overlay: 'from-[#9b1a3a]/80' },
-  { slug: 'proposal',    label: 'Proposal',    sub: 'Book for',   img: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=600&q=80', overlay: 'from-[#db2777]/80' },
+  { label: 'Birthday',         sub: 'Celebrate', img: '/Images/occasions/birthday.webp',          overlay: 'from-[#a855f7]/80' },
+  { label: 'Anniversary',      sub: 'Book for',  img: '/Images/occasions/anniversary.webp',       overlay: 'from-[#ec4899]/80' },
+  { label: 'Bride to Be',      sub: 'Book for',  img: '/Images/occasions/bride-to-be.webp',       overlay: 'from-[#db2777]/80' },
+  { label: 'Proposal',         sub: 'Book for',  img: '/Images/occasions/proposal.webp',           overlay: 'from-[#9b1a3a]/80' },
+  { label: 'Will You Marry Me',sub: 'Book for',  img: '/Images/occasions/will-you-marry-me.webp', overlay: 'from-[#7c3aed]/80' },
+  { label: 'Date Night',       sub: 'Book for',  img: '/Images/occasions/date-night.webp',        overlay: 'from-[#be185d]/80' },
+  { label: '1st Birthday',     sub: 'Celebrate', img: '/Images/occasions/first-birthday.webp',    overlay: 'from-[#f59e0b]/80' },
+  { label: 'Special Moments',  sub: 'Book for',  img: '/Images/occasions/special-moments.webp',   overlay: 'from-[#0ea5e9]/80' },
+  { label: 'Half Saree',       sub: 'Book for',  img: '/Images/occasions/half-saree.webp',        overlay: 'from-[#dc2626]/80' },
 ]
 const CEL_ROW2 = [
-  { slug: 'family',           label: 'Family',           sub: 'Book for', img: 'https://images.unsplash.com/photo-1511895426328-dc8714191011?w=600&q=80', overlay: 'from-[#f97316]/80' },
-  { slug: 'friends',          label: 'Friends',          sub: 'Book for', img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80', overlay: 'from-[#6366f1]/80' },
-  { slug: 'sports-screening', label: 'Sports Screening', sub: 'Book for', img: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=600&q=80', overlay: 'from-[#0ea5e9]/80' },
-  { slug: 'corporate',        label: 'Corporate',        sub: 'Book for', img: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80', overlay: 'from-[#334155]/80' },
+  { label: 'Mom to Be',        sub: 'Book for', img: '/Images/occasions/mom-to-be.webp',       overlay: 'from-[#f9a8d4]/80' },
+  { label: 'Baby Shower',      sub: 'Book for', img: '/Images/occasions/baby-shower.webp',     overlay: 'from-[#c084fc]/80' },
+  { label: 'Family',           sub: 'Book for', img: '/Images/occasions/family.webp',          overlay: 'from-[#f97316]/80' },
+  { label: 'Grand Gathering',  sub: 'Book for', img: '/Images/occasions/grand-gathering.webp', overlay: 'from-[#6366f1]/80' },
+  { label: 'Kids Birthday',    sub: 'Celebrate',img: '/Images/occasions/kids-birthday.webp',   overlay: 'from-[#10b981]/80' },
+  { label: 'Kids Day Out',     sub: 'Book for', img: '/Images/occasions/kids-day-out.webp',    overlay: 'from-[#f43f5e]/80' },
+  { label: 'Family Gathering', sub: 'Book for', img: '/Images/occasions/family-gathering.webp',overlay: 'from-[#8b5cf6]/80' },
+  { label: 'Grand Celebration',sub: 'Book for', img: '/Images/occasions/grand-celebration.webp',overlay: 'from-[#0284c7]/80' },
+  { label: 'Family Celebration',sub: 'Book for',img: '/Images/occasions/birthday-family.webp', overlay: 'from-[#d97706]/80' },
 ]
 
 export default function HomePage() {
@@ -661,36 +671,28 @@ export default function HomePage() {
           }}
         >
           <div className="flex gap-4 w-max">
-            {[...CEL_ROW1, ...CEL_ROW1, ...CEL_ROW1].map((c, i) => (
-              <motion.div
+            {CEL_ROW1.map((c, i) => (
+              <div
                 key={`r1-${i}`}
-                whileHover={{ y: -6, scale: 1.03 }}
-                transition={{ duration: 0.25 }}
                 className="shrink-0 w-[220px] sm:w-[250px]"
               >
-                <Link
-                  to={`/celebrations/${c.slug}`}
-                  className="group relative block overflow-hidden rounded-2xl"
+                <div
+                  className="relative overflow-hidden rounded-2xl"
                   style={{ height: 300 }}
                 >
                   <img
                     src={c.img}
                     alt={c.label}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="absolute inset-0 h-full w-full object-cover"
                     loading="lazy"
                   />
                   <div className={`absolute inset-0 bg-gradient-to-t ${c.overlay} via-black/20 to-transparent`} />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-                  <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
+                  <div className="absolute bottom-0 left-0 right-0 p-4">
                     <p className="text-[9px] font-black uppercase tracking-[0.28em] text-white/60 mb-0.5">{c.sub}</p>
                     <p className="font-display text-lg font-bold text-white leading-tight">{c.label}</p>
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold text-[#3d0a24] opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 shadow">
-                      Book Now <ArrowRight size={9} />
-                    </span>
                   </div>
-                  <div className="absolute inset-0 rounded-2xl ring-1 ring-white/0 group-hover:ring-white/20 transition-all duration-300" />
-                </Link>
-              </motion.div>
+                </div>
+              </div>
             ))}
           </div>
         </div>
@@ -706,36 +708,28 @@ export default function HomePage() {
           }}
         >
           <div className="flex gap-4 w-max">
-            {[...CEL_ROW2, ...CEL_ROW2, ...CEL_ROW2].map((c, i) => (
-              <motion.div
+            {CEL_ROW2.map((c, i) => (
+              <div
                 key={`r2-${i}`}
-                whileHover={{ y: -6, scale: 1.03 }}
-                transition={{ duration: 0.25 }}
                 className="shrink-0 w-[220px] sm:w-[250px]"
               >
-                <Link
-                  to={`/celebrations/${c.slug}`}
-                  className="group relative block overflow-hidden rounded-2xl"
+                <div
+                  className="relative overflow-hidden rounded-2xl"
                   style={{ height: 300 }}
                 >
                   <img
                     src={c.img}
                     alt={c.label}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="absolute inset-0 h-full w-full object-cover"
                     loading="lazy"
                   />
                   <div className={`absolute inset-0 bg-gradient-to-t ${c.overlay} via-black/20 to-transparent`} />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-                  <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
+                  <div className="absolute bottom-0 left-0 right-0 p-4">
                     <p className="text-[9px] font-black uppercase tracking-[0.28em] text-white/60 mb-0.5">{c.sub}</p>
                     <p className="font-display text-lg font-bold text-white leading-tight">{c.label}</p>
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold text-[#3d0a24] opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 shadow">
-                      Book Now <ArrowRight size={9} />
-                    </span>
                   </div>
-                  <div className="absolute inset-0 rounded-2xl ring-1 ring-white/0 group-hover:ring-white/20 transition-all duration-300" />
-                </Link>
-              </motion.div>
+                </div>
+              </div>
             ))}
           </div>
         </div>
