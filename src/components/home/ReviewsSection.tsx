@@ -39,6 +39,9 @@ const REVIEWS: CardReview[] = [
   { id: '9', name: 'Nisha R.',      avatar: 'N', occasion: 'Proposal'     as Filter, verified: false, repeat: false, rating: 5, text: 'He surprised me here and I literally could not stop crying. The setup was everything I could have dreamed of. We will be back for every anniversary!' },
 ]
 
+/** cards shown before "Show More": two rows of two */
+const INITIAL_COUNT = 4
+
 const VIDEOS = [
   { id: 'v1', title: 'Birthday Surprise Reaction',    thumb: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=400&q=70', ytId: 'dQw4w9WgXcQ' },
   { id: 'v2', title: 'Anniversary Night — Cosmos',    thumb: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=400&q=70', ytId: 'dQw4w9WgXcQ' },
@@ -75,7 +78,7 @@ export function ReviewsSection() {
   const fromGoogle = googleReviews.length > 0
   const all = fromGoogle ? googleReviews : REVIEWS
   const filtered = fromGoogle || activeFilter === 'All' ? all : all.filter(r => r.occasion === activeFilter)
-  const displayed = showAll ? filtered : filtered.slice(0, 6)
+  const displayed = showAll ? filtered : filtered.slice(0, INITIAL_COUNT)
 
   return (
     <section
@@ -181,12 +184,12 @@ export function ReviewsSection() {
                   <button
                     key={f}
                     onClick={() => { setActiveFilter(f); setShowAll(false) }}
-                    className={`relative rounded-full px-4 py-2 text-sm font-semibold transition-colors ${on ? 'text-white' : 'text-white/80 hover:text-white'}`}
+                    className={`relative rounded-full px-4 py-2 text-sm font-semibold transition-colors ${on ? 'text-[#250514]' : 'text-white/75 hover:text-white'}`}
                   >
                     {on && (
-                      <motion.span layoutId="review-chip" className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,#5c1535,#a81a3a)] shadow-[0_8px_20px_rgba(50,16,95,0.3)]" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
+                      <motion.span layoutId="review-chip" className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,#f5d7a1,#f5c76a)] shadow-[0_8px_20px_rgba(245,199,106,0.25)]" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
                     )}
-                    {!on && <span className="absolute inset-0 rounded-full glass-card" />}
+                    {!on && <span className="absolute inset-0 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur" />}
                     <span className="relative">{f}</span>
                   </button>
                 )
@@ -196,43 +199,55 @@ export function ReviewsSection() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <AnimatePresence mode="popLayout">
                 {displayed.map((r, i) => (
-                  <motion.div
+                  <motion.article
                     key={r.id}
                     layout
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ delay: i * 0.05, duration: 0.4 }}
-                    whileHover={{ y: -6 }}
-                    className={`relative flex flex-col overflow-hidden rounded-[1.75rem] glass-card bg-white/85 p-6 shadow-[0_14px_36px_rgba(107,35,152,0.1)] ring-1 ring-[#f8dce4] backdrop-blur`}
+                    whileHover={{ y: -4 }}
+                    className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-6 shadow-[0_12px_32px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-[background-color,box-shadow] duration-300 hover:bg-white/[0.09] hover:shadow-[0_18px_44px_rgba(0,0,0,0.35)]"
                   >
-                    <Quote size={44} strokeWidth={0} fill="rgba(255,255,255,0.22)" className="pointer-events-none absolute right-5 top-5" aria-hidden="true" />
-                    <div className="relative mb-4 flex gap-0.5">
-                      {Array.from({ length: r.rating }).map((_, st) => (
-                        <svg key={st} width="14" height="14" viewBox="0 0 24 24" fill="#e0a13a" stroke="none">
-                          <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
-                        </svg>
-                      ))}
+                    {/* soft gold glow in the corner, brighter on hover */}
+                    <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#f5c76a]/15 blur-2xl transition-opacity duration-300 group-hover:bg-[#f5c76a]/25" />
+
+                    <div className="relative mb-4 flex items-center justify-between gap-3">
+                      <div className="flex gap-0.5" aria-label={`${r.rating} out of 5 stars`}>
+                        {Array.from({ length: r.rating }).map((_, st) => (
+                          <svg key={st} width="15" height="15" viewBox="0 0 24 24" fill="#f5c76a" stroke="none" aria-hidden="true">
+                            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+                          </svg>
+                        ))}
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/80">
+                        {r.google && <GoogleG size={11} />}{r.occasion}
+                      </span>
                     </div>
-                    <p className="relative flex-1 pr-8 text-[15px] leading-relaxed text-white/90 line-clamp-5">{r.text}</p>
-                    <div className="relative mt-5 flex items-center gap-3 border-t border-white/20 pt-4">
+
+                    <p className="relative flex-1 text-[15px] leading-relaxed text-white/90 line-clamp-5">
+                      <Quote size={18} strokeWidth={0} fill="#f5c76a" className="mb-2 opacity-80" aria-hidden="true" />
+                      {r.text}
+                    </p>
+
+                    <div className="relative mt-5 flex items-center gap-3 pt-4">
+                      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
                       {r.photo ? (
-                        <img src={r.photo} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+                        <img src={r.photo} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#f5c76a]/50" />
                       ) : (
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] text-sm font-bold text-white">{r.avatar}</span>
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] text-sm font-bold text-white ring-2 ring-[#f5c76a]/50">{r.avatar}</span>
                       )}
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <p className="truncate text-sm font-bold text-[#3d0a24]">
-                            {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">{r.name}</a> : r.name}
-                          </p>
-                          {r.verified && <BadgeCheck size={14} className="shrink-0 text-[#4285F4]" />}
-                          {r.repeat && <RefreshCw size={12} className="shrink-0 text-[#c9a84c]" />}
-                        </div>
-                        <p className="flex items-center gap-1 text-xs text-[#5b2535]">{r.google && <GoogleG size={12} />}{r.occasion}</p>
+                        <p className="truncate text-sm font-bold text-white">
+                          {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">{r.name}</a> : r.name}
+                        </p>
+                        <p className="mt-0.5 flex items-center gap-2 text-[11px] text-white/60">
+                          {r.verified && <span className="inline-flex items-center gap-1"><BadgeCheck size={12} className="text-[#6ea8ff]" />Verified guest</span>}
+                          {r.repeat && <span className="inline-flex items-center gap-1"><RefreshCw size={11} className="text-[#f5c76a]" />Returning guest</span>}
+                        </p>
                       </div>
                     </div>
-                  </motion.div>
+                  </motion.article>
                 ))}
               </AnimatePresence>
             </div>
@@ -241,7 +256,7 @@ export function ReviewsSection() {
 
         {/* Show more / all reviews link */}
         <div className="mt-14 flex justify-center gap-4 md:mt-16">
-          {!showAll && filtered.length > 6 && (
+          {!showAll && filtered.length > INITIAL_COUNT && (
             <button
               onClick={() => setShowAll(true)}
               className="rounded-full border border-[#c9a84c]/40 px-6 py-2.5 text-sm font-semibold text-[#c9a84c] hover:bg-[#c9a84c]/8 transition-colors"
