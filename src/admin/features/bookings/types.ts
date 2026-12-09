@@ -94,6 +94,8 @@ export interface BookingDetail extends Omit<BookingListItem, 'theatre' | 'slot'>
   completedAt: string | null
   cancellation: { reason: string; at: string; by: UserRef | null; hoursBeforeSlot: number; refundEligible: boolean } | null
   passToken: string | null
+  /** set once the booking is confirmed (kept if it is cancelled later) */
+  invoice?: { number: string; issuedAt: string } | null
   statusHistory: Array<{ from: BookingStatus | null; to: BookingStatus; at: string; by: UserRef | null; note: string }>
   reschedules: Array<{ fromDate: string; fromTime: string; toDate: string; toTime: string; reason: string; at: string; by: UserRef | null }>
   /** guests / decoration / add-ons changes (by staff, or by the customer on the website) */

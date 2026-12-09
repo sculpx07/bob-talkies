@@ -9,6 +9,7 @@ import { useAutomations, useDeleteRule, useTestRule, useUpdateRule } from './api
 import { conditionText, SUBJECT_LABELS, triggerText } from './labels'
 import { RuleEditor } from './RuleEditor'
 import { RuleLog } from './RuleLog'
+import { WhatsappSetupGuide } from './WhatsappSetupGuide'
 import type { MessageRule, RuleOptions } from './types'
 
 function RuleRow({ rule, options, canEdit, onEdit, onTest, onDelete }: {
@@ -95,10 +96,11 @@ export function AutomationsPanel({ canEdit }: { canEdit: boolean }) {
 
   if (query.isLoading) return <LoadingBlock />
   if (query.error || !query.data) return <ErrorState error={query.error} retry={() => query.refetch()} />
-  const { rules, options } = query.data
+  const { rules, options, setup } = query.data
 
   return (
     <div className="space-y-6">
+      <WhatsappSetupGuide setup={setup} />
       <Card>
         <CardHeader
           title="WhatsApp automations"

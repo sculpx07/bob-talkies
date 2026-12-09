@@ -27,6 +27,17 @@ const HIGHLIGHTS = [
     link: '/book?occasion=baby-shower',
   },
   {
+    id: 'half-saree',
+    accent: '#f472b6',
+    img: '/Images/half-saree-ceremony.webp',
+    eyebrow: 'Half Saree Ceremony',
+    tagline: 'A Milestone Worth Celebrating',
+    desc: 'Mark this beautiful tradition with stunning decor, heartfelt memories, and your loved ones sharing the joy on a 250" screen.',
+    items: ['👗 Half Saree Function', '🌸 Traditional Decor', '📸 Precious Memories', '👨‍👩‍👧 Family Celebrations', '🎊 Special Moments'],
+    cta: 'Plan Your Ceremony',
+    link: '/book?occasion=half-saree',
+  },
+  {
     id: 'vibe',
     accent: '#34d399',
     img: '/Images/vibe-hall-highlight.webp',
@@ -62,14 +73,15 @@ export function ExperienceHighlights() {
   // Auto-cycle: ball travels to next item every 3s
   useEffect(() => {
     if (!inView) return
-    const ids = HIGHLIGHTS.map(h => h.id)
-    let idx = 0
-    const timer = setInterval(() => {
-      idx = (idx + 1) % ids.length
-      setActive(ids[idx])
+    const t = window.setTimeout(() => {
+      setActive(cur => {
+        const ids = HIGHLIGHTS.map(h => h.id)
+        const idx = ids.indexOf(cur)
+        return ids[(idx + 1) % ids.length]
+      })
     }, 3000)
-    return () => clearInterval(timer)
-  }, [inView])
+    return () => window.clearTimeout(t)
+  }, [active, inView])
 
   return (
     <section

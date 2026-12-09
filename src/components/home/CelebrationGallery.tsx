@@ -3,14 +3,20 @@ import { motion, useInView } from 'framer-motion'
 import { Camera, ChevronLeft, ChevronRight } from 'lucide-react'
 
 const ITEMS = [
-  { id: '1', label: 'Surprise Birthday',  img: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=500&q=80' },
-  { id: '2', label: '5th Anniversary',    img: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=500&q=80' },
-  { id: '3', label: 'She Said Yes!',      img: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=500&q=80' },
-  { id: '4', label: 'Squad Night Out',    img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=500&q=80' },
-  { id: '5', label: 'Birthday Bash',      img: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=500&q=80' },
-  { id: '6', label: 'IPL Final',          img: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=500&q=80' },
-  { id: '7', label: 'Date Night',         img: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=500&q=80' },
-  { id: '8', label: 'Family Celebration', img: 'https://images.unsplash.com/photo-1536640712-4d4c36ff0e4e?w=500&q=80' },
+  { id: '1',  label: '1st Birthday',        img: '/Images/gallery/gallery-1st-birthday-mom.webp' },
+  { id: '2',  label: 'Kids Day Out',         img: '/Images/gallery/gallery-kids-day-out.webp' },
+  { id: '3',  label: 'Birthday Bash',        img: '/Images/gallery/gallery-birthday-bash.webp' },
+  { id: '4',  label: 'Birthday Celebration', img: '/Images/gallery/gallery-birthday-boys.webp' },
+  { id: '5',  label: '2nd Birthday',         img: '/Images/gallery/gallery-2nd-birthday.webp' },
+  { id: '6',  label: 'Birthday Cake',        img: '/Images/gallery/gallery-birthday-cake.webp' },
+  { id: '7',  label: 'Half Saree Ceremony',  img: '/Images/gallery/gallery-half-saree-dance.webp' },
+  { id: '8',  label: 'Half Saree',           img: '/Images/gallery/gallery-half-saree.webp' },
+  { id: '9',  label: '5th Birthday',         img: '/Images/gallery/gallery-5th-birthday.webp' },
+  { id: '10', label: 'Family Gathering',     img: '/Images/gallery/gallery-family-gathering.webp' },
+  { id: '11', label: 'Bride to Be',          img: '/Images/gallery/gallery-bride-to-be.webp' },
+  { id: '12', label: 'Family Celebration',   img: '/Images/gallery/gallery-family-celebration.webp' },
+  { id: '13', label: 'Birthday Celebration', img: '/Images/gallery/gallery-celebration-13.webp' },
+  { id: '14', label: 'Special Moment',       img: '/Images/gallery/gallery-celebration-14.webp' },
 ]
 
 const CARD_W = 200   // px — card width

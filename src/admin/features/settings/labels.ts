@@ -65,6 +65,17 @@ const LABELS: Record<string, { label: string; format?: (v: unknown) => string }>
   'rewards.minRedeemPoints': { label: 'Fewest points per use', format: (v) => Number(v).toLocaleString('en-IN') + ' pts' },
   'rewards.monthlyReferralCap': { label: 'Referral rewards per person per month', format: (v) => String(v) },
   'reviews.googleReviewsUrl': { label: 'Google reviews link' },
+  'invoice.numberPrefix': { label: 'Invoice number prefix' },
+  'invoice.title': { label: 'Invoice title' },
+  'invoice.brandName': { label: 'Invoice brand name' },
+  'invoice.tagline': { label: 'Invoice tagline' },
+  'invoice.highlights': { label: 'Invoice highlights line' },
+  'invoice.intro': { label: 'Invoice greeting text' },
+  'invoice.notes': { label: 'Invoice important notes' },
+  'invoice.balanceNote': { label: 'Invoice balance note' },
+  'invoice.website': { label: 'Invoice website' },
+  'invoice.gstin': { label: 'GSTIN on invoice' },
+  'invoice.signOff': { label: 'Invoice sign-off' },
   'reviews.googleReviewCount': { label: 'Review count shown on website', format: (v) => Number(v).toLocaleString('en-IN') },
 }
 

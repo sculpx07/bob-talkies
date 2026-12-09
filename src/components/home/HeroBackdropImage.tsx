@@ -8,12 +8,12 @@ const H = 941
 
 /* Event photos that cycle inside the transparent window of the wave PNG */
 const SLIDES = [
-  'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=1200&q=85',  // birthday
-  'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=1200&q=85',  // proposal
-  'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=85',  // anniversary
-  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=85',  // date night
-  'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200&q=85',  // friends
-  'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1200&q=85',  // sports
+  '/Images/hero/hero-1.webp',  // grand family celebration
+  '/Images/hero/hero-2.webp',  // bride to be
+  '/Images/hero/hero-3.webp',  // girls at BOB Talkies
+  '/Images/hero/hero-4.webp',  // family gathering in theatre
+  '/Images/hero/hero-5.webp',  // couple proposal moment
+  '/Images/engagement-celebration.webp',  // engagement celebration
 ]
 
 export function HeroBackdropImage() {

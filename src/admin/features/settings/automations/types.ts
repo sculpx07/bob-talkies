@@ -57,6 +57,16 @@ export interface RuleOptions {
   limits: { offsetMaxMinutes: number; lateMinutes: number; conditionsMax: number }
 }
 
+/** Where WhatsApp setup stands (GET /message-rules → setup). */
+export interface WhatsappSetup {
+  crmConnected: boolean
+  crmCheck: { at: string; ok: boolean; message: string } | null
+  otpProvider: string
+  otpViaWhatsapp: boolean
+  /** every message the CRM is told about: login OTP, booking messages, automations */
+  messages: { key: string; label: string; source: 'login' | 'notifications' | 'automation'; on: boolean }[]
+}
+
 export interface RuleInput {
   key?: string
   label: string

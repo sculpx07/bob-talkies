@@ -7,7 +7,7 @@ import { Seo } from '@/components/seo/Seo'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { formatINR } from '@/lib/utils/currency'
 import { formatDate, formatTime } from '@/lib/utils/date'
-import { Check, Calendar, MapPin, QrCode, Users, ArrowRight, Sparkles, Gift, Share2, Star } from 'lucide-react'
+import { Check, Calendar, MapPin, QrCode, Users, ArrowRight, Sparkles, Gift, Share2, Star, FileText } from 'lucide-react'
 import { referralUrl, shareLink, useMyRewards, useRewardsProgram } from '@/features/rewards/api'
 import { useWhatsappNumber } from '@/features/site/api'
 import { trackEvent, trackOutcome } from '@/features/tracking/events'
@@ -248,6 +248,25 @@ export default function BookSuccessPage() {
                     <p className="text-xs text-white/75">Show this at the venue for entry</p>
                   </div>
                   <Link to={`/pass/${booking.passToken}`} className="group flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#f5d7a1,#e0a94a_55%,#c9933a)] px-4 py-2 text-sm font-semibold !text-[#3d0a24]">
+                    View <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+                  </Link>
+                </motion.div>
+              )}
+
+              {/* Event confirmation & invoice */}
+              {booking.status === 'CONFIRMED' && (
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.25, duration: 0.7, ease: EASE }}
+                  className="mt-3 flex items-center gap-4 rounded-2xl bg-white/10 p-4"
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 text-[#f5c76a]"><FileText size={22} aria-hidden="true" /></span>
+                  <div className="flex-1">
+                    <p className="font-semibold text-white">Invoice</p>
+                    <p className="text-xs text-white/75">Event confirmation with the full bill, as a PDF</p>
+                  </div>
+                  <Link to={`/invoice/${encodeURIComponent(booking.id)}`} className="group flex items-center gap-1.5 rounded-full border border-[#c9a84c]/60 px-4 py-2 text-sm font-semibold text-[#f5c76a] hover:bg-[#c9a84c]/15">
                     View <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                 </motion.div>
