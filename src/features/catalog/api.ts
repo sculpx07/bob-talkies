@@ -50,7 +50,10 @@ const DELIGHT_IMAGES = [
 ]
 
 /** Same for Heavens (public/Images/Heavens). */
-const HEAVENS_IMAGES = ['0F1A0004', '0F1A0007', '0F1A0009', '0F1A0010', '0F1A0016', '0F1A0018', 'heavens-extra'].map((n) => `/Images/Heavens/${n}.webp`)
+const HEAVENS_IMAGES = [
+  '/Images/Heavens/heavens-main.webp',
+  ...['0F1A0004', '0F1A0007', '0F1A0009', '0F1A0010', '0F1A0016', '0F1A0018', 'heavens-extra'].map((n) => `/Images/Heavens/${n}.webp`),
+]
 
 /** Same for the Vibe Hall (public/Images/Vibe hall). */
 const VIBE_HALL_IMAGES = [
