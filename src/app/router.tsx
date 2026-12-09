@@ -73,6 +73,7 @@ const Personalise = lazy_(() => import('@/pages/personalise/PersonalisePage'), C
 const Rewards = lazy_(() => import('@/pages/rewards/RewardsPage'), RewardsSkeleton)
 const Landing = lazy_(() => import('@/pages/landing/LandingPage'), ContentPageSkeleton)
 const Checkin = lazy_(() => import('@/pages/checkin/CheckinPage'), ContentPageSkeleton)
+const Invoice = lazy_(() => import('@/pages/invoice/InvoicePage'), ContentPageSkeleton)
 const NotFound = lazy_(() => import('@/pages/not-found/NotFoundPage'), ContentPageSkeleton)
 
 function RootLayout() {
@@ -148,4 +149,6 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFound /> },
     ],
   },
+  // the printable invoice: a page of its own, without the site's header and footer
+  { path: 'invoice/:bookingId', element: <ErrorBoundary><Invoice /></ErrorBoundary> },
 ])

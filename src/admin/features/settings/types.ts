@@ -94,15 +94,33 @@ export interface Settings {
     minRedeemPoints: number
     monthlyReferralCap: number
   }
+  /** event confirmation & invoice texts; intro / notes: one paragraph / note per line */
+  invoice: InvoiceSettings
   updatedBy: UserRef | null
   updatedAt: string
+}
+
+export interface InvoiceSettings {
+  /** numbers read <prefix>/<year>/<0001> */
+  numberPrefix: string
+  title: string
+  brandName: string
+  tagline: string
+  highlights: string
+  intro: string
+  notes: string
+  balanceNote: string
+  /** '' = the website address the server is set up with */
+  website: string
+  gstin: string
+  signOff: string
 }
 
 export type LoyaltyRewardType = 'discount' | 'points' | 'both'
 
 export type PromoPages = 'all' | 'home_booking'
 
-export type SettingsSection = 'pricing' | 'booking' | 'contact' | 'reviews' | 'loyalty' | 'rewards' | 'tracking' | 'seo' | 'promo' | 'consent'
+export type SettingsSection = 'pricing' | 'booking' | 'contact' | 'reviews' | 'loyalty' | 'rewards' | 'tracking' | 'seo' | 'promo' | 'consent' | 'invoice'
 
 /** Any subset of sections and fields, e.g. { pricing: { gstPercent: 12 } } */
 export type SettingsPatch = { [S in SettingsSection]?: Partial<Settings[S]> }

@@ -185,3 +185,34 @@ export const websiteToForm = (s: Settings): WebsiteFormValues => ({ tracking: { 
 export function diffWebsite(current: Settings, values: WebsiteFormValues) {
   return diffSections(current, values, WEBSITE_SECTIONS)
 }
+
+// ---------------------------------------------------------------- Invoice tab
+
+/** Sections on the Invoice tab. */
+export const INVOICE_SECTIONS = ['invoice'] as const satisfies SettingsSection[]
+
+/** Event confirmation & invoice texts. Limits mirror the backend. */
+export const invoiceFormSchema = z.object({
+  invoice: z.object({
+    numberPrefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{1,10}$/, 'Up to 10 letters, digits or -'),
+    title: z.string().trim().min(3, 'At least 3 characters').max(60, 'At most 60 characters'),
+    brandName: z.string().trim().min(2, 'At least 2 characters').max(40, 'At most 40 characters'),
+    tagline: z.string().trim().max(60, 'At most 60 characters'),
+    highlights: z.string().trim().max(120, 'At most 120 characters'),
+    intro: z.string().trim().max(500, 'At most 500 characters'),
+    notes: z.string().trim().max(1500, 'At most 1500 characters'),
+    balanceNote: z.string().trim().max(60, 'At most 60 characters'),
+    website: z.string().trim().max(100, 'At most 100 characters'),
+    gstin: z.string().trim().toUpperCase().refine((v) => v === '' || /^\d{2}[A-Z0-9]{13}$/.test(v), 'A 15-character GSTIN, or leave empty'),
+    signOff: z.string().trim().max(60, 'At most 60 characters'),
+  }),
+})
+
+export type InvoiceFormValues = z.infer<typeof invoiceFormSchema>
+
+export const invoiceToForm = (s: Settings): InvoiceFormValues => ({ invoice: { ...s.invoice } })
+
+/** Invoice tab: only what changed. */
+export function diffInvoice(current: Settings, values: InvoiceFormValues) {
+  return diffSections(current, values, INVOICE_SECTIONS)
+}

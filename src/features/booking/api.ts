@@ -5,6 +5,7 @@ import type { ServerQuote } from './state/booking.reducer'
 import { customerSession } from '@/features/auth/session'
 import type { Attribution } from '@/features/tracking/attribution'
 import type { LandingRef } from '@/features/landing/landing'
+import type { Invoice } from '@/features/invoice/types'
 
 export interface QuoteRequest {
   theatreId: string
@@ -134,6 +135,10 @@ export const bookingApi = {
   /** verifies a Razorpay Checkout payment (signature + payment lookup) and confirms the booking */
   verifyRazorpayPayment: (body: RazorpayVerifyRequest) =>
     api.post<Booking>('/payments/razorpay/verify', body),
+
+  /** event confirmation & invoice (confirmed bookings only) */
+  getInvoice: (id: string) =>
+    api.get<Invoice>(`/bookings/${encodeURIComponent(id)}/invoice`),
 
   getPass: (token: string) =>
     api.get<PassData>(`/passes/${encodeURIComponent(token)}`),

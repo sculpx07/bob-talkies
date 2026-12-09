@@ -5,6 +5,7 @@ import { scheduleKeys } from '@/admin/features/slots/api'
 import { dashboardKeys } from '@/admin/features/dashboard/api'
 import type { BookingDetail, BookingDetailsInput, BookingListItem, BookingListParams, BookingSource, DayBoard, PaymentAttempt, PaymentInput } from './types'
 import type { AddonLine } from './quote'
+import type { Invoice } from '@/features/invoice/types'
 
 export const bookingKeys = {
   all: ['bookings'] as const,
@@ -39,6 +40,15 @@ export function useBooking(id: string) {
   return useQuery({
     queryKey: bookingKeys.detail(id),
     queryFn: ({ signal }) => api.get<BookingReply>(`/bookings/${id}`, undefined, signal).then((r) => r.booking),
+  })
+}
+
+/** Event confirmation & invoice (confirmed bookings; numbered on first view if needed). */
+export function useBookingInvoice(id: string) {
+  return useQuery({
+    queryKey: [...bookingKeys.detail(id), 'invoice'] as const,
+    queryFn: ({ signal }) => api.get<{ invoice: Invoice }>(`/bookings/${id}/invoice`, undefined, signal).then((r) => r.invoice),
+    retry: false,
   })
 }
 

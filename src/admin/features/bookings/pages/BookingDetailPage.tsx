@@ -1,6 +1,6 @@
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import {
-  AlertTriangle, CalendarClock, CheckCircle2, ExternalLink, Gift, IndianRupee, MessageCircle, MoreHorizontal, Pencil, Phone, RotateCcw, Timer, Trash2, UserX, XCircle,
+  AlertTriangle, CalendarClock, CheckCircle2, ExternalLink, FileText, Gift, IndianRupee, MessageCircle, MoreHorizontal, Pencil, Phone, RotateCcw, Timer, Trash2, UserX, XCircle,
 } from 'lucide-react'
 import { useBookingRefunds } from '@/admin/features/payments/api'
 import { RefundModal } from '@/admin/features/payments/components/RefundModal'
@@ -253,6 +253,9 @@ export default function BookingDetailPage() {
     ...(mayCancel && canMoveTo(b.status, 'CANCELLED') ? [{ label: 'Cancel booking', icon: <XCircle />, danger: true, onSelect: cancel.open }] : []),
   ]
 
+  // confirmed bookings, and cancelled ones that were confirmed first (bob-admin INVOICE_STATUSES)
+  const hasInvoice = Boolean(b.invoice?.number) || ['CONFIRMED', 'COMPLETED', 'NO_SHOW'].includes(b.status)
+
   return (
     <>
       <PageHeader
@@ -274,6 +277,11 @@ export default function BookingDetailPage() {
               </Button>
             )}
             {mayRecordPayment && PAYABLE_STATUSES.includes(b.status) && b.balanceDuePaise > 0 && <Button variant="secondary" leftIcon={<IndianRupee className="h-4 w-4" />} onClick={pay.open}>Record payment</Button>}
+            {hasInvoice && (
+              <Link to={`/bookings/${b.id}/invoice`} target="_blank" rel="noopener" tabIndex={-1}>
+                <Button variant="secondary" leftIcon={<FileText className="h-4 w-4" />}>Invoice{b.invoice?.number ? ` ${b.invoice.number}` : ''}</Button>
+              </Link>
+            )}
             {moreItems.length > 0 && <Menu trigger={<IconButton label="More actions" variant="secondary"><MoreHorizontal className="h-4 w-4" /></IconButton>} items={moreItems} />}
           </>
         }
