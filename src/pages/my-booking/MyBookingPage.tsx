@@ -18,6 +18,7 @@ import { bookingApi } from '@/features/booking/api'
 import { useCelebration } from '@/features/catalog/api'
 import { customerSession } from '@/features/auth/session'
 import { ApiError } from '@/lib/api/client'
+import { config } from '@/lib/config'
 
 type AuthState = 'idle' | 'otp_sent' | 'authenticated'
 
@@ -275,7 +276,13 @@ export default function MyBookingPage() {
                       onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                       className="w-full rounded-2xl border-0 bg-white/10 py-3.5 text-center font-mono text-2xl tracking-[0.6rem] text-white backdrop-blur placeholder:text-white/50 outline-none transition-colors focus:border-[#c0125a] focus:ring-2 focus:ring-[#c0125a]/25"
                     />
-                    {otpError ? <p role="alert" className="mt-1.5 text-xs text-[#c2255c]">{otpError}</p> : <p className="mt-1.5 text-xs text-white/70">Use 123456 in test mode</p>}
+                    {otpError ? (
+                      <p role="alert" className="mt-1.5 text-xs text-[#c2255c]">{otpError}</p>
+                    ) : (
+                      <p className="mt-1.5 text-xs text-white/70">
+                        {config.otpTestCode ? `Use ${config.otpTestCode} in test mode` : 'Sent to your WhatsApp'}
+                      </p>
+                    )}
                   </motion.div>
                 )}
 

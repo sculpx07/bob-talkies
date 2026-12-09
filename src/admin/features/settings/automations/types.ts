@@ -1,0 +1,96 @@
+import type { Pagination } from '@/admin/types/api'
+import type { LogStatus } from '../notifications/types'
+
+/** WhatsApp automations from bob-admin (src/constants/messageRules.js, src/models/messageRule.model.js). */
+
+export type RuleSubject = 'booking' | 'refund' | 'lead' | 'reward'
+export type FieldType = 'enum' | 'number' | 'text' | 'boolean'
+export type RuleCategory = 'utility' | 'marketing'
+
+export interface RuleCondition {
+  field: string
+  op: string
+  value: string | number | string[] | null
+}
+
+export type RuleTrigger =
+  | { kind: 'event'; event: string }
+  | { kind: 'schedule'; anchor: string; offsetMinutes: number }
+
+export interface MessageRule {
+  id: string
+  /** the message's key in Sculpx CRM (where its template is chosen); never changes */
+  key: string
+  label: string
+  description: string
+  category: RuleCategory
+  subject: RuleSubject
+  trigger: { kind: 'event' | 'schedule'; event: string | null; anchor: string | null; offsetMinutes: number }
+  conditions: RuleCondition[]
+  requireOptIn: boolean
+  enabled: boolean
+  last30Days: { sent: number; failed: number; skipped: number }
+  updatedAt: string
+}
+
+export interface RuleField {
+  key: string
+  label: string
+  type: FieldType
+  options?: string[]
+}
+
+export interface RuleVariable {
+  name: string
+  label?: string
+  example?: string
+}
+
+/** What the form offers, from the server (new events / fields need no frontend change). */
+export interface RuleOptions {
+  events: { key: string; label: string; subject: RuleSubject }[]
+  anchors: { key: string; label: string }[]
+  subjects: Record<RuleSubject, { variables: RuleVariable[]; fields: RuleField[] }>
+  ops: Record<FieldType, string[]>
+  valuelessOps: string[]
+  reservedKeys: string[]
+  limits: { offsetMaxMinutes: number; lateMinutes: number; conditionsMax: number }
+}
+
+export interface RuleInput {
+  key?: string
+  label: string
+  description: string
+  category: RuleCategory
+  trigger: RuleTrigger
+  conditions: RuleCondition[]
+  requireOptIn: boolean
+  enabled: boolean
+}
+
+export interface RuleLogEntry {
+  id: string
+  rule: string
+  ruleKey: string
+  subjectType: RuleSubject
+  subjectId: string
+  subjectLabel: string
+  to: string
+  status: LogStatus
+  attempts: number
+  error: string
+  sentAt: string | null
+  createdAt: string
+}
+
+export interface RuleLogPage {
+  entries: RuleLogEntry[]
+  pagination: Pagination
+}
+
+export interface RuleLogParams {
+  page?: number
+  limit?: number
+  rule?: string
+  status?: LogStatus
+}

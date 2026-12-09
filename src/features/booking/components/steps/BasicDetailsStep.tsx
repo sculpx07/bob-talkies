@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils/cn'
 import { useTheatres } from '@/features/catalog/api'
 import { useSiteConfig } from '@/features/site/api'
 import { formatINR } from '@/lib/utils/currency'
+import { config } from '@/lib/config'
 import { useRequestOtp, useVerifyOtp } from '@/features/auth/api'
 import { isSignedInAs } from '@/features/auth/session'
 import { draftDetails } from '../../draft'
@@ -236,7 +237,9 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
               />
             </div>
             <p className="text-xs text-white/70" aria-live="polite">
-              {verifying ? 'Verifying…' : 'It is verified automatically once you enter all 6 digits. Use OTP 123456 in test mode.'}
+              {verifying
+                ? 'Verifying…'
+                : `We sent it to your WhatsApp. It is verified automatically once you enter all 6 digits.${config.otpTestCode ? ` Use OTP ${config.otpTestCode} in test mode.` : ''}`}
             </p>
           </motion.div>
         )}

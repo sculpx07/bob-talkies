@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { AlertTriangle, Send } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { AlertTriangle, Link2, Send } from 'lucide-react'
 import { Badge, Button, Card, CardBody, CardHeader, FormField, Input, Switch, useToast } from '@/admin/components/ui'
 import { useSendTestNotification, useUpdateNotificationSettings } from './api'
-import { saveProblems } from './labels'
+import { CRM_TEMPLATES_PATH, saveProblems } from './labels'
 import type { NotificationSettings, NotificationSettingsPatch, NotifyChannel } from './types'
 
 /** Only the fields whose value differs from the saved one. */
@@ -119,38 +120,37 @@ export function EmailProviderCard({ s, canEdit }: { s: NotificationSettings; can
   )
 }
 
+/**
+ * WhatsApp is sent by Sculpx CRM from its connected number (login OTPs too). Here: whether the
+ * CRM is connected, and the opt-in rule. Templates are chosen in the CRM.
+ */
 export function WhatsappProviderCard({ s, canEdit }: { s: NotificationSettings; canEdit: boolean }) {
   const saved = s.whatsapp
-  const [draft, setDraft] = useState({ phoneNumberId: saved.phoneNumberId, apiVersion: saved.apiVersion, requireOptIn: saved.requireOptIn })
-  const [accessToken, setAccessToken] = useState('')
-  useEffect(() => setDraft({ phoneNumberId: saved.phoneNumberId, apiVersion: saved.apiVersion, requireOptIn: saved.requireOptIn }), [saved])
-  const diff = changed(saved, draft)
-  const dirty = Object.keys(diff).length > 0 || accessToken !== ''
-  const { save, saving } = useSave('WhatsApp settings', () => setAccessToken(''))
+  const [requireOptIn, setRequireOptIn] = useState(saved.requireOptIn)
+  useEffect(() => setRequireOptIn(saved.requireOptIn), [saved.requireOptIn])
+  const { save, saving } = useSave('WhatsApp settings', () => {})
 
   return (
     <ProviderCard
       channel="whatsapp"
-      title="WhatsApp (Cloud API)"
-      description={<>Meta’s official WhatsApp Business Platform. Business-started messages must use a template approved in <strong>WhatsApp Manager</strong>; the test sends the confirmation template, or Meta’s “hello_world” sample if none is set.</>}
+      title="WhatsApp (through Sculpx CRM)"
+      description={<>Sent by Sculpx CRM from the WhatsApp number connected there, with the template chosen for each message in <strong>{CRM_TEMPLATES_PATH}</strong>. The test sends the booking confirmation.</>}
       ready={saved.ready}
       canEdit={canEdit}
-      dirty={dirty}
+      dirty={requireOptIn !== saved.requireOptIn}
       saving={saving}
-      onSave={() => save({ whatsapp: { ...diff, ...(accessToken && { accessToken }) } })}
+      onSave={() => save({ whatsapp: { requireOptIn } })}
       testPlaceholder="Mobile, e.g. 9876543210"
     >
-      <FormField label="Phone number ID" hint="WhatsApp Manager → API setup (not the phone number itself)">
-        {(f) => <Input {...f} inputMode="numeric" value={draft.phoneNumberId} onChange={(e) => setDraft((d) => ({ ...d, phoneNumberId: e.target.value.trim() }))} />}
-      </FormField>
-      <FormField label="Access token" hint={secretHint(saved.hasAccessToken, saved.accessTokenHint) ?? 'A permanent token of a system user'}>
-        {(f) => <Input {...f} type="password" autoComplete="new-password" value={accessToken} onChange={(e) => setAccessToken(e.target.value)} placeholder={saved.hasAccessToken ? saved.accessTokenHint : 'EAA…'} disabled={!canEdit || !s.canStoreSecrets} />}
-      </FormField>
-      <FormField label="API version">
-        {(f) => <Input {...f} value={draft.apiVersion} onChange={(e) => setDraft((d) => ({ ...d, apiVersion: e.target.value.trim() }))} placeholder="v21.0" />}
-      </FormField>
+      <div className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-slate-600 ring-1 ring-slate-200">
+        <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+        <p>
+          {saved.ready ? 'Connected: WhatsApp messages go out through the CRM.' : 'Not connected yet: add the CRM Events URL and secret first.'}{' '}
+          <Link to="?tab=crm" className="font-medium text-indigo-600 hover:underline">Settings → CRM</Link>
+        </p>
+      </div>
       <div className="self-end">
-        <Switch id="waOptIn" checked={draft.requireOptIn} onChange={(v) => setDraft((d) => ({ ...d, requireOptIn: v }))} disabled={!canEdit} label="Only customers who agreed to WhatsApp updates" description="WhatsApp requires the customer’s permission (the tick box on the booking form)" />
+        <Switch id="waOptIn" checked={requireOptIn} onChange={setRequireOptIn} disabled={!canEdit} label="Only customers who agreed to WhatsApp updates" description="WhatsApp requires the customer’s permission (the tick box on the booking form). Login OTPs are always sent." />
       </div>
     </ProviderCard>
   )

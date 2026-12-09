@@ -233,6 +233,16 @@ export function CrmSettingsPanel({ canEdit }: { canEdit: boolean }) {
           </ul>
         </CardBody>
       </Card>
+      <Card>
+        <CardHeader title="WhatsApp messages" description="Every WhatsApp message from this website is sent by the CRM, from the WhatsApp number connected there." />
+        <CardBody>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+            <li>Login OTPs (website login and “My bookings”), and the booking messages switched on in Settings → Notifications.</li>
+            <li>Works whenever the Events URL and secret are saved, even while lead sending above is off.</li>
+            <li>The list of messages is sent to the CRM automatically. Choose an approved template for each one in Sculpx CRM → Lead Sources → Connected apps → WhatsApp messages; a message without a template is not sent.</li>
+          </ul>
+        </CardBody>
+      </Card>
     </div>
   )
 }
