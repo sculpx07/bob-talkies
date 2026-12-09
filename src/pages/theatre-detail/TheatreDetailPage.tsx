@@ -672,9 +672,12 @@ export default function TheatreDetailPage() {
                       min={1}
                       max={theatre.capacityMax ?? 40}
                       icon={<Users size={16} className="text-[#c9a84c]" />}
+
+                      
                       className="rounded-xl border border-white/15 bg-white/8 text-white/90 h-11 text-sm"
                     />
                   </div>
+                  
 
                   {/* Mini calendar */}
                   <div>
