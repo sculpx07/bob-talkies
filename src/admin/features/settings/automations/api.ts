@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import { settingKeys } from '../api'
-import type { MessageRule, RuleInput, RuleLogPage, RuleLogParams, RuleOptions } from './types'
+import type { MessageRule, RuleInput, RuleLogPage, RuleLogParams, RuleOptions, WhatsappSetup } from './types'
 
 export const automationKeys = {
   all: () => [...settingKeys.all, 'automations'] as const,
@@ -9,11 +9,11 @@ export const automationKeys = {
   log: (params: RuleLogParams) => [...settingKeys.all, 'automations', 'log', params] as const,
 }
 
-/** The automations and the options of the form. */
+/** The automations, the options of the form, and where WhatsApp setup stands. */
 export function useAutomations() {
   return useQuery({
     queryKey: automationKeys.rules(),
-    queryFn: () => api.get<{ rules: MessageRule[]; options: RuleOptions }>('/message-rules'),
+    queryFn: () => api.get<{ rules: MessageRule[]; options: RuleOptions; setup: WhatsappSetup }>('/message-rules'),
   })
 }
 

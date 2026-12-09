@@ -8,6 +8,7 @@ import { useSettings } from '../api'
 import { HistoryTab } from '../components/HistoryTab'
 import { SettingsForm } from '../components/SettingsForm'
 import { WebsiteSettingsForm } from '../components/WebsiteSettingsForm'
+import { InvoiceSettingsForm } from '../components/InvoiceSettingsForm'
 import { PaymentSettingsPanel } from '../payments/PaymentSettingsPanel'
 import { CrmSettingsPanel } from '../crm/CrmSettingsPanel'
 import { NotificationsPanel } from '../notifications/NotificationsPanel'
@@ -38,6 +39,7 @@ export default function SettingsPage() {
           items={[
             { value: 'settings', label: 'Settings', content: <SettingsForm settings={s} canEdit={can(PERMISSIONS.SETTINGS_EDIT)} /> },
             { value: 'website', label: 'Website', content: <WebsiteSettingsForm settings={s} canEdit={can(PERMISSIONS.SETTINGS_EDIT)} /> },
+            { value: 'invoice', label: 'Invoice', content: <InvoiceSettingsForm settings={s} canEdit={can(PERMISSIONS.SETTINGS_EDIT)} /> },
             { value: 'payments', label: 'Payments', content: <PaymentSettingsPanel canEdit={can(PERMISSIONS.SETTINGS_PAYMENTS)} /> },
             // the CRM connection holds a secret, so it has its own permission
             ...(can(PERMISSIONS.SETTINGS_INTEGRATIONS) ? [{ value: 'crm', label: 'CRM', content: <CrmSettingsPanel canEdit /> }] : []),

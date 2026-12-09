@@ -1,7 +1,11 @@
 ﻿import type { CSSProperties } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, Pencil, Ticket, Users, Clock, MapPin } from 'lucide-react'
+import { ArrowRight, FileText, Pencil, Ticket, Users, Clock, MapPin } from 'lucide-react'
+import type { BookingStatus } from '@/schemas/booking'
+
+/** bookings that have an invoice (bob-admin INVOICE_STATUSES) */
+const INVOICE_STATUSES: BookingStatus[] = ['CONFIRMED', 'COMPLETED', 'NO_SHOW']
 import { useBookingStatus } from '@/features/booking/hooks/useBookingStatus'
 import { Seo } from '@/components/seo/Seo'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -173,6 +177,14 @@ export default function MyBookingDetailPage() {
                 <WhatsAppIcon size={16} /> Support on WhatsApp
               </a>
             </div>
+            {INVOICE_STATUSES.includes(booking.status) && (
+              <Link
+                to={`/invoice/${encodeURIComponent(booking.id)}`}
+                className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full bg-white/10 text-sm font-bold text-white ring-1 ring-white/25 transition-colors hover:bg-white/20"
+              >
+                <FileText size={16} /> View / download invoice
+              </Link>
+            )}
             {booking.canEdit && (
               <Link
                 to={`/my-booking/${encodeURIComponent(booking.id)}/edit`}

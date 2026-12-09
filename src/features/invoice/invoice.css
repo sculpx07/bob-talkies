@@ -1,0 +1,355 @@
+/*
+ * Event confirmation & invoice (InvoiceDocument.tsx). One A4 page at 210 × 297 mm; printing it
+ * ("Download PDF") gives the same page. Plain CSS, scoped by the .inv- prefix, so the customer
+ * site's and the admin panel's own styles cannot change it.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Great+Vibes&display=swap');
+
+.inv-page {
+  --inv-maroon: #6e1532;
+  --inv-maroon-dark: #4a0c20;
+  --inv-maroon-soft: #8b1d40;
+  --inv-gold: #d6a84e;
+  --inv-gold-light: #f3d79a;
+  --inv-cream: #fffaf3;
+  --inv-beige: #fbebd0;
+  --inv-line: #ead7bb;
+  --inv-text: #2a1a1f;
+  --inv-muted: #5b4a4f;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--inv-cream);
+  color: var(--inv-text);
+  font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+  font-size: 9.2pt;
+  line-height: 1.45;
+  box-shadow: 0 20px 60px rgba(40, 6, 18, 0.25);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.inv-page *,
+.inv-page *::before,
+.inv-page *::after { box-sizing: border-box; }
+/* resets without specificity, so every .inv- rule below wins over them */
+.inv-page :where(p, h1, dl, dd, ul) { margin: 0; padding: 0; }
+.inv-page svg { flex-shrink: 0; }
+/* the sites' own heading fonts and colours stay out */
+.inv-page :where(h1, h2, h3, p, span, dt, dd, li, th, td) { font-family: inherit; }
+.inv-page :where(h1) { color: inherit; }
+
+/* ------------------------------------------------------------------ header */
+.inv-header {
+  position: relative;
+  height: 33mm;
+  background:
+    radial-gradient(ellipse 45% 90% at 18% 30%, rgba(176, 42, 82, 0.55), transparent 70%),
+    linear-gradient(100deg, var(--inv-maroon-dark) 0%, var(--inv-maroon) 55%, #3b0918 100%);
+  color: #fff;
+}
+.inv-header-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 42%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+}
+.inv-header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+  height: 28.5mm;
+  padding: 0 9mm;
+}
+.inv-logo { height: 20mm; width: auto; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+.inv-header-divider { width: 0.4mm; height: 19mm; background: linear-gradient(180deg, transparent, var(--inv-gold), transparent); }
+.inv-brand-name {
+  font-size: 25pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  /* solid, not gradient-clipped text: PDF viewers draw a hairline box around clipped text */
+  color: #e8bb5c;
+  text-shadow: 0 0.3mm 0 #9c6a22, 0 1mm 2.5mm rgba(0, 0, 0, 0.35);
+}
+.inv-brand-tagline { margin-top: 0.6mm; font-size: 13pt; font-weight: 600; color: var(--inv-gold-light); }
+.inv-brand-highlights {
+  margin-top: 1.8mm;
+  padding-top: 1.4mm;
+  border-top: 0.25mm solid rgba(214, 168, 78, 0.55);
+  font-size: 8.6pt;
+  color: #f8e9cc;
+}
+.inv-header-wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 7mm; fill: var(--inv-cream); }
+
+/* ------------------------------------------------------------------ title */
+.inv-title-row { display: flex; align-items: center; gap: 4mm; padding: 0.5mm 9mm 0; }
+.inv-title-line { flex: 1; height: 0.35mm; background: var(--inv-maroon); opacity: 0.7; }
+.inv-title {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5mm;
+  padding: 1.6mm 7mm;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--inv-maroon-soft), var(--inv-maroon-dark));
+  box-shadow: 0 0 0 0.5mm var(--inv-gold-light), 0 2mm 4mm rgba(74, 12, 32, 0.25);
+  color: #fff;
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.inv-title-icon { width: 7mm; height: 7mm; padding: 1mm; border-radius: 1.5mm; background: #fff4df; color: var(--inv-maroon); }
+
+/* ------------------------------------------------------------------ greeting + meta */
+.inv-intro { display: flex; justify-content: space-between; gap: 6mm; padding: 3mm 9mm 0; }
+.inv-greeting { font-size: 9.6pt; }
+.inv-dear { margin-bottom: 1mm; font-size: 11pt; font-weight: 700; }
+.inv-meta {
+  flex-shrink: 0;
+  align-self: flex-start;
+  min-width: 62mm;
+  padding: 2.5mm 4mm;
+  border: 0.35mm solid var(--inv-gold);
+  border-radius: 2.5mm;
+  background: #fff6e6;
+  box-shadow: 0 1mm 3mm rgba(166, 120, 40, 0.15);
+}
+.inv-meta-row { display: grid; grid-template-columns: 33mm 1fr; padding: 0.6mm 0; font-size: 9pt; }
+.inv-meta-row dt { font-weight: 700; }
+.inv-meta-row dd { font-weight: 500; white-space: nowrap; }
+
+/* ------------------------------------------------------------------ customer / event cards */
+.inv-cards { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr); gap: 4mm; padding: 3.5mm 9mm 0; }
+.inv-card { overflow: hidden; border: 0.3mm solid var(--inv-line); border-radius: 2.5mm; background: #fff; }
+.inv-card-head {
+  display: flex;
+  align-items: center;
+  gap: 2.5mm;
+  padding: 1.6mm 4mm;
+  background: linear-gradient(90deg, var(--inv-maroon-dark), var(--inv-maroon-soft));
+  color: #fff;
+  font-size: 10.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.inv-card-icon { display: inline-flex; color: var(--inv-gold-light); }
+.inv-card-icon svg { width: 5mm; height: 5mm; }
+.inv-card-body { padding: 1.6mm 4mm 2mm; }
+.inv-event { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3mm; }
+.inv-event > .inv-pairs-small { padding-left: 3mm; border-left: 0.3mm solid var(--inv-line); }
+.inv-pair { display: grid; grid-template-columns: 20mm minmax(0, 1fr); padding: 0.5mm 0; }
+.inv-pairs-small .inv-pair { grid-template-columns: 28mm auto; font-size: 8.6pt; }
+.inv-pairs-small dd { white-space: nowrap; }
+.inv-pair dt { color: var(--inv-text); font-weight: 500; }
+.inv-pair dd { font-weight: 500; overflow-wrap: break-word; }
+
+/* ------------------------------------------------------------------ items table */
+.inv-table {
+  width: calc(100% - 18mm);
+  margin: 3.5mm 9mm 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 0.3mm solid var(--inv-line);
+  border-radius: 2.5mm;
+  background: #fff;
+  font-size: 9.4pt;
+}
+.inv-table th {
+  padding: 1.5mm 3mm;
+  background: linear-gradient(90deg, var(--inv-maroon-dark), var(--inv-maroon-soft));
+  color: #fff;
+  font-weight: 700;
+  text-align: left;
+}
+.inv-table th + th { border-left: 0.3mm solid rgba(255, 255, 255, 0.18); }
+.inv-table td { padding: 0.75mm 3mm; border-top: 0.25mm solid var(--inv-line); }
+.inv-table td + td { border-left: 0.25mm solid var(--inv-line); }
+.inv-table tr { break-inside: avoid; }
+.inv-col-no { width: 17mm; white-space: nowrap; text-align: center !important; }
+.inv-col-desc { padding-left: 4mm !important; }
+.inv-col-qty { width: 24mm; text-align: center !important; }
+.inv-col-num { width: 31mm; text-align: right !important; padding-right: 5mm !important; font-variant-numeric: tabular-nums; }
+.inv-section-row td { background: var(--inv-beige); font-weight: 700; border-left: 0 !important; padding-left: 4mm; }
+
+/* ------------------------------------------------------------------ celebration + summary */
+.inv-bottom { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8mm; align-items: start; padding: 3.5mm 9mm 0; break-inside: avoid; }
+.inv-bottom-single { grid-template-columns: 1fr; justify-items: end; }
+.inv-bottom-single .inv-summary { width: 105mm; }
+.inv-celebration {
+  display: flex;
+  gap: 3mm;
+  padding: 3mm 4mm;
+  border: 0.35mm solid var(--inv-gold);
+  border-radius: 2.5mm;
+  background: #fff6e6;
+}
+.inv-celebration-icon { width: 8mm; height: 8mm; color: var(--inv-maroon); }
+.inv-celebration-title { margin-bottom: 1mm; font-size: 10.5pt; font-weight: 700; }
+.inv-celebration ul { list-style: none; }
+.inv-celebration li { display: grid; grid-template-columns: 26mm 3mm 1fr; padding: 0.3mm 0; }
+.inv-celebration-label { position: relative; padding-left: 3.5mm; }
+.inv-celebration-label::before { content: '•'; position: absolute; left: 0; color: var(--inv-text); }
+.inv-celebration-value { font-weight: 500; overflow-wrap: anywhere; }
+
+.inv-summary {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 0.3mm solid var(--inv-line);
+  border-radius: 2.5mm;
+  background: #fff;
+  font-size: 9.6pt;
+}
+.inv-summary th,
+.inv-summary td { padding: 1.4mm 4mm; border-top: 0.25mm solid var(--inv-line); }
+.inv-summary tr:first-child th,
+.inv-summary tr:first-child td { border-top: 0; }
+.inv-summary th { font-weight: 500; text-align: left; }
+.inv-summary td { width: 34mm; border-left: 0.25mm solid var(--inv-line); text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inv-sum-hint { font-weight: 400; }
+.inv-sum-discount td { color: #0f7a4a; }
+.inv-sum-total th,
+.inv-sum-total td { background: #fff1d9; font-weight: 700; }
+.inv-sum-paid th,
+.inv-sum-paid td { background: #fdeeee; }
+.inv-sum-refunded th,
+.inv-sum-refunded td { background: #f2f6fb; }
+.inv-sum-balance th,
+.inv-sum-balance td { background: linear-gradient(90deg, var(--inv-maroon-dark), var(--inv-maroon-soft)); color: #fff; border-color: transparent; }
+.inv-sum-balance th { font-weight: 700; }
+.inv-sum-balance .inv-sum-hint { font-size: 8.6pt; opacity: 0.9; }
+.inv-balance-pill { display: inline-block; padding: 0.5mm 2.5mm; border: 0.35mm solid #fff; border-radius: 99px; font-weight: 700; }
+
+/* ------------------------------------------------------------------ notes */
+.inv-notes { margin: 3.5mm 9mm 0; padding-top: 2.5mm; border-top: 0.3mm solid var(--inv-line); break-inside: avoid; }
+.inv-notes-title { display: flex; align-items: center; gap: 2mm; margin-bottom: 1mm; font-size: 10.5pt; font-weight: 700; }
+.inv-notes-icon { width: 6mm; height: 6mm; color: var(--inv-maroon); }
+.inv-notes ul { padding-left: 11mm; font-size: 8.8pt; list-style: disc; }
+.inv-notes li { padding: 0.2mm 0; }
+
+/* ------------------------------------------------------------------ footer */
+.inv-footer { position: relative; margin-top: auto; padding-top: 5mm; break-inside: avoid; }
+.inv-footer-wave { position: absolute; top: 0; left: 0; width: 100%; height: 8mm; }
+.inv-footer-wave-gold { fill: var(--inv-gold); }
+.inv-footer-wave-fill { fill: var(--inv-maroon-dark); }
+.inv-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5mm;
+  min-height: 16mm;
+  padding: 1mm 9mm 3mm;
+  background: linear-gradient(100deg, var(--inv-maroon-dark), var(--inv-maroon) 60%, var(--inv-maroon-dark));
+  color: #fff;
+}
+.inv-contact { display: flex; align-items: center; min-width: 0; font-size: 8.8pt; }
+.inv-contact span { display: inline-flex; align-items: center; gap: 2mm; padding: 0.5mm 4mm; white-space: nowrap; }
+.inv-contact span:first-child { flex: 0 1 auto; min-width: 0; white-space: normal; }
+/* a long address gets a line of its own */
+.inv-contact-stacked { flex-wrap: wrap; row-gap: 1mm; }
+.inv-contact-stacked span:first-child { flex-basis: 100%; padding-right: 0; }
+.inv-contact-stacked span:nth-child(2) { padding-left: 0; border-left: 0 !important; }
+.inv-contact span:first-child { padding-left: 0; }
+.inv-contact span + span { border-left: 0.3mm solid rgba(214, 168, 78, 0.6); }
+.inv-contact svg { width: 4.5mm; height: 4.5mm; color: var(--inv-gold); }
+.inv-thanks { flex-shrink: 0; padding-left: 5mm; border-left: 0.3mm solid rgba(214, 168, 78, 0.6); text-align: center; }
+.inv-thanks-script {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+  font-family: 'Great Vibes', 'Brush Script MT', cursive;
+  font-size: 22pt;
+  line-height: 1.1;
+  color: var(--inv-gold-light);
+}
+.inv-thanks-script svg { width: 5mm; height: 5mm; }
+.inv-thanks-team { font-size: 10pt; font-weight: 700; }
+
+/* ------------------------------------------------------------------ cancelled stamp */
+.inv-stamp {
+  position: absolute;
+  z-index: 5;
+  top: 120mm;
+  left: 50%;
+  padding: 2mm 10mm;
+  border: 1.2mm solid rgba(190, 18, 60, 0.55);
+  border-radius: 3mm;
+  color: rgba(190, 18, 60, 0.55);
+  font-size: 40pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translateX(-50%) rotate(-18deg);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ screen wrapper + print */
+.inv-screen {
+  min-height: 100vh;
+  padding: 16px 12px 48px;
+  background: #2a0a17;
+}
+.inv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 210mm;
+  margin: 0 auto 16px;
+  color: #fff;
+  font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
+}
+.inv-toolbar-actions { display: flex; gap: 8px; }
+.inv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.inv-btn svg { width: 16px; height: 16px; }
+.inv-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.inv-btn-primary { border-color: transparent; background: linear-gradient(135deg, #f5d7a1, #d6a84e); color: #3d0a24; }
+.inv-btn-primary:hover { background: linear-gradient(135deg, #f8e0b4, #e0b45c); }
+.inv-fit { display: flex; justify-content: center; }
+.inv-message { max-width: 420px; margin: 15vh auto 0; padding: 24px; border-radius: 16px; background: #fff; color: #2a1a1f; text-align: center; font-family: 'Poppins', 'Segoe UI', Arial, sans-serif; }
+.inv-message h1 { margin: 0 0 8px; font-size: 18px; }
+.inv-message p { margin: 0 0 16px; color: #5b4a4f; font-size: 14px; }
+.inv-message .inv-btn { border-color: #6e1532; color: #6e1532; }
+
+/* @page (A4, no margins) is added by InvoiceScreen while it is open */
+@media print {
+  html:has(.inv-screen), body:has(.inv-screen) { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  /* only the invoice: cookie banners, toasts and other overlays stay off the paper */
+  body:has(.inv-screen) * { visibility: hidden; }
+  body:has(.inv-screen) .inv-page, body:has(.inv-screen) .inv-page * { visibility: visible; }
+  .inv-screen { min-height: 0; padding: 0; background: none; }
+  .inv-toolbar { display: none !important; }
+  .inv-fit { display: block; }
+  .inv-zoom { zoom: 1 !important; }
+  .inv-page { box-shadow: none; }
+}

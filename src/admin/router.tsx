@@ -28,6 +28,7 @@ const SettingsPage = lazy(() => import('./features/settings/pages/SettingsPage')
 const BookingsPage = lazy(() => import('./features/bookings/pages/BookingsPage'))
 const BookingDetailPage = lazy(() => import('./features/bookings/pages/BookingDetailPage'))
 const NewBookingPage = lazy(() => import('./features/bookings/pages/NewBookingPage'))
+const BookingInvoicePage = lazy(() => import('./features/bookings/pages/BookingInvoicePage'))
 const LeadsPage = lazy(() => import('./features/leads/pages/LeadsPage'))
 const LeadDetailPage = lazy(() => import('./features/leads/pages/LeadDetailPage'))
 const PackagesPage = lazy(() => import('./features/packages/pages/PackagesPage'))
@@ -156,6 +157,8 @@ export const router = createBrowserRouter(
           element: <AdminLayout />,
           children: [...builtRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
         },
+        // the printable invoice: full screen, without the sidebar
+        { path: 'bookings/:id/invoice', element: guard([P.BOOKINGS_VIEW], <BookingInvoicePage />) },
       ],
     },
   ],

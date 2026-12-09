@@ -134,7 +134,7 @@ export function WhatsappProviderCard({ s, canEdit }: { s: NotificationSettings; 
     <ProviderCard
       channel="whatsapp"
       title="WhatsApp (through Sculpx CRM)"
-      description={<>Sent by Sculpx CRM from the WhatsApp number connected there, with the template chosen for each message in <strong>{CRM_TEMPLATES_PATH}</strong>. The test sends the booking confirmation.</>}
+      description={<>Sent by Sculpx CRM from the WhatsApp number connected there, with the template chosen for each message in <strong>{CRM_TEMPLATES_PATH}</strong>. The test sends the booking confirmation. Step-by-step: <Link to="?tab=automations" className="font-medium text-violet-700 hover:underline">WhatsApp setup guide</Link>.</>}
       ready={saved.ready}
       canEdit={canEdit}
       dirty={requireOptIn !== saved.requireOptIn}
