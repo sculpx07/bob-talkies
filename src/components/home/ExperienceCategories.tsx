@@ -90,10 +90,10 @@ const CATEGORIES: Category[] = [
     img: u('1489599849927-2ee91cede3ba'),
     glow: '#a78bfa',
     events: [
-      { label: 'Movie Premieres', slug: 'movie-premieres', icon: Film, tag: 'Red carpet vibes', img: u('1489599849927-2ee91cede3ba'), desc: 'Watch the first-day-first-show release with your whole crew.' },
-      { label: 'Movie Marathons', slug: 'movie-marathons', icon: Popcorn, img: u('1536440136628-849c177e76a1'), desc: 'Back-to-back favourites, endless popcorn, zero interruptions.' },
-      { label: 'Family Movie Nights', slug: 'family-movie-nights', icon: Tv, img: u('1511895426328-dc8714191011'), desc: 'A comfy cinema night the whole family can enjoy together.' },
-      { label: 'Music Experiences', slug: 'music-experiences', icon: Music, img: u('1493225457124-a3eb161ffa5f'), desc: 'Concert films and live sets with theatre-grade surround sound.' },
+      { label: 'Movie Premieres', slug: 'movie-premieres', icon: Film, tag: 'Red carpet vibes', img: '/Images/movie-premieres.webp', desc: 'Watch the first-day-first-show release with your whole crew.' },
+      { label: 'Movie Marathons', slug: 'movie-marathons', icon: Popcorn, img: '/Images/movie-marathons.webp', desc: 'Back-to-back favourites, endless popcorn, zero interruptions.' },
+      { label: 'Family Movie Nights', slug: 'family-movie-nights', icon: Tv, img: '/Images/family-movie-nights.webp', desc: 'A comfy cinema night the whole family can enjoy together.' },
+      { label: 'Music Experiences', slug: 'music-experiences', icon: Music, img: '/Images/music-experiences.webp', desc: 'Concert films and live sets with theatre-grade surround sound.' },
     ],
   },
   {
@@ -105,9 +105,9 @@ const CATEGORIES: Category[] = [
     img: u('1540747913346-19e32dc3e97e'),
     glow: '#38bdf8',
     events: [
-      { label: 'Sports Nights', slug: 'sports-nights', icon: Trophy, tag: 'Match day', img: u('1540747913346-19e32dc3e97e'), desc: 'Cricket, football and every big match on a stadium-size screen.' },
-      { label: 'Fan Screenings', slug: 'fan-screenings', icon: Flame, img: u('1522778119026-d647f0596c20'), desc: 'First-day shows with fellow fans — cheer, whistle and go wild.' },
-      { label: 'Gaming Nights', slug: 'gaming-nights', icon: Gamepad2, img: u('1511512578047-dfb367046420'), desc: 'Console tournaments and co-op sessions on the big screen.' },
+      { label: 'Sports Nights', slug: 'sports-nights', icon: Trophy, tag: 'Match day', img: '/Images/sports-nights.webp', desc: 'Cricket, football and every big match on a stadium-size screen.' },
+      { label: 'Fan Screenings', slug: 'fan-screenings', icon: Flame, img: '/Images/fan-screenings.webp', desc: 'First-day shows with fellow fans — cheer, whistle and go wild.' },
+      { label: 'Gaming Nights', slug: 'gaming-nights', icon: Gamepad2, img: '/Images/gaming-nights.webp', desc: 'Console tournaments and co-op sessions on the big screen.' },
     ],
   },
   {
@@ -119,9 +119,9 @@ const CATEGORIES: Category[] = [
     img: u('1529156069898-49953e39b3ac'),
     glow: '#fb923c',
     events: [
-      { label: "Friends' Reunions", slug: 'friends-reunions', icon: Users, img: u('1529156069898-49953e39b3ac'), desc: 'Catch up, laugh loud and relive the old days in private.' },
-      { label: 'Karaoke Nights', slug: 'karaoke-nights', icon: Mic2, tag: 'Sing loud', img: u('1516450360452-9312f5e86fc7'), desc: 'Grab the mic and sing along with lyrics on the big screen.' },
-      { label: 'Vibe Hall Events', slug: 'vibe-hall-events', icon: PartyPopper, img: u('1492684223066-81342ee5ff30'), desc: 'Lights, music and a dance-floor feel for your group party.' },
+      { label: "Friends' Reunions", slug: 'friends-reunions', icon: Users, img: '/Images/friends-reunions.webp', desc: 'Catch up, laugh loud and relive the old days in private.' },
+      { label: 'Karaoke Nights', slug: 'karaoke-nights', icon: Mic2, tag: 'Sing loud', img: '/Images/karaoke-nights.webp', desc: 'Grab the mic and sing along with lyrics on the big screen.' },
+      { label: 'Vibe Hall Events', slug: 'vibe-hall-events', icon: PartyPopper, img: '/Images/vibe-hall-events.webp', desc: 'Lights, music and a dance-floor feel for your group party.' },
     ],
   },
   {
