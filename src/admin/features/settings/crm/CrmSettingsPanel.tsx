@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AlertTriangle, Check, CheckCircle2, CloudUpload, Copy, Inbox, Lock, PlugZap, RotateCcw, Send, XCircle } from 'lucide-react'
 import {
   Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, ErrorState, FormField, Input, LoadingBlock, Select, StatCard, Switch, useToast,
@@ -241,6 +242,9 @@ export function CrmSettingsPanel({ canEdit }: { canEdit: boolean }) {
             <li>Works whenever the Events URL and secret are saved, even while lead sending above is off.</li>
             <li>The list of messages is sent to the CRM automatically. Choose an approved template for each one in Sculpx CRM → Lead Sources → Connected apps → WhatsApp messages; a message without a template is not sent.</li>
           </ul>
+          <p className="mt-3 text-sm">
+            <Link to="?tab=automations" className="font-medium text-violet-700 hover:underline">Open the WhatsApp setup guide →</Link>
+          </p>
         </CardBody>
       </Card>
     </div>
