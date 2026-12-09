@@ -268,7 +268,7 @@ export function PersonaliseHero({ experiences }: { experiences: Scene[] }) {
                 animate={{ y: 0 }}
                 transition={{ duration: 0.9, delay: 0.25, ease: EASE }}
               >
-                all about you.
+                all about you
               </motion.span>
             </span>
           </h1>
