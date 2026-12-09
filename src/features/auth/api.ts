@@ -4,7 +4,8 @@ import { customerSession, type CustomerProfile } from './session'
 
 /*
  * Customer login with a mobile number and a 6-digit OTP (bob-admin /public/auth).
- * Until an SMS provider is set up, the backend accepts 123456 for every number.
+ * The code is sent on WhatsApp through Sculpx CRM (backend OTP_PROVIDER=crm_whatsapp). With
+ * OTP_PROVIDER=dev the backend accepts one fixed code instead (shown when VITE_OTP_TEST_CODE is set).
  */
 
 export interface OtpRequestReply {

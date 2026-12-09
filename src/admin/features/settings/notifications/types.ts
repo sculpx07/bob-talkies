@@ -9,7 +9,8 @@ export type LogStatus = 'pending' | 'sending' | 'sent' | 'failed' | 'skipped'
 
 export interface EmailMessage { enabled: boolean; subject: string; body: string }
 export interface SmsMessage { enabled: boolean; text: string; dltTemplateId: string }
-export interface WhatsappMessage { enabled: boolean; templateName: string; languageCode: string; params: string[] }
+/** WhatsApp only switches on/off here: the template is chosen in Sculpx CRM. */
+export interface WhatsappMessage { enabled: boolean }
 export interface MessageSet { email: EmailMessage; sms: SmsMessage; whatsapp: WhatsappMessage }
 
 export interface NotificationSettings {
@@ -24,12 +25,10 @@ export interface NotificationSettings {
     hasPassword: boolean
     ready: boolean
   }
+  /** WhatsApp is sent through Sculpx CRM; ready = Settings → CRM is connected */
   whatsapp: {
-    phoneNumberId: string
-    apiVersion: string
+    via: 'crm'
     requireOptIn: boolean
-    accessTokenHint: string
-    hasAccessToken: boolean
     ready: boolean
   }
   sms: {
@@ -54,7 +53,7 @@ type DeepPartial<T> = { [K in keyof T]?: T[K] extends (infer U)[] ? U[] : T[K] e
 /** PATCH body. Secrets are write-only: an empty value keeps the saved one. */
 export type NotificationSettingsPatch = DeepPartial<{
   email: Omit<NotificationSettings['email'], 'passwordHint' | 'hasPassword' | 'ready'> & { password: string }
-  whatsapp: Omit<NotificationSettings['whatsapp'], 'accessTokenHint' | 'hasAccessToken' | 'ready'> & { accessToken: string }
+  whatsapp: Pick<NotificationSettings['whatsapp'], 'requireOptIn'>
   sms: Omit<NotificationSettings['sms'], 'authTokenHint' | 'hasAuthToken' | 'ready'> & { authToken: string }
   messages: Record<CustomerEvent, MessageSet>
   reminderHours: number

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Mail, MessageSquare, Smartphone } from 'lucide-react'
 import { Button, Card, CardBody, CardHeader, FormField, Input, SegmentedControl, Switch, TagInput, Textarea, useToast } from '@/admin/components/ui'
 import { useUpdateNotificationSettings } from './api'
-import { CHANNEL_LABELS, EVENT_LABELS, saveProblems } from './labels'
+import { CHANNEL_LABELS, CRM_MESSAGE_KEYS, CRM_TEMPLATES_PATH, EVENT_LABELS, saveProblems } from './labels'
 import type { CustomerEvent, MessageSet, NotificationSettings } from './types'
 
 const EVENTS: CustomerEvent[] = ['booking_confirmed', 'payment_received', 'reminder', 'booking_cancelled']
@@ -155,29 +155,13 @@ export function MessagesCard({ s, canEdit }: { s: NotificationSettings; canEdit:
           <section className="space-y-3 border-t border-slate-100 pt-5">
             <SectionTitle icon={MessageSquare} label={CHANNEL_LABELS.whatsapp} ready={s.whatsapp.ready} />
             <Switch id={`${event}-wa`} checked={whatsapp.enabled} onChange={(v) => patch('whatsapp', { enabled: v })} disabled={!canEdit || (!s.whatsapp.ready && !whatsapp.enabled)} label="Send this WhatsApp message" />
-            <p className="text-xs text-slate-500">
-              The wording lives in the template you create and get approved in WhatsApp Manager. Enter its name here, and which values fill its {'{{1}}'}, {'{{2}}'} … in order.
-            </p>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <FormField label="Template name" hint="Exactly as in WhatsApp Manager, e.g. booking_confirmed">
-                {(f) => <Input {...f} value={whatsapp.templateName} onChange={(e) => patch('whatsapp', { templateName: e.target.value.trim() })} spellCheck={false} />}
-              </FormField>
-              <FormField label="Template language" hint="e.g. en, en_US, hi">
-                {(f) => <Input {...f} value={whatsapp.languageCode} onChange={(e) => patch('whatsapp', { languageCode: e.target.value.trim() })} />}
-              </FormField>
+            <div className="rounded-lg bg-slate-50 px-3 py-2.5 text-xs text-slate-600 ring-1 ring-slate-200">
+              <p>
+                Sent by Sculpx CRM. Its wording is the approved template chosen in <strong>{CRM_TEMPLATES_PATH}</strong> for the message{' '}
+                <code className="rounded bg-white px-1 py-0.5 font-mono text-[11px] text-violet-700 ring-1 ring-slate-200">{CRM_MESSAGE_KEYS[event]}</code>.
+              </p>
+              <p className="mt-1 text-slate-500">Every placeholder above can be used in that template’s {'{{1}}'}, {'{{2}}'} …</p>
             </div>
-            <FormField label="Template values, in order" hint={whatsapp.params.length ? whatsapp.params.map((p, i) => `{{${i + 1}}} = ${ex[p] ?? p}`).join(' · ') : 'The template has no values'}>
-              {(f) => (
-                <TagInput
-                  id={f.id}
-                  value={whatsapp.params}
-                  onChange={(params) => patch('whatsapp', { params: params.filter((p) => names.includes(p)) })}
-                  suggestions={names}
-                  max={10}
-                  placeholder="Pick from the list"
-                />
-              )}
-            </FormField>
           </section>
         </fieldset>
 
