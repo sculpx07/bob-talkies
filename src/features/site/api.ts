@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
-import { config as env } from '@/lib/config'
 import type { LoyaltyProgram, RewardsProgram } from '@/features/rewards/api'
 import { getLastTouch, type Touch } from '@/features/tracking/attribution'
 
@@ -97,11 +96,11 @@ export function useSiteConfig() {
   })
 }
 
-/** WhatsApp number from Settings; the build-time number covers the moment before settings load. */
+/** WhatsApp number from the campaign or Admin → Settings; empty until settings load. */
 export function useWhatsappNumber(): string {
   const { data } = useSiteConfig()
   const campaign = useCampaignNumber()
-  return campaign?.whatsappNumber || data?.contact.whatsappNumber || env.whatsappNumber
+  return campaign?.whatsappNumber || data?.contact.whatsappNumber || ''
 }
 
 const telLink = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
@@ -116,6 +115,7 @@ export function useCallNumber(): { href: string; display: string } {
   const campaign = useCampaignNumber()
   const phone = campaign?.phone || data?.contact.phone
   if (phone) return { href: telLink(phone), display: phone }
+  if (!whatsappNumber) return { href: 'tel:', display: '' }
   return { href: `tel:+${whatsappNumber}`, display: `+91 ${whatsappNumber.slice(2)}` }
 }
 
@@ -125,7 +125,7 @@ export function useContact() {
   const c = data?.contact
   const campaign = useCampaignNumber()
   return {
-    whatsappNumber: campaign?.whatsappNumber || c?.whatsappNumber || env.whatsappNumber,
+    whatsappNumber: campaign?.whatsappNumber || c?.whatsappNumber || '',
     phone: campaign?.phone || (c?.phone ?? ''),
     email: c?.email ?? '',
     address: c?.address ?? '',
