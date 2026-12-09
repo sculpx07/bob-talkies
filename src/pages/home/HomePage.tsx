@@ -66,6 +66,9 @@ const CEL_ROW2 = [
   { label: 'Family Celebration',sub: 'Book for',img: '/Images/occasions/birthday-family.webp', overlay: 'from-[#d97706]/80' },
 ]
 
+const BOB_MAP_ADDRESS =
+  'Bob Talkies, Plot 2 & 3, 4th Floor, SR A2Z Heights, Gokul Plots Junction, near KPHB 9th Phase, Kukatpally, Hyderabad 500085'
+
 export default function HomePage() {
   const occasionOptions = useCelebrations().map((o) => ({ value: o.slug, label: o.label }))
   const whatsappNumber = useWhatsappNumber()
@@ -848,10 +851,11 @@ export default function HomePage() {
             <div className="relative h-72 md:h-auto" style={{ minHeight: 360 }}>
               <iframe
                 title="BOB Talkies Location"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d30449.63!2d78.3980!3d17.4849!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb93dc8c5d69df%3A0x19688381b30a1!2sKukatpally%2C+Hyderabad!5e0!3m2!1sen!2sin!4v1!5m2!1sen!2sin"
+                src={`https://www.google.com/maps?q=${encodeURIComponent(BOB_MAP_ADDRESS)}&z=17&output=embed`}
                 className="absolute inset-0 h-full w-full"
                 style={{ border: 0 }}
                 loading="lazy"
+                allowFullScreen
                 referrerPolicy="no-referrer-when-downgrade"
               />
             </div>

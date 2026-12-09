@@ -63,7 +63,7 @@ function VideoBg() {
 // Floating "memory" photos that drift away as the screen opens
 const POLAROIDS = [
   { src: '/Images/Personalise/1.webp', left: '6%',  top: '24%', rot: -8, depth: 1.0, hideMobile: false },
-  { src: '/Images/Personalise/2.webp', left: '80%', top: '20%', rot: 7,  depth: 0.7, hideMobile: false },
+  { src: '/Images/Personalise/7-web.jpg', left: '80%', top: '20%', rot: 7,  depth: 0.7, hideMobile: false },
   { src: '/Images/Personalise/3.webp', left: '2%',  top: '56%', rot: 5,  depth: 1.3, hideMobile: false },
   { src: '/Images/Personalise/4.webp', left: '85%', top: '54%', rot: -6, depth: 1.1, hideMobile: false },
   { src: '/Images/Personalise/5.webp', left: '19%', top: '74%', rot: 9,  depth: 0.8, hideMobile: true },

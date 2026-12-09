@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
-import { Camera, PlayCircle, Globe, Phone, MapPin, Mail } from 'lucide-react'
+import { Phone, MapPin, Mail } from 'lucide-react'
 import { useCallNumber, useContact, useWhatsappNumber } from '@/features/site/api'
 import { useTheatres } from '@/features/catalog/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
+import { InstagramIcon } from '@/components/icons/InstagramIcon'
+import { FacebookIcon } from '@/components/icons/FacebookIcon'
+import { YoutubeIcon } from '@/components/icons/YoutubeIcon'
 import { useConsent } from '@/app/providers/ConsentProvider'
 import { GoogleRatingBadge } from '@/components/ui/GoogleRatingBadge'
 import { LOGO_URL } from '@/lib/brand'
@@ -49,9 +52,9 @@ export function Footer() {
   const theatreLinks = theatres.map((t) => ({ label: t.name, to: `/theatres/${t.slug}` }))
   // profile links from Admin → Settings → Contact; an empty one hides its icon
   const socials = [
-    { icon: <Camera size={18} />, href: contact.instagramUrl, label: 'Instagram' },
-    { icon: <Globe size={18} />, href: contact.facebookUrl, label: 'Facebook' },
-    { icon: <PlayCircle size={18} />, href: contact.youtubeUrl, label: 'YouTube' },
+    { icon: <InstagramIcon size={18} />, href: contact.instagramUrl, label: 'Instagram' },
+    { icon: <FacebookIcon size={18} />, href: contact.facebookUrl, label: 'Facebook' },
+    { icon: <YoutubeIcon size={18} />, href: contact.youtubeUrl, label: 'YouTube' },
   ].filter((s) => s.href)
   const year = new Date().getFullYear()
   const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi! I\'d like to know more about BOB Talkies.')}`
