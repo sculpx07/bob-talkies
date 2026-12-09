@@ -60,10 +60,10 @@ export function VibeHallSpotlight() {
             className="relative overflow-hidden rounded-3xl"
             style={{ minHeight: 380 }}
           >
-            <img
-              src="/Images/Vibe hall/0F1A0062.webp"
-              alt="Vibe Hall at BOB Talkies"
+            <video
+              src="/Videos/vibe_vdio.mp4"
               className="absolute inset-0 w-full h-full object-cover"
+              autoPlay muted loop playsInline
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#3d0a24]/80 via-[#3d0a24]/20 to-transparent" />
             {/* Capacity pill */}

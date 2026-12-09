@@ -162,7 +162,23 @@ export default function VibeHallPage() {
           </div>
         </section>
 
-        {/* 3. PACKAGES: two distinct presentations */}
+        {/* 3. VIDEO: full-width immersive reel */}
+        <section className="mx-3 mt-20 md:mx-6 md:mt-28">
+          <div className="relative overflow-hidden rounded-[2rem] md:rounded-[3rem] shadow-[0_30px_80px_rgba(13,4,32,.6)]">
+            <video
+              src="/Videos/vibe_vdio.mp4"
+              className="w-full max-h-[80svh] object-cover"
+              autoPlay muted loop playsInline
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0d0420]/60 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute bottom-6 left-6 md:bottom-10 md:left-10">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#f5d7a1]/80 mb-1">Live Experience</p>
+              <p className="font-display text-2xl font-semibold text-white md:text-4xl">Vibe Hall in Action</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. PACKAGES: two distinct presentations */}
         <section id="packages" className="relative mx-3 mt-32 scroll-mt-24 overflow-hidden rounded-[2rem] bg-[#0d0420] px-5 py-20 md:mx-6 md:mt-48 md:rounded-[3rem] md:px-10 md:py-28">
           <span className="pointer-events-none absolute -left-24 top-10 h-96 w-96 rounded-full bg-[#8b1a3a]/40 blur-[110px]" aria-hidden="true" />
           <span className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-[#c9933a]/25 blur-[110px]" aria-hidden="true" />
