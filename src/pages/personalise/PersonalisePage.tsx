@@ -12,7 +12,7 @@ import {
   type MotionValue,
 } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Sparkles, Play, ChevronDown } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Sparkles, Play, ChevronDown } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
 import { PageShell } from '@/components/layout/PageShell'
 
@@ -26,6 +26,8 @@ type Scene = {
   screenLabel: string
   color: string
   img: string
+  /** sample video played in the preview panel (public/Videos) */
+  video?: string
 }
 
 function VideoBg() {
@@ -456,6 +458,7 @@ const EXPERIENCES: Scene[] = [
     screenLabel: '"A Journey Called Life"',
     color: '#a78bfa',
     img: '/Images/Vibe%20hall/DSC09620.webp',
+    video: '/Videos/Memory.mp4',
   },
   {
     id: 'video-wishes',
@@ -465,6 +468,7 @@ const EXPERIENCES: Scene[] = [
     screenLabel: '"Surprise Messages Just for You"',
     color: '#34d399',
     img: '/Images/Delight/review-2.webp',
+    video: '/Videos/video%20wish.mp4',
   },
   {
     id: 'big-proposal',
@@ -474,6 +478,7 @@ const EXPERIENCES: Scene[] = [
     screenLabel: '"Will you be mine forever?"',
     color: '#f43f5e',
     img: '/Images/Delight/0F1A0021.webp',
+    video: '/Videos/celebration.mp4',
   },
   {
     id: 'birthday-surprise',
@@ -483,6 +488,7 @@ const EXPERIENCES: Scene[] = [
     screenLabel: '"Happy Birthday! You are loved more than you know."',
     color: '#fbbf24',
     img: '/Images/Cosmos/review-1.webp',
+    video: '/Videos/Birthday.mp4',
   },
   {
     id: 'love-story',
@@ -492,6 +498,7 @@ const EXPERIENCES: Scene[] = [
     screenLabel: '"Our Story, Our Screen"',
     color: '#f472b6',
     img: '/Images/Personalise/couple.webp',
+    video: '/Videos/Love%20Story.mp4',
   },
   {
     id: 'grand-reveal',
@@ -501,6 +508,7 @@ const EXPERIENCES: Scene[] = [
     screenLabel: '"We Have Something to Tell You..."',
     color: '#c9a84c',
     img: '/Images/Filmdom/0F1A0056.webp',
+    video: '/Videos/cosmos-reel.mp4',
   },
   {
     id: 'friendship-reunion',
@@ -510,6 +518,7 @@ const EXPERIENCES: Scene[] = [
     screenLabel: '"Here\'s to the Best Crew Ever"',
     color: '#818cf8',
     img: '/Images/Filmdom/review-1.webp',
+    video: '/Videos/Friends.mp4',
   },
   {
     id: 'custom-screen',
@@ -519,6 +528,7 @@ const EXPERIENCES: Scene[] = [
     screenLabel: '"Your Story, Your Way"',
     color: '#fb923c',
     img: '/Images/Delight/0F1A0029.webp',
+    video: '/Videos/Good%20vibes.mp4',
   },
 ]
 
@@ -557,6 +567,9 @@ const CONFETTI = [
 // ─── Video / preview overlay ──────────────────────────────────────────────────
 
 function PreviewOverlay({ exp, onClose }: { exp: (typeof EXPERIENCES)[number]; onClose: () => void }) {
+  // the panel takes the video's own shape (landscape or portrait); 16:9 until its size is known
+  const [ratio, setRatio] = useState(16 / 9)
+  const portrait = ratio < 1
   return (
     <motion.div
       className="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-10"
@@ -570,42 +583,44 @@ function PreviewOverlay({ exp, onClose }: { exp: (typeof EXPERIENCES)[number]; o
 
       {/* panel */}
       <motion.div
-        className="relative z-10 w-full max-w-3xl rounded-3xl overflow-hidden"
+        className="relative z-10 rounded-3xl overflow-hidden"
         initial={{ scale: 0.88, y: 40, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
         exit={{ scale: 0.88, y: 40, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 28 }}
         onClick={e => e.stopPropagation()}
-        style={{ boxShadow: `0 32px 80px rgba(0,0,0,0.5), 0 0 0 3px ${exp.color}` }}
+        style={{
+          // landscape videos get a wide panel; portrait ones a narrower one with the video centred and even space either side
+          width: portrait ? 'min(460px, 100%)' : 'min(768px, 100%)',
+          boxShadow: `0 32px 80px rgba(0,0,0,0.5), 0 0 0 3px ${exp.color}`,
+        }}
       >
-        {/* dummy placeholder — replace src with real video later */}
-        <div className="relative bg-[#0d0618]" style={{ aspectRatio: '16/9' }}>
-          <img
-            src={exp.img}
-            alt={exp.title}
-            className="w-full h-full object-cover opacity-80"
-          />
-          {/* centre play placeholder */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-            <motion.div
-              className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-white/20 backdrop-blur-md"
-              animate={{ scale: [1, 1.08, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            >
-              <Play size={32} className="text-white ml-1" fill="white" />
-            </motion.div>
-            <div className="rounded-full bg-black/50 backdrop-blur-sm px-5 py-2 text-center">
-              <p className="text-white/60 text-xs mb-0.5 uppercase tracking-widest">Coming Soon</p>
-              <p className="text-white font-black text-sm">{exp.screenLabel}</p>
-            </div>
-          </div>
+        <div className="relative bg-[#0d0618]" style={portrait ? { height: 'min(72vh, 520px)' } : { aspectRatio: String(ratio) }}>
+          {exp.video ? (
+            <video
+              key={exp.video}
+              src={exp.video}
+              poster={exp.img}
+              className="h-full w-full object-contain"
+              onLoadedMetadata={(e) => {
+                const { videoWidth: w, videoHeight: h } = e.currentTarget
+                if (w && h) setRatio(w / h)
+              }}
+              controls
+              autoPlay
+              playsInline
+              preload="metadata"
+            />
+          ) : (
+            <img src={exp.img} alt={exp.title} className="h-full w-full object-cover opacity-80" />
+          )}
           {/* colour accent bar at top */}
-          <div className="absolute top-0 left-0 right-0 h-1" style={{ background: exp.color }} />
+          <div className="pointer-events-none absolute left-0 right-0 top-0 h-1" style={{ background: exp.color }} />
         </div>
 
         {/* info bar */}
         <div
-          className="flex items-center justify-between gap-4 px-6 py-4"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4"
           style={{ background: 'linear-gradient(135deg,#250514,#3d0a24)' }}
         >
           <div>
@@ -722,74 +737,47 @@ function ExploreSection() {
           </motion.div>
 
           {/* cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {EXPERIENCES.map((exp, i) => (
-              <motion.div
+              <motion.button
+                type="button"
                 key={exp.id}
-                initial={{ opacity: 0, y: 40, scale: 0.92 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                initial={{ opacity: 0, y: 32 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.55, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -8, scale: 1.03 }}
-                className="group relative rounded-2xl overflow-hidden bg-white cursor-pointer"
-                style={{ boxShadow:'0 4px 16px rgba(42,14,79,0.07)', ['--gc' as string]: exp.color + '55' }}
+                transition={{ duration: 0.55, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -6 }}
+                className="group relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-[#140930] text-left shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-[border-color,box-shadow] duration-300 hover:border-white/30"
                 onClick={() => setActive(exp)}
+                aria-label={`${exp.title} — ${exp.tagline}`}
               >
-                {/* glow ring */}
-                <div
-                  className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  style={{ boxShadow:`0 0 0 2px ${exp.color}`, animation:'pp-glow-ring 1.6s ease-out infinite' }}
+                <img
+                  src={exp.img} alt=""
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
+                {/* readable text area + colour tint that grows on hover */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0418] via-[#0b0418]/55 to-transparent" />
+                <div className="absolute inset-0 opacity-0 mix-blend-soft-light transition-opacity duration-300 group-hover:opacity-70" style={{ background: exp.color }} />
 
-                {/* image */}
-                <div className="relative h-40 overflow-hidden">
-                  <img
-                    src={exp.img} alt={exp.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                  <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-30" style={{ background: exp.color }} />
+                {/* number chip (glass) */}
+                <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[11px] font-bold tracking-wider text-white backdrop-blur-md">
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: exp.color }} />
+                  {exp.num}
+                </span>
 
-                  {/* badge */}
-                  <span
-                    className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest rounded-full px-2.5 py-1 text-white shadow-lg"
-                    style={{ background: exp.color, animation:'pp-badge 2s ease-in-out infinite' }}
-                  >
-                    {exp.num}
-                  </span>
+                {/* arrow */}
+                <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100 group-hover:bg-white group-hover:text-[#250514]">
+                  <ArrowUpRight size={16} />
+                </span>
 
-                  {/* play button on hover */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <motion.div
-                      className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-white/25 backdrop-blur-sm"
-                      whileHover={{ scale: 1.15 }}
-                      style={{ animation:'pp-burst 0.3s ease-out' }}
-                    >
-                      <Play size={16} className="text-white ml-0.5" fill="white" />
-                    </motion.div>
-                  </div>
-
-                  {/* screen-label ribbon */}
-                  <div
-                    className="absolute bottom-0 left-0 right-0 translate-y-full transition-transform duration-300 group-hover:translate-y-0 px-3 py-2"
-                    style={{ background:`linear-gradient(90deg,${exp.color}ee,${exp.color}99)` }}
-                  >
-                    <p className="text-[9px] font-semibold text-white leading-tight truncate">{exp.screenLabel}</p>
-                  </div>
+                {/* text */}
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <span className="mb-3 block h-1 w-8 rounded-full transition-all duration-300 group-hover:w-14" style={{ background: exp.color }} />
+                  <h3 className="text-lg font-bold leading-snug !text-white">{exp.title}</h3>
+                  <p className="mt-1 text-xs leading-snug !text-white/75">{exp.tagline}</p>
                 </div>
-
-                {/* body */}
-                <div className="px-4 pt-3 pb-4">
-                  <h3 className="font-black text-[#250514] text-base mb-1 group-hover:text-[#7b1535] transition-colors">{exp.title}</h3>
-                  <p className="text-[#4a2d6e] text-xs font-semibold italic leading-snug">{exp.tagline}</p>
-                </div>
-
-                {/* shimmer bar */}
-                <div
-                  className="absolute bottom-0 left-0 right-0 h-[3px]"
-                  style={{ background:`linear-gradient(90deg,${exp.color},${exp.color}88,${exp.color})`, backgroundSize:'200% auto', animation:'pp-shimmer 2s linear infinite' }}
-                />
-              </motion.div>
+              </motion.button>
             ))}
           </div>
 
