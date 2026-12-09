@@ -7,7 +7,7 @@ const HIGHLIGHTS = [
   {
     id: 'Engagement',
     accent: '#fbbf24',
-    img: '/Tender Wedding Hands and Bangles.webp',
+    img: '/Images/engagement-celebration.webp',
     eyebrow: 'Engagement Celebrations',
     tagline: 'Celebrate the Beginning of Forever',
     desc: 'Celebrate your special engagement with an unforgettable experience, beautiful ambience, and your loved ones on a 250" screen',
@@ -18,7 +18,7 @@ const HIGHLIGHTS = [
   {
     id: 'Baby Shower',
     accent: '#a78bfa',
-    img: '/Expectant Mother Celebration Cake.webp',
+    img: '/Images/baby-shower-celebration.webp',
     eyebrow:'Baby Shower Celebrations',
     tagline: "Welcoming Little Miracles",
     desc: 'Celebrate the joy of welcoming your little one with beautiful decor, a warm ambience, and unforgettable moments shared with family and friends on a 250" screen',
@@ -29,7 +29,7 @@ const HIGHLIGHTS = [
   {
     id: 'vibe',
     accent: '#34d399',
-    img: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&q=80',
+    img: '/Images/vibe-hall-highlight.webp',
     eyebrow: 'Vibe Hall',
     tagline: 'Think Bigger. Celebrate Bigger.',
     desc: "Hyderabad's only private party hall with a cinema-grade 250\" screen and room for 20 to 40 guests.",
