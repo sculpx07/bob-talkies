@@ -41,7 +41,7 @@ jobs:
         id: ftp1
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with: &ftp
+        with:
           server: ftp.sculpxtechlabs.co.in
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
@@ -56,9 +56,25 @@ jobs:
         if: steps.ftp1.outcome == 'failure'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with: *ftp
+        with:
+          server: ftp.sculpxtechlabs.co.in
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          local-dir: dist/
+          server-dir: /domains/sculpxtechlabs.co.in/public_html/bob/
+          timeout: 600000
 
       - name: Retry FTP upload (last try)
         if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with: *ftp
+        with:
+          server: ftp.sculpxtechlabs.co.in
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          local-dir: dist/
+          server-dir: /domains/sculpxtechlabs.co.in/public_html/bob/
+          timeout: 600000
