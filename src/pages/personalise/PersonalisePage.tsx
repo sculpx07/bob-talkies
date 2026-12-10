@@ -15,6 +15,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Sparkles, Play, ChevronDown } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
 import { PageShell } from '@/components/layout/PageShell'
+import { usePersonaliseIdeas } from '@/features/home/api'
+import type { SurpriseIdea } from '@/schemas/homeSections'
 
 const EASE = [0.4, 0, 0.2, 1] as const
 
@@ -449,91 +451,22 @@ export function PersonaliseHero({ experiences }: { experiences: Scene[] }) {
 
 // ─── Experience data ─────────────────────────────────────────────────────────
 
-const EXPERIENCES: Scene[] = [
-  {
-    id: 'memory-reel',
-    num: '01',
-    title: 'The Memory Reel',
-    tagline: 'A Journey Called Life.',
-    screenLabel: '"A Journey Called Life"',
-    color: '#a78bfa',
-    img: '/Images/Vibe%20hall/DSC09620.webp',
-    video: '/Videos/Memory.mp4',
-  },
-  {
-    id: 'video-wishes',
-    num: '02',
-    title: 'Video Wishes',
-    tagline: 'Everyone. Even Those Far Away.',
-    screenLabel: '"Surprise Messages Just for You"',
-    color: '#34d399',
-    img: '/Images/Delight/review-2.webp',
-    video: '/Videos/video%20wish.mp4',
-  },
-  {
-    id: 'big-proposal',
-    num: '03',
-    title: 'The Big Proposal',
-    tagline: 'Will You Be Mine Forever?',
-    screenLabel: '"Will you be mine forever?"',
-    color: '#f43f5e',
-    img: '/Images/Delight/0F1A0021.webp',
-    video: '/Videos/celebration.mp4',
-  },
-  {
-    id: 'birthday-surprise',
-    num: '04',
-    title: 'Birthday Surprise',
-    tagline: 'Happy Birthday — You Are Loved.',
-    screenLabel: '"Happy Birthday! You are loved more than you know."',
-    color: '#fbbf24',
-    img: '/Images/Cosmos/review-1.webp',
-    video: '/Videos/Birthday.mp4',
-  },
-  {
-    id: 'love-story',
-    num: '05',
-    title: 'Our Love Story',
-    tagline: 'From the First Photo to Forever.',
-    screenLabel: '"Our Story, Our Screen"',
-    color: '#f472b6',
-    img: '/Images/Personalise/couple.webp',
-    video: '/Videos/Love%20Story.mp4',
-  },
-  {
-    id: 'grand-reveal',
-    num: '06',
-    title: 'Grand Announcement',
-    tagline: 'Some News Deserves the Big Screen.',
-    screenLabel: '"We Have Something to Tell You..."',
-    color: '#c9a84c',
-    img: '/Images/Filmdom/0F1A0056.webp',
-    video: '/Videos/cosmos-reel.mp4',
-  },
-  {
-    id: 'friendship-reunion',
-    num: '07',
-    title: 'Friendship & Reunion',
-    tagline: 'Old Friends. New Memories.',
-    screenLabel: '"Here\'s to the Best Crew Ever"',
-    color: '#818cf8',
-    img: '/Images/Filmdom/review-1.webp',
-    video: '/Videos/Friends.mp4',
-  },
-  {
-    id: 'custom-screen',
-    num: '08',
-    title: 'Your Custom Screen',
-    tagline: 'Your Idea. Your Screen. Your Moment.',
-    screenLabel: '"Your Story, Your Way"',
-    color: '#fb923c',
-    img: '/Images/Delight/0F1A0029.webp',
-    video: '/Videos/Good%20vibes.mp4',
-  },
-]
+/** Ideas from Admin → Website content (or the built-in ones) as scenes of this page, numbered in order. */
+function toScenes(ideas: SurpriseIdea[]): Scene[] {
+  return ideas.map((idea, i) => ({
+    id: idea.id,
+    num: String(i + 1).padStart(2, '0'),
+    title: idea.title,
+    tagline: idea.tagline,
+    screenLabel: idea.screenLabel,
+    color: idea.color,
+    img: idea.pageImg || idea.img,
+    video: idea.video,
+  }))
+}
 
 const STEPS = [
-  { num: '01', emoji: '🎁', title: 'Pick Your Surprise',  desc: 'Scroll through the 8 personalised experience ideas above and choose what fits.' },
+  { num: '01', emoji: '🎁', title: 'Pick Your Surprise',  desc: 'Scroll through the personalised experience ideas above and choose what fits.' },
   { num: '02', emoji: '🎬', title: 'Book Your Theatre',   desc: 'Pick your date and hall, then complete your booking online.' },
   { num: '03', emoji: '📤', title: 'Share Your Content',  desc: 'Send your photos, videos and messages after the booking is confirmed.' },
   { num: '04', emoji: '🌟', title: 'Watch the Magic',     desc: 'Arrive, settle in and experience your personalised surprise live on the big screen.' },
@@ -566,7 +499,7 @@ const CONFETTI = [
 
 // ─── Video / preview overlay ──────────────────────────────────────────────────
 
-function PreviewOverlay({ exp, onClose }: { exp: (typeof EXPERIENCES)[number]; onClose: () => void }) {
+function PreviewOverlay({ exp, onClose }: { exp: Scene; onClose: () => void }) {
   // the panel takes the video's own shape (landscape or portrait); 16:9 until its size is known
   const [ratio, setRatio] = useState(16 / 9)
   const portrait = ratio < 1
@@ -654,8 +587,8 @@ function PreviewOverlay({ exp, onClose }: { exp: (typeof EXPERIENCES)[number]; o
 
 // ─── Explore section ──────────────────────────────────────────────────────────
 
-function ExploreSection() {
-  const [active, setActive] = useState<(typeof EXPERIENCES)[number] | null>(null)
+function ExploreSection({ experiences }: { experiences: Scene[] }) {
+  const [active, setActive] = useState<Scene | null>(null)
 
   return (
     <>
@@ -738,7 +671,7 @@ function ExploreSection() {
 
           {/* cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-            {EXPERIENCES.map((exp, i) => (
+            {experiences.map((exp, i) => (
               <motion.button
                 type="button"
                 key={exp.id}
@@ -841,6 +774,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 // ─── Default export ───────────────────────────────────────────────────────────
 
 export default function PersonalisePage() {
+  const scenes = toScenes(usePersonaliseIdeas())
   const stepsRef = useRef(null)
   const faqRef   = useRef(null)
   const stepsInView = useInView(stepsRef, { once: true, margin: '-60px' })
@@ -871,10 +805,10 @@ export default function PersonalisePage() {
       <PageShell fullWidth className="!pt-0 md:!pt-0">
 
         {/* ── Hero (scroll-pinned) ── */}
-        <PersonaliseHero experiences={EXPERIENCES} />
+        <PersonaliseHero experiences={scenes} />
 
         {/* ── All 8 experiences list ─────────────────────────────────────── */}
-        <ExploreSection />
+        <ExploreSection experiences={scenes} />
 
         {/* ── How It Works ─────────────────────────────────────────────────── */}
         <section

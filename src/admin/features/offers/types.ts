@@ -4,6 +4,8 @@ import type { UserRef } from '@/admin/types/api'
 
 export type DiscountType = 'flat' | 'percent'
 export type OfferStatus = 'active' | 'scheduled' | 'expired' | 'inactive' | 'exhausted'
+/** What the discount is taken off: the whole booking (theatre + add-ons), the theatre price only, or add-ons only */
+export type CouponScope = 'booking' | 'theatre' | 'addons'
 
 export interface Offer {
   id: string
@@ -17,7 +19,12 @@ export interface Offer {
   discountValue: number
   /** percent only */
   maxDiscountPaise: number | null
+  /** measured on the part the coupon applies to */
   minOrderPaise: number | null
+  /** missing on offers saved before scopes = booking */
+  appliesTo?: CouponScope
+  /** appliesTo addons: categories it works for; empty = every add-on */
+  addonCategories?: Array<{ id: string; name: string; slug: string }>
   /** empty = every theatre */
   theatres: Array<{ id: string; name: string; slug: string }>
   /** 0 = Sunday ... 6 = Saturday */
@@ -41,8 +48,9 @@ export interface Offer {
   updatedAt: string
 }
 
-export type OfferInput = Omit<Offer, 'id' | 'image' | 'theatres' | 'usedCount' | 'status' | 'createdBy' | 'updatedBy' | 'createdAt' | 'updatedAt'> & {
+export type OfferInput = Omit<Offer, 'id' | 'image' | 'theatres' | 'addonCategories' | 'usedCount' | 'status' | 'createdBy' | 'updatedBy' | 'createdAt' | 'updatedAt'> & {
   theatres: string[]
+  addonCategories: string[]
 }
 
 export interface OfferListParams {
@@ -61,7 +69,7 @@ export interface OfferStats {
 
 /** POST /offers/preview */
 export interface OfferPreview {
-  offer: { id: string; code: string; title: string; status: OfferStatus }
+  offer: { id: string; code: string; title: string; status: OfferStatus; appliesTo: CouponScope; appliesToLabel: string }
   input: { theatre: string | null; date: string; subtotalPaise: number }
   applicable: boolean
   reason: string | null

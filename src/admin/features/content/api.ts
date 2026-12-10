@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
-import type { Celebration, CelebrationInput, GalleryPhoto, GalleryPhotoInput, InstagramReel, InstagramReelInput } from './types'
+import type {
+  Celebration, CelebrationInput, ExperienceCategory, ExperienceCategoryInput, GalleryPhoto, GalleryPhotoInput, HomeContent,
+  InstagramReel, InstagramReelInput, SurpriseIdea, SurpriseIdeaInput,
+} from './types'
 
 /*
  * Admin → Website content. The lists are short (tens of items, the gallery a few hundred),
@@ -16,6 +19,9 @@ export const contentKeys = {
   celebrations: () => [...contentKeys.all, 'celebrations'] as const,
   reels: () => [...contentKeys.all, 'reels'] as const,
   gallery: () => [...contentKeys.all, 'gallery'] as const,
+  experienceCategories: () => [...contentKeys.all, 'experience-categories'] as const,
+  surpriseIdeas: () => [...contentKeys.all, 'surprise-ideas'] as const,
+  homeContent: () => [...contentKeys.all, 'home-content'] as const,
 }
 
 /** Shared create / update / show-hide / reorder / delete hooks for one kind of content. */
@@ -53,6 +59,32 @@ export const celebrationApi = contentHooks<Celebration, CelebrationInput>('/cele
 export const reelApi = contentHooks<InstagramReel, InstagramReelInput>('/instagram-reels', contentKeys.reels, 'reel', 'reels')
 export const galleryApi = contentHooks<GalleryPhoto, GalleryPhotoInput>('/gallery-photos', contentKeys.gallery, 'photo', 'photos', ALL_PHOTOS)
 
+// home page: "Every Experience" tabs and "Personalise Your Surprise" ideas
+export const experienceCategoryApi = contentHooks<ExperienceCategory, ExperienceCategoryInput>('/experience-categories', contentKeys.experienceCategories, 'category', 'categories', { limit: 100, sort: 'sortOrder' })
+export const surpriseIdeaApi = contentHooks<SurpriseIdea, SurpriseIdeaInput>('/surprise-ideas', contentKeys.surpriseIdeas, 'idea', 'ideas', { limit: 100, sort: 'sortOrder' })
+
+/** Headings of the two home sections. */
+export function useHomeContent() {
+  return useQuery({
+    queryKey: contentKeys.homeContent(),
+    queryFn: ({ signal }) => api.get<{ homeContent: HomeContent }>('/home-content', undefined, signal).then((r) => r.homeContent),
+  })
+}
+
+/** Saves the parts given; the rest keeps its value. */
+export function useUpdateHomeContent() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { experiences?: Partial<HomeContent['experiences']>; personalise?: Partial<HomeContent['personalise']> }) =>
+      api.patch<{ homeContent: HomeContent }>('/home-content', input).then((r) => r.homeContent),
+    onSuccess: (data) => qc.setQueryData(contentKeys.homeContent(), data),
+  })
+}
+
 /** Uploads one picture to the website-content folder and returns its public address. */
 export const uploadContentImage = (file: File) =>
   api.upload<{ files: Array<{ url: string }> }>('/uploads/images?folder=content', 'files', [file]).then((r) => r.files[0].url)
+
+/** Uploads one video (mp4, webm, mov) to the videos folder and returns its public address. */
+export const uploadContentVideo = (file: File) =>
+  api.upload<{ files: Array<{ url: string }> }>('/uploads/files?folder=videos', 'files', [file]).then((r) => r.files[0].url)

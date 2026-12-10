@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
-import { Button, ChipGroup, FormField, IconButton, Input, Modal, Switch, Textarea, useToast } from '@/admin/components/ui'
+import { Button, ChipGroup, FormField, IconButton, Input, Modal, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { CharCount, SeoPreview } from '@/admin/components/ui/SeoPreview'
 import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { slugify } from '@/admin/lib/utils/slugify'
-import { celebrationApi } from '../api'
+import { celebrationApi, experienceCategoryApi } from '../api'
+import { IconPicker } from './HomeFields'
 import { CELEBRATION_FORM_FIELDS, celebrationFormSchema, celebrationToForm, formToCelebration, type CelebrationFormValues } from '../schema'
 import type { Celebration } from '../types'
 import { ImageLinkField } from './ImageLinkField'
@@ -26,6 +27,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
   const create = celebrationApi.useCreate()
   const update = celebrationApi.useUpdate()
   const theatres = useTheatreOptions()
+  const categories = experienceCategoryApi.useList()
   const [formError, setFormError] = useState('')
   const isNew = !celebration
 
@@ -51,7 +53,8 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
   })
   const slugField = register('slug', { onChange: (e) => suggestNames(e.target.value, getValues('label')) })
 
-  const [slug, label, description, seoTitle, seoDescription] = watch(['slug', 'label', 'description', 'seoTitle', 'seoDescription'])
+  const [slug, label, description, seoTitle, seoDescription, experienceCategory, subheading] =
+    watch(['slug', 'label', 'description', 'seoTitle', 'seoDescription', 'experienceCategory', 'subheading'])
 
   const submit = handleSubmit(async (v) => {
     setFormError('')
@@ -133,6 +136,47 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
               )} />
             )}
           </FormField>
+
+          <div className="border-b border-slate-100 pb-1">
+            <h3 className="text-sm font-semibold text-slate-900">Home page card</h3>
+            <p className="text-xs text-slate-500">A card in the home page's “Every Experience” section, under the tab you pick. Its “Book” button books this celebration.</p>
+          </div>
+          <FormField label="Tab" hint="No tab = no card on the home page. Cards in a tab follow this list's order." error={errors.experienceCategory?.message}>
+            {(f) => (
+              <Select
+                {...f}
+                placeholder="No card on the home page"
+                options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.isActive ? c.label : `${c.label} (hidden)` }))}
+                {...register('experienceCategory')}
+              />
+            )}
+          </FormField>
+          {experienceCategory && (
+            <>
+              <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
+                <FormField label="Card text" hint="Empty = the sub-heading" error={errors.cardText?.message}>
+                  {(f) => <Input {...f} maxLength={160} placeholder={subheading || 'e.g. Balloons, cake and a movie of your choice.'} {...register('cardText')} />}
+                </FormField>
+                <FormField label="Tag" hint='Optional, e.g. "Most booked"' error={errors.cardTag?.message}>
+                  {(f) => <Input {...f} maxLength={24} {...register('cardTag')} />}
+                </FormField>
+              </div>
+              <FormField label="Card picture" hint="Empty = the top picture. Tall (portrait) pictures fit the card best." error={errors.cardImage?.message}>
+                {(f) => (
+                  <Controller control={control} name="cardImage" render={({ field }) => (
+                    <ImageLinkField {...f} value={field.value} onChange={(url) => field.onChange(url)} disabled={readOnly} previewClassName="h-20 w-16" />
+                  )} />
+                )}
+              </FormField>
+              <FormField label="Card icon" error={errors.cardIcon?.message}>
+                {() => (
+                  <Controller control={control} name="cardIcon" render={({ field }) => (
+                    <IconPicker value={field.value} onChange={field.onChange} disabled={readOnly} allowNone noneLabel="Tab's icon" />
+                  )} />
+                )}
+              </FormField>
+            </>
+          )}
 
           <div className="border-b border-slate-100 pb-1">
             <h3 className="text-sm font-semibold text-slate-900">SEO</h3>

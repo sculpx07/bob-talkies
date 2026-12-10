@@ -155,7 +155,10 @@ export const bookingApi = {
   myBookings: (token: string) =>
     api.get<{ data: Booking[]; total: number }>('/me/bookings', token),
 
-  /** checks the code against the current selection with the same rules the quote uses */
+  /**
+   * checks the code against the current selection with the same rules the quote uses;
+   * pending: an add-on code whose add-ons are not picked yet (says what to add)
+   */
   validateCoupon: (code: string, selection: Partial<QuoteRequest>) =>
-    api.post<{ valid: boolean; offer: Offer }>('/coupons/validate', { code, ...selection }),
+    api.post<{ valid: boolean; offer: Offer; pending?: string }>('/coupons/validate', { code, ...selection }),
 }

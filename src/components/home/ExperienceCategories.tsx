@@ -1,34 +1,11 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight,
-  Briefcase,
-  Cake,
-  ChevronLeft,
-  ChevronRight,
-  Clapperboard,
-  Crown,
-  Eye,
-  Film,
-  Flame,
-  Gem,
-  Handshake,
-  Heart,
-  Mic2,
-  Moon,
-  Music,
-  PartyPopper,
-  Popcorn,
-  Rocket,
-  Sparkles,
-  Trophy,
-  Tv,
-  Users,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useHomeSections } from '@/features/home/api'
+import { iconFor } from '@/lib/experienceIcons'
+import type { HomeSections } from '@/schemas/homeSections'
 
-const PERSONALISE_ROUTE = '/personalise'
 const BOOK_ROUTE = '/book'
 
 /** How long each card stays in front (ms). Raise it to make the carousel slower. */
@@ -36,107 +13,11 @@ const AUTOPLAY_MS = 4800
 /** How long a single slide movement takes (s). Raise it to make the move slower. */
 const MOVE_SECONDS = 1.25
 
-const u = (id: string) => `https://images.unsplash.com/photo-${id}?w=800&q=80&auto=format&fit=crop`
-
-type EventItem = {
-  label: string
-  slug: string
-  icon: LucideIcon
-  img: string
-  desc: string
-  tag?: string
-}
-
-type Category = {
-  id: string
-  label: string
-  icon: LucideIcon
-  headline: string
-  sub: string
-  /** Fallback image — also used if an event image fails to load */
-  img: string
-  glow: string
-  events: EventItem[]
-}
-
-/**
- * All 18 events are listed once, grouped by category.
- * To add a new category: copy one object below, give it an id/label/icon/glow and its events.
- * To change a picture: replace the `img: u('…')` id with any Unsplash photo id.
+/*
+ * Tabs, cards and texts come from Admin → Website content (src/features/home/api.ts): a tab is
+ * an experience category, a card is a celebration filed under it, booked at /book?occasion=<slug>.
  */
-const CATEGORIES: Category[] = [
-  {
-    id: 'celebrations',
-    label: 'Celebrations',
-    icon: Heart,
-    headline: 'Make every moment unforgettable',
-    sub: 'Birthdays, dates and proposals — wrapped in your own private big screen.',
-    img: '/Images/Delight/review-3.webp',
-    glow: '#f472b6',
-    events: [
-      { label: 'Birthday Parties', slug: 'birthday-parties', icon: Cake, tag: 'Most booked', img: '/Images/Delight/review-3.webp', desc: 'Balloons, cake and a movie of your choice on a giant private screen.' },
-      { label: 'Date Nights', slug: 'date-nights', icon: Moon, img: '/Images/date-night.webp', desc: 'A cosy, candle-lit evening for two — just you, the screen and the moment.' },
-      { label: 'Proposal Moments', slug: 'proposal-moments', icon: Gem, tag: 'She said yes', img: '/Images/proposal-moments.webp', desc: 'We stage the surprise, you ask the question. Photography included.' },
-      { label: 'Grand Gatherings', slug: 'grand-gatherings', icon: Crown, img: '/Images/grand-gathering.webp', desc: 'Anniversaries and big family occasions, celebrated in style.' },
-    ],
-  },
-  {
-    id: 'entertainment',
-    label: 'Entertainment',
-    icon: Clapperboard,
-    headline: 'Your screen. Your premiere.',
-    sub: 'Premieres, marathons and family nights in 4K with Dolby Atmos sound.',
-    img: u('1489599849927-2ee91cede3ba'),
-    glow: '#a78bfa',
-    events: [
-      { label: 'Movie Premieres', slug: 'movie-premieres', icon: Film, tag: 'Red carpet vibes', img: '/Images/movie-premieres.webp', desc: 'Watch the first-day-first-show release with your whole crew.' },
-      { label: 'Movie Marathons', slug: 'movie-marathons', icon: Popcorn, img: '/Images/movie-marathons.webp', desc: 'Back-to-back favourites, endless popcorn, zero interruptions.' },
-      { label: 'Family Movie Nights', slug: 'family-movie-nights', icon: Tv, img: '/Images/family-movie-nights.webp', desc: 'A comfy cinema night the whole family can enjoy together.' },
-      { label: 'Music Experiences', slug: 'music-experiences', icon: Music, img: '/Images/music-experiences.webp', desc: 'Concert films and live sets with theatre-grade surround sound.' },
-    ],
-  },
-  {
-    id: 'sports',
-    label: 'Sports & Fans',
-    icon: Trophy,
-    headline: 'Every match feels like the stadium',
-    sub: 'Watch with your squad on a giant screen — cheer, shout, celebrate.',
-    img: u('1540747913346-19e32dc3e97e'),
-    glow: '#38bdf8',
-    events: [
-      { label: 'Sports Nights', slug: 'sports-nights', icon: Trophy, tag: 'Match day', img: '/Images/sports-nights.webp', desc: 'Cricket, football and every big match on a stadium-size screen.' },
-      { label: 'Fan Screenings', slug: 'fan-screenings', icon: Flame, img: '/Images/fan-screenings.webp', desc: 'First-day shows with fellow fans — cheer, whistle and go wild.' },
-    ],
-  },
-  {
-    id: 'social',
-    label: 'Social & Groups',
-    icon: Users,
-    headline: 'Bring the whole gang along',
-    sub: 'Reunions, karaoke and vibe-filled nights with your favourite people.',
-    img: u('1529156069898-49953e39b3ac'),
-    glow: '#fb923c',
-    events: [
-      { label: "Friends' Reunions", slug: 'friends-reunions', icon: Users, img: '/Images/friends-reunions.webp', desc: 'Catch up, laugh loud and relive the old days in private.' },
-      { label: 'Karaoke Nights', slug: 'karaoke-nights', icon: Mic2, tag: 'Sing loud', img: '/Images/karaoke-nights.webp', desc: 'Grab the mic and sing along with lyrics on the big screen.' },
-      { label: 'Vibe Hall Events', slug: 'vibe-hall-events', icon: PartyPopper, img: '/Images/vibe-hall-events.webp', desc: 'Lights, music and a dance-floor feel for your group party.' },
-    ],
-  },
-  {
-    id: 'corporate',
-    label: 'Corporate',
-    icon: Briefcase,
-    headline: 'Launch it. Screen it. Own the room.',
-    sub: 'Teasers, team events and private screenings with a premium feel.',
-    img: u('1540575467063-178a50c2df87'),
-    glow: '#c9a84c',
-    events: [
-      { label: 'Corporate Events', slug: 'corporate-events', icon: Handshake, img: u('1540575467063-178a50c2df87'), desc: 'Team outings, town-halls and client evenings with a premium feel.' },
-      { label: 'Teaser Launches', slug: 'teaser-launches', icon: Rocket, tag: 'Launch day', img: u('1505373877841-8d25f7d46678'), desc: 'Unveil your teaser or trailer to press and fans in cinema quality.' },
-      { label: 'Private Screenings', slug: 'private-screenings', icon: Eye, img: u('1517604931442-7e0c8ed2963c'), desc: 'Exclusive, invite-only screenings for your guests.' },
-    ],
-  },
-]
+type Banner = HomeSections['experiences']['banner']
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const MOVE_EASE = [0.45, 0, 0.2, 1] as const
@@ -312,7 +193,7 @@ const BURST = [
   { x: 0, y: -40, c: '#fb923c' },
 ]
 
-function PersonaliseBanner({ reduce, inView }: { reduce: boolean | null; inView: boolean }) {
+function PersonaliseBanner({ banner, reduce, inView }: { banner: Banner; reduce: boolean | null; inView: boolean }) {
   return (
     <motion.div
       className="relative shrink-0 pt-9"
@@ -321,8 +202,8 @@ function PersonaliseBanner({ reduce, inView }: { reduce: boolean | null; inView:
       transition={{ delay: 0.6, duration: 0.7, ease: EASE }}
     >
       <Link
-        to={PERSONALISE_ROUTE}
-        aria-label="Personalise your surprise"
+        to={banner.link}
+        aria-label={`${banner.title} ${banner.titleHighlight}`.trim()}
         className="group relative block transition-transform duration-500 hover:-translate-y-1"
       >
         {/* gold border shell with a light that travels around it */}
@@ -356,12 +237,12 @@ function PersonaliseBanner({ reduce, inView }: { reduce: boolean | null; inView:
             <div className="relative min-w-0 flex-1">
               <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#f0c966]">
                 <span className="h-px w-5 bg-[#f0c966]/70" />
-                Add-on experience
+                {banner.eyebrow}
                 <span className="hidden h-px w-5 bg-[#f0c966]/70 sm:block" />
               </p>
               <h4 className="mt-0.5 font-display text-xl font-bold leading-tight text-white md:text-2xl">
-                Personalise Your{' '}
-                <motion.span
+                {banner.title}{' '}
+                {banner.titleHighlight && <motion.span
                   className="bg-clip-text text-transparent"
                   style={{
                     backgroundImage: 'linear-gradient(90deg,#f0c966,#fff3c4,#f0c966,#e0a63a,#f0c966)',
@@ -370,12 +251,14 @@ function PersonaliseBanner({ reduce, inView }: { reduce: boolean | null; inView:
                   animate={reduce ? {} : { backgroundPosition: ['0% 50%', '250% 50%'] }}
                   transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' }}
                 >
-                  Surprise
-                </motion.span>
+                  {banner.titleHighlight}
+                </motion.span>}
               </h4>
-              <p className="mt-1 line-clamp-2 text-xs leading-snug text-white/75 md:text-[13px]">
-                Add your photos, videos and special messages to create a truly unique experience.
-              </p>
+              {banner.text && (
+                <p className="mt-1 line-clamp-2 text-xs leading-snug text-white/75 md:text-[13px]">
+                  {banner.text}
+                </p>
+              )}
             </div>
 
             {/* arrow button with a pulsing ring */}
@@ -435,7 +318,10 @@ function PersonaliseBanner({ reduce, inView }: { reduce: boolean | null; inView:
 }
 
 export function ExperienceCategories() {
-  const [activeId, setActiveId] = useState(CATEGORIES[0].id)
+  const section = useHomeSections().experiences
+  const categories = section.categories
+  // '' = the first tab (the list can change when the live content arrives)
+  const [activeId, setActiveId] = useState('')
   const [pos, setPos] = useState(0) // absolute (unbounded) carousel position
   const [paused, setPaused] = useState(false)
   const [settled, setSettled] = useState(false)
@@ -444,7 +330,8 @@ export function ExperienceCategories() {
   const reduce = useReducedMotion()
   const [stageRef, stageW, stageH] = useSize<HTMLDivElement>()
 
-  const active = CATEGORIES.find((c) => c.id === activeId) ?? CATEGORIES[0]
+  const active = categories.find((c) => c.id === activeId) ?? categories[0]
+  const ActiveIcon = iconFor(active.icon)
   const events = active.events
   const n = events.length
   const current = mod(pos, n)
@@ -483,7 +370,7 @@ export function ExperienceCategories() {
     if (d !== 0) setPos(pos + d)
   }
   const changeCategory = (id: string) => {
-    if (id === activeId) return
+    if (id === active.id) return
     setActiveId(id)
     setPos(0)
   }
@@ -508,6 +395,9 @@ export function ExperienceCategories() {
   // visible window of absolute indexes: one behind, active, and up to 4 ahead
   const ks: number[] = []
   for (let k = pos - 1; k <= pos + maxO; k++) ks.push(k)
+
+  // switched off in Admin → Website content → Home sections
+  if (!section.enabled) return null
 
   return (
     <section
@@ -605,21 +495,23 @@ export function ExperienceCategories() {
           transition={{ duration: 0.6, ease: EASE }}
         >
           <div className="mb-1 flex items-center justify-center gap-2">
-            <p className="font-cursive text-2xl text-[#c9933a] md:text-3xl">Every Experience</p>
+            {section.eyebrow && <p className="font-cursive text-2xl text-[#c9933a] md:text-3xl">{section.eyebrow}</p>}
           </div>
           <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-white md:text-5xl">
-            One Theatre{' '}
-            <span className="relative inline-block">
-              <span className="bg-gradient-to-r from-[#ffb3d0] via-[#d8a8ff] to-[#f5d7a1] bg-clip-text text-transparent">
-                Endless Possibilities
+            {section.title}{' '}
+            {section.titleHighlight && (
+              <span className="relative inline-block">
+                <span className="bg-gradient-to-r from-[#ffb3d0] via-[#d8a8ff] to-[#f5d7a1] bg-clip-text text-transparent">
+                  {section.titleHighlight}
+                </span>
               </span>
-             
-            </span>
+            )}
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/80 md:text-base">
-            Not just a place to watch movies. A space to celebrate, cheer, connect and create
-            unforgettable experiences.
-          </p>
+          {section.subtitle && (
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/80 md:text-base">
+              {section.subtitle}
+            </p>
+          )}
         </motion.div>
 
         {/* Tabs */}
@@ -635,9 +527,9 @@ export function ExperienceCategories() {
             aria-label="Experience categories"
             className="mx-auto flex w-max items-center gap-2 rounded-full border border-[#e9dcc4] bg-white/70 p-1.5 shadow-[0_8px_30px_rgba(107,35,152,0.08)] backdrop-blur"
           >
-            {CATEGORIES.map((c) => {
-              const isActive = c.id === activeId
-              const Icon = c.icon
+            {categories.map((c) => {
+              const isActive = c.id === active.id
+              const Icon = iconFor(c.icon)
               return (
                 <button
                   key={c.id}
@@ -852,7 +744,7 @@ export function ExperienceCategories() {
                   transition={{ duration: 0.4, ease: EASE }}
                 >
                   <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
-                    <active.icon size={13} className="text-[#f6e9b8]" />
+                    <ActiveIcon size={13} className="text-[#f6e9b8]" />
                     {active.label}
                   </span>
                   <h3 className="font-display text-xl font-bold leading-tight text-white md:text-2xl">
@@ -923,7 +815,7 @@ export function ExperienceCategories() {
                 variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07 } } }}
               >
                 {events.map((ev, i) => {
-                  const Icon = ev.icon
+                  const Icon = iconFor(ev.icon)
                   const isCurrent = i === current
                   return (
                     <motion.div
@@ -1004,7 +896,7 @@ export function ExperienceCategories() {
               </motion.div>
             </AnimatePresence>
 
-            <PersonaliseBanner reduce={reduce} inView={inView} />
+            {section.banner.enabled && <PersonaliseBanner banner={section.banner} reduce={reduce} inView={inView} />}
           </div>
         </div>
       </div>

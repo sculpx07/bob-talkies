@@ -44,6 +44,8 @@ export interface ServerQuote {
   advancePaise: number
   balancePaise: number
   couponApplied?: string
+  /** why the entered coupon gives nothing yet, e.g. "This offer is only for Cakes: add one to your booking to use it" */
+  couponNote?: string
   /** BOB Points (only for a signed-in customer) */
   points?: {
     balance: number

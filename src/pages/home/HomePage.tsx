@@ -92,6 +92,18 @@ export default function HomePage() {
   const [selectedOccasion, setSelectedOccasion] = useState('')
   const [guests, setGuests] = useState('2')
   const [date, setDate] = useState('')
+<<<<<<< HEAD
+  /** Book Now was pressed with the occasion or date missing */
+  const [planTried, setPlanTried] = useState(false)
+  const missing = !selectedOccasion && !date ? 'an occasion and a date' : !selectedOccasion ? 'an occasion' : !date ? 'a date' : ''
+  // the message follows what is still missing, and goes once both are chosen
+  const planError = planTried && missing ? 'Please select an Occasion and Date to continue' : ''
+  // highlight only the field(s) still missing, once Book Now has been tried
+  const ERR_RING = 'ring-2 ring-[#e5484d] ring-offset-0'
+  const occasionErr = planTried && !selectedOccasion ? ERR_RING : ''
+  const dateErr = planTried && !date ? ERR_RING : ''
+=======
+>>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
   // homepage title and description from Admin → Settings → Website
   const { data: siteConfig } = useSiteConfig()
   const offersScrollRef = useRef<HTMLDivElement>(null)
@@ -333,7 +345,7 @@ export default function HomePage() {
                     label="Occasion"
                     icon={<Clapperboard size={28} strokeWidth={1.6} className="text-[#5c1535]" />}
                     options={occasionOptions}
-                    className="h-[80px] rounded-full border-0 bg-transparent pl-16 pr-10 text-[#5c1535] transition-colors hover:bg-white/50"
+                    className={`h-[80px] rounded-full border-0 bg-transparent pl-16 pr-10 text-[#5c1535] transition-colors hover:bg-white/50 ${occasionErr}`}
                   />
                 </div>
 
@@ -365,7 +377,7 @@ export default function HomePage() {
                     placeholder="Select Date"
                     label="Date"
                     icon={<CalendarDays size={28} strokeWidth={1.6} className="text-[#5c1535]" />}
-                    className="h-[80px] rounded-full border-0 bg-transparent pl-16 pr-10 text-[#5c1535] transition-colors hover:bg-white/50"
+                    className={`h-[80px] rounded-full border-0 bg-transparent pl-16 pr-10 text-[#5c1535] transition-colors hover:bg-white/50 ${dateErr}`}
                   />
                 </div>
 
@@ -396,6 +408,7 @@ export default function HomePage() {
                     placeholder="Select occasion"
                     icon={<PartyPopper size={18} />}
                     options={occasionOptions}
+                    className={occasionErr}
                   />
                   <PartyCounter
                     id="plan-guests-m"
@@ -411,6 +424,7 @@ export default function HomePage() {
                     onChange={setDate}
                     min={today}
                     icon={<CalendarDays size={18} />}
+                    className={dateErr}
                   />
                   <button
                     type="button"

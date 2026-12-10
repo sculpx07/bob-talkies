@@ -1,17 +1,23 @@
 import { useState } from 'react'
-import { ExternalLink, Image as ImageIcon, Images, PartyPopper, Plus } from 'lucide-react'
+import { ExternalLink, Film, Gift, Image as ImageIcon, Images, LayoutGrid, PartyPopper, Plus } from 'lucide-react'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { Button, Card, ConfirmDialog, EmptyState, Select, Tabs, useToast } from '@/admin/components/ui'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { PERMISSIONS } from '@/admin/types/permissions'
-import { celebrationApi, galleryApi, reelApi } from '../api'
+import { iconFor } from '@/lib/experienceIcons'
+import { celebrationApi, experienceCategoryApi, galleryApi, reelApi, surpriseIdeaApi } from '../api'
 import { CelebrationFormModal } from '../components/CelebrationFormModal'
+import { ExperienceCategoryFormModal } from '../components/ExperienceCategoryFormModal'
 import { GalleryPhotoFormModal } from '../components/GalleryPhotoFormModal'
+import { HomeTextForm } from '../components/HomeTextForm'
 import { OrderedList } from '../components/OrderedList'
 import { ReelFormModal } from '../components/ReelFormModal'
-import { GALLERY_CATEGORIES, type Celebration, type GalleryCategory, type GalleryPhoto, type InstagramReel } from '../types'
+import { SurpriseIdeaFormModal } from '../components/SurpriseIdeaFormModal'
+import {
+  GALLERY_CATEGORIES, type Celebration, type ExperienceCategory, type GalleryCategory, type GalleryPhoto, type InstagramReel, type SurpriseIdea,
+} from '../types'
 
 type Editing<T> = T | 'new' | null
 
@@ -21,15 +27,21 @@ export default function ContentPage() {
   const celebrations = celebrationApi.useList()
   const reels = reelApi.useList()
   const gallery = galleryApi.useList()
+  const categories = experienceCategoryApi.useList()
+  const ideas = surpriseIdeaApi.useList()
+  const { can } = useAuth()
 
   return (
     <>
-      <PageHeader title="Website content" description="The Celebrations menu and pages, the Instagram reels on the home page, and the Gallery page." />
+      <PageHeader title="Website content" description="The Celebrations menu and pages, the home page's experience and surprise sections, the Instagram reels, and the Gallery page." />
       <Tabs
         value={f.tab}
         onValueChange={(tab) => setFilters({ tab })}
         items={[
           { value: 'celebrations', label: 'Celebrations', count: celebrations.data?.length, content: <CelebrationsTab query={celebrations} /> },
+          { value: 'experience-tabs', label: 'Experience tabs', count: categories.data?.length, content: <ExperienceTabsTab query={categories} celebrations={celebrations.data} /> },
+          { value: 'surprises', label: 'Surprise ideas', count: ideas.data?.length, content: <SurpriseIdeasTab query={ideas} /> },
+          { value: 'home-text', label: 'Home section text', content: <HomeTextForm readOnly={!can(PERMISSIONS.CONTENT_EDIT)} /> },
           { value: 'reels', label: 'Instagram reels', count: reels.data?.length, content: <ReelsTab query={reels} /> },
           { value: 'gallery', label: 'Gallery', count: gallery.data?.length, content: <GalleryTab query={gallery} /> },
         ]}
@@ -80,7 +92,9 @@ function CelebrationsTab({ query }: { query: ReturnType<typeof celebrationApi.us
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pink-50 text-lg">{c.emoji || '🎉'}</span>
             <span className="min-w-0">
               <span className="block truncate font-medium text-slate-900">{c.label}</span>
-              <span className="block truncate text-xs text-slate-500">/celebrations/{c.slug}{c.showInMenu ? '' : ' · not in menu'}</span>
+              <span className="block truncate text-xs text-slate-500">
+                /celebrations/{c.slug}{c.showInMenu ? '' : ' · not in menu'}{c.experienceCategory ? ` · home card in ${c.experienceCategory.label}` : ''}
+              </span>
             </span>
           </>
         )}
@@ -238,6 +252,135 @@ function GalleryTab({ query }: { query: ReturnType<typeof galleryApi.useList> })
         tone="danger"
         loading={remove.isPending}
         onConfirm={() => deleting && remove.mutate(deleting.id, { ...notify('Photo deleted'), onSettled: () => setDeleting(null) })}
+      />
+    </Card>
+  )
+}
+
+// ---------------------------------------------------------------- home page: experience tabs
+
+function ExperienceTabsTab({ query, celebrations }: { query: ReturnType<typeof experienceCategoryApi.useList>; celebrations?: Celebration[] }) {
+  const { can } = useAuth()
+  const notify = useNotify()
+  const setActive = experienceCategoryApi.useSetActive()
+  const reorder = experienceCategoryApi.useReorder()
+  const remove = experienceCategoryApi.useDelete()
+  const [editing, setEditing] = useState<Editing<ExperienceCategory>>(null)
+  const [deleting, setDeleting] = useState<ExperienceCategory | null>(null)
+  const canEdit = can(PERMISSIONS.CONTENT_EDIT)
+  const cardsIn = (id: string) => celebrations?.filter((c) => c.experienceCategory?.id === id) ?? []
+
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm text-slate-600">Tabs of the home page's “Every Experience” section, in this order. A tab with no shown celebration is left out.</p>
+          <p className="text-xs text-slate-500">To put a card in a tab, open the celebration (Celebrations tab) and pick the tab under “Home page card”.</p>
+        </div>
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add tab</Button>}
+      </div>
+      <OrderedList
+        items={query.data}
+        loading={query.isLoading}
+        error={query.error}
+        onRetry={() => query.refetch()}
+        canEdit={canEdit}
+        canDelete={can(PERMISSIONS.CONTENT_DELETE)}
+        busy={reorder.isPending}
+        onEdit={setEditing}
+        onDelete={setDeleting}
+        onToggle={(c) => setActive.mutate({ id: c.id, isActive: !c.isActive }, notify(c.isActive ? `${c.label} hidden from the website` : `${c.label} is on the website`))}
+        onMove={(items) => reorder.mutate(items, notify('Order saved'))}
+        empty={<EmptyState icon={<LayoutGrid className="h-5 w-5" />} title="No tabs yet" description="The website shows its built-in tabs until you add some, or run npm run setup:home-sections in bob-admin." />}
+        renderItem={(c) => {
+          const Icon = iconFor(c.icon)
+          const cards = cardsIn(c.id)
+          return (
+            <>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white" style={{ background: c.color }}><Icon className="h-4 w-4" /></span>
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-slate-900">{c.label}</span>
+                <span className="block truncate text-xs text-slate-500">
+                  {cards.length ? `${cards.length} card${cards.length > 1 ? 's' : ''}: ${cards.map((x) => x.label).join(', ')}` : 'No cards yet: not shown on the website'}
+                </span>
+              </span>
+            </>
+          )
+        }}
+      />
+
+      <ExperienceCategoryFormModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} category={editing && editing !== 'new' ? editing : undefined} readOnly={!canEdit && editing !== 'new'} />
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title={`Delete the ${deleting?.label ?? ''} tab?`}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={() => deleting && remove.mutate(deleting.id, { ...notify('Tab deleted'), onSettled: () => setDeleting(null) })}
+      >
+        <p className="text-sm text-slate-600">Its celebrations stay as they are, but lose their home page card until you pick another tab for them. To keep it for later, hide it instead.</p>
+      </ConfirmDialog>
+    </Card>
+  )
+}
+
+// ---------------------------------------------------------------- home page + /personalise: surprise ideas
+
+function SurpriseIdeasTab({ query }: { query: ReturnType<typeof surpriseIdeaApi.useList> }) {
+  const { can } = useAuth()
+  const notify = useNotify()
+  const setActive = surpriseIdeaApi.useSetActive()
+  const reorder = surpriseIdeaApi.useReorder()
+  const remove = surpriseIdeaApi.useDelete()
+  const [editing, setEditing] = useState<Editing<SurpriseIdea>>(null)
+  const [deleting, setDeleting] = useState<SurpriseIdea | null>(null)
+  const canEdit = can(PERMISSIONS.CONTENT_EDIT)
+  const where = (s: SurpriseIdea) => [s.showOnHome && 'home page', s.showOnPage && '/personalise'].filter(Boolean).join(' + ')
+
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+        <p className="text-sm text-slate-600">The home page's “Personalise Your Surprise” carousel and the /personalise page, in this order.</p>
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add idea</Button>}
+      </div>
+      <OrderedList
+        items={query.data}
+        loading={query.isLoading}
+        error={query.error}
+        onRetry={() => query.refetch()}
+        canEdit={canEdit}
+        canDelete={can(PERMISSIONS.CONTENT_DELETE)}
+        busy={reorder.isPending}
+        onEdit={setEditing}
+        onDelete={setDeleting}
+        onToggle={(s) => setActive.mutate({ id: s.id, isActive: !s.isActive }, notify(s.isActive ? `${s.title} hidden` : `${s.title} shown`))}
+        onMove={(items) => reorder.mutate(items, notify('Order saved'))}
+        empty={<EmptyState icon={<Gift className="h-5 w-5" />} title="No surprise ideas yet" description="The website shows its built-in ideas until you add some, or run npm run setup:home-sections in bob-admin." />}
+        renderItem={(s) => (
+          <>
+            <span className="relative shrink-0">
+              <img src={s.image} alt="" className="h-14 w-11 rounded-md border border-slate-200 object-cover" />
+              <span className="absolute left-1 top-1 h-4 w-1 rounded-full" style={{ background: s.color }} />
+            </span>
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 truncate font-medium text-slate-900">{s.title}{s.video && <Film className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-label="has a video" />}</span>
+              <span className="block truncate text-xs text-slate-500">{where(s) || 'not shown anywhere'} · /personalise#{s.slug}</span>
+            </span>
+          </>
+        )}
+      />
+
+      <SurpriseIdeaFormModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} idea={editing && editing !== 'new' ? editing : undefined} readOnly={!canEdit && editing !== 'new'} />
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title="Delete this surprise idea?"
+        description={deleting?.title}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={() => deleting && remove.mutate(deleting.id, { ...notify('Surprise idea deleted'), onSettled: () => setDeleting(null) })}
       />
     </Card>
   )
