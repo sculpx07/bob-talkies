@@ -39,7 +39,7 @@ import { GoogleRatingBadge } from '@/components/ui/GoogleRatingBadge'
 const HERO_WORDS = [
   'Celebrations', 'Birthday Parties', 'Sports Nights', 'Movie Premieres',
   'Fan Screenings', 'Teaser Launches', 'Movie Marathons', 'Family Movie Nights',
-  'Gaming Nights', 'Karaoke Nights', 'Date Nights', 'Proposal Moments',
+  'Karaoke Nights', 'Date Nights', 'Proposal Moments',
   "Friends' Reunions", 'Corporate Events', 'Private Screenings',
   'Music Experiences', 'Grand Gatherings', 'Vibe Hall Events',
 ]

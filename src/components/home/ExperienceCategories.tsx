@@ -12,7 +12,6 @@ import {
   Eye,
   Film,
   Flame,
-  Gamepad2,
   Gem,
   Handshake,
   Heart,
@@ -107,7 +106,6 @@ const CATEGORIES: Category[] = [
     events: [
       { label: 'Sports Nights', slug: 'sports-nights', icon: Trophy, tag: 'Match day', img: '/Images/sports-nights.webp', desc: 'Cricket, football and every big match on a stadium-size screen.' },
       { label: 'Fan Screenings', slug: 'fan-screenings', icon: Flame, img: '/Images/fan-screenings.webp', desc: 'First-day shows with fellow fans — cheer, whistle and go wild.' },
-      { label: 'Gaming Nights', slug: 'gaming-nights', icon: Gamepad2, img: '/Images/gaming-nights.webp', desc: 'Console tournaments and co-op sessions on the big screen.' },
     ],
   },
   {
