@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { getDay, parseISO } from 'date-fns'
+import { format, getDay, parseISO } from 'date-fns'
 import {
-  ChevronLeft, ChevronRight, Users, Monitor, Zap, Palette, UserPlus, Cake,
+  ChevronLeft, ChevronRight, Users, Monitor, Zap, Palette, UserPlus, Cake, CalendarDays,
 } from 'lucide-react'
 import type { Theatre } from '@/schemas/theatre'
 import { useBooking } from '../../state/booking.context'
@@ -31,11 +31,36 @@ export function TheatreSlotStep() {
   const { data: theatres = [], isLoading } = useTheatres()
 
   const occasion = useCelebration(state.occasion)
-  // only show theatres whose capacity range fits the selected group size
   const listed = theatres.filter((t) => t.capacityMin <= state.guests && t.capacityMax >= state.guests)
+  const today = format(new Date(), 'yyyy-MM-dd')
 
-  // the date arrives from the URL on first load; wait for it before rendering date-dependent cards
-  if (isLoading || !state.date) {
+  // No date yet — show a prominent date picker before listing theatres
+  if (!state.date) {
+    return (
+      <div>
+        <h2 className="mb-1 font-display text-3xl font-bold text-white md:text-4xl">Choose your date</h2>
+        <p className="mb-6 text-sm text-white/80">
+          {occasion ? <><strong className="text-white">{occasion.emoji} {occasion.label}</strong> · </> : null}
+          <strong className="text-white">{state.guests === 30 ? '30+' : state.guests} guests</strong>
+        </p>
+        <div className="max-w-sm rounded-3xl border border-white/15 p-6" style={{ background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)' }}>
+          <div className="flex items-center gap-2 mb-4">
+            <CalendarDays size={18} className="text-[#c9a84c]" />
+            <span className="font-bold text-white text-sm uppercase tracking-widest">Pick a date</span>
+          </div>
+          <input
+            type="date"
+            min={today}
+            className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white text-sm font-semibold focus:outline-none focus:border-[#c9a84c] focus:ring-1 focus:ring-[#c9a84c] transition-colors [color-scheme:dark]"
+            onChange={(e) => { if (e.target.value) dispatch({ type: 'SET_DATE', date: e.target.value }) }}
+          />
+          <p className="mt-3 text-xs text-white/45">Select a date to see available theatres and slots</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (isLoading) {
     return (
       <div className="grid gap-5 sm:grid-cols-2">
         {[1, 2].map((i) => <Skeleton key={i} className="h-[520px] w-full rounded-3xl" />)}

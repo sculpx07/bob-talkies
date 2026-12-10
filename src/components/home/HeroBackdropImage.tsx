@@ -8,19 +8,25 @@ const H = 941
 
 /* Event photos that cycle inside the transparent window of the wave PNG */
 const SLIDES = [
-  '/Images/hero/hero-1.webp',  // grand family celebration
-  '/Images/hero/hero-2.webp',  // bride to be
-  '/Images/hero/hero-3.webp',  // girls at BOB Talkies
-  '/Images/hero/hero-4.webp',  // family gathering in theatre
-  '/Images/hero/hero-5.webp',  // couple proposal moment
-  '/Images/engagement-celebration.webp',  // engagement celebration
+  '/Images/hero/hero-1.jpg',
+  '/Images/hero/hero-2.jpg',
+  '/Images/hero/hero-3.jpg',
+  '/Images/hero/hero-4.jpg',
+  '/Images/hero/hero-5.jpg',
 ]
 
 export function HeroBackdropImage() {
   const [current, setCurrent] = useState(0)
+  const [prev, setPrev] = useState<number | null>(null)
 
   useEffect(() => {
-    const id = setInterval(() => setCurrent((i) => (i + 1) % SLIDES.length), 3500)
+    const id = setInterval(() => {
+      setCurrent((i) => {
+        const next = (i + 1) % SLIDES.length
+        setPrev(i)
+        return next
+      })
+    }, 3500)
     return () => clearInterval(id)
   }, [])
 
@@ -101,6 +107,11 @@ export function HeroBackdropImage() {
 
         {/* ── Crossfading slideshow inside the transparent window ── */}
         <div className="hero-slide-window">
+          {/* previous image stays fully visible underneath so there is never a dark gap */}
+          {prev !== null && prev !== current && (
+            <img key={`prev-${prev}`} src={SLIDES[prev]} alt="" draggable={false}
+              className="hero-slide-img is-active" style={{ zIndex: 0 }} />
+          )}
           {SLIDES.map((src, i) => (
             <img
               key={src}
@@ -108,6 +119,7 @@ export function HeroBackdropImage() {
               alt=""
               draggable={false}
               className={`hero-slide-img${i === current ? ' is-active' : ''}`}
+              style={{ zIndex: 1 }}
             />
           ))}
         </div>

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, FormField, Input, Modal, SegmentedControl, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { ApiError } from '@/admin/lib/api/errors'
 import { saveProblems } from '../notifications/labels'
 import { useCreateRule, useUpdateRule } from './api'
 import { ConditionsEditor } from './ConditionsEditor'
+import { EventPicker } from './EventPicker'
+import { ChangePicker, type ChangeValue } from './ChangePicker'
 import { joinOffset, KEY_RE, keyFromLabel, splitOffset, SUBJECT_LABELS, UNITS, type Unit } from './labels'
 import type { MessageRule, RuleCategory, RuleCondition, RuleInput, RuleOptions, RuleSubject } from './types'
 
@@ -13,8 +15,10 @@ interface Draft {
   label: string
   description: string
   category: RuleCategory
-  kind: 'event' | 'schedule'
+  kind: 'event' | 'change' | 'schedule'
   event: string
+  /** kind change */
+  change: ChangeValue
   anchor: string
   amount: number
   unit: Unit
@@ -35,6 +39,9 @@ function toDraft(rule: MessageRule | null, options: RuleOptions): Draft {
     category: rule?.category ?? 'utility',
     kind: t?.kind ?? 'event',
     event: t?.event ?? options.events[0]?.key ?? '',
+    change: t?.kind === 'change' && t.record
+      ? { record: t.record, action: t.action ?? 'created', field: t.field ?? '', to: t.to ?? [] }
+      : { record: 'booking', action: 'changed', field: options.watch.booking?.[0]?.key ?? '', to: [] },
     anchor: t?.anchor ?? options.anchors[0]?.key ?? '',
     amount: off.amount,
     unit: off.unit,
@@ -46,7 +53,7 @@ function toDraft(rule: MessageRule | null, options: RuleOptions): Draft {
 }
 
 const subjectOf = (d: Draft, options: RuleOptions): RuleSubject =>
-  d.kind === 'event' ? options.events.find((e) => e.key === d.event)?.subject ?? 'booking' : 'booking'
+  d.kind === 'event' ? options.events.find((e) => e.key === d.event)?.subject ?? 'booking' : d.kind === 'change' ? d.change.record : 'booking'
 
 /** Add / change an automation. `rule` null = new. */
 export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolean; onOpenChange: (o: boolean) => void; rule: MessageRule | null; options: RuleOptions }) {
@@ -63,6 +70,8 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
   }, [open, rule, options])
 
   const subject = subjectOf(d, options)
+  /** the login OTP: always sent, at once; nothing to filter */
+  const direct = d.kind === 'event' && Boolean(options.events.find((e) => e.key === d.event)?.direct)
   const fields = options.subjects[subject].fields
   const variables = options.subjects[subject].variables
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
@@ -70,7 +79,7 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
   // a new rule's key follows its name and subject until it is edited by hand
   useEffect(() => {
     if (!rule && !d.keyTouched) setD((x) => ({ ...x, key: keyFromLabel(x.label, subjectOf(x, options)) }))
-  }, [d.label, d.kind, d.event, d.keyTouched, rule, options])
+  }, [d.label, d.kind, d.event, d.change.record, d.keyTouched, rule, options])
 
   const changeTrigger = (next: Partial<Draft>) =>
     setD((x) => {
@@ -79,11 +88,6 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
       return subjectOf(merged, options) === subjectOf(x, options) ? merged : { ...merged, conditions: [] }
     })
 
-  const eventGroups = useMemo(() => {
-    const groups: Partial<Record<RuleSubject, RuleOptions['events']>> = {}
-    for (const e of options.events) (groups[e.subject] ??= []).push(e)
-    return groups
-  }, [options.events])
 
   const keyProblem = !rule && d.key && (!KEY_RE.test(d.key) ? 'Lower-case words joined by dots, e.g. booking.invoice_reminder' : options.reservedKeys.includes(d.key) ? 'Used by a built-in message' : '')
 
@@ -92,9 +96,14 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
     label: d.label.trim(),
     description: d.description.trim(),
     category: d.category,
-    trigger: d.kind === 'event' ? { kind: 'event', event: d.event } : { kind: 'schedule', anchor: d.anchor, offsetMinutes: joinOffset(d.amount, d.unit, d.before) },
-    conditions: d.conditions,
-    requireOptIn: d.requireOptIn,
+    trigger:
+      d.kind === 'event'
+        ? { kind: 'event', event: d.event }
+        : d.kind === 'change'
+          ? { kind: 'change', record: d.change.record, action: d.change.action, ...(d.change.action === 'changed' && { field: d.change.field, to: d.change.to }) }
+          : { kind: 'schedule', anchor: d.anchor, offsetMinutes: joinOffset(d.amount, d.unit, d.before) },
+    conditions: direct ? [] : d.conditions,
+    requireOptIn: direct ? false : d.requireOptIn,
     enabled: d.enabled,
   })
 
@@ -149,20 +158,23 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
             label="Trigger"
             value={d.kind}
             onChange={(v) => changeTrigger({ kind: v })}
-            options={[{ value: 'event', label: 'When something happens' }, { value: 'schedule', label: 'At a time around a booking' }]}
+            options={[
+              { value: 'event', label: 'When something happens' },
+              { value: 'change', label: 'When data changes' },
+              { value: 'schedule', label: 'At a time around a booking' },
+            ]}
           />
           {d.kind === 'event' ? (
-            <FormField label="Event" error={fieldError('trigger')}>
-              {(f) => (
-                <Select {...f} value={d.event} onChange={(e) => changeTrigger({ event: e.target.value })}>
-                  {(Object.keys(eventGroups) as RuleSubject[]).map((s) => (
-                    <optgroup key={s} label={SUBJECT_LABELS[s]}>
-                      {eventGroups[s]!.map((e) => <option key={e.key} value={e.key}>{e.label}</option>)}
-                    </optgroup>
-                  ))}
-                </Select>
-              )}
-            </FormField>
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-slate-700">Event</p>
+              <EventPicker events={options.events} value={d.event} onChange={(event) => changeTrigger({ event })} />
+              {fieldError('trigger') && <p className="text-sm text-red-600">{fieldError('trigger')}</p>}
+            </div>
+          ) : d.kind === 'change' ? (
+            <div className="space-y-1.5">
+              <ChangePicker options={options} value={d.change} onChange={(change) => changeTrigger({ change })} />
+              {fieldError('trigger') && <p className="text-sm text-red-600">{fieldError('trigger')}</p>}
+            </div>
           ) : (
             <div className="flex flex-wrap items-end gap-2">
               <FormField label="How long" className="w-28">
@@ -185,13 +197,20 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
           )}
         </section>
 
-        <section className="space-y-3 border-t border-slate-100 pt-5">
-          <h3 className="text-sm font-semibold text-slate-800">Only when <span className="font-normal text-slate-500">(every condition must match)</span></h3>
-          <ConditionsEditor fields={fields} options={options} value={d.conditions} onChange={(c) => set('conditions', c)} />
-        </section>
+        {direct ? (
+          <section className="rounded-lg bg-violet-50 px-4 py-3 text-sm text-violet-950 ring-1 ring-violet-100">
+            <p className="font-medium">Login OTP</p>
+            <p>Sent at once to every customer who asks for a code, with the code as <code className="font-mono">code</code>. Use an <strong>Authentication</strong> template with a copy-code button in the CRM. Only one login OTP automation can be switched on; while it is on, website login sends codes on WhatsApp.</p>
+          </section>
+        ) : (
+          <section className="space-y-3 border-t border-slate-100 pt-5">
+            <h3 className="text-sm font-semibold text-slate-800">Only when <span className="font-normal text-slate-500">(every condition must match)</span></h3>
+            <ConditionsEditor fields={fields} options={options} value={d.conditions} onChange={(c) => set('conditions', c)} />
+          </section>
+        )}
 
         <section className="space-y-3 border-t border-slate-100 pt-5">
-          <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />
+          {!direct && <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />}
           <Switch checked={d.enabled} onChange={(v) => set('enabled', v)} label="Switched on" description="Choose and test its template in the CRM first; a message without a template is not sent" />
         </section>
 

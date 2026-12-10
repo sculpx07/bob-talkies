@@ -20,6 +20,7 @@ import { config } from '@/lib/config'
 import { useRequestOtp, useVerifyOtp } from '@/features/auth/api'
 import { isSignedInAs } from '@/features/auth/session'
 import { draftDetails } from '../../draft'
+import { useToast } from '@/components/ui/Toast'
 
 /** The details form; `labels` are the names the chosen occasion asks for (e.g. the birthday person). */
 const detailsSchema = (labels: string[]) => z.object({
@@ -52,6 +53,7 @@ function Counter({ label, value, min, max, onChange }: { label: string; value: n
 
 export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
   const { state, dispatch } = useBooking()
+  const { toast } = useToast()
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
   const [otpError, setOtpError] = useState('')
@@ -136,6 +138,32 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
     })
   }
 
+  function onFormInvalid() {
+    toast('warning', 'Please fill in all required fields', 'Check the highlighted fields below and try again.')
+    const fieldOrder = ['name', 'mobile', 'email', 'consentTnC'] as const
+    for (const name of fieldOrder) {
+      if (!errors[name]) continue
+      const el = document.querySelector<HTMLElement>(`[name="${name}"]`)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        el.focus()
+        el.style.outline = '3px solid #c0125a'
+        el.style.outlineOffset = '3px'
+        let on = true, n = 0
+        const pulse = setInterval(() => {
+          on = !on; n++
+          el.style.outlineColor = on ? '#c0125a' : 'transparent'
+          if (n >= 5) {
+            clearInterval(pulse)
+            el.style.outline = ''
+            el.style.outlineOffset = ''
+          }
+        }, 320)
+        break
+      }
+    }
+  }
+
   // "Next step": a number already verified on this device (with its login saved) goes straight on; others get the OTP first
   function onNext(d: DetailsForm) {
     save(d)
@@ -164,7 +192,7 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
 
       <h3 className="mb-4 mt-7 font-display text-2xl font-bold text-[#3d0a24]">Booking Details</h3>
 
-      <form onSubmit={handleSubmit(onNext)} className="space-y-5" noValidate>
+      <form onSubmit={handleSubmit(onNext, onFormInvalid)} className="space-y-5" noValidate>
         <Input label="Booking Name" required placeholder="Type here" error={errors.name?.message} className={field} {...register('name')} />
 
         <div className="grid gap-5 sm:grid-cols-2">

@@ -44,7 +44,8 @@ export function RuleLog({ rules }: { rules: MessageRule[] }) {
       key: 'actions',
       header: '',
       align: 'right',
-      cell: (e) => (e.status === 'failed' || e.status === 'skipped') && (
+      // a login OTP is never sent again (its code is not kept): the customer asks for a new one
+      cell: (e) => (e.status === 'failed' || e.status === 'skipped') && e.subjectType !== 'otp' && (
         <Button size="sm" variant="ghost" leftIcon={<RotateCcw className="h-3.5 w-3.5" />} loading={retry.isPending && retry.variables === e.id}
           onClick={() => retry.mutate(e.id, { onSuccess: () => toast.success('Tried again'), onError: (err) => toast.error('Could not send it', errorMessage(err)) })}>
           Send again

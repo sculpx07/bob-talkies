@@ -174,10 +174,14 @@ export function FeaturedTheatres() {
             style={{ scrollbarWidth: 'none' }}
           >
             {[...featured, ...featured].map((t, n) => (
-              <li key={`${t.id}-${n}`} aria-hidden={n >= featured.length || undefined} className="w-[270px] shrink-0 sm:w-[300px]">
+              <li key={`${t.id}-${n}`} aria-hidden={n >= featured.length || undefined} className="w-[380px] shrink-0 sm:w-[420px]">
                 <Link
                   to={`/theatres/${t.slug}`}
+<<<<<<< HEAD
                   className="group relative flex h-full flex-col rounded-[2rem] p-3 transition-all duration-500 hover:-translate-y-1.5"
+=======
+                  className="group relative flex flex-row rounded-[2rem] p-3 gap-4 transition-all duration-500 hover:-translate-y-1.5"
+>>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
                   style={{
                     background: 'linear-gradient(160deg, rgba(255,255,255,0.14) 0%, rgba(135,0,79,0.30) 45%, rgba(59,0,42,0.40) 100%)',
                     backdropFilter: 'blur(14px) saturate(140%)',
@@ -192,21 +196,48 @@ export function FeaturedTheatres() {
                     className="pointer-events-none absolute inset-0 rounded-[2rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                     style={{ boxShadow: '0 0 40px rgba(245,199,106,0.42), inset 0 0 0 1px rgba(245,199,106,0.85)' }}
                   />
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-[1.4rem]">
+
+                  {/* Image — left side */}
+                  <div className="relative w-[150px] sm:w-[165px] shrink-0 overflow-hidden rounded-[1.4rem]">
                     <img
                       src={t.images[0]}
                       alt={`${t.name} private theatre`}
                       loading="lazy"
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
+                    {/* badge overlay */}
+                    {THEATRE_THEMES[t.slug] && (
+                      <span
+                        className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wide"
+                        style={{ background: THEATRE_THEMES[t.slug].badgeBg, color: THEATRE_THEMES[t.slug].accent, border: `1px solid ${THEATRE_THEMES[t.slug].accent}40` }}
+                      >
+                        {THEATRE_THEMES[t.slug].emoji} {THEATRE_THEMES[t.slug].name}
+                      </span>
+                    )}
                   </div>
 
+<<<<<<< HEAD
                   <div className="flex flex-1 flex-col px-2 pb-1 pt-4">
                     <div className="flex items-end justify-between gap-3">
                       <p className="min-w-0 truncate font-display text-2xl font-bold leading-tight text-white">{t.name}</p>
                       <div className="shrink-0 text-right">
                         <p className="text-[10px] font-medium leading-none text-white/60">From</p>
                         <p className="mt-1 text-lg font-black leading-none text-[#F5C76A]">{formatINR(t.startingPricePaise)}</p>
+=======
+                  {/* Content — right side */}
+                  <div className="flex flex-1 flex-col justify-between py-1 pr-1 min-w-0">
+                    <div>
+                      <p className="truncate font-display text-xl font-bold leading-tight text-white">{t.name}</p>
+                      {guestRangeText(t) && (
+                        <p className="mt-2 flex items-center gap-1.5 text-sm text-white/70">
+                          <Users size={14} className="shrink-0 text-[#F5C76A]" />
+                          {guestRangeText(t)}
+                        </p>
+                      )}
+                      <div className="mt-3">
+                        <p className="text-[10px] font-medium leading-none text-white/55">Starting from</p>
+                        <p className="mt-1 text-xl font-black leading-none text-[#F5C76A]">{formatINR(t.startingPricePaise)}</p>
+>>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
                       </div>
                     </div>
                     {THEATRE_THEMES[t.slug] && (
@@ -224,10 +255,14 @@ export function FeaturedTheatres() {
                     )}
                     <span aria-hidden="true" className="block h-4 shrink-0" />
                     <span
+<<<<<<< HEAD
                       className="mt-auto flex items-center justify-center gap-2 rounded-full py-3 text-base font-bold text-white ring-1 ring-transparent transition-all duration-300 group-hover:shadow-[0_0_22px_rgba(245,199,106,0.4)] group-hover:ring-[#F5C76A]/70"
+=======
+                      className="mt-4 flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold text-white ring-1 ring-transparent transition-all duration-300 group-hover:shadow-[0_0_22px_rgba(245,199,106,0.4)] group-hover:ring-[#F5C76A]/70"
+>>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
                       style={{ background: 'linear-gradient(135deg, #87004F 0%, #3B002A 100%)', boxShadow: '0 4px 16px rgba(135,0,79,0.4)' }}
                     >
-                      View &amp; Book <ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1" />
+                      View &amp; Book <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
                     </span>
                   </div>
                 </Link>

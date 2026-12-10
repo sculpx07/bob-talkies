@@ -45,6 +45,18 @@ export function useTestCrmConnection() {
   })
 }
 
+/** Sends the WhatsApp message list (login OTP, booking messages, automations) to the CRM now. */
+export function useSyncCrmMessages() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post<{ result: { ok: boolean; message: string; count: number }; crm: CrmSettings }>('/settings/crm/messages/sync'),
+    onSuccess: (r) => {
+      qc.setQueryData(crmKeys.settings(), r.crm)
+      qc.invalidateQueries({ queryKey: [...settingKeys.all, 'automations'] })
+    },
+  })
+}
+
 export function useRetryFailedCrmEvents() {
   const qc = useQueryClient()
   return useMutation({

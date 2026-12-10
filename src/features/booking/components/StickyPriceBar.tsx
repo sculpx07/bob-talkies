@@ -5,12 +5,12 @@ import { AnimatePresence, motion } from 'framer-motion'
 interface StepNavProps {
   onNext: () => void
   onBack: () => void
-  /** Continue is only shown once the step is valid */
   canProceed: boolean
   loading?: boolean
   nextLabel?: string
-  /** Back is hidden on the first step */
   showBack?: boolean
+  /** Called when Continue is clicked while canProceed is false */
+  onInvalid?: () => void
 }
 
 /**
@@ -18,7 +18,7 @@ interface StepNavProps {
  * It is `sticky` inside the step column, so it floats at the bottom of the screen while the
  * card is on screen and comes to rest under the card at the end (it never covers the footer).
  */
-export function StickyPriceBar({ onNext, onBack, canProceed, loading, nextLabel = 'Continue', showBack = true }: StepNavProps) {
+export function StickyPriceBar({ onNext, onBack, canProceed, loading, nextLabel = 'Continue', showBack = true, onInvalid }: StepNavProps) {
   // hidden while the page is at the top; slides in once the visitor starts scrolling
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
@@ -56,27 +56,25 @@ export function StickyPriceBar({ onNext, onBack, canProceed, loading, nextLabel 
           <span />
         )}
 
-        <AnimatePresence>
-          {canProceed && (
-            <motion.button
-              key="continue"
-              type="button"
-              onClick={onNext}
-              disabled={loading}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 16 }}
-              transition={{ duration: 0.7, ease: [0.25, 0.8, 0.25, 1] }}
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              // highlighted: brighter gradient, gold ring and a soft pulsing glow so it is the obvious next action
-              className="flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] px-8 text-[15px] font-bold text-white ring-1 ring-[#f5d7a1] [animation:planPulse_1.8s_ease-out_infinite] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? 'Please wait…' : nextLabel}
-              <ChevronRight size={17} aria-hidden="true" />
-            </motion.button>
-          )}
-        </AnimatePresence>
+        <motion.button
+          key="continue"
+          type="button"
+          onClick={canProceed ? onNext : () => onInvalid?.()}
+          disabled={loading}
+          initial={{ opacity: 0, x: 16 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, ease: [0.25, 0.8, 0.25, 1] }}
+          whileHover={{ y: canProceed ? -1 : 0 }}
+          whileTap={{ scale: canProceed ? 0.98 : 1 }}
+          className={`flex h-11 items-center gap-2 rounded-full px-8 text-[15px] font-bold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+            canProceed
+              ? 'bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] text-white ring-1 ring-[#f5d7a1] [animation:planPulse_1.8s_ease-out_infinite]'
+              : 'bg-[#f5d5e0] text-[#5c1535] opacity-80'
+          }`}
+        >
+          {loading ? 'Please wait…' : nextLabel}
+          <ChevronRight size={17} aria-hidden="true" />
+        </motion.button>
       </motion.div>
       )}
       </AnimatePresence>

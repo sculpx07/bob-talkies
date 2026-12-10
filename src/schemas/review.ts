@@ -6,6 +6,12 @@ export interface Review {
   text: string
   occasion: string
   theatreName: string
+  /** '' = not linked to a theatre */
+  theatreSlug: string
+  /** picture on the theatre pages' review cards; '' = the theatre's first photo */
+  photo: string
+  /** '' = no video */
+  video: string
   date: string
 }
 

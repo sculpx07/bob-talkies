@@ -3,7 +3,7 @@ import type { LogStatus } from '../notifications/types'
 
 /** WhatsApp automations from bob-admin (src/constants/messageRules.js, src/models/messageRule.model.js). */
 
-export type RuleSubject = 'booking' | 'refund' | 'lead' | 'reward'
+export type RuleSubject = 'booking' | 'refund' | 'lead' | 'reward' | 'otp'
 export type FieldType = 'enum' | 'number' | 'text' | 'boolean'
 export type RuleCategory = 'utility' | 'marketing'
 
@@ -13,8 +13,12 @@ export interface RuleCondition {
   value: string | number | string[] | null
 }
 
+export type ChangeAction = 'created' | 'changed'
+
 export type RuleTrigger =
   | { kind: 'event'; event: string }
+  /** when data changes: a record created, or a watched field changed (to one of `to`; empty = any) */
+  | { kind: 'change'; record: RuleSubject; action: ChangeAction; field?: string | null; to?: string[] }
   | { kind: 'schedule'; anchor: string; offsetMinutes: number }
 
 export interface MessageRule {
@@ -25,7 +29,16 @@ export interface MessageRule {
   description: string
   category: RuleCategory
   subject: RuleSubject
-  trigger: { kind: 'event' | 'schedule'; event: string | null; anchor: string | null; offsetMinutes: number }
+  trigger: {
+    kind: 'event' | 'change' | 'schedule'
+    event: string | null
+    anchor: string | null
+    offsetMinutes: number
+    record: RuleSubject | null
+    action: ChangeAction | null
+    field: string | null
+    to: string[]
+  }
   conditions: RuleCondition[]
   requireOptIn: boolean
   enabled: boolean
@@ -48,8 +61,11 @@ export interface RuleVariable {
 
 /** What the form offers, from the server (new events / fields need no frontend change). */
 export interface RuleOptions {
-  events: { key: string; label: string; subject: RuleSubject }[]
+  /** direct: sent at once by its flow (the login OTP): no conditions, no opt-in, one switched on */
+  events: { key: string; label: string; subject: RuleSubject; direct?: boolean }[]
   anchors: { key: string; label: string }[]
+  /** when data changes: per record, the fields that can be watched */
+  watch: Partial<Record<RuleSubject, RuleField[]>>
   subjects: Record<RuleSubject, { variables: RuleVariable[]; fields: RuleField[] }>
   ops: Record<FieldType, string[]>
   valuelessOps: string[]
@@ -61,10 +77,14 @@ export interface RuleOptions {
 export interface WhatsappSetup {
   crmConnected: boolean
   crmCheck: { at: string; ok: boolean; message: string } | null
+  messagesSync: { at: string; ok: boolean; message: string; count: number } | null
   otpProvider: string
   otpViaWhatsapp: boolean
-  /** every message the CRM is told about: login OTP, booking messages, automations */
-  messages: { key: string; label: string; source: 'login' | 'notifications' | 'automation'; on: boolean }[]
+  /** WhatsApp OTPs can go out now: CRM connected and a login OTP automation on */
+  otpReady: boolean
+  otpNote: string
+  /** every message the CRM is told about: one per automation (nothing is built in) */
+  messages: { key: string; label: string; source: 'login' | 'automation'; on: boolean }[]
 }
 
 export interface RuleInput {

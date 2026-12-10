@@ -1,7 +1,7 @@
 import { Mail, MessageSquare, Smartphone } from 'lucide-react'
 import { ApiError, errorMessage } from '@/admin/lib/api/errors'
 import type { BadgeTone } from '@/admin/components/ui'
-import type { CustomerEvent, LogStatus, NotifyChannel, NotifyEvent } from './types'
+import type { LogStatus, NotifyChannel, NotifyEvent } from './types'
 
 export const EVENT_LABELS: Record<NotifyEvent, string> = {
   booking_confirmed: 'Booking confirmed',
@@ -12,17 +12,6 @@ export const EVENT_LABELS: Record<NotifyEvent, string> = {
 }
 
 export const CHANNEL_LABELS: Record<NotifyChannel, string> = { email: 'Email', sms: 'SMS', whatsapp: 'WhatsApp' }
-
-/**
- * The message key each WhatsApp message has in Sculpx CRM, where its template is chosen
- * (bob-admin src/constants/crmMessages.js).
- */
-export const CRM_MESSAGE_KEYS: Record<CustomerEvent, string> = {
-  booking_confirmed: 'booking.confirmed',
-  payment_received: 'booking.payment_received',
-  reminder: 'booking.reminder',
-  booking_cancelled: 'booking.cancelled',
-}
 
 /** Where the WhatsApp templates are chosen, in the CRM's words. */
 export const CRM_TEMPLATES_PATH = 'Sculpx CRM → Lead Sources → Connected apps → WhatsApp messages'

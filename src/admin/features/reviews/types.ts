@@ -10,6 +10,10 @@ export interface Review {
   text: string
   occasion: string
   theatre: { id: string; name: string; slug: string } | null
+  /** picture on the theatre pages' review cards ('' = the theatre's first photo) */
+  photo: string
+  /** video the card opens ('' = none) */
+  video: string
   /** YYYY-MM-DD */
   date: string
   source: ReviewSource

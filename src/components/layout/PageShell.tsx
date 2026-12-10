@@ -48,9 +48,10 @@ interface SectionHeaderProps {
   className?: string
   titleClassName?: string
   eyebrowClassName?: string
+  subtitleClassName?: string
 }
 
-export function SectionHeader({ eyebrow, title, subtitle, centered, className, titleClassName, eyebrowClassName }: SectionHeaderProps) {
+export function SectionHeader({ eyebrow, title, subtitle, centered, className, titleClassName, eyebrowClassName, subtitleClassName }: SectionHeaderProps) {
   return (
     <div className={cn('mb-10 md:mb-14', centered && 'text-center', className)}>
       {eyebrow && (
@@ -60,7 +61,7 @@ export function SectionHeader({ eyebrow, title, subtitle, centered, className, t
         {title}
       </h2>
       {subtitle && (
-        <p className={cn('text-text-secondary mt-3 text-base md:text-lg max-w-2xl leading-relaxed whitespace-pre-line', centered && 'mx-auto')}>
+        <p className={cn('text-text-secondary mt-3 text-base md:text-lg max-w-2xl leading-relaxed whitespace-pre-line', centered && 'mx-auto', subtitleClassName)}>
           {subtitle}
         </p>
       )}

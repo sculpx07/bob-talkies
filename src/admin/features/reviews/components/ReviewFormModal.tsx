@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, FormField, Input, Modal, Select, StarPicker, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { OCCASIONS } from '@/admin/constants/catalog'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
+import { ImageLinkField } from '@/admin/features/content/components/ImageLinkField'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { todayISO } from '@/admin/lib/utils/date'
 import { useCreateReview, useUpdateReview } from '../api'
@@ -50,7 +51,7 @@ export function ReviewFormModal({ open, onOpenChange, review }: {
       onOpenChange={onOpenChange}
       size="lg"
       title={review ? 'Edit review' : 'Add review'}
-      description="Published reviews appear on the website's Reviews page."
+      description="Published reviews appear on the website's Reviews page, and on their theatre's pages when a theatre is picked."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{review ? 'Save' : 'Add review'}</Button></>}
     >
       <form onSubmit={submit} noValidate className="space-y-4">
@@ -79,6 +80,16 @@ export function ReviewFormModal({ open, onOpenChange, review }: {
           </FormField>
           <FormField label="Date" required error={errors.date?.message}>{(f) => <Input {...f} type="date" max={todayISO()} {...register('date')} />}</FormField>
         </div>
+        <FormField label="Card photo" hint="Shown on this review's card on the theatre's pages. Leave empty to use the theatre's first photo." error={errors.photo?.message}>
+          {(f) => (
+            <Controller control={control} name="photo" render={({ field }) => (
+              <ImageLinkField {...f} value={field.value} onChange={field.onChange} />
+            )} />
+          )}
+        </FormField>
+        <FormField label="Video" hint="Optional. A link to an MP4 (https://… or /Images/…); the card then shows Watch Reel." error={errors.video?.message}>
+          {(f) => <Input {...f} placeholder="https://…" {...register('video')} />}
+        </FormField>
         <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Source" error={errors.source?.message}>{(f) => <Select {...f} options={SOURCE_OPTIONS} {...register('source')} />}</FormField>
           <FormField label="Display order" hint="Lower shows first" error={errors.sortOrder?.message}>{(f) => <Input {...f} type="number" min={0} {...register('sortOrder', num)} />}</FormField>

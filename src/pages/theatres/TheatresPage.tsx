@@ -1,20 +1,20 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { guestRangeText, theatreFacts } from '@/features/catalog/theatre'
+import { guestRangeText, reviewerInitial, theatreFacts } from '@/features/catalog/theatre'
 import { CONFIRM_TEXT } from '@/content/bookingInclusions'
-import { ChevronLeft, ChevronRight, Ticket, X, Pause, Play, Images, Star } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X, Pause, Play, Images, Star } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Seo } from '@/components/seo/Seo'
 import { PriceTag } from '@/components/ui/PriceTag'
 import { ErrorState } from '@/components/ui/EmptyState'
 import { PageShell } from '@/components/layout/PageShell'
 import type { Theatre } from '@/schemas/theatre'
-import { useTheatres } from '@/features/catalog/api'
+import type { Review } from '@/schemas/review'
+import { useTheatreReviews, useTheatres } from '@/features/catalog/api'
 
 const AUTOPLAY_MS = 7000
 const CONDENSED = "'Bebas Neue', 'Oswald', 'Anton', 'Arial Narrow', sans-serif"
 
-const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Per-theatre visual identity — accent colour, badge label, short product description */
 const IDENTITY: Record<string, {
@@ -61,6 +61,8 @@ const IDENTITY: Record<string, {
   },
 }
 
+const pad = (n: number) => String(n).padStart(2, '0')
+
 const FALLBACK = IDENTITY['delight']
 
 function getIdentity(theatre?: Theatre) {
@@ -70,43 +72,13 @@ function getIdentity(theatre?: Theatre) {
 
 // ─── Per-theatre reviews ──────────────────────────────────────────────────────
 
-const THEATRE_REVIEWS: Record<string, {
-  name: string; occasion: string; stars: number; text: string;
-  avatar: string; thumb: string; hasVideo: boolean; video?: string; thumbPos?: string;
-}[]> = {
-  delight: [
-    { name: 'Priya & Arjun', occasion: 'Surprise Proposal 💍', stars: 5, text: 'Had a great time for my daughter’s 1st birthday..!! Everyone from our family felt happy spending time there at BOB Talkies..!! Ambience was amazing..!! Staff was so helpful..!! Food was so great and tasty..!! On the whole, We had a wonderful time and zero regrets in choosing the place for our very important event..!!😊🙏🏻', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Delight/review-1.webp', hasVideo: false },
-    { name: 'Sneha R.', occasion: 'Anniversary 🌹', stars: 5, text: 'If you’re looking for a unique birthday celebration idea, BOB TALKIES is the place. The environment was cozy, the seating was super comfortable, and the whole setup felt premium. Watching videos and movies together made the birthday feel extra special.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Delight/review-2.webp', hasVideo: false },
-    { name: 'Rahul M.', occasion: 'Birthday Surprise 🎂', stars: 5, text: 'A Magical Celebration at Bob Talkies Theater! We recently celebrated a birthday party at Bob Talkies Theater, and I must say, it was an unforgettable experience! From the moment we stepped into the venue, we were transported to a world of wonder and enchantment. The staff\'s exceptional service, coupled with the venue\'s magical ambiance, made our celebration truly special.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Delight/0F1A0020.webp', video: '/Images/Delight/VID-20251128-WA0002.mp4', hasVideo: true },
-  ],
-  heavens: [
-    { name: 'Divya & Group', occasion: 'Bachelorette 🥂', stars: 5, text: 'A Magical Celebration at Bob Talkies Theater! We recently celebrated a birthday party at Bob Talkies Theater, and I must say, it was an unforgettable experience! From the moment we stepped into the venue, we were transported to a world of wonder and enchantment. The staff\'s exceptional service, coupled with the venue\'s magical ambiance, made our celebration truly special.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Heavens/review-1.webp', thumbPos: 'center 22%', hasVideo: false },
-    { name: 'Kartik & Friends', occasion: 'Reunion Night 🎉', stars: 5, text: 'We recently hosted our half saree function at this beautiful venue, and it was nothing short of a dream. The grand architecture and stunning lighting created the perfect royal backdrop for our special day. The stage setup was magnificent, and the lawns were incredibly well-maintained. A huge shoutout to the management team for coordinate everything so smoothly—our guests were highly impressed with the quick service and the ample parking space.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Heavens/reel-poster.webp', thumbPos: 'center 4%', video: '/Images/Heavens/heavens-reel.mp4', hasVideo: true },
-    { name: 'Meena Family', occasion: 'Family Movie Night 🍿', stars: 5, text: 'After 5+ years, I finally met my friend Charan thanks to his classmate booking a private theatre at Bob Talkies. Charan had no clue about the surprise. It was my first time at a private theatre, and Bob Talkies exceeded expectations - great food with tasty snacks and combos, courteous staff, excellent sound, and all facilities were top notch. The staff even took candid photos, so it wasn’t just a celebration, they helped create memories too. Highly recommended.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Heavens/review-3.webp', thumbPos: 'center 8%', hasVideo: false },
-  ],
-  filmdom: [
-    { name: 'Suresh & 10 Friends', occasion: 'Birthday Bash 🎊', stars: 5, text: 'BOB Talkies Private Theatre is truly a class apart! From the luxurious recliner comfort and immersive big-screen experience to the fantastic ambience and impeccable hospitality, every moment was simply शानदार! A perfect blend of comfort, entertainment and exclusivity. An experience that makes you feel like a VIP! Five stars aren’t enough for this experience. Highly recommended! 👏🍿❤️', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Filmdom/review-1.webp', thumbPos: 'center 70%', hasVideo: false },
-    { name: 'Ananya K.', occasion: 'Farewell Party 🌟', stars: 5, text: 'We recently hosted our half saree function at this beautiful venue, and it was nothing short of a dream. The grand architecture and stunning lighting created the perfect royal backdrop for our special day. The stage setup was magnificent, and the lawns were incredibly well-maintained. A huge shoutout to the management team for coordinate everything so smoothly—our guests were highly impressed with the quick service and the ample parking space.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Filmdom/review-2.webp', thumbPos: 'center 45%', hasVideo: false },
-    { name: 'Vignesh B.', occasion: 'Corporate Screening 🎬', stars: 5, text: 'Our experience at Bob Talkies Theater was truly exceptional. The venue\'s unique ambiance, coupled with the staff\'s outstanding service, made our birthday celebration an unforgettable experience. The attention to detail, creativity, and commitment to excellence were evident in every aspect of our party. We left feeling satisfied, happy, and already planning our next celebration at Bob Talkies Theater.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Filmdom/reel-poster.webp', thumbPos: 'center 45%', video: '/Images/Filmdom/filmdom-reel.mp4', hasVideo: true },
-  ],
-  cosmos: [
-    { name: 'Harsha Family', occasion: 'Grand Anniversary 👑', stars: 5, text: 'If you’re looking for a unique and memorable venue for your next celebration, I highly recommend Bob Talkies Theater. Their exceptional service, stunning ambiance, and attention to detail make them an ideal choice for any occasion. Whether it’s a birthday party, anniversary celebration, or corporate event, Bob Talkies Theater is sure to exceed your expectations.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Cosmos/review-1.webp', thumbPos: 'center 72%', hasVideo: false },
-    { name: 'Reena & 15 Guests', occasion: 'Baby Shower 🌸', stars: 5, text: 'Our experience at Bob Talkies Theater was truly exceptional. The venue’s unique ambiance, coupled with the staff’s outstanding service, made our birthday celebration an unforgettable experience. The attention to detail, creativity, and commitment to excellence were evident in every aspect of our party. We left feeling satisfied, happy, and already planning our next celebration at Bob Talkies Theater.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Cosmos/review-2.webp', thumbPos: 'center 58%', hasVideo: false },
-    { name: 'Nikhil S.', occasion: 'Proposal 💍', stars: 5, text: 'The private theater setup was neat, comfortable, and exactly what I wanted for our special day. What impressed me the most was their willingness to customize the arrangements and ensure everything went smoothly. They were professional, friendly, and responsive throughout the process. The best part is that it was very budget-friendly without compromising on the experience. My husband was genuinely surprised, and we created some beautiful memories together.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Cosmos/reel-poster.webp', thumbPos: 'center 65%', video: '/Images/Cosmos/cosmos-reel.mp4', hasVideo: true },
-  ],
-  'vibe-hall': [
-    { name: 'Rohit & 30 Friends', occasion: 'IPL Watch Party 🏏', stars: 5, text: 'We recently visited this place to celebrate our brother’s birthday, and it was an amazing experience. The management was excellent, the food was absolutely delicious, and the photographer was incredibly supportive, capturing some of the best pictures for us.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Vibe%20hall/review-1.webp', thumbPos: 'center 32%', hasVideo: false },
-    { name: 'TechCorp HR Team', occasion: 'Team Outing 💼', stars: 5, text: 'This private theatre offered a good experience overall. The ambiance was pleasant, and the facilities were quite satisfactory. 👍 I enjoyed my visit and found it to be a comfortable setting for watching movies. 🎬 The service was decent as well. 😊 I would consider coming back again. ✨', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Vibe%20hall/review-2.webp', thumbPos: 'center 28%', hasVideo: false },
-    { name: 'Swathi\'s Birthday Crew', occasion: 'Big Birthday Party 🎈', stars: 5, text: 'If you’re looking for a unique birthday celebration idea, BOB TALKIES is the place. The environment was cozy, the seating was super comfortable, and the whole setup felt premium. Watching videos and movies together made the birthday feel extra special.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Vibe%20hall/reel-poster.webp', thumbPos: 'center 67%', video: '/Images/Vibe%20hall/vibe-reel.mp4', hasVideo: true },
-  ],
-}
-
-function TheatreReviewsSection({ theatreSlug, accent }: { theatreSlug: string; accent: string }) {
-  const reviews = THEATRE_REVIEWS[theatreSlug] ?? []
-  const [videoReview, setVideoReview] = useState<(typeof reviews)[number] | null>(null)
+function TheatreReviewsSection({ theatreSlug, accent, fallbackImage }: { theatreSlug: string; accent: string; fallbackImage: string }) {
+  const reviews = useTheatreReviews(theatreSlug)
+  const [videoReview, setVideoReview] = useState<Review | null>(null)
   const ref = useRef<HTMLDivElement>(null)
 
   if (!reviews.length) return null
+  const average = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
 
   return (
     <>
@@ -141,9 +113,9 @@ function TheatreReviewsSection({ theatreSlug, accent }: { theatreSlug: string; a
                 </span>
               </h2>
               <div className="flex items-center gap-2 mt-2">
-                {[1,2,3,4,5].map(s => <Star key={s} size={14} fill={accent} stroke="none" />)}
-                <span className="text-sm font-black text-white">5.0</span>
-                <span className="text-xs text-white/60 ml-1">· All verified guests</span>
+                {[1,2,3,4,5].map(s => <Star key={s} size={14} fill={s <= Math.round(average) ? accent : 'rgba(255,255,255,0.2)'} stroke="none" />)}
+                <span className="text-sm font-black text-white">{average.toFixed(1)}</span>
+                <span className="text-xs text-white/60 ml-1">· {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}</span>
               </div>
             </motion.div>
           </AnimatePresence>
@@ -158,7 +130,7 @@ function TheatreReviewsSection({ theatreSlug, accent }: { theatreSlug: string; a
             >
               {reviews.map((r, i) => (
                 <motion.div
-                  key={i}
+                  key={r.id}
                   initial={{ opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                   whileHover={{ y: -5 }}
@@ -168,19 +140,21 @@ function TheatreReviewsSection({ theatreSlug, accent }: { theatreSlug: string; a
                   {/* thumb */}
                   <div
                     className="relative h-40 overflow-hidden cursor-pointer"
-                    onClick={() => r.hasVideo && setVideoReview(r)}
+                    onClick={() => r.video && setVideoReview(r)}
                   >
-                    <img src={r.thumb} alt={r.occasion} style={{ objectPosition: r.thumbPos }} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    <img src={r.photo || fallbackImage} alt={r.occasion || r.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
                     {/* occasion badge */}
-                    <span
-                      className="absolute top-3 left-3 text-[9px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 text-white"
-                      style={{ background: accent }}
-                    >{r.occasion}</span>
+                    {r.occasion && (
+                      <span
+                        className="absolute top-3 left-3 text-[9px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 text-white"
+                        style={{ background: accent }}
+                      >{r.occasion}</span>
+                    )}
 
                     {/* video chip */}
-                    {r.hasVideo && (
+                    {r.video && (
                       <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-black/50 backdrop-blur-sm px-2.5 py-1">
                         <Play size={9} className="text-white" fill="white" />
                         <span className="text-[9px] font-bold text-white">Watch Reel</span>
@@ -188,7 +162,7 @@ function TheatreReviewsSection({ theatreSlug, accent }: { theatreSlug: string; a
                     )}
 
                     {/* hover play */}
-                    {r.hasVideo && (
+                    {r.video && (
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white/80 bg-white/20 backdrop-blur-sm">
                           <Play size={14} className="text-white ml-0.5" fill="white" />
@@ -200,11 +174,11 @@ function TheatreReviewsSection({ theatreSlug, accent }: { theatreSlug: string; a
                   {/* body */}
                   <div className="flex flex-col flex-1 p-5 gap-3">
                     <div className="flex items-center gap-3">
-                      <img src={r.avatar} alt={r.name} className="h-9 w-9 rounded-full object-cover ring-2" style={{ '--tw-ring-color': accent + '55' } as React.CSSProperties} />
+                      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-white ring-2" style={{ background: accent + '33', '--tw-ring-color': accent + '55' } as React.CSSProperties}>{reviewerInitial(r.name)}</span>
                       <div className="flex-1 min-w-0">
                         <p className="font-black text-white text-sm truncate">{r.name}</p>
-                        <div className="flex gap-0.5 mt-0.5">
-                          {[1,2,3,4,5].map(s => <Star key={s} size={9} fill="#f59e0b" stroke="none" />)}
+                        <div className="flex gap-0.5 mt-0.5" role="img" aria-label={`${r.rating} out of 5 stars`}>
+                          {[1,2,3,4,5].map(s => <Star key={s} size={9} fill={s <= r.rating ? '#f59e0b' : 'rgba(255,255,255,0.2)'} stroke="none" />)}
                         </div>
                       </div>
                     </div>
@@ -241,32 +215,16 @@ function TheatreReviewsSection({ theatreSlug, accent }: { theatreSlug: string; a
               style={{ boxShadow: `0 32px 80px rgba(0,0,0,0.5), 0 0 0 2px ${accent}` }}
             >
               <div className="relative bg-[#0d0618]" style={{ aspectRatio: '16/9' }}>
-                {videoReview.video ? (
-                  <video src={videoReview.video} controls autoPlay playsInline className="relative z-10 w-full h-full object-contain" />
-                ) : (<>
-                <img src={videoReview.thumb} alt="" className="w-full h-full object-cover opacity-70" />
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                  <motion.div
-                    className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-white/20 backdrop-blur-md"
-                    animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 1.8, repeat: Infinity }}
-                  >
-                    <Play size={24} className="text-white ml-1" fill="white" />
-                  </motion.div>
-                  <div className="rounded-full bg-black/50 backdrop-blur-sm px-5 py-2 text-center">
-                    <p className="text-white/60 text-xs uppercase tracking-widest mb-0.5">Guest Reel · Coming Soon</p>
-                    <p className="text-white font-black text-sm">{videoReview.name} · {videoReview.occasion}</p>
-                  </div>
-                </div>
-                </>)}
+                <video src={videoReview.video} controls autoPlay playsInline className="relative z-10 w-full h-full object-contain" />
                 <div className="absolute top-0 inset-x-0 h-1" style={{ background: accent }} />
               </div>
               <div className="flex items-center gap-4 px-6 py-4" style={{ background: 'linear-gradient(135deg,#250514,#3d0a24)' }}>
-                <img src={videoReview.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
+                <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-black text-white" style={{ background: accent + '33' }}>{reviewerInitial(videoReview.name)}</span>
                 <div className="flex-1">
                   <p className="text-white font-black text-sm">{videoReview.name}</p>
                   <p className="text-white/50 text-xs">{videoReview.occasion}</p>
                 </div>
-                <div className="flex gap-0.5">{[1,2,3,4,5].map(s=><Star key={s} size={12} fill="#f59e0b" stroke="none" />)}</div>
+                <div className="flex gap-0.5" role="img" aria-label={`${videoReview.rating} out of 5 stars`}>{[1,2,3,4,5].map(s=><Star key={s} size={12} fill={s <= videoReview.rating ? '#f59e0b' : 'rgba(255,255,255,0.2)'} stroke="none" />)}</div>
               </div>
             </motion.div>
             <button
@@ -388,7 +346,7 @@ export default function TheatresPage() {
                     loading={i === 0 ? 'eager' : 'lazy'}
                   />
                   {/* Per-theatre colour tint */}
-                  <div className="absolute inset-0" style={{ background: tid.tint }} />
+                  <div className="absolute inset-0" style={{ background: `linear-gradient(120deg, ${tid.accent}59 0%, ${tid.accent}24 50%, ${tid.accent}0f 100%), ${tid.tint}` }} />
                 </div>
               )
             })}
@@ -441,7 +399,7 @@ export default function TheatresPage() {
 
                 <h1
                   className="tp-rise mt-2 text-6xl uppercase leading-[0.95] tracking-wide md:text-7xl lg:text-8xl"
-                  style={{ fontFamily: CONDENSED, animationDelay: '.20s' }}
+                  style={{ fontFamily: CONDENSED, color: id.accent, animationDelay: '.20s' }}
                 >
                   {current.name}
                 </h1>
@@ -457,14 +415,6 @@ export default function TheatresPage() {
 
                 <div className="tp-rise mt-7 flex flex-wrap items-center gap-4" style={{ animationDelay: '.40s' }}>
                   <Link
-                    to={`/book?theatre=${current.id}`}
-                    aria-label={`Book ${current.name}`}
-                    className="flex h-11 w-11 items-center justify-center rounded-full text-black transition-transform hover:scale-110"
-                    style={{ background: id.accent }}
-                  >
-                    <Ticket size={18} />
-                  </Link>
-                  <Link
                     to={`/theatres/${current.slug}`}
                     className="rounded-full px-8 py-3.5 text-[14px] font-medium uppercase tracking-normal text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-all hover:scale-105 hover:brightness-110"
                     style={{ background: id.accent }}
@@ -479,8 +429,8 @@ export default function TheatresPage() {
                   >
                     <Images size={13} /> Gallery
                   </button>
-                  <span className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/60">
-                    From <PriceTag paise={current.startingPricePaise} prefix="" />
+                  <span className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/60" style={{ ['--tp-accent' as string]: id.accent }}>
+                    From <PriceTag paise={current.startingPricePaise} prefix="" className="[&>span]:!text-[var(--tp-accent)]" />
                   </span>
                 </div>
               </div>
@@ -501,7 +451,7 @@ export default function TheatresPage() {
                         type="button"
                         onClick={() => setActive(index)}
                         aria-label={`Show ${theatre.name}`}
-                        className="tp-card group relative h-52 w-36 shrink-0 overflow-hidden rounded-2xl text-left shadow-[0_18px_30px_-10px_rgba(0,0,0,0.65)] outline-none transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-2 md:h-60 md:w-40 lg:h-[16.5rem] lg:w-[9.5rem] xl:w-44"
+                        className="tp-card group relative h-64 w-44 shrink-0 overflow-hidden rounded-3xl text-left shadow-[0_18px_30px_-10px_rgba(0,0,0,0.65)] outline-none transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-2 xl:h-72 xl:w-48"
                         style={{
                           animationDelay: `${i * 0.07}s`,
                           ['--tw-ring-color' as string]: uid.accent,
@@ -522,9 +472,9 @@ export default function TheatresPage() {
                         <div className="absolute inset-0" style={{ background: uid.tint }} />
 
                         {/* Identity badge — top left */}
-                        <div className="absolute top-2.5 left-2.5">
+                        <div className="absolute top-3 left-3">
                           <span
-                            className="inline-block rounded-full px-2 py-[2px] text-[7px] font-black tracking-[0.22em] uppercase text-white"
+                            className="inline-block rounded-full px-2.5 py-[3px] text-[8px] font-black tracking-[0.22em] uppercase text-white"
                             style={{ background: uid.accent }}
                           >
                             {uid.label}
@@ -532,13 +482,13 @@ export default function TheatresPage() {
                         </div>
 
                         {/* Bottom info */}
-                        <div className="absolute inset-x-0 bottom-0 p-3">
+                        <div className="absolute inset-x-0 bottom-0 p-4">
                           {/* Accent line */}
                           <span
                             className="mb-2 block h-[2px] w-4 rounded-full"
                             style={{ background: uid.accent }}
                           />
-                          <p className="text-[10px] text-white/75">
+                          <p className="text-[11px] text-white/75">
                             {guestRangeText(theatre)}
                           </p>
                           <p
@@ -603,6 +553,7 @@ export default function TheatresPage() {
                   {pad(active + 1)}
                 </span>
               </div>
+
             </div>
 
             {/* ── Details drawer ── */}
@@ -630,7 +581,7 @@ export default function TheatresPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setShowDetails(false)}
+                    onClick={() => { setShowDetails(false); setAutoPaused(false) }}
                     aria-label="Close details"
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white/70 hover:text-white hover:border-white/60 transition-colors"
                   >
@@ -718,6 +669,7 @@ export default function TheatresPage() {
           <TheatreReviewsSection
             theatreSlug={current.slug}
             accent={getIdentity(current).accent}
+            fallbackImage={current.images[0] ?? ''}
           />
         )}
       </PageShell>

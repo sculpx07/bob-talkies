@@ -69,6 +69,7 @@ export default function BookPage() {
   const program = useRewardsProgram()
   const rewardsOn = Boolean(program?.enabled)
   const { data: myRewards } = useMyRewards()
+  const [showCakeConfirm, setShowCakeConfirm] = useState(false)
   const [saved, setSaved] = useState(() => {
     try { return Boolean(localStorage.getItem(SAVED_KEY)) } catch { return false }
   })
@@ -82,11 +83,18 @@ export default function BookPage() {
     const qOccasion = searchParams.get('occasion')
     const qGuests = parseInt(searchParams.get('guests') ?? '')
     const qDate = searchParams.get('date')
+    const qTheatre = searchParams.get('theatre')
+    const qSlot = searchParams.get('slot')
     if (qOccasion && qOccasion !== state.occasion) dispatch({ type: 'SET_OCCASION', occasion: qOccasion })
     if (qGuests && qGuests !== state.guests) dispatch({ type: 'SET_GUESTS', guests: qGuests })
     if (qDate && qDate !== state.date) dispatch({ type: 'SET_DATE', date: qDate })
-    // a booking always starts at the theatre step; the home page finder already collected the rest
-    if (state.step < FIRST_STEP || qOccasion || qGuests || qDate) dispatch({ type: 'GO_STEP', step: FIRST_STEP })
+    // when theatre + slot are pre-selected (coming from theatre detail page), skip step 3 and go straight to Basic Details
+    if (qTheatre && qSlot) {
+      dispatch({ type: 'SET_THEATRE_SLOT', theatreId: qTheatre, theatreSlug: '', slotId: qSlot })
+      dispatch({ type: 'GO_STEP', step: 4 })
+    } else if (state.step < FIRST_STEP || qOccasion || qGuests || qDate) {
+      dispatch({ type: 'GO_STEP', step: FIRST_STEP })
+    }
   }, []) // only on mount
 
 
@@ -107,7 +115,7 @@ export default function BookPage() {
 
   const occasionData = useCelebration(occasion)
 
-  if (!occasion || !date) return <Navigate to="/" state={{ highlightPlan: true }} replace />
+  if (!occasion) return <Navigate to="/" state={{ highlightPlan: true }} replace />
 
   const step = Math.min(Math.max(state.step, FIRST_STEP), LAST_STEP)
   const visibleSteps = STEPS
@@ -156,6 +164,27 @@ export default function BookPage() {
     </div>,
   ]
 
+  function scrollAndBlink(id: string) {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    setTimeout(() => {
+      el.focus()
+      el.style.outline = '3px solid #c0125a'
+      el.style.outlineOffset = '3px'
+      let on = true, n = 0
+      const pulse = setInterval(() => {
+        on = !on; n++
+        el.style.outlineColor = on ? '#c0125a' : 'transparent'
+        if (n >= 5) {
+          clearInterval(pulse)
+          el.style.outline = ''
+          el.style.outlineOffset = ''
+        }
+      }, 320)
+    }, 400)
+  }
+
   async function sharePlan() {
     if (!occasion || !date) { toast('info', 'Pick an occasion and date first'); return }
     // signed in: the link carries the customer's own referral code
@@ -192,9 +221,33 @@ export default function BookPage() {
     }
   }
 
+  function notifyInvalid() {
+    if (step === 3) {
+      if (!state.theatreId) {
+        toast('warning', 'Select a theatre', 'Please choose a theatre to continue.')
+        window.scrollTo({ top: 400, behavior: 'smooth' })
+      } else {
+        toast('warning', 'Select a time slot', 'Please pick a time slot from the theatre card.')
+        const cards = document.querySelectorAll<HTMLElement>('article')
+        cards[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }
+  }
+
   function handleNext() {
-    if (!canProceed(step, state)) return
+    if (!canProceed(step, state)) { notifyInvalid(); return }
+    // cake description is optional but show a confirm if skipped
+    if (step === 6 && hasCakeSelected && !state.customRequest.trim()) {
+      setShowCakeConfirm(true)
+      return
+    }
     dispatch({ type: 'NEXT_STEP' })
+  }
+
+  function handleStepperClick(i: number) {
+    const targetStep = STAGE_STEP[i]
+    if (targetStep > step && !canProceed(step, state)) { notifyInvalid(); return }
+    dispatch({ type: 'GO_STEP', step: targetStep })
   }
 
   function handleBack() {
@@ -313,7 +366,7 @@ export default function BookPage() {
             <Stepper
               steps={visibleSteps}
               currentStep={stageOf(step)}
-              onStepClick={(i) => dispatch({ type: 'GO_STEP', step: STAGE_STEP[i] })}
+              onStepClick={handleStepperClick}
             />
           </div>
 
@@ -343,7 +396,8 @@ export default function BookPage() {
               <StickyPriceBar
                 onNext={handleNext}
                 onBack={handleBack}
-                canProceed={step === 6 ? (hasCakeSelected ? Boolean(state.customRequest.trim()) : true) : canProceed(step, state)}
+                canProceed={canProceed(step, state)}
+              onInvalid={notifyInvalid}
                 nextLabel={step === 7 ? 'Review and pay' : 'Continue'}
               />
             )}
@@ -488,6 +542,42 @@ export default function BookPage() {
         </div>
       </div>
 
+      {/* Cake-description skip confirmation */}
+      <AnimatePresence>
+        {showCakeConfirm && (
+          <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
+            <motion.div className="absolute inset-0 bg-[#1d0a38]/55 backdrop-blur-sm"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setShowCakeConfirm(false)} />
+            <motion.div
+              className="relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
+              initial={{ opacity: 0, scale: 0.92, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 16 }} transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+            >
+              <h3 className="mb-2 font-display text-xl font-bold text-[#3d0a24]">Skip cake description?</h3>
+              <p className="mb-5 text-sm leading-relaxed text-[#5b2535]">
+                You have selected a cake but haven't described it. Without this, our team may not be able to customise your cake properly.
+              </p>
+              <div className="flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowCakeConfirm(false)}
+                  className="h-12 w-full rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] text-sm font-bold text-white shadow-[0_8px_20px_rgba(50,16,95,0.3)]"
+                >
+                  Let me add it
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setShowCakeConfirm(false); dispatch({ type: 'NEXT_STEP' }) }}
+                  className="h-12 w-full rounded-full border border-[#f5d5e0] text-sm font-semibold text-[#8b1a3a] hover:bg-[#fdf6ff]"
+                >
+                  Continue without it
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   )
 }
