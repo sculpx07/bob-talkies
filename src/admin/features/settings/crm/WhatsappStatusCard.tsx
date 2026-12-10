@@ -1,0 +1,85 @@
+import { Link } from 'react-router-dom'
+import { KeyRound, MessageSquare, RefreshCw, Smartphone } from 'lucide-react'
+import { Badge, Button, Card, CardBody, CardHeader, useToast } from '@/admin/components/ui'
+import { errorMessage } from '@/admin/lib/api/errors'
+import { formatDateTime, timeAgo } from '@/admin/lib/utils/date'
+import { useSyncCrmMessages } from './api'
+import type { CrmSettings } from './types'
+
+function Row({ icon: Icon, title, status, tone, children }: { icon: typeof KeyRound; title: string; status: string; tone: 'success' | 'warning' | 'danger' | 'neutral'; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 py-3">
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-medium text-slate-900">{title}</p>
+          <Badge tone={tone} dot>{status}</Badge>
+        </div>
+        <div className="mt-0.5 text-sm text-slate-600">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * WhatsApp & OTP through this CRM connection: everything follows it automatically.
+ * Login OTPs switch to WhatsApp when the connection is saved; the message list syncs by itself.
+ */
+export function WhatsappStatusCard({ s, canEdit }: { s: CrmSettings; canEdit: boolean }) {
+  const toast = useToast()
+  const sync = useSyncCrmMessages()
+  const connected = Boolean(s.eventsUrl && s.hasSecret)
+  const synced = s.messagesSync
+
+  return (
+    <Card>
+      <CardHeader
+        title="WhatsApp & OTP"
+        description="Every WhatsApp message from this website (login OTPs, booking messages, automations) is sent by Sculpx CRM through this connection. Nothing else to set up here."
+      />
+      <CardBody className="divide-y divide-slate-100 py-0">
+        <Row icon={KeyRound} title="Connection" status={connected ? (s.lastCheck?.ok === false ? 'Test failed' : 'Connected') : 'Not connected'} tone={connected ? (s.lastCheck?.ok === false ? 'danger' : 'success') : 'warning'}>
+          {connected ? 'Uses the Events URL and secret above (works even while lead sending is off).' : 'Save the Events URL and secret above; WhatsApp and OTP switch on by themselves.'}
+        </Row>
+
+        <Row icon={Smartphone} title="Login OTP" status={s.otp.viaWhatsapp ? 'On WhatsApp' : 'Test mode'} tone={s.otp.viaWhatsapp ? (connected ? 'success' : 'warning') : 'neutral'}>
+          <p>{s.otp.note}</p>
+          {s.otp.viaWhatsapp && <p className="text-xs text-slate-500">The code is sent with the “Login OTP” template chosen in the CRM (Authentication template with a copy-code button).</p>}
+        </Row>
+
+        <Row
+          icon={MessageSquare}
+          title="Message list in the CRM"
+          status={!synced ? 'Not synced yet' : synced.ok ? `${synced.count} messages` : 'Sync failed'}
+          tone={!synced ? 'neutral' : synced.ok ? 'success' : 'danger'}
+        >
+          <p>
+            {synced
+              ? <>{synced.ok ? 'Synced' : 'Last try'} {timeAgo(synced.at)} <span className="text-slate-400">({formatDateTime(synced.at)})</span>{!synced.ok && <>: <span className="text-red-700">{synced.message}</span></>}</>
+              : 'Synced by itself when this connection is saved or tested, at every server start, every 6 hours, and when an automation changes.'}
+          </p>
+          <p className="text-xs text-slate-500">
+            Templates for each message are chosen in the CRM: Lead Sources → Connected apps → this website → WhatsApp messages.{' '}
+            <Link to="?tab=automations" className="font-medium text-violet-700 hover:underline">Setup guide</Link>
+          </p>
+          {canEdit && (
+            <Button
+              className="mt-2"
+              size="sm"
+              variant="secondary"
+              leftIcon={<RefreshCw className="h-4 w-4" />}
+              loading={sync.isPending}
+              disabled={!connected}
+              onClick={() => sync.mutate(undefined, {
+                onSuccess: (r) => (r.result.ok ? toast.success('Synced', r.result.message) : toast.error('Not synced', r.result.message)),
+                onError: (err) => toast.error('Not synced', errorMessage(err)),
+              })}
+            >
+              Sync now
+            </Button>
+          )}
+        </Row>
+      </CardBody>
+    </Card>
+  )
+}

@@ -9,6 +9,10 @@ export interface CrmSettings {
   lastCheck: { at: string; ok: boolean; message: string } | null
   /** paste into CRM → Connected apps → Callback URL so CRM changes come back here */
   callbackUrl: string
+  /** last time the WhatsApp message list went to the CRM */
+  messagesSync: { at: string; ok: boolean; message: string; count: number } | null
+  /** how login OTPs go out right now (OTP_PROVIDER=auto follows this connection) */
+  otp: { mode: string; active: 'crm_whatsapp' | 'dev'; viaWhatsapp: boolean; note: string }
   updatedAt: string | null
 }
 

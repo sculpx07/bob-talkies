@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { AlertTriangle, Check, CheckCircle2, CloudUpload, Copy, Inbox, Lock, PlugZap, RotateCcw, Send, XCircle } from 'lucide-react'
 import {
   Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, ErrorState, FormField, Input, LoadingBlock, Select, StatCard, Switch, useToast,
@@ -8,6 +7,7 @@ import { ApiError, errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime, timeAgo } from '@/admin/lib/utils/date'
 import { useBackfillCrmLeads, useCrmSettings, useCrmSyncStatus, useRetryFailedCrmEvents, useTestCrmConnection, useUpdateCrmSettings } from './api'
 import type { CrmSettings } from './types'
+import { WhatsappStatusCard } from './WhatsappStatusCard'
 
 const BACKFILL_OPTIONS = [
   { value: '7', label: 'Last 7 days' },
@@ -220,6 +220,7 @@ export function CrmSettingsPanel({ canEdit }: { canEdit: boolean }) {
   return (
     <div className="space-y-6">
       <ConnectionCard s={settings.data} canEdit={canEdit} />
+      <WhatsappStatusCard s={settings.data} canEdit={canEdit} />
       <SyncCard canEdit={canEdit} />
       <Card>
         <CardHeader title="What is sent" />
@@ -232,19 +233,6 @@ export function CrmSettingsPanel({ canEdit }: { canEdit: boolean }) {
             <li>Each record is linked in the CRM, so changes update the same lead or deal instead of creating a new one.</li>
             <li>Back from the CRM (with the Callback URL set): each lead’s status, owner, follow-up and comments. While sending is on, leads are worked on in the CRM; the Leads screen here shows the CRM status and is read-only for status, owner and notes.</li>
           </ul>
-        </CardBody>
-      </Card>
-      <Card>
-        <CardHeader title="WhatsApp messages" description="Every WhatsApp message from this website is sent by the CRM, from the WhatsApp number connected there." />
-        <CardBody>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
-            <li>Login OTPs (website login and “My bookings”), and the booking messages switched on in Settings → Notifications.</li>
-            <li>Works whenever the Events URL and secret are saved, even while lead sending above is off.</li>
-            <li>The list of messages is sent to the CRM automatically. Choose an approved template for each one in Sculpx CRM → Lead Sources → Connected apps → WhatsApp messages; a message without a template is not sent.</li>
-          </ul>
-          <p className="mt-3 text-sm">
-            <Link to="?tab=automations" className="font-medium text-violet-700 hover:underline">Open the WhatsApp setup guide →</Link>
-          </p>
         </CardBody>
       </Card>
     </div>

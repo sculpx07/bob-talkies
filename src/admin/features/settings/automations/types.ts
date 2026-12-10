@@ -61,8 +61,10 @@ export interface RuleOptions {
 export interface WhatsappSetup {
   crmConnected: boolean
   crmCheck: { at: string; ok: boolean; message: string } | null
+  messagesSync: { at: string; ok: boolean; message: string; count: number } | null
   otpProvider: string
   otpViaWhatsapp: boolean
+  otpNote: string
   /** every message the CRM is told about: login OTP, booking messages, automations */
   messages: { key: string; label: string; source: 'login' | 'notifications' | 'automation'; on: boolean }[]
 }

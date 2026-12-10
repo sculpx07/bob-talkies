@@ -77,8 +77,17 @@ export function WhatsappSetupGuide({ setup }: { setup: WhatsappSetup }) {
               {setup.crmCheck?.ok === false && <p className="text-red-700">Last test: {setup.crmCheck.message}</p>}
             </Step>
 
-            <Step n={3} title="The list of messages goes to the CRM by itself" state={setup.crmConnected ? 'done' : 'info'} status={`${setup.messages.length} messages`}>
-              <p>Login OTP, the booking messages and every automation below are sent to the CRM when the connection is saved or tested, at every server start, and when an automation changes.</p>
+            <Step
+              n={3}
+              title="The list of messages goes to the CRM by itself"
+              state={setup.messagesSync?.ok ? 'done' : setup.messagesSync ? 'todo' : 'info'}
+              status={setup.messagesSync ? (setup.messagesSync.ok ? `${setup.messagesSync.count} messages synced` : 'Sync failed') : `${setup.messages.length} messages`}
+            >
+              <p>
+                Login OTP, the booking messages and every automation below are sent to the CRM when the connection is saved or tested, at every server start, every 6 hours, and when an automation changes.
+                To sync right away: <Link to="?tab=crm" className="font-medium text-violet-700 hover:underline">Settings → CRM → Sync now</Link>.
+              </p>
+              {setup.messagesSync?.ok === false && <p className="text-red-700">Last try: {setup.messagesSync.message}</p>}
             </Step>
 
             <Step n={4} title="In the CRM: a template for each message" state="info">
@@ -89,10 +98,11 @@ export function WhatsappSetupGuide({ setup }: { setup: WhatsappSetup }) {
               <p className="text-xs text-slate-500">Login OTP: an <strong>Authentication</strong> template with a copy-code button. Booking messages and automations: <strong>Utility</strong> (offers: Marketing).</p>
             </Step>
 
-            <Step n={5} title="Login OTP by WhatsApp" state={setup.otpViaWhatsapp ? 'done' : 'todo'} status={setup.otpViaWhatsapp ? 'On' : `Off (OTP_PROVIDER=${setup.otpProvider})`}>
+            <Step n={5} title="Login OTP by WhatsApp (automatic)" state={setup.otpViaWhatsapp && setup.crmConnected ? 'done' : 'todo'} status={setup.otpViaWhatsapp ? (setup.crmConnected ? 'On' : 'Waiting for the CRM') : 'Test mode'}>
+              <p>{setup.otpNote}</p>
               <p>
-                Set on the server, not here: <code className="rounded bg-slate-100 px-1 font-mono text-xs">OTP_PROVIDER=crm_whatsapp</code> in the backend’s <code className="rounded bg-slate-100 px-1 font-mono text-xs">.env</code>, then restart it.
-                Until the CRM has a template for “Login OTP”, customers see “Could not send the OTP right now”.
+                Nothing to switch on here: once the CRM connection is saved, login codes go out on WhatsApp with the “Login OTP” template chosen in the CRM.
+                Until that template is on in the CRM, customers see “Could not send the OTP right now”.
               </p>
             </Step>
 
