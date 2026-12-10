@@ -15,7 +15,6 @@ const BOOKING_LINKS = [
   { label: 'Packages & Pricing', to: '/packages' },
   { label: 'Current Offers', to: '/offers' },
   { label: 'My Booking', to: '/my-booking' },
-  { label: 'Search Theatres', to: '/search' },
 ]
 
 const OCCASION_LINKS = [
