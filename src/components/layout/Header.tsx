@@ -8,7 +8,7 @@ import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { cn } from '@/lib/utils/cn'
 import { useSavedPlan } from '@/features/booking/useSavedPlan'
 import { useClubBenefits } from '@/features/rewards/benefits'
-import { useCallNumber, useWhatsappNumber } from '@/features/site/api'
+import { useCallNumber, useSiteConfig, useWhatsappNumber } from '@/features/site/api'
 import { PROMO_STRIP_HEIGHT, usePromoStrip } from '@/features/site/promo'
 import { OPEN_SAVED_EVENT } from '@/components/layout/SavedDrawer'
 import { LOGO_URL } from '@/lib/brand'
@@ -34,6 +34,18 @@ function TopContactBar() {
   const call = useCallNumber()
   const whatsappNumber = useWhatsappNumber()
   const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to know more about BOB Talkies.")}`
+  // Google rating: live from Google when connected, else Admin → Settings → Reviews
+  const rating = useSiteConfig().data?.reviews
+  const tickerItems = [
+    "✦ Hyderabad's #1 Private Celebrations Venue",
+    '🎬 5 Exclusive Private Theatres',
+    '📍 Kukatpally, Hyderabad',
+    ...(rating?.googleRating
+      ? [`⭐ ${rating.googleRating.toFixed(1)} Google Rating${rating.googleReviewCount ? ` · ${rating.googleReviewCount.toLocaleString('en-IN')} Reviews` : ''}`]
+      : []),
+    '🎂 Birthdays · Anniversaries · Proposals',
+    '🕐 Open 9 AM – 11 PM Daily',
+  ]
   return (
     <div className="hidden md:block overflow-hidden" style={{ background: 'linear-gradient(90deg,#1a0025 0%,#3a0845 50%,#1a0025 100%)' }}>
       <style>{`
@@ -47,7 +59,7 @@ function TopContactBar() {
           <div className="top-ticker flex items-center whitespace-nowrap">
             {[...Array(2)].map((_, ri) => (
               <span key={ri} className="flex items-center">
-                {["✦ Hyderabad's #1 Private Celebrations Venue", '🎬 5 Exclusive Private Theatres', '📍 Kukatpally, Hyderabad', '⭐ 4.9 Google Rating · 847 Reviews', '🎂 Birthdays · Anniversaries · Proposals', '🕐 Open 9 AM – 11 PM Daily'].map((item, i) => (
+                {tickerItems.map((item, i) => (
                   <span key={i} className="flex items-center">
                     <span className="px-10 text-xs font-semibold tracking-widest text-[#e8d5a3]">{item}</span>
                     <span className="text-[#c9a84c] text-[8px]">◆</span>

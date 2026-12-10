@@ -50,7 +50,7 @@ export const STATIC_PAGES = [
   ['/packages', 'Packages & Pricing | BOB Talkies', 'Explore BOB Talkies private theatre packages — Silver, Gold, Diamond and Platinum. Find the perfect package for your celebration in Hyderabad.'],
   ['/offers', 'Offers & Discounts | BOB Talkies', 'Current offers and discount coupons for private theatre bookings at BOB Talkies, Hyderabad.'],
   ['/gallery', 'Gallery | BOB Talkies Private Theatre', 'See photos and videos from real celebrations at BOB Talkies — birthdays, anniversaries, proposals and more.'],
-  ['/reviews', 'Customer Reviews | BOB Talkies', 'See what customers are saying about their private theatre experience at BOB Talkies, Hyderabad. 4.9 stars, 800+ happy celebrations.'],
+  ['/reviews', 'Customer Reviews | BOB Talkies', 'See what customers are saying about their private theatre experience at BOB Talkies, Hyderabad. Real Google reviews from our guests.'],
   ['/locations', 'Our Locations | BOB Talkies Hyderabad', 'Find BOB Talkies private theatre locations in Hyderabad. Currently located in Kukatpally.'],
   ['/locations/kukatpally', 'BOB Talkies Kukatpally | Private Theatre Hyderabad', 'BOB Talkies private theatre in Kukatpally, Hyderabad. 5 private theatres for 2–40 guests. Easy to reach, free parking.'],
   ['/vibe-hall', 'Vibe Hall: Private Celebration & Event Venue | BOB Talkies', 'Vibe Hall at BOB Talkies, Kukatpally: a private hall with a 180-inch cinematic screen, 3000W sound and 4K visuals for celebrations, group events and corporate gatherings.'],

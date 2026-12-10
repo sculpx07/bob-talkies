@@ -95,7 +95,7 @@ export default function ReviewsPage() {
     <div style={PLUM_BG}>
       <Seo
         title="Customer Reviews | BOB Talkies"
-        description="See what customers are saying about their private theatre experience at BOB Talkies, Hyderabad. 4.9 stars, 800+ happy celebrations."
+        description="See what customers are saying about their private theatre experience at BOB Talkies, Hyderabad. Real Google reviews from our guests."
         canonical="/reviews"
       />
       <PageShell className="!pt-24 md:!pt-40">
