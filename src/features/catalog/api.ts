@@ -91,14 +91,33 @@ export function useCelebrationsQuery() {
   return useQuery({ queryKey: contentKeys.celebrations(), queryFn: catalogApi.celebrations, staleTime: STALE })
 }
 
-/** Celebrations, or none while they load. */
+/** Every occasion (celebrations and entertainment), or none while they load. Booking forms offer all of them. */
 export function useCelebrations(): Celebration[] {
   return useCelebrationsQuery().data ?? []
 }
 
+export type OccasionKind = 'celebration' | 'entertainment'
+
+/** An occasion's kind; older servers send none = celebration. */
+export const kindOf = (c: Pick<Celebration, 'kind'>): OccasionKind => c.kind ?? 'celebration'
+
+/** The page of an occasion: /celebrations/<slug> or /entertainment/<slug>. */
+export const occasionPath = (c: Pick<Celebration, 'kind' | 'slug'>) =>
+  `/${kindOf(c) === 'entertainment' ? 'entertainment' : 'celebrations'}/${c.slug}`
+
+/** Occasions of one kind (the Celebrations or the Entertainment page), in menu order. */
+export function useOccasionsOfKind(kind: OccasionKind): Celebration[] {
+  return useCelebrations().filter((c) => kindOf(c) === kind)
+}
+
+/** Items of the header's Celebrations or Entertainment menu. */
+export function useMenuOccasions(kind: OccasionKind): Celebration[] {
+  return useOccasionsOfKind(kind).filter((c) => c.showInMenu !== false)
+}
+
 /** Celebrations listed in the header's Celebrations menu. */
 export function useMenuCelebrations(): Celebration[] {
-  return useCelebrations().filter((c) => c.showInMenu !== false)
+  return useMenuOccasions('celebration')
 }
 
 export function useCelebration(slug: string | null | undefined): Celebration | undefined {

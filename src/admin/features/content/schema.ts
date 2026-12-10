@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import {
-  GALLERY_CATEGORIES, type Celebration, type CelebrationInput, type ExperienceCategory, type ExperienceCategoryInput, type GalleryPhoto,
+  GALLERY_CATEGORIES, type Celebration, type CelebrationInput, type OccasionKind, type ExperienceCategory, type ExperienceCategoryInput, type GalleryPhoto,
   type GalleryPhotoInput, type HomeContent, type InstagramReel, type InstagramReelInput, type SurpriseIdea, type SurpriseIdeaInput,
 } from './types'
 
@@ -18,6 +18,7 @@ const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boo
 // ---------------------------------------------------------------- celebrations
 
 export const celebrationFormSchema = z.object({
+  kind: z.enum(['celebration', 'entertainment']),
   slug: z.string().trim().toLowerCase().min(1, 'Enter a slug').max(50).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use a-z, 0-9 and hyphens, e.g. movie-premieres'),
   label: z.string().trim().min(2, 'Enter the menu label').max(40),
   emoji: z.string().trim().max(16),
@@ -52,7 +53,8 @@ export type CelebrationFormValues = z.infer<typeof celebrationFormSchema>
 
 export const CELEBRATION_FORM_FIELDS = Object.keys(celebrationFormSchema.shape)
 
-export const celebrationToForm = (c?: Celebration): CelebrationFormValues => ({
+export const celebrationToForm = (c?: Celebration, kind: OccasionKind = 'celebration'): CelebrationFormValues => ({
+  kind: c?.kind ?? kind,
   slug: c?.slug ?? '',
   label: c?.label ?? '',
   emoji: c?.emoji ?? '',

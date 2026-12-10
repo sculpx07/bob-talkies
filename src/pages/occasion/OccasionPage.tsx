@@ -1,4 +1,4 @@
-import { useParams, Link, useLocation } from 'react-router-dom'
+import { useParams, Link, Navigate, useLocation } from 'react-router-dom'
 import { guestRangeText } from '@/features/catalog/theatre'
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
@@ -8,7 +8,7 @@ import { Seo } from '@/components/seo/Seo'
 import { Accordion } from '@/components/ui/Accordion'
 import { TheatreCardSkeleton } from '@/components/ui/Skeleton'
 import { formatINR } from '@/lib/utils/currency'
-import { useCelebrationsQuery } from '@/features/catalog/api'
+import { occasionPath, useCelebrationsQuery } from '@/features/catalog/api'
 import NotFoundPage from '@/pages/not-found/NotFoundPage'
 import type { Celebration } from '@/schemas/content'
 import { useOccasionServices, OccasionServiceList } from '@/components/home/OccasionServices'
@@ -41,6 +41,9 @@ export default function OccasionPage() {
 
   if (isLoading) return <div className="min-h-screen" aria-busy="true" />
   if (!occasion) return <NotFoundPage />
+  // /celebrations/<slug> of an entertainment item (old links) and the other way round: its own address
+  const home = occasionPath(occasion)
+  if (rawSlug && location.pathname.replace(/\/+$/, '') !== home) return <Navigate to={`${home}${location.search}${location.hash}`} replace />
   return <OccasionContent occasion={occasion} slug={slug} rawSlug={rawSlug} pathname={location.pathname} />
 }
 
@@ -81,7 +84,7 @@ const heroRef = useRef<HTMLElement>(null)
       <Seo
         title={occasion.seoTitle || `Book for ${occasion.label} in Hyderabad | BOB Talkies`}
         description={occasion.seoDescription || occasion.description}
-        canonical={rawSlug ? `/celebrations/${slug}` : pathname}
+        canonical={rawSlug ? occasionPath(occasion) : pathname}
         ogImage={occasion.heroImage}
       />
       <Helmet>

@@ -1,4 +1,4 @@
-﻿import { useMenuCelebrations } from '@/features/catalog/api'
+﻿import { occasionPath, useMenuOccasions, type OccasionKind } from '@/features/catalog/api'
 import { useState, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -16,7 +16,8 @@ import { LOGO_URL } from '@/lib/brand'
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Our Theatres', to: '/theatres' },
-  { label: 'Celebrations', to: '/celebrations', hasMega: true },
+  { label: 'Celebrations', to: '/celebrations', mega: 'celebration' as OccasionKind },
+  { label: 'Entertainment', to: '/entertainment', mega: 'entertainment' as OccasionKind },
   { label: 'Personalise', to: '/personalise' },
   { label: 'Rewards', to: '/rewards' },
   { label: 'Gallery', to: '/gallery' },
@@ -98,12 +99,15 @@ export function Header() {
   const promo = usePromoStrip()
   const [stripOffset, setStripOffset] = useState(PROMO_STRIP_HEIGHT)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [megaOpen, setMegaOpen] = useState(false)
+  // the open dropdown: Celebrations or Entertainment
+  const [megaOpen, setMegaOpen] = useState<OccasionKind | null>(null)
   const megaRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
   const { plan: savedPlan } = useSavedPlan()
   // Celebrations menu, managed in Admin → Website content
-  const occasionLinks = useMenuCelebrations().map((o) => ({ label: o.label, to: `/celebrations/${o.slug}`, emoji: o.emoji }))
+  // (and the Entertainment menu)
+  const toLinks = (list: ReturnType<typeof useMenuOccasions>) => list.map((o) => ({ label: o.label, to: occasionPath(o), emoji: o.emoji }))
+  const megaLinks = { celebration: toLinks(useMenuOccasions('celebration')), entertainment: toLinks(useMenuOccasions('entertainment')) }
 
   useEffect(() => {
     const onScroll = () => {
@@ -122,16 +126,16 @@ export function Header() {
 
   useEffect(() => {
     setMobileOpen(false)
-    setMegaOpen(false)
+    setMegaOpen(null)
   }, [location.pathname])
 
   // close the Celebrations dropdown when the visitor clicks/taps anywhere outside it, or presses Escape
   useEffect(() => {
     if (!megaOpen) return
     const onPointerDown = (e: MouseEvent | TouchEvent) => {
-      if (!megaRef.current?.contains(e.target as Node)) setMegaOpen(false)
+      if (!megaRef.current?.contains(e.target as Node)) setMegaOpen(null)
     }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMegaOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMegaOpen(null) }
     document.addEventListener('mousedown', onPointerDown)
     document.addEventListener('touchstart', onPointerDown)
     document.addEventListener('keydown', onKey)
@@ -147,12 +151,12 @@ export function Header() {
     <header
       className={cn(
         'fixed top-0 left-0 right-0 z-40 transition-[background-color,border-color,box-shadow] duration-300',
-        (scrolled || !/^\/($|theatres|celebrations\/|personalise|rewards|reviews|gallery|book$|book\/success|pass\/|my-booking|vibe-hall)/.test(location.pathname))
+        (scrolled || !/^\/($|theatres|celebrations\/|entertainment\/|personalise|rewards|reviews|gallery|book$|book\/success|pass\/|my-booking|vibe-hall)/.test(location.pathname))
           ? 'border-b border-[#c9a84c]/25 shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
           : 'bg-transparent',
       )}
       style={
-        (scrolled || !/^\/($|theatres|celebrations\/|personalise|rewards|reviews|gallery|book$|book\/success|pass\/|my-booking|vibe-hall)/.test(location.pathname))
+        (scrolled || !/^\/($|theatres|celebrations\/|entertainment\/|personalise|rewards|reviews|gallery|book$|book\/success|pass\/|my-booking|vibe-hall)/.test(location.pathname))
           ? { background: 'linear-gradient(180deg, #130020 0%, #1e0030 100%)', ...(promo ? { top: stripOffset } : {}) }
           : promo ? { top: stripOffset } : undefined
       }
@@ -168,22 +172,22 @@ export function Header() {
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main navigation">
             {navLinks.map((link) =>
-              link.hasMega ? (
-                <div key={link.label} ref={megaRef} className="relative">
+              link.mega ? (
+                <div key={link.label} ref={megaOpen === link.mega ? megaRef : undefined} className="relative">
                   <button
                     className={cn(
-                      'flex items-center gap-1 px-2.5 py-2 text-sm font-medium leading-6', navText,
-                      'relative after:absolute after:left-2.5 after:right-2.5 after:bottom-0 after:h-[2px] after:rounded-full', navLine, 'after:origin-right after:scale-x-0 after:transition-transform after:duration-500 after:ease-in-out hover:after:origin-left hover:after:scale-x-100',
+                      'flex items-center gap-1 px-1.5 xl:px-2.5 py-2 text-[13px] xl:text-sm font-medium leading-6 whitespace-nowrap', navText,
+                      'relative after:absolute after:left-1.5 after:right-1.5 xl:after:left-2.5 xl:after:right-2.5 after:bottom-0 after:h-[2px] after:rounded-full', navLine, 'after:origin-right after:scale-x-0 after:transition-transform after:duration-500 after:ease-in-out hover:after:origin-left hover:after:scale-x-100',
                     )}
-                    onClick={() => setMegaOpen(!megaOpen)}
-                    aria-expanded={megaOpen}
+                    onClick={() => setMegaOpen(megaOpen === link.mega ? null : link.mega)}
+                    aria-expanded={megaOpen === link.mega}
                     aria-haspopup="true"
                   >
                     {link.label}
-                    <ChevronDown size={14} className={cn('transition-transform', megaOpen && 'rotate-180')} />
+                    <ChevronDown size={14} className={cn('transition-transform', megaOpen === link.mega && 'rotate-180')} />
                   </button>
                   <AnimatePresence>
-                    {megaOpen && (
+                    {megaOpen === link.mega && (
                       <motion.div
                         initial={{ opacity: 0, y: -10, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -192,11 +196,11 @@ export function Header() {
                         className="absolute left-1/2 top-full z-50 mt-2 w-[400px] -translate-x-1/2 origin-top overflow-hidden rounded-2xl bg-white shadow-[0_26px_60px_rgba(50,16,95,0.22)] ring-1 ring-[#f8dce4]"
                       >
                         <div className="flex items-center justify-between border-b border-[#f3e8f8] px-4 py-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c9933a]">Celebrations</p>
-                          <Link to="/celebrations" className="text-xs font-semibold text-[#8b1a3a] hover:underline">View all</Link>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#c9933a]">{link.label}</p>
+                          <Link to={link.to} className="text-xs font-semibold text-[#8b1a3a] hover:underline">View all</Link>
                         </div>
                         <div className="grid grid-cols-2 gap-0.5 p-2">
-                          {occasionLinks.map((o) => (
+                          {megaLinks[link.mega].map((o) => (
                             <Link
                               key={o.to}
                               to={o.to}
@@ -217,8 +221,8 @@ export function Header() {
                   to={link.to}
                   className={({ isActive }) =>
                     cn(
-                      'px-2.5 py-2 text-sm font-medium leading-6', navText,
-                      'relative after:absolute after:left-2.5 after:right-2.5 after:bottom-0 after:h-[2px] after:rounded-full', navLine, 'after:origin-right after:scale-x-0 after:transition-transform after:duration-500 after:ease-in-out hover:after:origin-left hover:after:scale-x-100',
+                      'px-1.5 xl:px-2.5 py-2 text-[13px] xl:text-sm font-medium leading-6 whitespace-nowrap', navText,
+                      'relative after:absolute after:left-1.5 after:right-1.5 xl:after:left-2.5 xl:after:right-2.5 after:bottom-0 after:h-[2px] after:rounded-full', navLine, 'after:origin-right after:scale-x-0 after:transition-transform after:duration-500 after:ease-in-out hover:after:origin-left hover:after:scale-x-100',
                       isActive && 'after:scale-x-100 after:origin-left',
                       isActive && heroDark && '!text-[#f5d7a1] after:!bg-[#f5d7a1]',
                     )
@@ -231,7 +235,7 @@ export function Header() {
           </nav>
 
           {/* CTA + Mobile toggle */}
-          <div className="flex items-center gap-2 justify-self-end">
+          <div className="flex items-center gap-2 justify-self-end lg:pl-3">
             {/* Animated Book Now CTA */}
             <Link
               to="/"

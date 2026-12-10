@@ -1,7 +1,7 @@
 ﻿import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import { useCelebration } from '@/features/catalog/api'
+import { occasionPath, useCelebration } from '@/features/catalog/api'
 import { useOccasionServices } from './OccasionServices'
 import { cn } from '@/lib/utils/cn'
 
@@ -33,7 +33,7 @@ function Card({ pick, index }: { pick: Pick; index: number }) {
       className={cn('min-h-[280px]', pick.span)}
     >
       <Link
-        to={pick.to}
+        to={pick.to === '/celebrations' ? pick.to : occasionPath(occasion)}
         aria-label={`${label}: ${'cta' in pick ? pick.cta : 'Explore Experience'}`}
         className="group relative flex h-full min-h-[280px] flex-col justify-between overflow-hidden rounded-[2rem] bg-[#1b0b3a] p-5 text-white shadow-[0_18px_44px_rgba(50,16,95,0.22)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_rgba(107,35,152,0.38)]"
       >

@@ -1,10 +1,14 @@
 import type { UserRef } from '@/admin/types/api'
 
 /** A celebration type: menu item and page on the website (bob-admin src/models/celebration.model.js). */
+export type OccasionKind = 'celebration' | 'entertainment'
+
 export interface Celebration {
   id: string
   /** set once; bookings store it as their occasion */
   slug: string
+  /** Celebrations menu (/celebrations/<slug>) or Entertainment menu (/entertainment/<slug>); missing = celebration */
+  kind?: OccasionKind
   label: string
   emoji: string
   heading: string
