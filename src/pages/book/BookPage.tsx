@@ -114,7 +114,7 @@ export default function BookPage() {
 
   const occasionData = useCelebration(occasion)
 
-  if (!occasion || !date) return <Navigate to="/" state={{ highlightPlan: true }} replace />
+  if (!occasion) return <Navigate to="/" state={{ highlightPlan: true }} replace />
 
   const step = Math.min(Math.max(state.step, FIRST_STEP), LAST_STEP)
   const visibleSteps = STEPS
