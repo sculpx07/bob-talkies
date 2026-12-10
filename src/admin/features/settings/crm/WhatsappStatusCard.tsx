@@ -35,16 +35,16 @@ export function WhatsappStatusCard({ s, canEdit }: { s: CrmSettings; canEdit: bo
     <Card>
       <CardHeader
         title="WhatsApp & OTP"
-        description="Every WhatsApp message from this website (login OTPs, booking messages, automations) is sent by Sculpx CRM through this connection. Nothing else to set up here."
+        description="Every WhatsApp message from this website is a WhatsApp automation (the login OTP too), sent by Sculpx CRM through this connection."
       />
       <CardBody className="divide-y divide-slate-100 py-0">
         <Row icon={KeyRound} title="Connection" status={connected ? (s.lastCheck?.ok === false ? 'Test failed' : 'Connected') : 'Not connected'} tone={connected ? (s.lastCheck?.ok === false ? 'danger' : 'success') : 'warning'}>
           {connected ? 'Uses the Events URL and secret above (works even while lead sending is off).' : 'Save the Events URL and secret above; WhatsApp and OTP switch on by themselves.'}
         </Row>
 
-        <Row icon={Smartphone} title="Login OTP" status={s.otp.viaWhatsapp ? 'On WhatsApp' : 'Test mode'} tone={s.otp.viaWhatsapp ? (connected ? 'success' : 'warning') : 'neutral'}>
+        <Row icon={Smartphone} title="Login OTP" status={s.otp.ready ? 'On WhatsApp' : s.otp.viaWhatsapp ? 'Not set up' : 'Test mode'} tone={s.otp.ready ? 'success' : s.otp.viaWhatsapp ? 'warning' : 'neutral'}>
           <p>{s.otp.note}</p>
-          {s.otp.viaWhatsapp && <p className="text-xs text-slate-500">The code is sent with the “Login OTP” template chosen in the CRM (Authentication template with a copy-code button).</p>}
+          <p className="text-xs text-slate-500">Uses the automation with “When: Customer asks for a login OTP” and the template chosen for it in the CRM (Authentication, with a copy-code button). <Link to="?tab=automations" className="font-medium text-violet-700 hover:underline">WhatsApp automations</Link></p>
         </Row>
 
         <Row
@@ -56,7 +56,7 @@ export function WhatsappStatusCard({ s, canEdit }: { s: CrmSettings; canEdit: bo
           <p>
             {synced
               ? <>{synced.ok ? 'Synced' : 'Last try'} {timeAgo(synced.at)} <span className="text-slate-400">({formatDateTime(synced.at)})</span>{!synced.ok && <>: <span className="text-red-700">{synced.message}</span></>}</>
-              : 'Synced by itself when this connection is saved or tested, at every server start, every 6 hours, and when an automation changes.'}
+              : 'One message per WhatsApp automation. Synced by itself when this connection is saved or tested, at every server start, every 6 hours, and when an automation changes.'}
           </p>
           <p className="text-xs text-slate-500">
             Templates for each message are chosen in the CRM: Lead Sources → Connected apps → this website → WhatsApp messages.{' '}

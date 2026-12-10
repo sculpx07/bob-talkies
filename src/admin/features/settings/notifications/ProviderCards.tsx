@@ -1,9 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { AlertTriangle, Link2, Send } from 'lucide-react'
+import { AlertTriangle, Send } from 'lucide-react'
 import { Badge, Button, Card, CardBody, CardHeader, FormField, Input, Switch, useToast } from '@/admin/components/ui'
 import { useSendTestNotification, useUpdateNotificationSettings } from './api'
-import { CRM_TEMPLATES_PATH, saveProblems } from './labels'
+import { saveProblems } from './labels'
 import type { NotificationSettings, NotificationSettingsPatch, NotifyChannel } from './types'
 
 /** Only the fields whose value differs from the saved one. */
@@ -116,42 +115,6 @@ export function EmailProviderCard({ s, canEdit }: { s: NotificationSettings; can
       <FormField label="From address" hint="Must be allowed to send through this server">
         {(f) => <Input {...f} type="email" value={draft.fromEmail} onChange={(e) => set('fromEmail', e.target.value.trim())} placeholder="bookings@bobtalkies.com" />}
       </FormField>
-    </ProviderCard>
-  )
-}
-
-/**
- * WhatsApp is sent by Sculpx CRM from its connected number (login OTPs too). Here: whether the
- * CRM is connected, and the opt-in rule. Templates are chosen in the CRM.
- */
-export function WhatsappProviderCard({ s, canEdit }: { s: NotificationSettings; canEdit: boolean }) {
-  const saved = s.whatsapp
-  const [requireOptIn, setRequireOptIn] = useState(saved.requireOptIn)
-  useEffect(() => setRequireOptIn(saved.requireOptIn), [saved.requireOptIn])
-  const { save, saving } = useSave('WhatsApp settings', () => {})
-
-  return (
-    <ProviderCard
-      channel="whatsapp"
-      title="WhatsApp (through Sculpx CRM)"
-      description={<>Sent by Sculpx CRM from the WhatsApp number connected there, with the template chosen for each message in <strong>{CRM_TEMPLATES_PATH}</strong>. The test sends the booking confirmation. Step-by-step: <Link to="?tab=automations" className="font-medium text-violet-700 hover:underline">WhatsApp setup guide</Link>.</>}
-      ready={saved.ready}
-      canEdit={canEdit}
-      dirty={requireOptIn !== saved.requireOptIn}
-      saving={saving}
-      onSave={() => save({ whatsapp: { requireOptIn } })}
-      testPlaceholder="Mobile, e.g. 9876543210"
-    >
-      <div className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-slate-600 ring-1 ring-slate-200">
-        <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-        <p>
-          {saved.ready ? 'Connected: WhatsApp messages go out through the CRM.' : 'Not connected yet: add the CRM Events URL and secret first.'}{' '}
-          <Link to="?tab=crm" className="font-medium text-indigo-600 hover:underline">Settings → CRM</Link>
-        </p>
-      </div>
-      <div className="self-end">
-        <Switch id="waOptIn" checked={requireOptIn} onChange={setRequireOptIn} disabled={!canEdit} label="Only customers who agreed to WhatsApp updates" description="WhatsApp requires the customer’s permission (the tick box on the booking form). Login OTPs are always sent." />
-      </div>
     </ProviderCard>
   )
 }

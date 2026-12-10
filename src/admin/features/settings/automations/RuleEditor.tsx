@@ -63,6 +63,8 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
   }, [open, rule, options])
 
   const subject = subjectOf(d, options)
+  /** the login OTP: always sent, at once; nothing to filter */
+  const direct = d.kind === 'event' && Boolean(options.events.find((e) => e.key === d.event)?.direct)
   const fields = options.subjects[subject].fields
   const variables = options.subjects[subject].variables
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
@@ -93,8 +95,8 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
     description: d.description.trim(),
     category: d.category,
     trigger: d.kind === 'event' ? { kind: 'event', event: d.event } : { kind: 'schedule', anchor: d.anchor, offsetMinutes: joinOffset(d.amount, d.unit, d.before) },
-    conditions: d.conditions,
-    requireOptIn: d.requireOptIn,
+    conditions: direct ? [] : d.conditions,
+    requireOptIn: direct ? false : d.requireOptIn,
     enabled: d.enabled,
   })
 
@@ -185,13 +187,20 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
           )}
         </section>
 
-        <section className="space-y-3 border-t border-slate-100 pt-5">
-          <h3 className="text-sm font-semibold text-slate-800">Only when <span className="font-normal text-slate-500">(every condition must match)</span></h3>
-          <ConditionsEditor fields={fields} options={options} value={d.conditions} onChange={(c) => set('conditions', c)} />
-        </section>
+        {direct ? (
+          <section className="rounded-lg bg-violet-50 px-4 py-3 text-sm text-violet-950 ring-1 ring-violet-100">
+            <p className="font-medium">Login OTP</p>
+            <p>Sent at once to every customer who asks for a code, with the code as <code className="font-mono">code</code>. Use an <strong>Authentication</strong> template with a copy-code button in the CRM. Only one login OTP automation can be switched on; while it is on, website login sends codes on WhatsApp.</p>
+          </section>
+        ) : (
+          <section className="space-y-3 border-t border-slate-100 pt-5">
+            <h3 className="text-sm font-semibold text-slate-800">Only when <span className="font-normal text-slate-500">(every condition must match)</span></h3>
+            <ConditionsEditor fields={fields} options={options} value={d.conditions} onChange={(c) => set('conditions', c)} />
+          </section>
+        )}
 
         <section className="space-y-3 border-t border-slate-100 pt-5">
-          <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />
+          {!direct && <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />}
           <Switch checked={d.enabled} onChange={(v) => set('enabled', v)} label="Switched on" description="Choose and test its template in the CRM first; a message without a template is not sent" />
         </section>
 

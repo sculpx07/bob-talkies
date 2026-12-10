@@ -3,7 +3,7 @@ import { Card, CardBody, CardHeader, ErrorState, LoadingBlock } from '@/admin/co
 import { useNotificationSettings } from './api'
 import { MessagesCard, StaffAlertCard } from './MessagesCard'
 import { NotificationLogTable } from './NotificationLog'
-import { EmailProviderCard, SecretsWarning, SmsProviderCard, WhatsappProviderCard } from './ProviderCards'
+import { EmailProviderCard, SecretsWarning, SmsProviderCard } from './ProviderCards'
 
 /** Settings → Notifications: how messages go out, what they say, and what was sent. */
 export function NotificationsPanel({ canEdit }: { canEdit: boolean }) {
@@ -23,10 +23,9 @@ export function NotificationsPanel({ canEdit }: { canEdit: boolean }) {
 
       <div>
         <h2 className="mb-1 text-base font-semibold text-slate-900">How messages are sent</h2>
-        <p className="mb-3 text-sm text-slate-600">Set up any of the three. Each message below can then be switched on for the channels that are set up.</p>
+        <p className="mb-3 text-sm text-slate-600">Email and SMS. Each message below can be switched on for the channels that are set up. WhatsApp messages are WhatsApp automations (their own tab).</p>
         <div className="space-y-4">
           <EmailProviderCard s={s} canEdit={canEdit} />
-          <WhatsappProviderCard s={s} canEdit={canEdit} />
           <SmsProviderCard s={s} canEdit={canEdit} />
         </div>
       </div>

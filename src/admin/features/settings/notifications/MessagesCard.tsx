@@ -1,8 +1,9 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { Mail, MessageSquare, Smartphone } from 'lucide-react'
 import { Button, Card, CardBody, CardHeader, FormField, Input, SegmentedControl, Switch, TagInput, Textarea, useToast } from '@/admin/components/ui'
 import { useUpdateNotificationSettings } from './api'
-import { CHANNEL_LABELS, CRM_MESSAGE_KEYS, CRM_TEMPLATES_PATH, EVENT_LABELS, saveProblems } from './labels'
+import { CHANNEL_LABELS, EVENT_LABELS, saveProblems } from './labels'
 import type { CustomerEvent, MessageSet, NotificationSettings } from './types'
 
 const EVENTS: CustomerEvent[] = ['booking_confirmed', 'payment_received', 'reminder', 'booking_cancelled']
@@ -92,7 +93,7 @@ export function MessagesCard({ s, canEdit }: { s: NotificationSettings; canEdit:
     })
 
   const ex = s.placeholders
-  const { email, sms, whatsapp } = draft
+  const { email, sms } = draft
 
   return (
     <Card>
@@ -152,16 +153,11 @@ export function MessagesCard({ s, canEdit }: { s: NotificationSettings; canEdit:
           </section>
 
           {/* WhatsApp */}
-          <section className="space-y-3 border-t border-slate-100 pt-5">
-            <SectionTitle icon={MessageSquare} label={CHANNEL_LABELS.whatsapp} ready={s.whatsapp.ready} />
-            <Switch id={`${event}-wa`} checked={whatsapp.enabled} onChange={(v) => patch('whatsapp', { enabled: v })} disabled={!canEdit || (!s.whatsapp.ready && !whatsapp.enabled)} label="Send this WhatsApp message" />
-            <div className="rounded-lg bg-slate-50 px-3 py-2.5 text-xs text-slate-600 ring-1 ring-slate-200">
-              <p>
-                Sent by Sculpx CRM. Its wording is the approved template chosen in <strong>{CRM_TEMPLATES_PATH}</strong> for the message{' '}
-                <code className="rounded bg-white px-1 py-0.5 font-mono text-[11px] text-violet-700 ring-1 ring-slate-200">{CRM_MESSAGE_KEYS[event]}</code>.
-              </p>
-              <p className="mt-1 text-slate-500">Every placeholder above can be used in that template’s {'{{1}}'}, {'{{2}}'} …</p>
-            </div>
+          <section className="border-t border-slate-100 pt-5">
+            <SectionTitle icon={MessageSquare} label="WhatsApp" ready />
+            <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2.5 text-xs text-slate-600 ring-1 ring-slate-200">
+              WhatsApp messages are set up as <Link to="?tab=automations" className="font-medium text-violet-700 hover:underline">WhatsApp automations</Link>: add one for this event (e.g. “When: Booking confirmed”) and choose its template in the CRM.
+            </p>
           </section>
         </fieldset>
 

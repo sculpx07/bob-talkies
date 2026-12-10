@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, ApiError } from '@/lib/api/client'
 import { withQuery } from '@/lib/api/query'
@@ -6,7 +7,7 @@ import type { Theatre } from '@/schemas/theatre'
 import type { Addon } from '@/schemas/addon'
 import type { Offer } from '@/schemas/offer'
 import type { Package } from '@/schemas/package'
-import type { ReviewData } from '@/schemas/review'
+import type { Review, ReviewData } from '@/schemas/review'
 import type { Celebration, GalleryPhoto, InstagramReel } from '@/schemas/content'
 import type { BlogPost, BlogPostSummary } from '@/schemas/blog'
 
@@ -37,58 +38,14 @@ interface Options {
 /** Catalogue data changes only when staff edit it, so a few minutes of caching is safe. */
 const STALE = 5 * 60_000
 
-/** Bundled photos (public/Images/Filmdom) that replace Filmdom's images from the backend. */
-const FILMDOM_IMAGES = [
-  '/Images/Filmdom/filmdom-main.webp',
-  ...['0F1A0046', '0F1A0050', '0F1A0052', '0F1A0054', '0F1A0056', '0F1A0057', '0F1A0059'].map((n) => `/Images/Filmdom/${n}.webp`),
-]
-
-/** Same for Cosmos (public/Images/Cosmos). */
-const COSMOS_IMAGES = [
-  '/Images/Cosmos/cosmos-main.webp',
-  ...['0F1A0033', '0F1A0035', '0F1A0037', '0F1A0040', '0F1A0041'].map((n) => `/Images/Cosmos/${n}.webp`),
-]
-
-/** Same for Delight (public/Images/Delight). */
-const DELIGHT_IMAGES = [
-  '/Images/Delight/delight-main.webp',
-  ...['0F1A0020', '0F1A0021', '0F1A0026', '0F1A0028', '0F1A0029', '0F1A0030'].map((n) => `/Images/Delight/${n}.webp`),
-]
-
-/** Same for Heavens (public/Images/Heavens). */
-const HEAVENS_IMAGES = [
-  '/Images/Heavens/heavens-main.webp',
-  ...['0F1A0004', '0F1A0007', '0F1A0009', '0F1A0010', '0F1A0016', '0F1A0018', 'heavens-extra'].map((n) => `/Images/Heavens/${n}.webp`),
-]
-
-/** Same for the Vibe Hall (public/Images/Vibe hall). */
-const VIBE_HALL_IMAGES = [
-  '/Images/Vibe%20hall/vibe-main.webp',
-  ...[
-    '0F1A0060', '0F1A0062', '0F1A0065', '0F1A0069', '0F1A0071',
-    'DSC09614', 'DSC09615', 'DSC09616', 'DSC09620', 'DSC09621',
-    'WhatsApp-Image-2026-11-07-at-11-58-52-AM', 'WhatsApp-Image-2026-11-07-at-11-58-52-AM-1',
-    'WhatsApp-Image-2026-11-07-at-11-58-54-AM', 'WhatsApp-Image-2026-11-07-at-11-58-55-AM',
-    'WhatsApp-Image-2026-11-07-at-11-58-55-AM-1', 'WhatsApp-Image-2026-11-07-at-11-58-55-AM-2',
-  ].map((n) => `/Images/Vibe%20hall/${n}.webp`),
-]
-
-const LOCAL_IMAGES: Record<string, string[]> = { delight: DELIGHT_IMAGES, heavens: HEAVENS_IMAGES, filmdom: FILMDOM_IMAGES, cosmos: COSMOS_IMAGES, 'vibe-hall': VIBE_HALL_IMAGES }
-
-function withLocalImages(theatre: Theatre): Theatre {
-  const images = LOCAL_IMAGES[theatre.slug]
-  return images ? { ...theatre, images } : theatre
-}
-
 export function useTheatres({ enabled = true }: Options = {}) {
-  return useQuery({ queryKey: theatreKeys.list(), queryFn: catalogApi.theatres, staleTime: STALE, enabled, select: (list) => list.map(withLocalImages) })
+  return useQuery({ queryKey: theatreKeys.list(), queryFn: catalogApi.theatres, staleTime: STALE, enabled })
 }
 
 export function useTheatre(slug: string | undefined) {
   return useQuery({
     queryKey: theatreKeys.detail(slug ?? ''),
     queryFn: () => catalogApi.theatre(slug!),
-    select: withLocalImages,
     staleTime: STALE,
     enabled: Boolean(slug),
   })
@@ -119,6 +76,14 @@ export function useOffers() {
 
 export function useReviews() {
   return useQuery({ queryKey: reviewKeys.list(), queryFn: catalogApi.reviews, staleTime: STALE })
+}
+
+const NO_REVIEWS: Review[] = []
+
+/** Published reviews staff linked to this theatre (Admin → Reviews), in the admin's order. */
+export function useTheatreReviews(slug: string | undefined): Review[] {
+  const { data } = useReviews()
+  return useMemo(() => (slug && data ? data.data.filter((r) => r.theatreSlug === slug) : NO_REVIEWS), [data, slug])
 }
 
 /** Celebrations (Admin → Website content), in menu order. */

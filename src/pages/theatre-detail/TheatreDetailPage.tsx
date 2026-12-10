@@ -12,8 +12,9 @@ import { formatINR } from '@/lib/utils/currency'
 import { advanceSummary } from '@/features/booking/advance'
 import { formatTime } from '@/lib/utils/date'
 import { BookingInclusions } from '@/features/booking/components/BookingInclusions'
-import { guestRangeText, theatreFacts, theatreSpec } from '@/features/catalog/theatre'
-import { useTheatre, useCelebrations, usePackages } from '@/features/catalog/api'
+import { guestRangeText, reviewerInitial, theatreFacts, theatreSpec } from '@/features/catalog/theatre'
+import { useTheatre, useTheatreReviews, useCelebrations, usePackages } from '@/features/catalog/api'
+import type { Review } from '@/schemas/review'
 import { useCalendar, useSlots } from '@/features/booking/hooks/useAvailability'
 import { PartySelect } from '@/components/ui/PartySelect'
 import { PartyCounter } from '@/components/ui/PartyCounter'
@@ -160,44 +161,6 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   )
 }
 
-// ─── Per-theatre reviews data ────────────────────────────────────────────────
-
-const DETAIL_REVIEWS: Record<string, {
-  name: string; occasion: string; stars: number; text: string;
-  avatar: string; thumb: string; hasVideo: boolean; video?: string; thumbPos?: string;
-}[]> = {
-  delight: [
-    { name: 'Priya & Arjun', occasion: 'Surprise Proposal 💍', stars: 5, text: 'Absolutely magical! The intimate setting made every moment feel so personal. The decor was breathtaking.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Delight/review-1.webp', hasVideo: false },
-    { name: 'Sneha R.', occasion: 'Anniversary 🌹', stars: 5, text: 'Perfect cosy theatre for two. The rose petals, the LED board with our names — it was everything I dreamed of.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Delight/review-2.webp', hasVideo: false },
-    { name: 'Rahul M.', occasion: 'Birthday Surprise 🎂', stars: 5, text: 'My girlfriend had no idea. She walked in to her favourite song on the big screen. She cried happy tears!', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Delight/0F1A0020.webp', video: '/Images/Delight/VID-20251128-WA0002.mp4', hasVideo: true },
-    { name: 'Kavitha S.', occasion: 'Valentine\'s Surprise 💖', stars: 5, text: 'The heart balloon arch, flowers everywhere — Delight turned our Valentine\'s evening into something truly magical. Absolutely loved every moment!', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Delight/review-4.jpg', thumbPos: 'center 20%', hasVideo: false },
-  ],
-  heavens: [
-    { name: 'Divya & Group', occasion: 'Bachelorette 🥂', stars: 5, text: 'We were 6 girls and Heavens was perfect. Great vibes, the screen is huge and staff handled everything so smoothly.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Heavens/review-1.webp', thumbPos: 'center 22%', hasVideo: false },
-    { name: 'Kartik & Friends', occasion: 'Reunion Night 🎉', stars: 5, text: 'Old college gang back together after 5 years. We screened our trip photos and it was so emotional.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Heavens/reel-poster.webp', thumbPos: 'center 4%', video: '/Images/Heavens/heavens-reel.mp4', hasVideo: true },
-    { name: 'Meena Family', occasion: 'Family Movie Night 🍿', stars: 5, text: 'Everyone from grandparents to kids had a blast. Clean, comfortable and the sound was amazing.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Heavens/review-3.webp', thumbPos: 'center 8%', hasVideo: false },
-    { name: 'Rohit & Swathi', occasion: 'Date Night 💕', stars: 5, text: 'Surprise date for my wife at Heavens. She loved the whole setup. Already planning a second visit!', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=480&q=80', hasVideo: true },
-  ],
-  filmdom: [
-    { name: 'Suresh & 10 Friends', occasion: 'Birthday Bash 🎊', stars: 5, text: 'Big group, big screen, big fun! Filmdom lived up to its cinematic name. Stunning picture quality.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Filmdom/review-1.webp', thumbPos: 'center 70%', hasVideo: false },
-    { name: 'Ananya K.', occasion: 'Farewell Party 🌟', stars: 5, text: 'The personal video reel on that giant screen had the whole room in tears. Unforgettable evening.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Filmdom/review-2.webp', thumbPos: 'center 45%', hasVideo: false },
-    { name: 'Vignesh B.', occasion: 'Team Outing 🎬', stars: 5, text: 'Used Filmdom for a team outing. Much better than a multiplex — private, premium and everyone gets the best seat.', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Filmdom/reel-poster.webp', thumbPos: 'center 45%', video: '/Images/Filmdom/filmdom-reel.mp4', hasVideo: true },
-    { name: 'Nisha & Crew', occasion: 'Girls Trip 🛫', stars: 5, text: 'Started the trip with a movie at Filmdom. What a way to kick off the vacation! Absolutely stunning setup.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=480&q=80', hasVideo: false },
-  ],
-  cosmos: [
-    { name: 'Harsha Family', occasion: 'Grand Anniversary 👑', stars: 5, text: 'Parents\' 25th anniversary in Cosmos was unforgettable. The sheer grandeur made them feel like royalty.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Cosmos/review-1.webp', thumbPos: 'center 72%', hasVideo: false },
-    { name: 'Reena & 15 Guests', occasion: 'Baby Shower 🌸', stars: 5, text: 'Cosmos is so spacious and elegant. We had 15 guests and it still felt luxurious. Screen quality blew everyone away.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Cosmos/review-2.webp', thumbPos: 'center 58%', hasVideo: false },
-    { name: 'Nikhil S.', occasion: 'Proposal 💍', stars: 5, text: 'Cosmos was the most dramatic and beautiful setting. She said yes immediately when she saw the screen message!', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Cosmos/reel-poster.webp', thumbPos: 'center 65%', video: '/Images/Cosmos/cosmos-reel.mp4', hasVideo: true },
-    { name: 'Preethi M.', occasion: 'Mom\'s Birthday 🎂', stars: 5, text: 'Booked Cosmos to celebrate my mom\'s 60th. She felt like a celebrity! The staff made it extra special.', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=480&q=80', hasVideo: false },
-  ],
-  'vibe-hall': [
-    { name: 'Rohit & 30 Friends', occasion: 'IPL Watch Party 🏏', stars: 5, text: 'Rented Vibe Hall for the IPL final. 30 of us watching on that massive screen — better than the stadium!', avatar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=100&q=70', thumb: '/Images/Vibe%20hall/review-1.webp', thumbPos: 'center 32%', hasVideo: false },
-    { name: 'TechCorp HR Team', occasion: 'Team Outing 💼', stars: 5, text: 'Used it for a team-building session and movie. Great sound, comfortable seating — everyone loved it.', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: '/Images/Vibe%20hall/review-2.webp', thumbPos: 'center 28%', hasVideo: false },
-    { name: 'Swathi\'s Birthday Crew', occasion: 'Big Birthday Party 🎈', stars: 5, text: '40 people, one epic party. Vibe Hall delivered on every front. Everyone kept asking where we booked!', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Vibe%20hall/reel-poster.webp', thumbPos: 'center 67%', video: '/Images/Vibe%20hall/vibe-reel.mp4', hasVideo: true },
-    { name: 'Arun & Squad', occasion: 'New Year Bash 🎆', stars: 5, text: 'New Year party at Vibe Hall was a dream. The screen, the sound, the whole vibe — absolutely electric!', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=480&q=80', hasVideo: false },
-  ],
-}
-
 const TIER_STYLES: Record<string, { border: string; badge: string; badgeText: string; accent: string }> = {
   silver:   { border: 'border-white/20',              badge: 'bg-white/15',               badgeText: 'text-white/80',   accent: '#a0a0b8' },
   gold:     { border: 'border-[#c9a84c]/50',          badge: 'bg-[#c9a84c]/20',           badgeText: 'text-[#f5c76a]',  accent: '#c9a84c' },
@@ -310,7 +273,7 @@ function PackagesSection({ theatreId, selectedDate }: { theatreId: string; selec
 export default function TheatreDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const [activeImg, setActiveImg] = useState(0)
-  const [videoReview, setVideoReview] = useState<{ name: string; occasion: string; thumb: string; video?: string } | null>(null)
+  const [videoReview, setVideoReview] = useState<Review | null>(null)
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
   const [currentMonth, setCurrentMonth] = useState(format(new Date(), 'yyyy-MM'))
 
@@ -320,6 +283,7 @@ export default function TheatreDetailPage() {
   const occasionOptions = useCelebrations().map((o) => ({ value: o.slug, label: o.label }))
 
   const { data: theatre, isLoading, isError, refetch } = useTheatre(slug)
+  const reviews = useTheatreReviews(theatre?.slug)
   const navigate = useNavigate()
 
   // an old link (the theatre's slug was changed in the admin): move to the current address
@@ -639,8 +603,8 @@ export default function TheatreDetailPage() {
 
               {/* Reviews */}
               {(() => {
-                const reviews = DETAIL_REVIEWS[slug ?? ''] ?? []
-                if (!reviews.length) return null
+                if (!reviews.length || !theatre) return null
+                const average = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
                 return (
                   <RevealSection>
                     <div className="flex items-center gap-3 mb-2">
@@ -648,24 +612,24 @@ export default function TheatreDetailPage() {
                       <div className="flex-1 h-px bg-gradient-to-r from-[#c9a84c]/60 to-transparent" />
                     </div>
                     <div className="flex items-center gap-2 mb-6">
-                      {[1,2,3,4,5].map(s => <Star key={s} size={12} fill="#c9a84c" stroke="none" />)}
-                      <span className="text-sm font-black text-white">5.0</span>
-                      <span className="text-xs text-white/40 ml-1">· Verified guests</span>
+                      {[1,2,3,4,5].map(s => <Star key={s} size={12} fill={s <= Math.round(average) ? '#c9a84c' : 'rgba(255,255,255,0.2)'} stroke="none" />)}
+                      <span className="text-sm font-black text-white">{average.toFixed(1)}</span>
+                      <span className="text-xs text-white/40 ml-1">· {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}</span>
                     </div>
                     <StaggerGrid className="grid sm:grid-cols-2 gap-5">
-                      {reviews.map((r, i) => (
-                        <motion.div key={i} variants={fadeUp} transition={{ duration: 0.4 }}
+                      {reviews.map((r) => (
+                        <motion.div key={r.id} variants={fadeUp} transition={{ duration: 0.4 }}
                           whileHover={{ y: -4, boxShadow: '0 12px 36px rgba(201,168,76,0.14)' }}
                           className="group rounded-2xl border border-white/10 hover:border-[#c9a84c]/60 transition-all overflow-hidden" style={{ background: 'linear-gradient(160deg, rgba(255,255,255,0.09) 0%, rgba(135,0,79,0.20) 50%, rgba(59,0,42,0.32) 100%)', backdropFilter: 'blur(14px)' }}>
                           {/* Thumb */}
                           <div
                             className="relative h-36 overflow-hidden cursor-pointer"
-                            onClick={() => r.hasVideo && setVideoReview(r)}
+                            onClick={() => r.video && setVideoReview(r)}
                           >
-                            <img src={r.thumb} alt={r.occasion} style={{ objectPosition: r.thumbPos }} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                            <img src={r.photo || theatre.images[0]} alt={r.occasion || r.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                            <span className="absolute top-3 left-3 text-[9px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 text-white bg-[#c9a84c]">{r.occasion}</span>
-                            {r.hasVideo && (
+                            {r.occasion && <span className="absolute top-3 left-3 text-[9px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 text-white bg-[#c9a84c]">{r.occasion}</span>}
+                            {r.video && (
                               <>
                                 <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-black/50 backdrop-blur-sm px-2.5 py-1">
                                   <Play size={9} className="text-white" fill="white" />
@@ -682,10 +646,10 @@ export default function TheatreDetailPage() {
                           {/* Body */}
                           <div className="p-4">
                             <div className="flex items-center gap-3 mb-3">
-                              <img src={r.avatar} alt={r.name} className="h-9 w-9 rounded-full object-cover ring-2 ring-[#c9a84c]/30" />
+                              <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c9a84c]/20 text-sm font-black text-white ring-2 ring-[#c9a84c]/30">{reviewerInitial(r.name)}</span>
                               <div>
                                 <p className="font-black text-white text-sm">{r.name}</p>
-                                <div className="flex gap-0.5 mt-0.5">{[1,2,3,4,5].map(s => <Star key={s} size={9} fill="#f59e0b" stroke="none" />)}</div>
+                                <div className="flex gap-0.5 mt-0.5" role="img" aria-label={`${r.rating} out of 5 stars`}>{[1,2,3,4,5].map(s => <Star key={s} size={9} fill={s <= r.rating ? '#f59e0b' : 'rgba(255,255,255,0.2)'} stroke="none" />)}</div>
                               </div>
                             </div>
                             <p className="text-white/75 text-sm leading-relaxed">
@@ -719,23 +683,7 @@ export default function TheatreDetailPage() {
                       style={{ boxShadow: '0 32px 80px rgba(0,0,0,0.5), 0 0 0 2px #c9a84c' }}
                     >
                       <div className="relative bg-[#0d0618]" style={{ aspectRatio: '16/9' }}>
-                        {videoReview.video ? (
-                          <video src={videoReview.video} controls autoPlay playsInline className="relative z-10 w-full h-full object-contain" />
-                        ) : (<>
-                        <img src={videoReview.thumb} alt="" className="w-full h-full object-cover opacity-70" />
-                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                          <motion.div
-                            className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-white/20 backdrop-blur-md"
-                            animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 1.8, repeat: Infinity }}
-                          >
-                            <Play size={24} className="text-white ml-1" fill="white" />
-                          </motion.div>
-                          <div className="rounded-full bg-black/50 backdrop-blur-sm px-5 py-2 text-center">
-                            <p className="text-white/60 text-xs uppercase tracking-widest mb-0.5">Guest Reel · Coming Soon</p>
-                            <p className="text-white font-black text-sm">{videoReview.name} · {videoReview.occasion}</p>
-                          </div>
-                        </div>
-                        </>)}
+                        <video src={videoReview.video} controls autoPlay playsInline className="relative z-10 w-full h-full object-contain" />
                         <div className="absolute top-0 inset-x-0 h-1 bg-[#c9a84c]" />
                       </div>
                     </motion.div>

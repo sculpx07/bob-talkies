@@ -7,6 +7,7 @@ export const SUBJECT_LABELS: Record<RuleSubject, string> = {
   refund: 'Refunds',
   lead: 'Enquiries',
   reward: 'BOB Points',
+  otp: 'Login',
 }
 
 export const OP_LABELS: Record<string, string> = {

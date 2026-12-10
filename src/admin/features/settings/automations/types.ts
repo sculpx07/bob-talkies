@@ -3,7 +3,7 @@ import type { LogStatus } from '../notifications/types'
 
 /** WhatsApp automations from bob-admin (src/constants/messageRules.js, src/models/messageRule.model.js). */
 
-export type RuleSubject = 'booking' | 'refund' | 'lead' | 'reward'
+export type RuleSubject = 'booking' | 'refund' | 'lead' | 'reward' | 'otp'
 export type FieldType = 'enum' | 'number' | 'text' | 'boolean'
 export type RuleCategory = 'utility' | 'marketing'
 
@@ -48,7 +48,8 @@ export interface RuleVariable {
 
 /** What the form offers, from the server (new events / fields need no frontend change). */
 export interface RuleOptions {
-  events: { key: string; label: string; subject: RuleSubject }[]
+  /** direct: sent at once by its flow (the login OTP): no conditions, no opt-in, one switched on */
+  events: { key: string; label: string; subject: RuleSubject; direct?: boolean }[]
   anchors: { key: string; label: string }[]
   subjects: Record<RuleSubject, { variables: RuleVariable[]; fields: RuleField[] }>
   ops: Record<FieldType, string[]>
@@ -64,9 +65,11 @@ export interface WhatsappSetup {
   messagesSync: { at: string; ok: boolean; message: string; count: number } | null
   otpProvider: string
   otpViaWhatsapp: boolean
+  /** WhatsApp OTPs can go out now: CRM connected and a login OTP automation on */
+  otpReady: boolean
   otpNote: string
-  /** every message the CRM is told about: login OTP, booking messages, automations */
-  messages: { key: string; label: string; source: 'login' | 'notifications' | 'automation'; on: boolean }[]
+  /** every message the CRM is told about: one per automation (nothing is built in) */
+  messages: { key: string; label: string; source: 'login' | 'automation'; on: boolean }[]
 }
 
 export interface RuleInput {

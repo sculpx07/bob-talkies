@@ -27,3 +27,6 @@ export function theatreFacts(t: Theatre): string[] {
     ...t.facilities,
   ].filter(Boolean)
 }
+
+/** First letter of a reviewer's name, for the round badge on review cards. */
+export const reviewerInitial = (name: string) => name.trim().charAt(0).toUpperCase() || '?'
