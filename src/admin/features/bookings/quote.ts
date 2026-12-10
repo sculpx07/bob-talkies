@@ -38,7 +38,8 @@ export interface Quote {
   isWeekend: boolean
   lineItems: BookingLineItem[]
   addons: Array<{ addonId: string; variant: { id: string; label: string } | null; name: string; unitPricePaise: number; quantity: number; linePaise: number }>
-  coupon: { code: string; applied: boolean; reason: string | null; discountPaise: number; checkedAtCheckout?: string[] } | null
+  /** appliesToLabel: '' (whole booking), 'the theatre price', 'add-ons' or category names */
+  coupon: { code: string; applied: boolean; reason: string | null; discountPaise: number; appliesToLabel?: string; checkedAtCheckout?: string[] } | null
   /** regular-customer discount: why it is (not) given */
   loyalty?: { enabled: boolean; eligible: boolean; applied: boolean; completedBookings: number; needed: number; discountPaise: number; label: string; reason: string; bonusPoints: number }
   /** BOB Points of the customer (by mobile): balance, how many this booking can take, what it earns */

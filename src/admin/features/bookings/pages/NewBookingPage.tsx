@@ -245,7 +245,7 @@ export default function NewBookingPage() {
             <CardBody>
               {couponCode ? (
                 <div className="flex items-center justify-between gap-2">
-                  <Badge tone={q?.coupon?.applied ? 'success' : 'warning'}>{couponCode}{q?.coupon?.applied ? ` −${formatPaise(q.coupon.discountPaise)}` : ''}</Badge>
+                  <Badge tone={q?.coupon?.applied ? 'success' : 'warning'}>{couponCode}{q?.coupon?.applied ? ` −${formatPaise(q.coupon.discountPaise)}` : ''}{q?.coupon?.appliesToLabel ? ` on ${q.coupon.appliesToLabel}` : ''}</Badge>
                   <Button size="sm" variant="ghost" leftIcon={<X className="h-4 w-4" />} onClick={clearCoupon}>Remove</Button>
                 </div>
               ) : (

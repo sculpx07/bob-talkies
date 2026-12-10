@@ -2,91 +2,44 @@
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Sparkles } from 'lucide-react'
+import { useHomeSections } from '@/features/home/api'
 
-const SURPRISES = [
-  {
-    id: 'memory-reel',
-    title: 'Our Memory Reel',
-    desc: 'Childhood, friendship & family moments — their whole story on the big screen.',
-    img: '/Images/Personalise/1.webp',
-    color: '#a78bfa',
-  },
-  {
-    id: 'big-proposal',
-    title: 'The Big Proposal',
-    desc: "Your love story, timeline and the question — in a cinematic moment they'll never forget.",
-    img: '/Images/proposal-moments.webp',
-    color: '#f43f5e',
-  },
-  {
-    id: 'birthday-surprise',
-    title: 'Birthday Screen Surprise',
-    desc: 'A personalised birthday video, childhood memories and wishes from everyone they love.',
-    img: '/Images/Personalise/2.webp',
-    color: '#f59e0b',
-  },
-  {
-    id: 'video-wishes',
-    title: 'Video Wishes',
-    desc: 'Collect messages from friends and family anywhere in the world into one surprise video.',
-    img: '/Images/Personalise/3.webp',
-    color: '#10b981',
-  },
-  {
-    id: 'love-story',
-    title: 'Love Story on Screen',
-    desc: 'Your journey together — first meeting, special dates, favourite memories — on the theatre screen.',
-    img: '/Images/Personalise/couple.webp',
-    color: '#ec4899',
-  },
-  {
-    id: 'grand-reveal',
-    title: 'The Grand Reveal',
-    desc: 'Pregnancy announcement, surprise gift reveal or any milestone — make the moment extraordinary.',
-    img: '/Images/Personalise/4.webp',
-    color: '#c9a84c',
-  },
-  {
-    id: 'from-friends-family',
-    title: 'From Friends & Family',
-    desc: 'A tribute compiled from the people who matter most — in one emotional surprise video.',
-    img: '/Images/Personalise/5.webp',
-    color: '#6366f1',
-  },
-  {
-    id: 'custom-screen',
-    title: 'Your Own Custom Screen',
-    desc: "Your photos, your video, your idea. Bring any personalised content and we'll screen it.",
-    img: '/Images/Personalise/6.webp',
-    color: '#f97316',
-  },
-]
+/*
+ * The home page's "Personalise Your Surprise" carousel. Ideas and texts come from
+ * Admin → Website content (src/features/home/api.ts); "Explore" opens the idea on /personalise.
+ */
 
 const AUTO_MS = 4500
-const N = SURPRISES.length
 
 /** Shortest circular distance from the active card, so the deck wraps around. */
-function offsetOf(i: number, active: number) {
+function offsetOf(i: number, active: number, n: number) {
   let d = i - active
-  if (d > N / 2) d -= N
-  if (d < -N / 2) d += N
+  if (d > n / 2) d -= n
+  if (d < -n / 2) d += n
   return d
 }
 
 export function PersonaliseSurpriseSection() {
+  const section = useHomeSections().personalise
+  const ideas = section.ideas
+  const N = ideas.length
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '0px 0px 18% 0px' })
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    if (!inView || paused) return
+    if (!inView || paused || N < 2) return
     const t = window.setTimeout(() => setActive((i) => (i + 1) % N), AUTO_MS)
     return () => window.clearTimeout(t)
-  }, [active, inView, paused])
+  }, [active, inView, paused, N])
+
+  // switched off in Admin → Website content → Home sections
+  if (!section.enabled || N === 0) return null
 
   const go = (d: number) => setActive((i) => (i + d + N) % N)
-  const cur = SURPRISES[active]
+  const index = active % N // the list can change when the live content arrives
+  const cur = ideas[index]
 
   return (
     <section ref={ref} className="relative overflow-x-clip py-14 md:py-20">
@@ -107,22 +60,26 @@ export function PersonaliseSurpriseSection() {
           className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
         >
           <div>
-            <div className="mb-0.5 flex items-center gap-2">
-              <Sparkles size={15} className="text-[#d4a94a]" />
-              <p className="font-cursive text-xl text-[#c9933a]">Personalise Your Surprise</p>
-            </div>
+            {section.eyebrow && (
+              <div className="mb-0.5 flex items-center gap-2">
+                <Sparkles size={15} className="text-[#d4a94a]" />
+                <p className="font-cursive text-xl text-[#c9933a]">{section.eyebrow}</p>
+              </div>
+            )}
             <h2 className="text-2xl font-black leading-snug text-white md:text-3xl">
-              Your Story. Your Screen. Your Surprise.
+              {section.title}
             </h2>
-            <p className="mt-2 max-w-sm text-sm text-white/80">
-              Make your celebration truly yours — from personalised videos to big-screen surprises they'll never expect.
-            </p>
+            {section.subtitle && (
+              <p className="mt-2 max-w-sm text-sm text-white/80">
+                {section.subtitle}
+              </p>
+            )}
           </div>
           <Link
-            to="/personalise"
+            to={section.buttonLink}
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] px-6 py-3 text-xs font-bold text-white shadow-[0_12px_28px_rgba(50,16,95,0.3)] transition-transform hover:-translate-y-0.5"
           >
-            Create Your Screen Surprise <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+            {section.buttonText} <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
           </Link>
         </motion.div>
 
@@ -137,7 +94,7 @@ export function PersonaliseSurpriseSection() {
           {/* Info + controls */}
           <div className="order-2 lg:order-1">
             <p className="font-display text-7xl font-bold leading-none md:text-8xl" style={{ color: 'transparent', WebkitTextStroke: `2px ${cur.color}` }}>
-              {String(active + 1).padStart(2, '0')}
+              {String(index + 1).padStart(2, '0')}
             </p>
             <AnimatePresence mode="wait">
               <motion.div
@@ -149,7 +106,7 @@ export function PersonaliseSurpriseSection() {
               >
                 <span className="mt-5 block h-1 w-12 rounded-full" style={{ background: cur.color }} />
                 <h3 className="mt-4 font-display text-3xl font-bold leading-snug text-white">{cur.title}</h3>
-                <p className="mt-3 text-base leading-relaxed text-white/80">{cur.desc}</p>
+                {cur.desc && <p className="mt-3 text-base leading-relaxed text-white/80">{cur.desc}</p>}
                 <Link
                   to={`/personalise#${cur.id}`}
                   className="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#f5d7a1]"
@@ -167,25 +124,27 @@ export function PersonaliseSurpriseSection() {
                 <ArrowRight size={16} />
               </button>
               <div className="flex items-center gap-1.5">
-                {SURPRISES.map((s, i) => (
-                  <button key={s.id} type="button" onClick={() => setActive(i)} aria-label={`Show ${s.title}`} className="h-2 rounded-full transition-all duration-500" style={{ width: i === active ? 28 : 8, background: i === active ? cur.color : '#dccbe8' }} />
+                {ideas.map((s, i) => (
+                  <button key={s.id} type="button" onClick={() => setActive(i)} aria-label={`Show ${s.title}`} className="h-2 rounded-full transition-all duration-500" style={{ width: i === index ? 28 : 8, background: i === index ? cur.color : '#dccbe8' }} />
                 ))}
               </div>
             </div>
 
-            <Link
-              to="/personalise"
-              className="mt-6 flex max-w-sm items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-sm transition-colors hover:bg-white/90"
-            >
-              <span className="font-bold text-[#3d0a24]">Have your own surprise idea?</span>
-              <span className="inline-flex shrink-0 items-center gap-1.5 font-bold text-[#8f6420]">Plan It Here <ArrowRight size={13} /></span>
-            </Link>
+            {section.ideaPrompt && (
+              <Link
+                to={section.ideaLink}
+                className="mt-6 flex max-w-sm items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-sm transition-colors hover:bg-white/90"
+              >
+                <span className="font-bold text-[#3d0a24]">{section.ideaPrompt}</span>
+                {section.ideaLinkText && <span className="inline-flex shrink-0 items-center gap-1.5 font-bold text-[#8f6420]">{section.ideaLinkText} <ArrowRight size={13} /></span>}
+              </Link>
+            )}
           </div>
 
           {/* Fanned deck */}
           <div className="relative order-1 h-[420px] md:h-[470px] lg:order-2">
-            {SURPRISES.map((s, i) => {
-              const off = offsetOf(i, active)
+            {ideas.map((s, i) => {
+              const off = offsetOf(i, index, N)
               const abs = Math.abs(off)
               const isActive = off === 0
               return (

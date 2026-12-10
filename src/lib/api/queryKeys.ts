@@ -43,6 +43,8 @@ export const contentKeys = {
   celebrations: () => [...contentKeys.all, 'celebrations'] as const,
   instagramReels: () => [...contentKeys.all, 'instagram-reels'] as const,
   gallery: () => [...contentKeys.all, 'gallery'] as const,
+  homeSections: () => [...contentKeys.all, 'home-sections'] as const,
+  surpriseIdeas: () => [...contentKeys.all, 'surprise-ideas'] as const,
 }
 
 export const blogKeys = {
