@@ -30,3 +30,6 @@ dist-ssr
 
 # made by scripts/generate-sitemap.mjs on every build
 public/sitemap.xml
+
+# TypeScript build cache
+*.tsbuildinfo
