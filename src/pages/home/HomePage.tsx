@@ -92,18 +92,12 @@ export default function HomePage() {
   const [selectedOccasion, setSelectedOccasion] = useState('')
   const [guests, setGuests] = useState('2')
   const [date, setDate] = useState('')
-<<<<<<< HEAD
   /** Book Now was pressed with the occasion or date missing */
   const [planTried, setPlanTried] = useState(false)
-  const missing = !selectedOccasion && !date ? 'an occasion and a date' : !selectedOccasion ? 'an occasion' : !date ? 'a date' : ''
-  // the message follows what is still missing, and goes once both are chosen
-  const planError = planTried && missing ? 'Please select an Occasion and Date to continue' : ''
   // highlight only the field(s) still missing, once Book Now has been tried
   const ERR_RING = 'ring-2 ring-[#e5484d] ring-offset-0'
   const occasionErr = planTried && !selectedOccasion ? ERR_RING : ''
   const dateErr = planTried && !date ? ERR_RING : ''
-=======
->>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
   // homepage title and description from Admin → Settings → Website
   const { data: siteConfig } = useSiteConfig()
   const offersScrollRef = useRef<HTMLDivElement>(null)
@@ -221,6 +215,7 @@ export default function HomePage() {
   }, [offers])
 
   function handleQuickBook(e: React.MouseEvent<HTMLButtonElement>) {
+    if (!selectedOccasion || !date) setPlanTried(true)
     if (!selectedOccasion) {
       toast('warning', 'Select an occasion', 'Please choose what you are celebrating.')
       const mobile = (e.currentTarget.dataset.variant ?? '') === 'mobile'
