@@ -82,11 +82,18 @@ export default function BookPage() {
     const qOccasion = searchParams.get('occasion')
     const qGuests = parseInt(searchParams.get('guests') ?? '')
     const qDate = searchParams.get('date')
+    const qTheatre = searchParams.get('theatre')
+    const qSlot = searchParams.get('slot')
     if (qOccasion && qOccasion !== state.occasion) dispatch({ type: 'SET_OCCASION', occasion: qOccasion })
     if (qGuests && qGuests !== state.guests) dispatch({ type: 'SET_GUESTS', guests: qGuests })
     if (qDate && qDate !== state.date) dispatch({ type: 'SET_DATE', date: qDate })
-    // a booking always starts at the theatre step; the home page finder already collected the rest
-    if (state.step < FIRST_STEP || qOccasion || qGuests || qDate) dispatch({ type: 'GO_STEP', step: FIRST_STEP })
+    // when theatre + slot are pre-selected (coming from theatre detail page), skip step 3 and go straight to Basic Details
+    if (qTheatre && qSlot) {
+      dispatch({ type: 'SET_THEATRE_SLOT', theatreId: qTheatre, theatreSlug: '', slotId: qSlot })
+      dispatch({ type: 'GO_STEP', step: 4 })
+    } else if (state.step < FIRST_STEP || qOccasion || qGuests || qDate) {
+      dispatch({ type: 'GO_STEP', step: FIRST_STEP })
+    }
   }, []) // only on mount
 
 
