@@ -36,7 +36,7 @@ export function GoogleRatingBadge({ className, compact }: { className?: string; 
     </>
   )
   const classes = cn(
-    'inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-sm',
+    'inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-sm',
     compact ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-sm',
     className,
   )

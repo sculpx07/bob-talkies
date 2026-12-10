@@ -93,7 +93,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-6">
 
         {/* Main grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[220px_1fr] gap-10 mb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-10 mb-10">
 
           {/* Brand column */}
           <div className="flex flex-col gap-5">
@@ -139,7 +139,7 @@ export function Footer() {
           </div>
 
           {/* Nav columns */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-8">
 
             {/* Our Theatres */}
             <NavColumn icon={<Film size={22} />} title="Our Theatres">
@@ -168,7 +168,7 @@ export function Footer() {
             </NavColumn>
 
             {/* Celebrations card — spans 2 cols */}
-            <div className="col-span-2 md:col-span-2">
+            <div className="col-span-2">
               <div
                 className="rounded-xl border border-[#c9a84c]/40 bg-white/[0.03] p-5 h-full"
                 style={{ boxShadow: '0 0 30px rgba(201,168,76,0.12)' }}
