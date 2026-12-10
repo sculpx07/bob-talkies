@@ -1,3 +1,4 @@
+import { TheatreCover } from '@/components/ui/TheatreCover'
 import { useParams, Link, Navigate, useLocation } from 'react-router-dom'
 import { guestRangeText } from '@/features/catalog/theatre'
 import { useRef } from 'react'
@@ -235,7 +236,7 @@ const heroRef = useRef<HTMLElement>(null)
                     whileHover={{ y: -6 }}
                   >
                     <Link to={`/theatres/${t.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-[0_14px_36px_rgba(107,35,152,0.2)]">
-                      <img src={t.images[0]} alt={t.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <TheatreCover images={t.images} alt={t.name} className="transition-[opacity,transform] duration-700 group-hover:scale-110" />
                       <span className="absolute inset-0 bg-gradient-to-t from-[#1b0b3a]/90 via-[#1b0b3a]/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 p-4 text-white">
                         <p className="font-display text-2xl font-semibold">{t.name}</p>

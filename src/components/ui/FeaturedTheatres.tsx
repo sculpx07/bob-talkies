@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef } from 'react'
+﻿import { TheatreCover } from '@/components/ui/TheatreCover'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Users } from 'lucide-react'
@@ -195,12 +196,7 @@ export function FeaturedTheatres() {
 
                   {/* Image — left side */}
                   <div className="relative w-[150px] sm:w-[165px] shrink-0 overflow-hidden rounded-[1.4rem]">
-                    <img
-                      src={t.images[0]}
-                      alt={`${t.name} private theatre`}
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
+                    <TheatreCover images={t.images} alt={`${t.name} private theatre`} className="transition-[opacity,transform] duration-700 group-hover:scale-110" />
                     {/* badge overlay */}
                     {THEATRE_THEMES[t.slug] && (
                       <span
