@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { Phone, MapPin, Mail } from 'lucide-react'
+import { Phone, MapPin, Film, CalendarDays, Headphones, PartyPopper } from 'lucide-react'
 import { useCallNumber, useContact, useWhatsappNumber } from '@/features/site/api'
-import { useTheatres } from '@/features/catalog/api'
+import { useTheatres, useCelebrations } from '@/features/catalog/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { InstagramIcon } from '@/components/icons/InstagramIcon'
 import { FacebookIcon } from '@/components/icons/FacebookIcon'
@@ -15,14 +15,6 @@ const BOOKING_LINKS = [
   { label: 'Packages & Pricing', to: '/packages' },
   { label: 'Current Offers', to: '/offers' },
   { label: 'My Booking', to: '/my-booking' },
-]
-
-const OCCASION_LINKS = [
-  { label: 'Birthday', to: '/celebrations/birthday' },
-  { label: 'Anniversary', to: '/celebrations/anniversary' },
-  { label: 'Proposal', to: '/celebrations/proposal' },
-  { label: 'Date Night', to: '/celebrations/date-night' },
-  { label: 'Friends', to: '/celebrations/friends' },
 ]
 
 const SUPPORT_LINKS = [
@@ -42,6 +34,17 @@ const LEGAL_LINKS = [
   { label: 'Refund Policy', to: '/refund-policy' },
 ]
 
+function NavColumn({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="text-[#c9a84c] mb-3">{icon}</div>
+      <h3 className="text-white font-bold text-base uppercase tracking-wider mb-2">{title}</h3>
+      <div className="w-8 h-0.5 bg-[#c9a84c] mb-4 rounded-full" />
+      {children}
+    </div>
+  )
+}
+
 export function Footer() {
   const whatsappNumber = useWhatsappNumber()
   const call = useCallNumber()
@@ -49,129 +52,174 @@ export function Footer() {
   const { openPreferences } = useConsent()
   const { data: theatres = [] } = useTheatres()
   const theatreLinks = theatres.map((t) => ({ label: t.name, to: `/theatres/${t.slug}` }))
-  // profile links from Admin → Settings → Contact; an empty one hides its icon
+  const celebrations = useCelebrations()
+  const half = Math.ceil(celebrations.length / 2)
   const socials = [
-    { icon: <InstagramIcon size={18} />, href: contact.instagramUrl, label: 'Instagram' },
-    { icon: <FacebookIcon size={18} />, href: contact.facebookUrl, label: 'Facebook' },
-    { icon: <YoutubeIcon size={18} />, href: contact.youtubeUrl, label: 'YouTube' },
+    { icon: <InstagramIcon size={16} />, href: contact.instagramUrl, label: 'Instagram' },
+    { icon: <FacebookIcon size={16} />, href: contact.facebookUrl, label: 'Facebook' },
+    { icon: <YoutubeIcon size={16} />, href: contact.youtubeUrl, label: 'YouTube' },
   ].filter((s) => s.href)
   const year = new Date().getFullYear()
-  const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi! I\'d like to know more about BOB Talkies.')}`
+  const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to know more about BOB Talkies.")}`
+
   return (
-    <footer className="bg-[#0d0a14] border-t border-white/10 pt-16 pb-8">
-      <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 mb-12">
-          {/* Brand */}
-          <div className="col-span-2 md:col-span-3 lg:col-span-2">
-            <Link to="/" className="flex items-center mb-4">
-              <img src={LOGO_URL} alt="BOB Talkies" className="h-20 w-auto" />
+    <footer className="bg-[#0a0710] border-t border-white/10 pt-14 pb-6">
+      <div className="max-w-7xl mx-auto px-6">
+
+        {/* Main grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[220px_1fr] gap-10 mb-10">
+
+          {/* Brand column */}
+          <div className="flex flex-col gap-5">
+            <Link to="/">
+              <img src={LOGO_URL} alt="BOB Talkies" className="h-14 w-auto" />
             </Link>
-            <p className="text-white/70 text-sm leading-relaxed mb-5 max-w-xs">
-              Hyderabad's most loved private theatre experience for birthdays, anniversaries, proposals and every celebration worth remembering.
+            <p className="text-white/55 text-sm leading-relaxed max-w-[200px]">
+              Hyderabad's most loved private theatre experience for every celebration worth remembering.
             </p>
-            <div className="space-y-2 text-sm text-white/60">
+            <div className="space-y-2.5 text-sm text-white/55">
               <a href={call.href} className="flex items-center gap-2 hover:text-white transition-colors">
-                <Phone size={14} /> {call.display}
+                <Phone size={13} className="text-[#c9a84c] shrink-0" />
+                {call.display}
               </a>
               <a href={waLink} className="flex items-center gap-2 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">
-                <WhatsAppIcon size={14} /> WhatsApp Us
+                <WhatsAppIcon size={13} className="text-[#c9a84c] shrink-0" />
+                WhatsApp Us
               </a>
+              {contact.address && (
+                <div className="flex items-start gap-2">
+                  <MapPin size={13} className="text-[#c9a84c] shrink-0 mt-0.5" />
+                  <span>{contact.address}</span>
+                </div>
+              )}
+            </div>
+            <GoogleRatingBadge compact />
+            {socials.length > 0 && (
               <div className="flex items-center gap-2">
-                <MapPin size={14} /> Kukatpally, Hyderabad
+                {socials.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    aria-label={s.label}
+                    className="w-8 h-8 rounded-lg border border-white/15 flex items-center justify-center text-white/50 hover:text-white hover:border-[#c9a84c]/60 transition-all"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {s.icon}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Nav columns */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+
+            {/* Our Theatres */}
+            <NavColumn icon={<Film size={22} />} title="Our Theatres">
+              <ul className="space-y-2.5">
+                {theatreLinks.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="text-sm text-white/55 hover:text-white transition-colors">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </NavColumn>
+
+            {/* Booking */}
+            <NavColumn icon={<CalendarDays size={22} />} title="Booking">
+              <ul className="space-y-2.5">
+                {BOOKING_LINKS.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="text-sm text-white/55 hover:text-white transition-colors">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </NavColumn>
+
+            {/* Celebrations card — spans 2 cols */}
+            <div className="col-span-2 md:col-span-2">
+              <div
+                className="rounded-xl border border-[#c9a84c]/40 bg-white/[0.03] p-5 h-full"
+                style={{ boxShadow: '0 0 30px rgba(201,168,76,0.12)' }}
+              >
+                {/* Header */}
+                <div className="flex flex-col items-center mb-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <PartyPopper size={18} className="text-[#c9a84c]" />
+                    <h3 className="text-white font-bold text-base uppercase tracking-wider">Celebrations</h3>
+                  </div>
+                  <div className="w-8 h-0.5 bg-[#c9a84c] rounded-full" />
+                </div>
+                {/* Two columns with divider */}
+                <div className="flex justify-center">
+                <div className="grid grid-cols-[auto_1px_auto] gap-x-8 w-fit">
+                  <ul className="space-y-2.5">
+                    {celebrations.slice(0, half).map((c) => (
+                      <li key={c.slug}>
+                        <Link to={`/celebrations/${c.slug}`} className="text-sm text-white/55 hover:text-white transition-colors capitalize">
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="bg-white/10" />
+                  <ul className="space-y-2.5">
+                    {celebrations.slice(half).map((c) => (
+                      <li key={c.slug}>
+                        <Link to={`/celebrations/${c.slug}`} className="text-sm text-white/55 hover:text-white transition-colors capitalize">
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                </div>
               </div>
             </div>
-            <GoogleRatingBadge compact className="mt-5" />
-            <div className="flex items-center gap-3 mt-5">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  aria-label={s.label}
-                  className="w-9 h-9 rounded-lg border border-white/20 flex items-center justify-center text-white/60 hover:text-white hover:border-white/50 transition-all"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {s.icon}
-                </a>
+
+          </div>
+        </div>
+
+        {/* Support row — full width below */}
+        <div className="border-t border-white/8 pt-8 mb-8">
+          <div className="flex flex-col md:flex-row md:items-start gap-6">
+            <div className="flex items-center gap-2 shrink-0">
+              <Headphones size={18} className="text-[#c9a84c]" />
+              <span className="text-white font-bold text-sm uppercase tracking-wider">Support</span>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              {SUPPORT_LINKS.map((l) => (
+                <Link key={l.to} to={l.to} className="text-sm text-white/55 hover:text-white transition-colors">
+                  {l.label}
+                </Link>
               ))}
             </div>
-          </div>
-
-          {/* Explore */}
-          <div>
-            <h3 className="text-white font-semibold text-sm mb-4">Our Theatres</h3>
-            <ul className="space-y-2">
-              {theatreLinks.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-sm text-white/60 hover:text-white transition-colors">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Booking */}
-          <div>
-            <h3 className="text-white font-semibold text-sm mb-4">Booking</h3>
-            <ul className="space-y-2">
-              {BOOKING_LINKS.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-sm text-white/60 hover:text-white transition-colors">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Occasions */}
-          <div>
-            <h3 className="text-white font-semibold text-sm mb-4">Celebrations</h3>
-            <ul className="space-y-2">
-              {OCCASION_LINKS.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-sm text-white/60 hover:text-white transition-colors">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div>
-            <h3 className="text-white font-semibold text-sm mb-4">Support</h3>
-            <ul className="space-y-2">
-              {SUPPORT_LINKS.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-sm text-white/60 hover:text-white transition-colors">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white">
+        <div className="border-t border-white/8 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40">
           <p>
-            {/* Hidden staff entrance: the © opens the admin login. It looks and behaves like plain text. */}
             <a href="/admin/login" rel="nofollow" aria-label="Staff login" className="cursor-text text-inherit no-underline">©</a>
-            {' '}{year} BOB Talkies. All rights reserved. Kukatpally, Hyderabad.
+            {' '}{year} BOB Talkies. All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             {LEGAL_LINKS.map((l) => (
-              <Link key={l.to} to={l.to} className="text-white/80 hover:text-white transition-colors">
+              <Link key={l.to} to={l.to} className="hover:text-white transition-colors">
                 {l.label}
               </Link>
             ))}
-            <button type="button" onClick={openPreferences} className="text-white/80 hover:text-white transition-colors">
+            <button type="button" onClick={openPreferences} className="hover:text-white transition-colors">
               Cookie settings
             </button>
           </div>
         </div>
+
       </div>
     </footer>
   )
