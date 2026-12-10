@@ -11,6 +11,7 @@ interface PartyCounterProps {
   label?: string
   icon: ReactNode
   className?: string
+  dark?: boolean
 }
 
 export function PartyCounter({
@@ -22,6 +23,7 @@ export function PartyCounter({
   label,
   icon,
   className,
+  dark,
 }: PartyCounterProps) {
   const count = value ? parseInt(value, 10) : min
 
@@ -40,13 +42,16 @@ export function PartyCounter({
       id={id}
       className={cn(
         'relative flex h-14 w-full items-center rounded-2xl border pl-11 transition-colors',
-        count > min ? 'bg-[#ede8ff] border-[#c4b5fd]' : 'bg-[#fff7f0] border-[#f5d5e0]',
+        dark
+          ? 'bg-transparent border-white/20'
+          : count > min ? 'bg-[#ede8ff] border-[#c4b5fd]' : 'bg-[#fff7f0] border-[#f5d5e0]',
         label ? 'flex-col items-start justify-center gap-[3px] pr-4' : 'pr-4',
         className,
       )}
+
     >
       {/* icon */}
-      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#a81a3a]" aria-hidden="true">
+      <span className={cn('pointer-events-none absolute left-4 top-1/2 -translate-y-1/2', dark ? 'text-white/60' : 'text-[#a81a3a]')} aria-hidden="true">
         {icon}
       </span>
 
@@ -83,7 +88,12 @@ export function PartyCounter({
         </>
       ) : (
         <div className="flex w-full items-center gap-2">
-          <span className={cn('min-w-0 flex-1 whitespace-nowrap text-left text-base tabular-nums', count === min ? 'font-medium text-[#b0a0c8]' : 'font-semibold text-[#7b1535]')}>
+          <span className={cn('min-w-0 flex-1 whitespace-nowrap text-left text-base tabular-nums',
+            count === min ? 'font-medium' : 'font-semibold',
+            dark
+              ? 'text-white'
+              : (count === min ? 'text-[#b0a0c8]' : 'text-[#7b1535]')
+          )}>
             {count} {displayLabel}
           </span>
           <div className="flex shrink-0 items-center gap-1.5">
@@ -92,7 +102,9 @@ export function PartyCounter({
               onClick={decrement}
               disabled={count <= min}
               aria-label="Fewer guests"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ede8f8] text-[#5c1535] transition-colors hover:bg-[#ddd4f5] disabled:cursor-not-allowed disabled:opacity-30"
+              className={cn('flex h-7 w-7 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30',
+                dark ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-[#ede8f8] text-[#5c1535] hover:bg-[#ddd4f5]'
+              )}
             >
               <Minus size={13} strokeWidth={2.5} />
             </button>
@@ -101,7 +113,9 @@ export function PartyCounter({
               onClick={increment}
               disabled={count >= max}
               aria-label="More guests"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ede8f8] text-[#5c1535] transition-colors hover:bg-[#ddd4f5] disabled:cursor-not-allowed disabled:opacity-30"
+              className={cn('flex h-7 w-7 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30',
+                dark ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-[#ede8f8] text-[#5c1535] hover:bg-[#ddd4f5]'
+              )}
             >
               <Plus size={13} strokeWidth={2.5} />
             </button>

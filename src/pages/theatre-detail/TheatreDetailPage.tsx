@@ -751,7 +751,7 @@ export default function TheatreDetailPage() {
             {/* ── Sidebar ── */}
             <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}>
-              <div className="sticky top-24 rounded-2xl border border-white/15 overflow-hidden" style={{ background: 'linear-gradient(160deg, rgba(255,255,255,0.11) 0%, rgba(135,0,79,0.26) 50%, rgba(59,0,42,0.40) 100%)', backdropFilter: 'blur(16px)', boxShadow: '0 12px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.18)' }}>
+              <div className="rounded-2xl border border-white/15 overflow-hidden" style={{ background: 'linear-gradient(160deg, rgba(255,255,255,0.11) 0%, rgba(135,0,79,0.26) 50%, rgba(59,0,42,0.40) 100%)', backdropFilter: 'blur(16px)', boxShadow: '0 12px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.18)' }}>
                 {/* Header */}
                 <div className="bg-[#5c1535] px-5 py-4">
                   <h3 className="font-display text-lg font-bold text-white">Check Availability</h3>
@@ -762,7 +762,7 @@ export default function TheatreDetailPage() {
 
                   {/* Occasion */}
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-white/45 mb-1.5">Occasion</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-white/80 mb-1.5">Occasion</p>
                     <PartySelect
                       id="detail-occasion"
                       value={selectedOccasion}
@@ -770,13 +770,14 @@ export default function TheatreDetailPage() {
                       placeholder="Select (optional)"
                       options={occasionOptions}
                       icon={<Clapperboard size={16} className="text-[#c9a84c]" />}
-                      className="rounded-xl border border-white/15 bg-white/8 text-white/90 h-11 text-sm"
+                      className="rounded-xl h-11 text-sm"
+                      dark
                     />
                   </div>
 
                   {/* Guests */}
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-white/45 mb-1.5">Guests</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-white/80 mb-1.5">Guests</p>
                     <PartyCounter
                       id="detail-guests"
                       value={guests}
@@ -784,9 +785,8 @@ export default function TheatreDetailPage() {
                       min={1}
                       max={theatre.capacityMax ?? 40}
                       icon={<Users size={16} className="text-[#c9a84c]" />}
-
-                      
-                      className="rounded-xl border border-white/15 bg-white/8 text-white/90 h-11 text-sm"
+                      className="rounded-xl h-11 text-sm"
+                      dark
                     />
                   </div>
                   

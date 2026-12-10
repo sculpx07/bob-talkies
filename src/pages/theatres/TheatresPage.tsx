@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom'
 import { guestRangeText, theatreFacts } from '@/features/catalog/theatre'
 import { CONFIRM_TEXT } from '@/content/bookingInclusions'
-import { ChevronLeft, ChevronRight, Ticket, X, Pause, Play, Images, Star } from 'lucide-react'
+import { X, Play, Images, Star } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Seo } from '@/components/seo/Seo'
 import { PriceTag } from '@/components/ui/PriceTag'
@@ -14,7 +14,6 @@ import { useTheatres } from '@/features/catalog/api'
 const AUTOPLAY_MS = 7000
 const CONDENSED = "'Bebas Neue', 'Oswald', 'Anton', 'Arial Narrow', sans-serif"
 
-const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Per-theatre visual identity — accent colour, badge label, short product description */
 const IDENTITY: Record<string, {
@@ -457,14 +456,6 @@ export default function TheatresPage() {
 
                 <div className="tp-rise mt-7 flex flex-wrap items-center gap-4" style={{ animationDelay: '.40s' }}>
                   <Link
-                    to={`/book?theatre=${current.id}`}
-                    aria-label={`Book ${current.name}`}
-                    className="flex h-11 w-11 items-center justify-center rounded-full text-black transition-transform hover:scale-110"
-                    style={{ background: id.accent }}
-                  >
-                    <Ticket size={18} />
-                  </Link>
-                  <Link
                     to={`/theatres/${current.slug}`}
                     className="rounded-full border border-white/40 px-7 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-colors"
                     style={{ ['--hover-color' as string]: id.accent }}
@@ -563,49 +554,6 @@ export default function TheatresPage() {
                 </div>
               </div>
 
-              {/* ── Controls: arrows + progress + counter + pause ── */}
-              <div
-                className={`absolute inset-x-6 flex items-center gap-4 md:inset-x-12 lg:inset-x-auto lg:left-[44%] lg:right-12 transition-all duration-500 ${
-                  showDetails ? 'bottom-[calc(60vh+8px)]' : 'bottom-8 lg:bottom-[9%]'
-                }`}
-              >
-                {[
-                  { fn: () => go(-1), icon: <ChevronLeft size={18} />,  label: 'Previous theatre' },
-                  { fn: () => go(1),  icon: <ChevronRight size={18} />, label: 'Next theatre' },
-                  {
-                    fn: () => setAutoPaused(p => !p),
-                    icon: autoPaused ? <Play size={16} /> : <Pause size={16} />,
-                    label: autoPaused ? 'Resume' : 'Pause',
-                  },
-                ].map((btn, bi) => (
-                  <button
-                    key={bi}
-                    type="button"
-                    onClick={btn.fn}
-                    aria-label={btn.label}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/50 text-white transition-all"
-                    onMouseEnter={e => { const el = e.currentTarget; el.style.borderColor = id.accent; el.style.color = id.accent }}
-                    onMouseLeave={e => { const el = e.currentTarget; el.style.borderColor = 'rgba(255,255,255,0.5)'; el.style.color = 'white' }}
-                  >
-                    {btn.icon}
-                  </button>
-                ))}
-
-                <div className="relative mx-2 hidden h-px flex-1 bg-white/30 sm:block">
-                  <div
-                    className="absolute left-0 top-0 h-px transition-all duration-700"
-                    style={{ width: `${((active + 1) / count) * 100}%`, background: id.accent }}
-                  />
-                </div>
-
-                <span
-                  className="ml-auto text-5xl leading-none tracking-wide sm:ml-0"
-                  style={{ fontFamily: CONDENSED, color: id.accent }}
-                  aria-live="polite"
-                >
-                  {pad(active + 1)}
-                </span>
-              </div>
             </div>
 
             {/* ── Details drawer ── */}

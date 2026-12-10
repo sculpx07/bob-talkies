@@ -19,19 +19,21 @@ interface PartySelectProps {
   /** When set, renders a small label above the value (compact bar mode) */
   label?: string
   disabled?: boolean
+  dark?: boolean
 }
 
 /** Custom dropdown with the same look everywhere (replaces the browser's native <select> list). */
-export function PartySelect({ id, value, onValueChange, options, placeholder, icon, className, label, disabled }: PartySelectProps) {
+export function PartySelect({ id, value, onValueChange, options, placeholder, icon, className, label, disabled, dark }: PartySelectProps) {
   return (
     <Select.Root value={value} onValueChange={onValueChange} disabled={disabled}>
       <Select.Trigger
         id={id}
         className={cn(
-          'group relative flex h-14 w-full items-center rounded-2xl border border-[#f5d5e0] pl-11 pr-10 text-left text-base font-semibold text-[#160730] outline-none transition-colors',
+          'group relative flex h-14 w-full items-center rounded-2xl border pl-11 pr-10 text-left text-base font-semibold outline-none transition-colors',
           label && 'flex-col items-start justify-center gap-px',
-          'data-[placeholder]:text-[#7d4555]',
-          value ? 'bg-[#ede8ff] border-[#c4b5fd]' : 'bg-[#fff7f0]',
+          dark
+            ? cn('border-white/30 text-white', value ? 'bg-white/15' : 'bg-white/10', 'data-[placeholder]:text-white/60')
+            : cn('border-[#f5d5e0] text-[#160730]', value ? 'bg-[#ede8ff] border-[#c4b5fd]' : 'bg-[#fff7f0]', 'data-[placeholder]:text-[#7d4555]'),
           disabled && 'cursor-not-allowed opacity-50',
           className,
         )}
@@ -45,7 +47,7 @@ export function PartySelect({ id, value, onValueChange, options, placeholder, ic
           </span>
         )}
         <Select.Value placeholder={placeholder} className="data-[placeholder]:text-[#b0a0c8]" />
-        <Select.Icon className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#7d4555] transition-transform group-data-[state=open]:rotate-180">
+        <Select.Icon className={cn('pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 transition-transform group-data-[state=open]:rotate-180', dark ? 'text-white/60' : 'text-[#7d4555]')}>
           <ChevronDown size={15} />
         </Select.Icon>
       </Select.Trigger>
