@@ -504,7 +504,7 @@ export default function TheatresPage() {
                         type="button"
                         onClick={() => setActive(index)}
                         aria-label={`Show ${theatre.name}`}
-                        className="tp-card group relative h-52 w-36 shrink-0 overflow-hidden rounded-2xl text-left shadow-[0_18px_30px_-10px_rgba(0,0,0,0.65)] outline-none transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-2 md:h-60 md:w-40 lg:h-[16.5rem] lg:w-[9.5rem] xl:w-44"
+                        className="tp-card group relative h-28 w-52 shrink-0 overflow-hidden rounded-2xl text-left shadow-[0_18px_30px_-10px_rgba(0,0,0,0.65)] outline-none transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-2 md:h-32 md:w-60 lg:h-36 lg:w-64 xl:w-72"
                         style={{
                           animationDelay: `${i * 0.07}s`,
                           ['--tw-ring-color' as string]: uid.accent,
