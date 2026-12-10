@@ -178,6 +178,9 @@ export default function MyBookingPage() {
       onError: (e) => setOtpError(e.message || 'Invalid OTP. Please try again.'),
     })
 
+  const { data: rewards } = useMyRewards()
+  const perBooking = rewards?.pointsPerBooking ?? 0
+
   const { data: bookingsData, isLoading, error: bookingsError } = useQuery({
     queryKey: ['my-bookings', token],
     queryFn: () => bookingApi.myBookings(token),
@@ -406,7 +409,7 @@ export default function MyBookingPage() {
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#5b2535]">
                               <span className="flex items-center gap-1.5"><Calendar size={13} className="text-[#a81a3a]" />{formatTime(b.slotStart)}</span>
                               <span className="font-bold text-[#3d0a24]">{formatINR(b.totalPaise)}</span>
-                              {ok && <span className="flex items-center gap-1 text-xs font-bold text-[#c9933a]"><Star size={11} fill="#c9a84c" stroke="none" /> +50 pts</span>}
+                              {ok && perBooking > 0 && <span className="flex items-center gap-1 text-xs font-bold text-[#c9933a]"><Star size={11} fill="#c9a84c" stroke="none" /> +{perBooking} pts</span>}
                             </div>
                             <p className="mt-2 font-mono text-[11px] tracking-wide text-[#9a6575]">{b.bookingNumber ? `Booking no. ${b.bookingNumber}` : b.id}</p>
                           </div>
