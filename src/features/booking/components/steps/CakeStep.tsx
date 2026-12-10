@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react'
 import type { Addon } from '@/schemas/addon'
 import { useBooking } from '../../state/booking.context'
+import { useToast } from '@/components/ui/Toast'
 import { formatINR } from '@/lib/utils/currency'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/lib/utils/cn'
@@ -34,9 +35,10 @@ function CakePhoto({ cake, index, className }: { cake: Cake; index: number; clas
 
 export function CakeStep({ onBack, onSkip }: { onBack: () => void; onSkip: () => void }) {
   const { state, dispatch } = useBooking()
+  const { toast } = useToast()
   const [tab, setTab] = useState<'standard' | 'premium'>('standard')
   const [openCake, setOpenCake] = useState<{ cake: Cake; index: number } | null>(null)
-  const [showError, setShowError] = useState(false)
+  const [showSkipConfirm, setShowSkipConfirm] = useState(false)
 
   const { data: addons = [], isLoading } = useAddons(state.theatreId)
 
@@ -56,6 +58,21 @@ export function CakeStep({ onBack, onSkip }: { onBack: () => void; onSkip: () =>
 
   const hasCake = useMemo(() => cakes.some((c) => c.sizes.some((s) => state.addonIds.includes(s.id))), [cakes, state.addonIds])
   const customRequestMissing = hasCake && !state.customRequest.trim()
+
+  // when a cake is first selected, scroll to and focus the textarea so user knows to fill it
+  const prevHasCake = useRef(hasCake)
+  useEffect(() => {
+    if (hasCake && !prevHasCake.current) {
+      const el = document.getElementById('custom-request')
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          el.focus()
+        }, 350)
+      }
+    }
+    prevHasCake.current = hasCake
+  }, [hasCake])
 
   const chosenSize = (cake: Cake) => cake.sizes.find((s) => state.addonIds.includes(s.id))
 
@@ -79,7 +96,7 @@ export function CakeStep({ onBack, onSkip }: { onBack: () => void; onSkip: () =>
         <button
           type="button"
           onClick={() => {
-            if (customRequestMissing) { setShowError(true); return }
+            if (customRequestMissing) { setShowSkipConfirm(true); return }
             onSkip()
           }}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#8b1a3a] hover:underline"
@@ -91,22 +108,18 @@ export function CakeStep({ onBack, onSkip }: { onBack: () => void; onSkip: () =>
       <h2 className="font-display text-3xl font-bold text-[#3d0a24] md:text-4xl">Choose cake</h2>
       <p className="mb-6 mt-1 text-sm text-[#5b2535]">Pick a cake below, or describe a customized one. You can skip this step.</p>
       {(
-        <div className={cn('mb-7 rounded-2xl bg-[#fdf6ff] p-4 ring-1', showError && customRequestMissing ? 'ring-[#c0125a]' : 'ring-[#f5d5e0]')}>
+        <div className={cn('mb-7 rounded-2xl bg-[#fdf6ff] p-4 transition-all', customRequestMissing ? 'ring-2 ring-[#c9a84c]' : 'ring-1 ring-[#f5d5e0]')}>
           <label htmlFor="custom-request" className="mb-1.5 flex items-center gap-1 text-sm font-semibold text-[#3d0a24]">
             Customize as per your requirement
-            {hasCake && <span className="text-[#c0125a]" aria-hidden="true">*</span>}
           </label>
           <textarea
             id="custom-request" rows={3} value={state.customRequest}
-            onChange={(e) => { setShowError(false); dispatch({ type: 'SET_CUSTOM_REQUEST', text: e.target.value.slice(0, 400) }) }}
-            placeholder={hasCake ? 'Required — flavour, theme, message on the cake, anything special' : 'Flavour, theme, message on the cake, anything special'}
-            className={cn(
-              'w-full resize-none rounded-xl border bg-white px-4 py-3 text-sm text-[#3d0a24] outline-none placeholder:text-[#b0a0c8] focus:ring-2',
-              showError && customRequestMissing ? 'border-[#c0125a] focus:border-[#c0125a] focus:ring-[#c0125a]/25' : 'border-[#f5d5e0] focus:border-[#c0125a] focus:ring-[#c0125a]/25',
-            )}
+            onChange={(e) => dispatch({ type: 'SET_CUSTOM_REQUEST', text: e.target.value.slice(0, 400) })}
+            placeholder="Flavour, theme, message on the cake, anything special"
+            className="w-full resize-none rounded-xl border border-[#f5d5e0] bg-white px-4 py-3 text-sm text-[#3d0a24] outline-none placeholder:text-[#b0a0c8] focus:border-[#c0125a] focus:ring-2 focus:ring-[#c0125a]/25"
           />
-          {showError && customRequestMissing ? (
-            <p className="mt-1 text-[11px] font-semibold text-[#c0125a]">Please tell us how you'd like the cake — this is required when a cake is added.</p>
+          {customRequestMissing ? (
+            <p className="mt-1 text-[11px] font-semibold text-[#9a7010]">✦ Recommended — tell us the flavour, theme and any message on the cake.</p>
           ) : (
             <p className="mt-1 text-right text-[11px] text-[#7d4555]">{state.customRequest.length}/400. Our team will confirm custom cakes with you.</p>
           )}
@@ -174,6 +187,50 @@ export function CakeStep({ onBack, onSkip }: { onBack: () => void; onSkip: () =>
           })}
         </div>
       )}
+
+      {/* Skip-without-description confirmation */}
+      <Dialog.Root open={showSkipConfirm} onOpenChange={setShowSkipConfirm}>
+        <AnimatePresence>
+          {showSkipConfirm && (
+            <Dialog.Portal forceMount>
+              <Dialog.Overlay asChild forceMount>
+                <motion.div className="fixed inset-0 z-[300] bg-[#1d0a38]/55 backdrop-blur-sm"
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
+              </Dialog.Overlay>
+              <Dialog.Content asChild forceMount aria-describedby={undefined}>
+                <div className="fixed inset-0 z-[310] flex items-center justify-center p-4">
+                  <motion.div
+                    className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)]"
+                    initial={{ opacity: 0, scale: 0.92, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.94, y: 16 }} transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+                  >
+                    <Dialog.Title className="mb-2 font-display text-xl font-bold text-[#3d0a24]">Skip cake description?</Dialog.Title>
+                    <p className="mb-5 text-sm leading-relaxed text-[#5b2535]">
+                      You have selected a cake but haven't described it. Without this, our team may not be able to customise your cake properly.
+                    </p>
+                    <div className="flex flex-col gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowSkipConfirm(false)}
+                        className="h-12 w-full rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] text-sm font-bold text-white shadow-[0_8px_20px_rgba(50,16,95,0.3)]"
+                      >
+                        Let me add it
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setShowSkipConfirm(false); onSkip() }}
+                        className="h-12 w-full rounded-full border border-[#f5d5e0] text-sm font-semibold text-[#8b1a3a] hover:bg-[#fdf6ff]"
+                      >
+                        Continue without it
+                      </button>
+                    </div>
+                  </motion.div>
+                </div>
+              </Dialog.Content>
+            </Dialog.Portal>
+          )}
+        </AnimatePresence>
+      </Dialog.Root>
 
       {/* Size picker */}
       <Dialog.Root open={Boolean(openCake)} onOpenChange={(o) => !o && setOpenCake(null)}>
