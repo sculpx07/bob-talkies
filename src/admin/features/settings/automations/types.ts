@@ -13,8 +13,12 @@ export interface RuleCondition {
   value: string | number | string[] | null
 }
 
+export type ChangeAction = 'created' | 'changed'
+
 export type RuleTrigger =
   | { kind: 'event'; event: string }
+  /** when data changes: a record created, or a watched field changed (to one of `to`; empty = any) */
+  | { kind: 'change'; record: RuleSubject; action: ChangeAction; field?: string | null; to?: string[] }
   | { kind: 'schedule'; anchor: string; offsetMinutes: number }
 
 export interface MessageRule {
@@ -25,7 +29,16 @@ export interface MessageRule {
   description: string
   category: RuleCategory
   subject: RuleSubject
-  trigger: { kind: 'event' | 'schedule'; event: string | null; anchor: string | null; offsetMinutes: number }
+  trigger: {
+    kind: 'event' | 'change' | 'schedule'
+    event: string | null
+    anchor: string | null
+    offsetMinutes: number
+    record: RuleSubject | null
+    action: ChangeAction | null
+    field: string | null
+    to: string[]
+  }
   conditions: RuleCondition[]
   requireOptIn: boolean
   enabled: boolean
@@ -51,6 +64,8 @@ export interface RuleOptions {
   /** direct: sent at once by its flow (the login OTP): no conditions, no opt-in, one switched on */
   events: { key: string; label: string; subject: RuleSubject; direct?: boolean }[]
   anchors: { key: string; label: string }[]
+  /** when data changes: per record, the fields that can be watched */
+  watch: Partial<Record<RuleSubject, RuleField[]>>
   subjects: Record<RuleSubject, { variables: RuleVariable[]; fields: RuleField[] }>
   ops: Record<FieldType, string[]>
   valuelessOps: string[]

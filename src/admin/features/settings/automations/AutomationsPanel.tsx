@@ -104,7 +104,7 @@ export function AutomationsPanel({ canEdit }: { canEdit: boolean }) {
       <Card>
         <CardHeader
           title="WhatsApp automations"
-          description="Extra WhatsApp messages: payment reminders, review requests, reschedule notices … Each is sent by Sculpx CRM with the template chosen for it there (Lead Sources → Connected apps → WhatsApp messages)."
+          description="Every WhatsApp message this website sends: login OTP, booking updates, reminders, review requests … Each is sent by Sculpx CRM with the template chosen for it there (Lead Sources → Connected apps → WhatsApp messages)."
           actions={canEdit && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>New automation</Button>}
         />
         <CardBody>

@@ -60,6 +60,13 @@ const offsetText = (m: number) => {
 export function triggerText(rule: Pick<MessageRule, 'trigger'>, options: RuleOptions): string {
   const t = rule.trigger
   if (t.kind === 'event') return options.events.find((e) => e.key === t.event)?.label ?? String(t.event)
+  if (t.kind === 'change' && t.record) {
+    const record = SUBJECT_LABELS[t.record]
+    if (t.action === 'created') return `${record}: new one created`
+    const field = options.watch[t.record]?.find((f) => f.key === t.field)
+    const to = t.to?.length ? ` to ${t.to.map((v) => (field?.type === 'boolean' ? (v === 'true' ? 'Yes' : 'No') : words(v))).join(' or ')}` : ''
+    return `${record}: ${field?.label ?? t.field} changed${to}`
+  }
   const anchor = options.anchors.find((a) => a.key === t.anchor)?.label ?? String(t.anchor)
   return `${offsetText(t.offsetMinutes)} ${anchor.toLowerCase()}`.replace(/^at /, 'At ').replace(/^\w/, (c) => c.toUpperCase())
 }

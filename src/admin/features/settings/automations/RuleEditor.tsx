@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, FormField, Input, Modal, SegmentedControl, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { ApiError } from '@/admin/lib/api/errors'
 import { saveProblems } from '../notifications/labels'
 import { useCreateRule, useUpdateRule } from './api'
 import { ConditionsEditor } from './ConditionsEditor'
+import { EventPicker } from './EventPicker'
+import { ChangePicker, type ChangeValue } from './ChangePicker'
 import { joinOffset, KEY_RE, keyFromLabel, splitOffset, SUBJECT_LABELS, UNITS, type Unit } from './labels'
 import type { MessageRule, RuleCategory, RuleCondition, RuleInput, RuleOptions, RuleSubject } from './types'
 
@@ -13,8 +15,10 @@ interface Draft {
   label: string
   description: string
   category: RuleCategory
-  kind: 'event' | 'schedule'
+  kind: 'event' | 'change' | 'schedule'
   event: string
+  /** kind change */
+  change: ChangeValue
   anchor: string
   amount: number
   unit: Unit
@@ -35,6 +39,9 @@ function toDraft(rule: MessageRule | null, options: RuleOptions): Draft {
     category: rule?.category ?? 'utility',
     kind: t?.kind ?? 'event',
     event: t?.event ?? options.events[0]?.key ?? '',
+    change: t?.kind === 'change' && t.record
+      ? { record: t.record, action: t.action ?? 'created', field: t.field ?? '', to: t.to ?? [] }
+      : { record: 'booking', action: 'changed', field: options.watch.booking?.[0]?.key ?? '', to: [] },
     anchor: t?.anchor ?? options.anchors[0]?.key ?? '',
     amount: off.amount,
     unit: off.unit,
@@ -46,7 +53,7 @@ function toDraft(rule: MessageRule | null, options: RuleOptions): Draft {
 }
 
 const subjectOf = (d: Draft, options: RuleOptions): RuleSubject =>
-  d.kind === 'event' ? options.events.find((e) => e.key === d.event)?.subject ?? 'booking' : 'booking'
+  d.kind === 'event' ? options.events.find((e) => e.key === d.event)?.subject ?? 'booking' : d.kind === 'change' ? d.change.record : 'booking'
 
 /** Add / change an automation. `rule` null = new. */
 export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolean; onOpenChange: (o: boolean) => void; rule: MessageRule | null; options: RuleOptions }) {
@@ -72,7 +79,7 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
   // a new rule's key follows its name and subject until it is edited by hand
   useEffect(() => {
     if (!rule && !d.keyTouched) setD((x) => ({ ...x, key: keyFromLabel(x.label, subjectOf(x, options)) }))
-  }, [d.label, d.kind, d.event, d.keyTouched, rule, options])
+  }, [d.label, d.kind, d.event, d.change.record, d.keyTouched, rule, options])
 
   const changeTrigger = (next: Partial<Draft>) =>
     setD((x) => {
@@ -81,11 +88,6 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
       return subjectOf(merged, options) === subjectOf(x, options) ? merged : { ...merged, conditions: [] }
     })
 
-  const eventGroups = useMemo(() => {
-    const groups: Partial<Record<RuleSubject, RuleOptions['events']>> = {}
-    for (const e of options.events) (groups[e.subject] ??= []).push(e)
-    return groups
-  }, [options.events])
 
   const keyProblem = !rule && d.key && (!KEY_RE.test(d.key) ? 'Lower-case words joined by dots, e.g. booking.invoice_reminder' : options.reservedKeys.includes(d.key) ? 'Used by a built-in message' : '')
 
@@ -94,7 +96,12 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
     label: d.label.trim(),
     description: d.description.trim(),
     category: d.category,
-    trigger: d.kind === 'event' ? { kind: 'event', event: d.event } : { kind: 'schedule', anchor: d.anchor, offsetMinutes: joinOffset(d.amount, d.unit, d.before) },
+    trigger:
+      d.kind === 'event'
+        ? { kind: 'event', event: d.event }
+        : d.kind === 'change'
+          ? { kind: 'change', record: d.change.record, action: d.change.action, ...(d.change.action === 'changed' && { field: d.change.field, to: d.change.to }) }
+          : { kind: 'schedule', anchor: d.anchor, offsetMinutes: joinOffset(d.amount, d.unit, d.before) },
     conditions: direct ? [] : d.conditions,
     requireOptIn: direct ? false : d.requireOptIn,
     enabled: d.enabled,
@@ -151,20 +158,23 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
             label="Trigger"
             value={d.kind}
             onChange={(v) => changeTrigger({ kind: v })}
-            options={[{ value: 'event', label: 'When something happens' }, { value: 'schedule', label: 'At a time around a booking' }]}
+            options={[
+              { value: 'event', label: 'When something happens' },
+              { value: 'change', label: 'When data changes' },
+              { value: 'schedule', label: 'At a time around a booking' },
+            ]}
           />
           {d.kind === 'event' ? (
-            <FormField label="Event" error={fieldError('trigger')}>
-              {(f) => (
-                <Select {...f} value={d.event} onChange={(e) => changeTrigger({ event: e.target.value })}>
-                  {(Object.keys(eventGroups) as RuleSubject[]).map((s) => (
-                    <optgroup key={s} label={SUBJECT_LABELS[s]}>
-                      {eventGroups[s]!.map((e) => <option key={e.key} value={e.key}>{e.label}</option>)}
-                    </optgroup>
-                  ))}
-                </Select>
-              )}
-            </FormField>
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-slate-700">Event</p>
+              <EventPicker events={options.events} value={d.event} onChange={(event) => changeTrigger({ event })} />
+              {fieldError('trigger') && <p className="text-sm text-red-600">{fieldError('trigger')}</p>}
+            </div>
+          ) : d.kind === 'change' ? (
+            <div className="space-y-1.5">
+              <ChangePicker options={options} value={d.change} onChange={(change) => changeTrigger({ change })} />
+              {fieldError('trigger') && <p className="text-sm text-red-600">{fieldError('trigger')}</p>}
+            </div>
           ) : (
             <div className="flex flex-wrap items-end gap-2">
               <FormField label="How long" className="w-28">
