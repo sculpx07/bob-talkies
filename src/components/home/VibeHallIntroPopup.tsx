@@ -64,9 +64,9 @@ export function VibeHallIntroPopup() {
             <button
               onClick={dismiss}
               aria-label="Close"
-              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/60 hover:bg-white/20 hover:text-white transition-colors"
+              className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/40 backdrop-blur-sm hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white transition-colors"
             >
-              <X size={16} />
+              <X size={22} strokeWidth={2.5} />
             </button>
 
             {/* Image strip */}

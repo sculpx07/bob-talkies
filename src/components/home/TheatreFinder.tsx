@@ -1,16 +1,13 @@
 import { useMemo, useState, useRef } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { Link } from 'react-router-dom'
-import { Users, ChevronRight, Sparkles, Minus, Plus } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Users, ChevronRight, Sparkles, Minus, Plus, CalendarDays } from 'lucide-react'
 import { CinemaFloatBackground } from './CinemaFloatBackground'
-import { useTheatres } from '@/features/catalog/api'
+import { useTheatres, useCelebrations } from '@/features/catalog/api'
 import { guestRangeText } from '@/features/catalog/theatre'
+import { useToast } from '@/components/ui/Toast'
 import type { Theatre } from '@/schemas/theatre'
 
-/**
- * Look of each theatre in the finder (badge, colour, fallback photo). Names,
- * capacity, description and photos come from the theatres in the admin panel.
- */
 const LOOK: Record<string, { label: string; accent: string; image: string }> = {
   delight: { label: 'INTIMATE', accent: '#f43f5e', image: '/images/delight.jpg' },
   heavens: { label: 'STYLISH', accent: '#a78bfa', image: '/images/heavens.jpg' },
@@ -47,27 +44,8 @@ function toFinderTheatre(t: Theatre): FinderTheatre {
   }
 }
 
-const OCCASIONS = ['Birthday', 'Anniversary', 'Proposal', 'Baby Shower', 'Friends Night', 'Sports Night', 'Movie Night', 'Corporate', 'Other']
-
-const QUICK_PICKS = [
-  { label: 'Couple Celebration',          guests: 2,  occasion: 'Anniversary'  },
-  { label: 'Small Birthday Party',        guests: 6,  occasion: 'Birthday'     },
-  { label: 'Sports Night with Friends',   guests: 15, occasion: 'Sports Night' },
-  { label: 'Large Gathering / Vibe Hall', guests: 25, occasion: 'Friends Night'},
-  { label: 'Corporate Team Event',        guests: 20, occasion: 'Corporate'    },
-]
-
 const middle = (t: FinderTheatre) => (t.minGuests + t.maxGuests) / 2
 
-/**
- * Theatres for a group, best first.
- *  - Theatres whose guest range includes the group, the one where the group sits closest to the
- *    middle of the range first (10 guests: Filmdom 6–13 before Heavens 4–10, where they would be
- *    at the very limit); on a tie the smaller room.
- *  - No range includes the group: the smallest theatre that still holds them (a group below its
- *    minimum simply pays for the minimum), else the largest one.
- * Never a theatre too small for the group, and the same answer whatever order the theatres come in.
- */
 function rankTheatres(theatres: FinderTheatre[], guests: number): FinderTheatre[] {
   const fits = theatres.filter((t) => guests >= t.minGuests && guests <= t.maxGuests)
   if (fits.length) {
@@ -81,15 +59,47 @@ function rankTheatres(theatres: FinderTheatre[], guests: number): FinderTheatre[
 export function TheatreFinder() {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '0px 0px 18% 0px' })
+  const navigate = useNavigate()
+  const { toast } = useToast()
 
   const [guests, setGuests] = useState(4)
-  const [occasion, setOccasion] = useState('Birthday')
+  const [date, setDate] = useState('')
+  const [occasionSlug, setOccasionSlug] = useState('')
   const [showResult, setShowResult] = useState(false)
 
   const { data } = useTheatres()
+  const celebrations = useCelebrations()
   const theatres = useMemo(() => (data ?? []).map(toFinderTheatre), [data])
   const ranked = rankTheatres(theatres, guests)
   const setG = (n: number) => { setGuests(Math.min(40, Math.max(1, n))); setShowResult(false) }
+
+  const today = new Date().toISOString().split('T')[0]
+
+  function validate(): boolean {
+    if (!occasionSlug) {
+      toast('warning', 'Select an occasion', 'Please choose what you are celebrating.')
+      return false
+    }
+    if (!date) {
+      toast('warning', 'Select a date', 'Please pick the date of your celebration.')
+      return false
+    }
+    return true
+  }
+
+  function handleFind() {
+    if (!validate()) return
+    setShowResult(true)
+  }
+
+  function handleBook() {
+    if (!validate()) return
+    const params = new URLSearchParams()
+    params.set('occasion', occasionSlug)
+    params.set('guests', String(guests))
+    params.set('date', date)
+    navigate(`/book?${params.toString()}`)
+  }
 
   return (
     <section ref={ref} className="relative overflow-x-clip pb-16 pt-6 md:pb-24 md:pt-8">
@@ -160,6 +170,20 @@ export function TheatreFinder() {
               style={{ accentColor: '#f5d7a1' }}
             />
             <div className="relative mt-1 flex justify-between text-xs text-white/60"><span>1</span><span>40</span></div>
+
+            {/* Date — below guests */}
+            <div className="relative mt-6 border-t border-white/20 pt-5">
+              <label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#f5d7a1]">
+                <CalendarDays size={13} /> Date
+              </label>
+              <input
+                type="date"
+                value={date}
+                min={today}
+                onChange={e => setDate(e.target.value)}
+                className="w-full rounded-xl border border-white/20 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white placeholder-white/50 outline-none focus:border-[#f5d7a1] focus:ring-1 focus:ring-[#f5d7a1] [color-scheme:dark]"
+              />
+            </div>
           </div>
 
           {/* Perforation + notches */}
@@ -167,39 +191,25 @@ export function TheatreFinder() {
           <span className="pointer-events-none absolute left-[280px] -top-3 hidden h-6 w-6 -translate-x-1/2 rounded-full bg-[#faf3e6] md:block" aria-hidden="true" />
           <span className="pointer-events-none absolute -bottom-3 left-[280px] hidden h-6 w-6 -translate-x-1/2 rounded-full bg-[#faf3e6] md:block" aria-hidden="true" />
 
-          {/* Main: occasion + quick start + action */}
+          {/* Main: occasion + date + action */}
           <div className="p-7 md:p-8">
+            {/* Occasion chips — dynamic from admin */}
             <label className="mb-4 block text-xs font-bold uppercase tracking-[0.2em] text-[#a81a3a]">Occasion</label>
             <div className="flex flex-wrap gap-2">
-              {OCCASIONS.map(o => (
+              {celebrations.map(c => (
                 <button
-                  key={o}
-                  onClick={() => { setOccasion(o); setShowResult(false) }}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${occasion === o ? 'bg-[linear-gradient(135deg,#5c1535,#a81a3a)] text-white shadow-[0_8px_20px_rgba(50,16,95,0.28)]' : 'bg-[#fce8f0] text-[#5b2535] hover:bg-[#efe0f8]'}`}
+                  key={c.slug}
+                  onClick={() => { setOccasionSlug(c.slug); setShowResult(false) }}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${occasionSlug === c.slug ? 'bg-[linear-gradient(135deg,#5c1535,#a81a3a)] text-white shadow-[0_8px_20px_rgba(50,16,95,0.28)]' : 'bg-[#fce8f0] text-[#5b2535] hover:bg-[#efe0f8]'}`}
                 >
-                  {o}
+                  {c.label}
                 </button>
               ))}
             </div>
 
-            <div className="mt-6 border-t border-dashed border-[#f0d0dc] pt-5">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#c9933a]">Quick Start</p>
-              <div className="flex flex-wrap gap-2">
-                {QUICK_PICKS.map(qp => (
-                  <button
-                    key={qp.label}
-                    onClick={() => { setGuests(qp.guests); setOccasion(qp.occasion); setShowResult(false) }}
-                    className="rounded-full border border-[#f5d5e0] bg-[#fff7e8] px-3.5 py-1.5 text-xs font-semibold text-[#8f6420] transition-transform hover:scale-105"
-                  >
-                    {qp.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <div className="mt-7">
               <button
-                onClick={() => setShowResult(true)}
+                onClick={handleFind}
                 className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] px-8 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(50,16,95,0.3)] transition-transform hover:-translate-y-0.5 active:scale-95"
               >
                 Find My Theatre <Sparkles size={14} />
@@ -247,12 +257,13 @@ export function TheatreFinder() {
                       <h3 className="text-lg font-black text-[#3d0a24]">{t.name}</h3>
                       <p className="mb-2 text-xs font-semibold text-[#9a6575]">{t.capacity}</p>
                       <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-[#5b2535]">{t.desc}</p>
-                      <Link
-                        to={`/theatres/${t.slug}`}
+                      <button
+                        type="button"
+                        onClick={handleBook}
                         className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] py-2.5 text-sm font-bold text-white shadow-[0_6px_18px_rgba(50,16,95,0.28)] transition-transform hover:-translate-y-0.5"
                       >
                         Book {t.name} <ChevronRight size={13} />
-                      </Link>
+                      </button>
                     </div>
                   </motion.div>
                 ))}

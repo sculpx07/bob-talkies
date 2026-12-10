@@ -15,6 +15,7 @@ import { VibeHallSpotlight } from '@/components/home/VibeHallSpotlight'
 import { VibeHallIntroPopup } from '@/components/home/VibeHallIntroPopup'
 import { PersonaliseSurpriseSection } from '@/components/home/PersonaliseSurpriseSection'
 import { useBooking } from '@/features/booking/state/booking.context'
+import { useToast } from '@/components/ui/Toast'
 import { OfferTicket } from '@/components/ui/OfferTicket'
 import { PartyDatePicker } from '@/components/ui/PartyDatePicker'
 import { SectionReveal } from '@/components/home/SectionReveal'
@@ -38,7 +39,7 @@ import { GoogleRatingBadge } from '@/components/ui/GoogleRatingBadge'
 const HERO_WORDS = [
   'Celebrations', 'Birthday Parties', 'Sports Nights', 'Movie Premieres',
   'Fan Screenings', 'Teaser Launches', 'Movie Marathons', 'Family Movie Nights',
-  'Gaming Nights', 'Karaoke Nights', 'Date Nights', 'Proposal Moments',
+  'Karaoke Nights', 'Date Nights', 'Proposal Moments',
   "Friends' Reunions", 'Corporate Events', 'Private Screenings',
   'Music Experiences', 'Grand Gatherings', 'Vibe Hall Events',
 ]
@@ -77,6 +78,7 @@ export default function HomePage() {
   const navigate = useNavigate()
   const { dispatch: bookingDispatch } = useBooking()
   const resetBooking = () => bookingDispatch({ type: 'RESET' })
+  const { toast } = useToast()
   const location = useLocation()
   const [planHighlight, setPlanHighlight] = useState(false)
 
@@ -90,11 +92,18 @@ export default function HomePage() {
   const [selectedOccasion, setSelectedOccasion] = useState('')
   const [guests, setGuests] = useState('2')
   const [date, setDate] = useState('')
+<<<<<<< HEAD
   /** Book Now was pressed with the occasion or date missing */
   const [planTried, setPlanTried] = useState(false)
   const missing = !selectedOccasion && !date ? 'an occasion and a date' : !selectedOccasion ? 'an occasion' : !date ? 'a date' : ''
   // the message follows what is still missing, and goes once both are chosen
-  const planError = planTried && missing ? `Please select ${missing} to continue.` : ''
+  const planError = planTried && missing ? 'Please select an Occasion and Date to continue' : ''
+  // highlight only the field(s) still missing, once Book Now has been tried
+  const ERR_RING = 'ring-2 ring-[#e5484d] ring-offset-0'
+  const occasionErr = planTried && !selectedOccasion ? ERR_RING : ''
+  const dateErr = planTried && !date ? ERR_RING : ''
+=======
+>>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
   // homepage title and description from Admin → Settings → Website
   const { data: siteConfig } = useSiteConfig()
   const offersScrollRef = useRef<HTMLDivElement>(null)
@@ -212,19 +221,21 @@ export default function HomePage() {
   }, [offers])
 
   function handleQuickBook(e: React.MouseEvent<HTMLButtonElement>) {
-    if (missing) {
-      setPlanTried(true)
-      // open the first missing field (desktop and mobile have their own copies)
+    if (!selectedOccasion) {
+      toast('warning', 'Select an occasion', 'Please choose what you are celebrating.')
       const mobile = (e.currentTarget.dataset.variant ?? '') === 'mobile'
-      const id = `plan-${!selectedOccasion ? 'occasion' : 'date'}${mobile ? '-m' : ''}`
-      document.getElementById(id)?.focus()
+      setTimeout(() => document.getElementById(`plan-occasion${mobile ? '-m' : ''}`)?.focus(), 100)
+      return
+    }
+    if (!date) {
+      toast('warning', 'Select a date', 'Please pick the date of your celebration.')
+      setTimeout(() => document.getElementById(`plan-date${(e.currentTarget.dataset.variant ?? '') === 'mobile' ? '-m' : ''}`)?.focus(), 100)
       return
     }
     const params = new URLSearchParams()
-    if (selectedOccasion) params.set('occasion', selectedOccasion)
+    params.set('occasion', selectedOccasion)
     params.set('guests', guests || '2')
-    if (date) params.set('date', date)
-    // every new booking starts fresh, at the theatre step
+    params.set('date', date)
     resetBooking()
     navigate(`/book?${params.toString()}`)
   }
@@ -334,7 +345,7 @@ export default function HomePage() {
                     label="Occasion"
                     icon={<Clapperboard size={28} strokeWidth={1.6} className="text-[#5c1535]" />}
                     options={occasionOptions}
-                    className="h-[80px] rounded-full border-0 bg-transparent pl-16 pr-10 text-[#5c1535] transition-colors hover:bg-white/50"
+                    className={`h-[80px] rounded-full border-0 bg-transparent pl-16 pr-10 text-[#5c1535] transition-colors hover:bg-white/50 ${occasionErr}`}
                   />
                 </div>
 
@@ -366,7 +377,7 @@ export default function HomePage() {
                     placeholder="Select Date"
                     label="Date"
                     icon={<CalendarDays size={28} strokeWidth={1.6} className="text-[#5c1535]" />}
-                    className="h-[80px] rounded-full border-0 bg-transparent pl-16 pr-10 text-[#5c1535] transition-colors hover:bg-white/50"
+                    className={`h-[80px] rounded-full border-0 bg-transparent pl-16 pr-10 text-[#5c1535] transition-colors hover:bg-white/50 ${dateErr}`}
                   />
                 </div>
 
@@ -376,7 +387,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={handleQuickBook}
-                  aria-describedby={planError ? 'plan-error' : undefined}
+
                   className="ml-2 flex h-[56px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full
                     bg-[linear-gradient(135deg,#5c1535_0%,#7b1535_100%)] px-6 text-[15px] font-semibold text-white
                     shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_18px_rgba(59,18,120,0.35)]
@@ -386,12 +397,6 @@ export default function HomePage() {
                 </button>
               </div>
             </div>
-            {planError && (
-              <p id="plan-error" role="alert" className="mt-3 hidden text-center text-sm font-medium text-[#f5d7a1] md:block">
-                {planError}
-              </p>
-            )}
-
             {/* Mobile: stacked card */}
             <div className={`md:hidden relative rounded-[2rem] bg-[linear-gradient(135deg,#a81a3a,#f472b6_50%,#f5bd61)] p-[2px] shadow-[0_24px_60px_rgba(107,35,152,0.22)] ${planHighlight ? 'animate-plan-pulse' : ''}`}>
               <div className="rounded-[calc(2rem-2px)] bg-white/95 p-5 text-left backdrop-blur-xl">
@@ -403,6 +408,7 @@ export default function HomePage() {
                     placeholder="Select occasion"
                     icon={<PartyPopper size={18} />}
                     options={occasionOptions}
+                    className={occasionErr}
                   />
                   <PartyCounter
                     id="plan-guests-m"
@@ -418,6 +424,7 @@ export default function HomePage() {
                     onChange={setDate}
                     min={today}
                     icon={<CalendarDays size={18} />}
+                    className={dateErr}
                   />
                   <button
                     type="button"
@@ -428,11 +435,6 @@ export default function HomePage() {
                     Book Now <ChevronRight size={18} />
                   </button>
                 </div>
-                {planError ? (
-                  <p role="alert" className="mt-3 text-xs font-semibold text-[#b3261e]">{planError}</p>
-                ) : (!selectedOccasion || !date) && (
-                  <p className="mt-3 text-xs text-[#5b2535]">Choose an occasion and a date to see available theatres.</p>
-                )}
               </div>
             </div>
           </div>

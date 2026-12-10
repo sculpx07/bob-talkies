@@ -279,6 +279,9 @@ export default function TheatreDetailPage() {
 
   const [selectedOccasion, setSelectedOccasion] = useState('')
   const [guests, setGuests] = useState('2')
+  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null)
+
+  const canBook = Boolean(selectedOccasion && selectedSlotId)
 
   const occasionOptions = useCelebrations().map((o) => ({ value: o.slug, label: o.label }))
 
@@ -293,6 +296,8 @@ export default function TheatreDetailPage() {
   }, [currentSlug, slug, navigate])
 
   const { data: slots, isLoading: slotsLoading } = useSlots(theatre?.id ?? null, selectedDate)
+  // reset slot selection when date changes
+  useEffect(() => { setSelectedSlotId(null) }, [selectedDate])
   const { data: calendar } = useCalendar(theatre?.id ?? null, currentMonth)
 
   if (isLoading) {
@@ -340,9 +345,15 @@ export default function TheatreDetailPage() {
           </div>
           <div className="flex items-center gap-5">
             <PriceTag paise={theatre.startingPricePaise} dark />
-            <Link to={`/book?theatre=${theatre.id}&date=${selectedDate}${selectedOccasion ? `&occasion=${selectedOccasion}` : ''}&guests=${guests}`} className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] text-white text-sm font-bold px-6 py-2.5 hover:opacity-90 transition-opacity shadow-[0_4px_16px_rgba(50,16,95,0.4)]">
-              Book Now <ArrowRight size={14} />
-            </Link>
+            {canBook ? (
+              <Link to={`/book?theatre=${theatre.id}&date=${selectedDate}&slot=${selectedSlotId}${selectedOccasion ? `&occasion=${selectedOccasion}` : ''}&guests=${guests}`} className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] text-white text-sm font-bold px-6 py-2.5 hover:opacity-90 transition-opacity shadow-[0_4px_16px_rgba(50,16,95,0.4)]">
+                Book Now <ArrowRight size={14} />
+              </Link>
+            ) : (
+              <button disabled className="inline-flex items-center gap-2 rounded-full bg-white/10 text-white/30 text-sm font-bold px-6 py-2.5 cursor-not-allowed border border-white/10">
+                Book Now <ArrowRight size={14} />
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -715,7 +726,7 @@ export default function TheatreDetailPage() {
                       id="detail-occasion"
                       value={selectedOccasion}
                       onValueChange={setSelectedOccasion}
-                      placeholder="Select (optional)"
+                      placeholder="Select occasion"
                       options={occasionOptions}
                       icon={<Clapperboard size={16} className="text-[#c9a84c]" />}
                       className="rounded-xl h-11 text-sm"
@@ -797,36 +808,44 @@ export default function TheatreDetailPage() {
                       </div>
                     ) : (
                       <div className="space-y-1.5">
-                        {slots?.map((slot) => (
-                          <Link
-                            key={slot.id}
-                            to={`/book?theatre=${theatre.id}&date=${selectedDate}&slot=${slot.id}${selectedOccasion ? `&occasion=${selectedOccasion}` : ''}&guests=${guests}`}
-                            className={`flex items-center justify-between px-3 py-2.5 rounded-xl border text-sm transition-all ${
-                              slot.status === 'booked' || slot.status === 'held'
-                                ? 'border-white/8 text-white/25 cursor-not-allowed pointer-events-none bg-white/4'
-                                : slot.status === 'high_demand'
-                                ? 'border-orange-400/40 bg-orange-500/10 text-white hover:bg-orange-500/20'
-                                : 'border-white/15 hover:border-[#c9a84c]/60 hover:bg-[#c9a84c]/10 text-white/90'
-                            }`}
-                          >
-                            <span className="flex items-center gap-2">
-                              <Clock size={12} className="text-[#c9a84c]/70" />
-                              {formatTime(slot.start)} – {formatTime(slot.end)}
-                              {slot.status === 'high_demand' && (
-                                <span className="text-[9px] font-black uppercase text-orange-500 border border-orange-200 bg-orange-50 rounded-full px-1.5 py-0.5 tracking-wide">Hot</span>
-                              )}
-                            </span>
-                            <span className="text-right text-sm">
-                              {slot.originalPricePaise != null && slot.originalPricePaise > slot.pricePaise && (
-                                <>
-                                  <span className="block text-[9px] font-black uppercase tracking-wide text-[#f5a0bc]">{slot.offerLabel}</span>
-                                  <s className="mr-1 text-xs text-white/35">{formatINR(slot.originalPricePaise)}</s>
-                                </>
-                              )}
-                              <span className="font-bold text-[#f5c76a]">{formatINR(slot.pricePaise)}</span>
-                            </span>
-                          </Link>
-                        ))}
+                        {slots?.map((slot) => {
+                          const unavailable = slot.status === 'booked' || slot.status === 'held'
+                          const isSelected = selectedSlotId === slot.id
+                          return (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              disabled={unavailable}
+                              onClick={() => !unavailable && setSelectedSlotId(isSelected ? null : slot.id)}
+                              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl border text-sm transition-all text-left ${
+                                unavailable
+                                  ? 'border-white/8 text-white/25 cursor-not-allowed bg-white/4'
+                                  : isSelected
+                                  ? 'border-[#c9a84c] bg-[#c9a84c]/20 text-white shadow-[0_0_12px_rgba(201,168,76,0.25)]'
+                                  : slot.status === 'high_demand'
+                                  ? 'border-orange-400/40 bg-orange-500/10 text-white hover:bg-orange-500/20'
+                                  : 'border-white/15 hover:border-[#c9a84c]/60 hover:bg-[#c9a84c]/10 text-white/90'
+                              }`}
+                            >
+                              <span className="flex items-center gap-2">
+                                <Clock size={12} className={isSelected ? 'text-[#c9a84c]' : 'text-[#c9a84c]/70'} />
+                                {formatTime(slot.start)} – {formatTime(slot.end)}
+                                {slot.status === 'high_demand' && (
+                                  <span className="text-[9px] font-black uppercase text-orange-500 border border-orange-200 bg-orange-50 rounded-full px-1.5 py-0.5 tracking-wide">Hot</span>
+                                )}
+                              </span>
+                              <span className="text-right text-sm">
+                                {slot.originalPricePaise != null && slot.originalPricePaise > slot.pricePaise && (
+                                  <>
+                                    <span className="block text-[9px] font-black uppercase tracking-wide text-[#f5a0bc]">{slot.offerLabel}</span>
+                                    <s className="mr-1 text-xs text-white/35">{formatINR(slot.originalPricePaise)}</s>
+                                  </>
+                                )}
+                                <span className="font-bold text-[#f5c76a]">{formatINR(slot.pricePaise)}</span>
+                              </span>
+                            </button>
+                          )
+                        })}
                       </div>
                     )}
                   </div>
@@ -837,12 +856,30 @@ export default function TheatreDetailPage() {
                       <span className="text-xs text-white/45">Starting from</span>
                       <PriceTag paise={theatre.startingPricePaise} prefix="" dark />
                     </div>
-                    <Link
-                      to={`/book?theatre=${theatre.id}&date=${selectedDate}${selectedOccasion ? `&occasion=${selectedOccasion}` : ''}&guests=${guests}`}
-                      className="flex items-center justify-center gap-2 w-full rounded-xl bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] text-white text-sm font-bold py-3 hover:opacity-90 transition-opacity shadow-[0_4px_20px_rgba(50,16,95,0.5)]"
-                    >
-                      Book Now <ArrowRight size={14} />
-                    </Link>
+                    {canBook ? (
+                      <Link
+                        to={`/book?theatre=${theatre.id}&date=${selectedDate}&slot=${selectedSlotId}${selectedOccasion ? `&occasion=${selectedOccasion}` : ''}&guests=${guests}`}
+                        className="flex items-center justify-center gap-2 w-full rounded-xl bg-[linear-gradient(135deg,#5c1535,#8b1a3a)] text-white text-sm font-bold py-3 hover:opacity-90 transition-opacity shadow-[0_4px_20px_rgba(50,16,95,0.5)]"
+                      >
+                        Book Now <ArrowRight size={14} />
+                      </Link>
+                    ) : (
+                      <div className="space-y-1.5">
+                        <button
+                          disabled
+                          className="flex items-center justify-center gap-2 w-full rounded-xl bg-white/10 text-white/30 text-sm font-bold py-3 cursor-not-allowed border border-white/10"
+                        >
+                          Book Now <ArrowRight size={14} />
+                        </button>
+                        <p className="text-center text-[10px] text-white/40">
+                          {!selectedOccasion && !selectedSlotId
+                            ? 'Select an occasion & time slot to continue'
+                            : !selectedOccasion
+                            ? 'Select an occasion to continue'
+                            : 'Select a time slot to continue'}
+                        </p>
+                      </div>
+                    )}
                     {theatre.advance && (
                       <p className="text-center text-[10px] text-white/50 mt-2">Advance to confirm: {advanceSummary(theatre.advance)} · rest at the venue</p>
                     )}

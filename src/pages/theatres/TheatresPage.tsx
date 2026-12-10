@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom'
 import { guestRangeText, reviewerInitial, theatreFacts } from '@/features/catalog/theatre'
 import { CONFIRM_TEXT } from '@/content/bookingInclusions'
-import { X, Play, Images, Star } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X, Pause, Play, Images, Star } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Seo } from '@/components/seo/Seo'
 import { PriceTag } from '@/components/ui/PriceTag'
@@ -60,6 +60,8 @@ const IDENTITY: Record<string, {
     desc:   'Large celebrations, sports screenings, seminars and private events.',
   },
 }
+
+const pad = (n: number) => String(n).padStart(2, '0')
 
 const FALLBACK = IDENTITY['delight']
 
@@ -344,7 +346,7 @@ export default function TheatresPage() {
                     loading={i === 0 ? 'eager' : 'lazy'}
                   />
                   {/* Per-theatre colour tint */}
-                  <div className="absolute inset-0" style={{ background: tid.tint }} />
+                  <div className="absolute inset-0" style={{ background: `linear-gradient(120deg, ${tid.accent}59 0%, ${tid.accent}24 50%, ${tid.accent}0f 100%), ${tid.tint}` }} />
                 </div>
               )
             })}
@@ -397,7 +399,7 @@ export default function TheatresPage() {
 
                 <h1
                   className="tp-rise mt-2 text-6xl uppercase leading-[0.95] tracking-wide md:text-7xl lg:text-8xl"
-                  style={{ fontFamily: CONDENSED, animationDelay: '.20s' }}
+                  style={{ fontFamily: CONDENSED, color: id.accent, animationDelay: '.20s' }}
                 >
                   {current.name}
                 </h1>
@@ -414,24 +416,21 @@ export default function TheatresPage() {
                 <div className="tp-rise mt-7 flex flex-wrap items-center gap-4" style={{ animationDelay: '.40s' }}>
                   <Link
                     to={`/theatres/${current.slug}`}
-                    className="rounded-full border border-white/40 px-7 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-colors"
-                    style={{ ['--hover-color' as string]: id.accent }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = id.accent; (e.currentTarget as HTMLElement).style.color = id.accent }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.4)'; (e.currentTarget as HTMLElement).style.color = 'white' }}
+                    className="rounded-full px-8 py-3.5 text-[14px] font-medium uppercase tracking-normal text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-all hover:scale-105 hover:brightness-110"
+                    style={{ background: id.accent }}
                   >
                     Discover Theatre
                   </Link>
                   <button
                     type="button"
                     onClick={() => { setShowDetails(true); setAutoPaused(true) }}
-                    className="flex items-center gap-2 rounded-full border border-white/40 px-5 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-colors"
-                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = id.accent; (e.currentTarget as HTMLElement).style.color = id.accent }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.4)'; (e.currentTarget as HTMLElement).style.color = 'white' }}
+                    className="flex items-center gap-2 rounded-full border bg-black/40 px-5 py-3 text-[14px] font-semibold uppercase tracking-normal backdrop-blur-sm transition-colors hover:bg-black/60"
+                    style={{ borderColor: id.accent, color: id.accent }}
                   >
                     <Images size={13} /> Gallery
                   </button>
-                  <span className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/60">
-                    From <PriceTag paise={current.startingPricePaise} prefix="" />
+                  <span className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/60" style={{ ['--tp-accent' as string]: id.accent }}>
+                    From <PriceTag paise={current.startingPricePaise} prefix="" className="[&>span]:!text-[var(--tp-accent)]" />
                   </span>
                 </div>
               </div>
@@ -452,7 +451,7 @@ export default function TheatresPage() {
                         type="button"
                         onClick={() => setActive(index)}
                         aria-label={`Show ${theatre.name}`}
-                        className="tp-card group relative h-28 w-52 shrink-0 overflow-hidden rounded-2xl text-left shadow-[0_18px_30px_-10px_rgba(0,0,0,0.65)] outline-none transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-2 md:h-32 md:w-60 lg:h-36 lg:w-64 xl:w-72"
+                        className="tp-card group relative h-64 w-44 shrink-0 overflow-hidden rounded-3xl text-left shadow-[0_18px_30px_-10px_rgba(0,0,0,0.65)] outline-none transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-2 xl:h-72 xl:w-48"
                         style={{
                           animationDelay: `${i * 0.07}s`,
                           ['--tw-ring-color' as string]: uid.accent,
@@ -473,9 +472,9 @@ export default function TheatresPage() {
                         <div className="absolute inset-0" style={{ background: uid.tint }} />
 
                         {/* Identity badge — top left */}
-                        <div className="absolute top-2.5 left-2.5">
+                        <div className="absolute top-3 left-3">
                           <span
-                            className="inline-block rounded-full px-2 py-[2px] text-[7px] font-black tracking-[0.22em] uppercase text-white"
+                            className="inline-block rounded-full px-2.5 py-[3px] text-[8px] font-black tracking-[0.22em] uppercase text-white"
                             style={{ background: uid.accent }}
                           >
                             {uid.label}
@@ -483,13 +482,13 @@ export default function TheatresPage() {
                         </div>
 
                         {/* Bottom info */}
-                        <div className="absolute inset-x-0 bottom-0 p-3">
+                        <div className="absolute inset-x-0 bottom-0 p-4">
                           {/* Accent line */}
                           <span
                             className="mb-2 block h-[2px] w-4 rounded-full"
                             style={{ background: uid.accent }}
                           />
-                          <p className="text-[10px] text-white/75">
+                          <p className="text-[11px] text-white/75">
                             {guestRangeText(theatre)}
                           </p>
                           <p
@@ -511,6 +510,50 @@ export default function TheatresPage() {
                 </div>
               </div>
 
+              {/* ── Controls: arrows + progress + counter + pause ── */}
+              <div
+                className={`absolute inset-x-6 flex items-center gap-4 md:inset-x-12 lg:inset-x-auto lg:left-[44%] lg:right-12 transition-all duration-500 ${
+                  showDetails ? 'bottom-[calc(60vh+8px)]' : 'bottom-8 lg:bottom-[9%]'
+                }`}
+              >
+                {[
+                  { fn: () => go(-1), icon: <ChevronLeft size={18} />,  label: 'Previous theatre' },
+                  { fn: () => go(1),  icon: <ChevronRight size={18} />, label: 'Next theatre' },
+                  {
+                    fn: () => setAutoPaused(p => !p),
+                    icon: autoPaused ? <Play size={16} /> : <Pause size={16} />,
+                    label: autoPaused ? 'Resume' : 'Pause',
+                  },
+                ].map((btn, bi) => (
+                  <button
+                    key={bi}
+                    type="button"
+                    onClick={btn.fn}
+                    aria-label={btn.label}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/50 text-white transition-all"
+                    onMouseEnter={e => { const el = e.currentTarget; el.style.borderColor = id.accent; el.style.color = id.accent }}
+                    onMouseLeave={e => { const el = e.currentTarget; el.style.borderColor = 'rgba(255,255,255,0.5)'; el.style.color = 'white' }}
+                  >
+                    {btn.icon}
+                  </button>
+                ))}
+
+                <div className="relative mx-2 hidden h-px flex-1 bg-white/30 sm:block">
+                  <div
+                    className="absolute left-0 top-0 h-px transition-all duration-700"
+                    style={{ width: `${((active + 1) / count) * 100}%`, background: id.accent }}
+                  />
+                </div>
+
+                <span
+                  className="ml-auto text-5xl leading-none tracking-wide sm:ml-0"
+                  style={{ fontFamily: CONDENSED, color: id.accent }}
+                  aria-live="polite"
+                >
+                  {pad(active + 1)}
+                </span>
+              </div>
+
             </div>
 
             {/* ── Details drawer ── */}
@@ -519,8 +562,8 @@ export default function TheatresPage() {
               style={{ height: '60vh' }}
             >
               <div
-                className="h-full overflow-y-auto backdrop-blur-md border-t px-6 pt-5 pb-8 md:px-12"
-                style={{ background: 'rgba(10,5,20,0.90)', borderColor: `${id.accent}30` }}
+                className="h-full overflow-y-auto backdrop-blur-md border-t px-6 pt-5 pb-8 md:px-12 [&::-webkit-scrollbar]:hidden"
+                style={{ scrollbarWidth: 'none', background: 'rgba(10,5,20,0.90)', borderColor: `${id.accent}30` }}
               >
                 {/* Header */}
                 <div className="flex items-center justify-between mb-5">
@@ -538,7 +581,7 @@ export default function TheatresPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setShowDetails(false)}
+                    onClick={() => { setShowDetails(false); setAutoPaused(false) }}
                     aria-label="Close details"
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white/70 hover:text-white hover:border-white/60 transition-colors"
                   >
