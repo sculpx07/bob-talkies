@@ -13,7 +13,7 @@ import { advanceSummary } from '@/features/booking/advance'
 import { formatTime } from '@/lib/utils/date'
 import { BookingInclusions } from '@/features/booking/components/BookingInclusions'
 import { guestRangeText, theatreFacts, theatreSpec } from '@/features/catalog/theatre'
-import { useTheatre, useCelebrations } from '@/features/catalog/api'
+import { useTheatre, useCelebrations, usePackages } from '@/features/catalog/api'
 import { useCalendar, useSlots } from '@/features/booking/hooks/useAvailability'
 import { PartySelect } from '@/components/ui/PartySelect'
 import { PartyCounter } from '@/components/ui/PartyCounter'
@@ -196,6 +196,115 @@ const DETAIL_REVIEWS: Record<string, {
     { name: 'Swathi\'s Birthday Crew', occasion: 'Big Birthday Party 🎈', stars: 5, text: '40 people, one epic party. Vibe Hall delivered on every front. Everyone kept asking where we booked!', avatar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=100&q=70', thumb: '/Images/Vibe%20hall/reel-poster.webp', thumbPos: 'center 67%', video: '/Images/Vibe%20hall/vibe-reel.mp4', hasVideo: true },
     { name: 'Arun & Squad', occasion: 'New Year Bash 🎆', stars: 5, text: 'New Year party at Vibe Hall was a dream. The screen, the sound, the whole vibe — absolutely electric!', avatar: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=100&q=70', thumb: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=480&q=80', hasVideo: false },
   ],
+}
+
+const TIER_STYLES: Record<string, { border: string; badge: string; badgeText: string; accent: string }> = {
+  silver:   { border: 'border-white/20',              badge: 'bg-white/15',               badgeText: 'text-white/80',   accent: '#a0a0b8' },
+  gold:     { border: 'border-[#c9a84c]/50',          badge: 'bg-[#c9a84c]/20',           badgeText: 'text-[#f5c76a]',  accent: '#c9a84c' },
+  diamond:  { border: 'border-[#74b9ff]/40',          badge: 'bg-[#74b9ff]/20',           badgeText: 'text-[#74b9ff]',  accent: '#74b9ff' },
+  platinum: { border: 'border-[#e8d5a3]/40',          badge: 'bg-[#e8d5a3]/15',           badgeText: 'text-[#e8d5a3]',  accent: '#e8d5a3' },
+  custom:   { border: 'border-[#a78bfa]/40',          badge: 'bg-[#a78bfa]/20',           badgeText: 'text-[#a78bfa]',  accent: '#a78bfa' },
+}
+
+function PackagesSection({ theatreId, selectedDate }: { theatreId: string; selectedDate: string }) {
+  const [isWeekend, setIsWeekend] = useState(() => {
+    const dow = getDay(parseISO(selectedDate))
+    return dow === 0 || dow === 6
+  })
+  const { data: packages = [], isLoading } = usePackages(theatreId)
+  const available = packages.filter((p) => p.isAvailable)
+
+  useEffect(() => {
+    const dow = getDay(parseISO(selectedDate))
+    setIsWeekend(dow === 0 || dow === 6)
+  }, [selectedDate])
+
+  if (!isLoading && available.length === 0) return null
+
+  return (
+    <RevealSection>
+      <SectionTitle>Packages &amp; Pricing</SectionTitle>
+
+      {/* Weekday / Weekend toggle */}
+      <div className="mb-5 inline-flex gap-1 rounded-full p-1 border border-white/15" style={{ background: 'rgba(255,255,255,0.08)' }}>
+        <button
+          onClick={() => setIsWeekend(false)}
+          className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${!isWeekend ? 'bg-[#c9a84c] text-[#2a0430]' : 'text-white/50 hover:text-white'}`}
+        >
+          Weekday
+        </button>
+        <button
+          onClick={() => setIsWeekend(true)}
+          className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${isWeekend ? 'bg-[#c9a84c] text-[#2a0430]' : 'text-white/50 hover:text-white'}`}
+        >
+          Weekend / Holiday
+        </button>
+      </div>
+
+      {isLoading ? (
+        <div className="grid sm:grid-cols-2 gap-4">
+          {[1, 2].map((i) => <Skeleton key={i} className="h-56 w-full" />)}
+        </div>
+      ) : (
+        <StaggerGrid className="grid sm:grid-cols-2 gap-4">
+          {available.map((pkg) => {
+            const style = TIER_STYLES[pkg.tier] ?? TIER_STYLES.silver
+            const price = isWeekend ? pkg.weekendPricePaise : pkg.pricePaise
+            return (
+              <motion.div
+                key={pkg.id}
+                variants={fadeUp}
+                transition={{ duration: 0.4 }}
+                whileHover={{ y: -4, boxShadow: `0 12px 32px ${style.accent}22` }}
+                className={`flex flex-col rounded-2xl border p-5 ${style.border}`}
+                style={{ background: 'rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)' }}
+              >
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div>
+                    {pkg.badge && (
+                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest mb-1.5 ${style.badge} ${style.badgeText}`}>
+                        {pkg.badge}
+                      </span>
+                    )}
+                    <h3 className="font-display text-lg font-bold text-white leading-tight">{pkg.name}</h3>
+                    {pkg.description && <p className="text-xs text-white/55 mt-0.5 leading-relaxed">{pkg.description}</p>}
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-display text-2xl font-black" style={{ color: style.accent }}>{formatINR(price)}</p>
+                    <p className="text-[10px] text-white/40 font-semibold uppercase tracking-wide">onwards</p>
+                  </div>
+                </div>
+
+                <ul className="flex-1 space-y-1.5 mb-4">
+                  {pkg.inclusions.map((inc) => (
+                    <li key={inc} className="flex items-start gap-2 text-xs text-white/70">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full" style={{ background: `${style.accent}22`, border: `1px solid ${style.accent}44` }}>
+                        <Check size={9} style={{ color: style.accent }} />
+                      </span>
+                      {inc}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                  <span className="flex items-center gap-1.5 text-xs text-white/50">
+                    <Users size={12} /> {pkg.includedGuests} guests included
+                  </span>
+                  <Link
+                    to={`/book?package=${pkg.id}`}
+                    className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all hover:opacity-90"
+                    style={{ background: `linear-gradient(135deg, ${style.accent}44, ${style.accent}22)`, color: style.accent, border: `1px solid ${style.accent}50` }}
+                  >
+                    Book <ArrowRight size={11} />
+                  </Link>
+                </div>
+              </motion.div>
+            )
+          })}
+        </StaggerGrid>
+      )}
+    </RevealSection>
+  )
 }
 
 export default function TheatreDetailPage() {
@@ -458,6 +567,9 @@ export default function TheatreDetailPage() {
                 <SectionTitle>What's Included in My Booking</SectionTitle>
                 <BookingInclusions theatre={theatre} dark />
               </RevealSection>
+
+              {/* Packages & Pricing — dynamic from admin */}
+              <PackagesSection theatreId={theatre.id} selectedDate={selectedDate} />
 
               {/* Suitable for */}
               <RevealSection>
