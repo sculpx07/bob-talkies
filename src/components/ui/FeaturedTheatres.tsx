@@ -174,65 +174,71 @@ export function FeaturedTheatres() {
             style={{ scrollbarWidth: 'none' }}
           >
             {[...featured, ...featured].map((t, n) => (
-              <li key={`${t.id}-${n}`} aria-hidden={n >= featured.length || undefined} className="w-[380px] shrink-0 sm:w-[420px]">
+              <li key={`${t.id}-${n}`} aria-hidden={n >= featured.length || undefined} className="w-[300px] shrink-0 sm:w-[340px]">
                 <Link
                   to={`/theatres/${t.slug}`}
-                  className="group relative flex flex-row rounded-[2rem] p-3 gap-4 transition-all duration-500 hover:-translate-y-1.5"
+                  className="group relative flex flex-col rounded-[1.6rem] overflow-hidden transition-all duration-500 hover:-translate-y-1.5"
                   style={{
-                    background: 'linear-gradient(160deg, rgba(255,255,255,0.14) 0%, rgba(135,0,79,0.30) 45%, rgba(59,0,42,0.40) 100%)',
-                    backdropFilter: 'blur(14px) saturate(140%)',
-                    WebkitBackdropFilter: 'blur(14px) saturate(140%)',
                     border: '1.5px solid rgba(245,199,106,0.62)',
-                    boxShadow: '0 12px 34px rgba(0,0,0,0.4), 0 0 26px rgba(245,199,106,0.22), 0 0 18px rgba(135,0,79,0.35), inset 0 1px 0 rgba(255,255,255,0.35), inset 0 0 22px rgba(255,255,255,0.05)',
+                    boxShadow: '0 12px 34px rgba(0,0,0,0.4), 0 0 26px rgba(245,199,106,0.22), 0 0 18px rgba(135,0,79,0.35)',
                   }}
                 >
                   {/* brighter gold edge on hover */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-[2rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                    style={{ boxShadow: '0 0 40px rgba(245,199,106,0.42), inset 0 0 0 1px rgba(245,199,106,0.85)' }}
+                    className="pointer-events-none absolute inset-0 rounded-[1.6rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100 z-10"
+                    style={{ boxShadow: 'inset 0 0 0 1px rgba(245,199,106,0.85)' }}
                   />
 
-                  {/* Image — left side */}
-                  <div className="relative w-[150px] sm:w-[165px] shrink-0 overflow-hidden rounded-[1.4rem]">
+                  {/* Landscape image — full width top */}
+                  <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16/9' }}>
                     <img
                       src={t.images[0]}
                       alt={`${t.name} private theatre`}
                       loading="lazy"
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
-                    {/* badge overlay */}
+                    {/* theme badge */}
                     {THEATRE_THEMES[t.slug] && (
                       <span
-                        className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wide"
+                        className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-wide"
                         style={{ background: THEATRE_THEMES[t.slug].badgeBg, color: THEATRE_THEMES[t.slug].accent, border: `1px solid ${THEATRE_THEMES[t.slug].accent}40` }}
                       >
                         {THEATRE_THEMES[t.slug].emoji} {THEATRE_THEMES[t.slug].name}
                       </span>
                     )}
+                    {/* bottom fade into content */}
+                    <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#1a0010] to-transparent" />
                   </div>
 
-                  {/* Content — right side */}
-                  <div className="flex flex-1 flex-col justify-between py-1 pr-1 min-w-0">
-                    <div>
-                      <p className="truncate font-display text-xl font-bold leading-tight text-white">{t.name}</p>
+                  {/* Content — below image */}
+                  <div
+                    className="flex flex-col gap-3 px-4 pb-4 pt-3"
+                    style={{
+                      background: 'linear-gradient(180deg, #1a0010 0%, #0d0007 100%)',
+                    }}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-display text-lg font-bold leading-tight text-white">{t.name}</p>
                       {guestRangeText(t) && (
-                        <p className="mt-2 flex items-center gap-1.5 text-sm text-white/70">
-                          <Users size={14} className="shrink-0 text-[#F5C76A]" />
+                        <span className="flex shrink-0 items-center gap-1 text-xs text-white/60 mt-0.5">
+                          <Users size={11} className="text-[#F5C76A]" />
                           {guestRangeText(t)}
-                        </p>
+                        </span>
                       )}
-                      <div className="mt-3">
-                        <p className="text-[10px] font-medium leading-none text-white/55">Starting from</p>
-                        <p className="mt-1 text-xl font-black leading-none text-[#F5C76A]">{formatINR(t.startingPricePaise)}</p>
-                      </div>
                     </div>
-                    <span
-                      className="mt-4 flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold text-white ring-1 ring-transparent transition-all duration-300 group-hover:shadow-[0_0_22px_rgba(245,199,106,0.4)] group-hover:ring-[#F5C76A]/70"
-                      style={{ background: 'linear-gradient(135deg, #87004F 0%, #3B002A 100%)', boxShadow: '0 4px 16px rgba(135,0,79,0.4)' }}
-                    >
-                      View &amp; Book <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
-                    </span>
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-medium leading-none text-white/50">Starting from</p>
+                        <p className="mt-1 text-base font-black leading-none text-[#F5C76A]">{formatINR(t.startingPricePaise)}</p>
+                      </div>
+                      <span
+                        className="flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white ring-1 ring-transparent transition-all duration-300 group-hover:shadow-[0_0_18px_rgba(245,199,106,0.35)] group-hover:ring-[#F5C76A]/70"
+                        style={{ background: 'linear-gradient(135deg, #87004F 0%, #3B002A 100%)', boxShadow: '0 4px 14px rgba(135,0,79,0.4)' }}
+                      >
+                        View &amp; Book <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               </li>

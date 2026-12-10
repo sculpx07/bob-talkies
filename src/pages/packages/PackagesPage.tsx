@@ -83,7 +83,7 @@ export default function PackagesPage() {
       />
       <PageShell>
         <SectionHeader
-          eyebrow="Packages & Pricing"
+          eyebrow="Special Packages & Pricing"
           title="Choose Your Experience"
           centered
           titleClassName="text-white"
