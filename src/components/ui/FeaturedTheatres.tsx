@@ -177,11 +177,7 @@ export function FeaturedTheatres() {
               <li key={`${t.id}-${n}`} aria-hidden={n >= featured.length || undefined} className="w-[380px] shrink-0 sm:w-[420px]">
                 <Link
                   to={`/theatres/${t.slug}`}
-<<<<<<< HEAD
-                  className="group relative flex h-full flex-col rounded-[2rem] p-3 transition-all duration-500 hover:-translate-y-1.5"
-=======
-                  className="group relative flex flex-row rounded-[2rem] p-3 gap-4 transition-all duration-500 hover:-translate-y-1.5"
->>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
+                  className="group relative flex h-full flex-row rounded-[2rem] p-3 gap-4 transition-all duration-500 hover:-translate-y-1.5"
                   style={{
                     background: 'linear-gradient(160deg, rgba(255,255,255,0.14) 0%, rgba(135,0,79,0.30) 45%, rgba(59,0,42,0.40) 100%)',
                     backdropFilter: 'blur(14px) saturate(140%)',
@@ -216,14 +212,6 @@ export function FeaturedTheatres() {
                     )}
                   </div>
 
-<<<<<<< HEAD
-                  <div className="flex flex-1 flex-col px-2 pb-1 pt-4">
-                    <div className="flex items-end justify-between gap-3">
-                      <p className="min-w-0 truncate font-display text-2xl font-bold leading-tight text-white">{t.name}</p>
-                      <div className="shrink-0 text-right">
-                        <p className="text-[10px] font-medium leading-none text-white/60">From</p>
-                        <p className="mt-1 text-lg font-black leading-none text-[#F5C76A]">{formatINR(t.startingPricePaise)}</p>
-=======
                   {/* Content — right side */}
                   <div className="flex flex-1 flex-col justify-between py-1 pr-1 min-w-0">
                     <div>
@@ -237,29 +225,10 @@ export function FeaturedTheatres() {
                       <div className="mt-3">
                         <p className="text-[10px] font-medium leading-none text-white/55">Starting from</p>
                         <p className="mt-1 text-xl font-black leading-none text-[#F5C76A]">{formatINR(t.startingPricePaise)}</p>
->>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
                       </div>
                     </div>
-                    {THEATRE_THEMES[t.slug] && (
-                      <p className="mt-2.5 inline-flex max-w-full items-center gap-1.5 self-start rounded-full px-3 py-1 text-[10px] font-black uppercase leading-tight tracking-wide"
-                        style={{ background: THEATRE_THEMES[t.slug].badgeBg, color: THEATRE_THEMES[t.slug].accent, border: `1px solid ${THEATRE_THEMES[t.slug].accent}40` }}>
-                        <span className="shrink-0">{THEATRE_THEMES[t.slug].emoji}</span>
-                        <span className="min-w-0">{THEATRE_THEMES[t.slug].name}</span>
-                      </p>
-                    )}
-                    {guestRangeText(t) && (
-                      <p className="mt-2.5 flex items-center gap-1.5 text-sm text-white/75">
-                        <Users size={16} className="shrink-0 text-[#F5C76A]" />
-                        {guestRangeText(t)}
-                      </p>
-                    )}
-                    <span aria-hidden="true" className="block h-4 shrink-0" />
                     <span
-<<<<<<< HEAD
-                      className="mt-auto flex items-center justify-center gap-2 rounded-full py-3 text-base font-bold text-white ring-1 ring-transparent transition-all duration-300 group-hover:shadow-[0_0_22px_rgba(245,199,106,0.4)] group-hover:ring-[#F5C76A]/70"
-=======
                       className="mt-4 flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold text-white ring-1 ring-transparent transition-all duration-300 group-hover:shadow-[0_0_22px_rgba(245,199,106,0.4)] group-hover:ring-[#F5C76A]/70"
->>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
                       style={{ background: 'linear-gradient(135deg, #87004F 0%, #3B002A 100%)', boxShadow: '0 4px 16px rgba(135,0,79,0.4)' }}
                     >
                       View &amp; Book <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />

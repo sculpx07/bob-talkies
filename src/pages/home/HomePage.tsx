@@ -92,7 +92,6 @@ export default function HomePage() {
   const [selectedOccasion, setSelectedOccasion] = useState('')
   const [guests, setGuests] = useState('2')
   const [date, setDate] = useState('')
-<<<<<<< HEAD
   /** Book Now was pressed with the occasion or date missing */
   const [planTried, setPlanTried] = useState(false)
   const missing = !selectedOccasion && !date ? 'an occasion and a date' : !selectedOccasion ? 'an occasion' : !date ? 'a date' : ''
@@ -102,8 +101,6 @@ export default function HomePage() {
   const ERR_RING = 'ring-2 ring-[#e5484d] ring-offset-0'
   const occasionErr = planTried && !selectedOccasion ? ERR_RING : ''
   const dateErr = planTried && !date ? ERR_RING : ''
-=======
->>>>>>> 9d440de00c044bc32573b82bbb135c876ff231b9
   // homepage title and description from Admin → Settings → Website
   const { data: siteConfig } = useSiteConfig()
   const offersScrollRef = useRef<HTMLDivElement>(null)
