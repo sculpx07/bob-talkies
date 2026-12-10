@@ -23,11 +23,11 @@ import { draftDetails } from '../../draft'
 import { useToast } from '@/components/ui/Toast'
 
 /** The details form; `labels` are the names the chosen occasion asks for (e.g. the birthday person). */
-const detailsSchema = (labels: string[]) => z.object({
+const detailsSchema = (labels: string[], namesRequired: boolean) => z.object({
   name: z.string().trim().min(2, 'Please enter the booking name'),
   mobile: z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit WhatsApp number'),
   email: z.string().trim().email('Enter a valid email address'),
-  celebrationNames: namesSchema(labels),
+  celebrationNames: namesSchema(labels, namesRequired),
   consentTnC: z.boolean().refine((v) => v === true, { message: 'You must accept the Terms & Conditions' }),
 })
 type DetailsForm = z.infer<ReturnType<typeof detailsSchema>>
@@ -78,8 +78,8 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
   }, [theatre?.id, capacity]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // names asked for by the occasion (Admin → Website content → Celebrations)
-  const { labels } = useNameFields(state.occasion)
-  const schema = useMemo(() => detailsSchema(labels), [labels.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { labels, required: namesRequired } = useNameFields(state.occasion)
+  const schema = useMemo(() => detailsSchema(labels, namesRequired), [labels.join('|'), namesRequired]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { register, handleSubmit, getValues, watch, formState: { errors } } = useForm<DetailsForm>({
     resolver: zodResolver(schema),
@@ -101,6 +101,7 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
 
   const nameInputs = labels.map((label, i) => ({
     label,
+    required: namesRequired,
     registration: register(`celebrationNames.${i}`),
     value: watch(`celebrationNames.${i}`) ?? '',
     error: errors.celebrationNames?.[i]?.message,

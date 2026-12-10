@@ -32,6 +32,7 @@ export const celebrationFormSchema = z.object({
   nameFields: z.string()
     .refine((v) => lines(v).length <= 4, 'At most 4 names')
     .refine((v) => lines(v).every((l) => l.length >= 2 && l.length <= 30), 'Each label 2 to 30 characters'),
+  nameRequired: z.boolean(),
   theatres: z.array(z.string()),
   faqs: z.array(z.object({
     question: z.string().trim().min(3, 'Enter the question').max(200),
@@ -64,6 +65,7 @@ export const celebrationToForm = (c?: Celebration, kind: OccasionKind = 'celebra
   heroImage: c?.heroImage ?? '',
   features: (c?.features ?? []).join('\n'),
   nameFields: (c?.nameFields ?? ['Name']).join('\n'),
+  nameRequired: c?.nameRequired ?? true,
   theatres: c?.theatres.map((t) => t.id) ?? [],
   faqs: c?.faqs ?? [],
   seoTitle: c?.seoTitle ?? '',

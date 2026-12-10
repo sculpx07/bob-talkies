@@ -21,6 +21,8 @@ export interface Celebration {
   faqs: Array<{ question: string; answer: string }>
   /** names the booking form asks for, one per label, e.g. ["Birthday person"]; empty = none */
   nameFields: string[]
+  /** false = customers may leave the names empty and still book */
+  nameRequired: boolean
   /** search-result title / description of the page; '' = made from the label */
   seoTitle: string
   seoDescription: string

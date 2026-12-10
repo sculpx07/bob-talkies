@@ -147,11 +147,14 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
           </FormField>
           <FormField
             label="Names to ask when booking"
-            hint="One per line, up to 4. For a new celebration this fills in from its name: two for couple events (anniversary, date, engagement…), Bride and Groom for weddings, the bride, the birthday person… Change it if needed. Customers must fill each one, up to 8 letters. Leave empty to ask no names."
+            hint="One per line, up to 4. For a new celebration this fills in from its name: two for couple events (anniversary, date, engagement…), Bride and Groom for weddings, the bride, the birthday person… Change it if needed. Each name is up to 8 letters. Leave empty to ask no names."
             error={errors.nameFields?.message}
           >
             {(f) => <Textarea {...f} rows={3} placeholder="Birthday person" {...register('nameFields')} />}
           </FormField>
+          <Controller control={control} name="nameRequired" render={({ field }) => (
+            <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="Names required" description="Off lets customers skip the names and still book. The boxes then show (optional)." />
+          )} />
           <FormField label="Suggested theatres" hint="Shown on the page in this order. None picked = all theatres are listed." error={errors.theatres?.message}>
             {() => (
               <Controller control={control} name="theatres" render={({ field }) => (
