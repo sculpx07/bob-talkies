@@ -19,9 +19,17 @@ export function formatDiscount(o: Pick<Offer, 'discountType' | 'discountValue' |
   return `${o.discountValue}% off${o.maxDiscountPaise !== null ? `, up to ${formatPaise(o.maxDiscountPaise)}` : ''}`
 }
 
+/** What the coupon is taken off: '' (theatre + add-ons), "Theatre only", "Add-ons only" or "Add-ons: Cakes, Bouquets" */
+export function formatScope(o: Pick<Offer, 'appliesTo' | 'addonCategories'>): string {
+  if (o.appliesTo === 'theatre') return 'Theatre only'
+  if (o.appliesTo !== 'addons') return ''
+  return o.addonCategories?.length ? `Add-ons: ${o.addonCategories.map((c) => c.name).join(', ')}` : 'Add-ons only'
+}
+
 /** Short list of the rules that limit an offer. */
 export function offerRules(o: Offer): string[] {
   return [
+    formatScope(o),
     o.minOrderPaise !== null && `Min order ${formatPaise(o.minOrderPaise)}`,
     o.theatres.length > 0 && o.theatres.map((t) => t.name).join(', '),
     o.applicableDays.length < 7 && formatDays(o.applicableDays),

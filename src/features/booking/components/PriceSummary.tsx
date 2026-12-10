@@ -54,6 +54,7 @@ export function PriceSummary({ compact }: PriceSummaryProps) {
             </motion.div>
           ))}
         </dl>
+        {quote.couponNote && <p role="status" className="mt-3 rounded-xl bg-[#fff1d6] px-3 py-2 text-xs text-[#7a4a00]">Coupon not applied: {quote.couponNote}</p>}
         <div className="my-5 border-t border-dashed border-[#d9b8e0]" />
         <div className="flex items-end justify-between">
           <span className="text-sm font-bold uppercase tracking-wider text-[#7d4555]">Total</span>

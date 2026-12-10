@@ -3,9 +3,14 @@
  * (bob-admin GET /public/celebrations, /public/instagram-reels and /public/gallery).
  */
 
-/** A celebration type: an item of the Celebrations menu and its page at /celebrations/<slug>. */
+/**
+ * An occasion customers book: a celebration (Celebrations menu, page at /celebrations/<slug>)
+ * or entertainment (Entertainment menu, page at /entertainment/<slug>).
+ */
 export interface Celebration {
   slug: string
+  /** missing on older servers = celebration */
+  kind?: 'celebration' | 'entertainment'
   label: string
   emoji: string
   heading: string
@@ -18,6 +23,8 @@ export interface Celebration {
   faqs: Array<{ question: string; answer: string }>
   /** names the booking form asks for, one per label, e.g. ["Birthday person"]; empty = none */
   nameFields?: string[]
+  /** false = the customer may leave the names empty; missing = required */
+  nameRequired?: boolean
   /** false = left out of the header menu (the page and booking choice remain); missing = shown */
   showInMenu?: boolean
   /** search-result title / description set in the admin; missing = made from the label and description */

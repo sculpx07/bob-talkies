@@ -45,7 +45,7 @@ export function OfferPreviewModal({ open, onOpenChange, initialCode = '' }: { op
               <Select {...f} value={code} onChange={(e) => setCode(e.target.value)} placeholder="Pick a code" options={(offers.data ?? []).map((o) => ({ value: o.code, label: o.code }))} />
             )}
           </FormField>
-          <FormField label="Booking subtotal" hint="Before discount and GST">
+          <FormField label="Amount" hint="Before discount and GST: the booking subtotal, or for a theatre-only / add-ons-only code the theatre price / add-ons it applies to">
             {(f) => <MoneyInput {...f} value={subtotal} onChange={(e) => setSubtotal(e.target.value)} placeholder="2500" />}
           </FormField>
           <FormField label="Theatre">
@@ -66,9 +66,10 @@ export function OfferPreviewModal({ open, onOpenChange, initialCode = '' }: { op
             {result.applicable ? <CheckCircle2 className="h-5 w-5 text-emerald-600" /> : <XCircle className="h-5 w-5 text-amber-600" />}
             {result.applicable ? `${result.offer.code} applies` : `${result.offer.code} does not apply`}
           </p>
+          {result.offer.appliesToLabel && <p className="mt-1 text-xs text-slate-600">Taken off {result.offer.appliesToLabel} only.</p>}
           {result.applicable ? (
             <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-              <div><dt className="text-slate-500">Subtotal</dt><dd className="font-medium tabular-nums">{formatPaise(result.input.subtotalPaise)}</dd></div>
+              <div><dt className="text-slate-500">Amount</dt><dd className="font-medium tabular-nums">{formatPaise(result.input.subtotalPaise)}</dd></div>
               <div><dt className="text-slate-500">Discount</dt><dd className="font-medium tabular-nums text-emerald-700">−{formatPaise(result.discountPaise)}</dd></div>
               <div><dt className="text-slate-500">After discount</dt><dd className="font-semibold tabular-nums">{formatPaise(result.totalAfterDiscountPaise)}</dd></div>
             </dl>

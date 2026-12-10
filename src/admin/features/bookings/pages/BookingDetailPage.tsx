@@ -328,7 +328,7 @@ export default function BookingDetailPage() {
                 <Row label="Occasion">{b.occasion ? occasionLabel(b.occasion) : '—'}</Row>
                 <Row label="Guests">{b.guests}{b.kids ? ` (incl. ${b.kids} kids)` : ''}</Row>
                 <Row label="Decoration">{b.decoration ? 'Yes' : 'No'}</Row>
-                {b.coupon && <Row label="Coupon"><Badge tone="brand">{b.coupon.code}</Badge> −{formatPaise(b.coupon.discountPaise)}</Row>}
+                {b.coupon && <Row label="Coupon"><Badge tone="brand">{b.coupon.code}</Badge> −{formatPaise(b.coupon.discountPaise)}{b.coupon.appliesTo === 'theatre' ? ' (theatre only)' : b.coupon.appliesTo === 'addons' ? ' (add-ons only)' : ''}</Row>}
               </dl>
               {(b.celebrationNames?.length ?? 0) > 0 && (
                 <div className="mt-4 border-t border-slate-100 pt-3">

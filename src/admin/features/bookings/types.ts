@@ -68,7 +68,8 @@ export interface BookingDetail extends Omit<BookingListItem, 'theatre' | 'slot'>
   slot: { id: string; startTime: string; endTime: string; label: string }
   decoration: boolean
   addons: Array<{ addon: string; variant: string | null; name: string; unitPricePaise: number; quantity: number; linePaise: number }>
-  coupon: { code: string; offer: { id: string; code: string; title: string } | null; discountPaise: number } | null
+  /** appliesTo: what it was taken off (missing on older bookings = the whole booking) */
+  coupon: { code: string; offer: { id: string; code: string; title: string } | null; discountPaise: number; appliesTo?: 'booking' | 'theatre' | 'addons' } | null
   consentWhatsapp: boolean
   specialInstructions: string
   /** names for the celebration, e.g. [{ label: 'Bride', name: 'Priya' }] */

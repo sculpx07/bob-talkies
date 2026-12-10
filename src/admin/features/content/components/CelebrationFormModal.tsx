@@ -2,39 +2,43 @@ import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
-import { Button, ChipGroup, FormField, IconButton, Input, Modal, Switch, Textarea, useToast } from '@/admin/components/ui'
+import { Button, ChipGroup, FormField, IconButton, Input, Modal, SegmentedControl, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { CharCount, SeoPreview } from '@/admin/components/ui/SeoPreview'
 import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { slugify } from '@/admin/lib/utils/slugify'
-import { celebrationApi } from '../api'
+import { celebrationApi, experienceCategoryApi } from '../api'
+import { IconPicker } from './HomeFields'
 import { CELEBRATION_FORM_FIELDS, celebrationFormSchema, celebrationToForm, formToCelebration, type CelebrationFormValues } from '../schema'
-import type { Celebration } from '../types'
+import type { Celebration, OccasionKind } from '../types'
 import { ImageLinkField } from './ImageLinkField'
 import { suggestNameFields } from '../nameFields'
 
 /** Add or edit a celebration: its menu item and its page on the website. */
-export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly }: {
+export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly, kind = 'celebration' }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   /** given = edit */
   celebration?: Celebration
   readOnly?: boolean
+  /** a new one's type (the admin tab it is added from) */
+  kind?: OccasionKind
 }) {
   const toast = useToast()
   const create = celebrationApi.useCreate()
   const update = celebrationApi.useUpdate()
   const theatres = useTheatreOptions()
+  const categories = experienceCategoryApi.useList()
   const [formError, setFormError] = useState('')
   const isNew = !celebration
 
   const { register, control, handleSubmit, reset, setError, setValue, getValues, watch, formState: { errors, isSubmitting, dirtyFields } } = useForm<CelebrationFormValues>({
     resolver: zodResolver(celebrationFormSchema),
-    defaultValues: celebrationToForm(celebration),
+    defaultValues: celebrationToForm(celebration, kind),
   })
   const faqs = useFieldArray({ control, name: 'faqs' })
-  useEffect(() => { if (open) { reset(celebrationToForm(celebration)); setFormError('') } }, [open, celebration, reset])
+  useEffect(() => { if (open) { reset(celebrationToForm(celebration, kind)); setFormError('') } }, [open, celebration, kind, reset])
 
   // new celebration: the names to ask follow the kind of event (two for a couple, the bride ...)
   // until they are typed in
@@ -51,7 +55,12 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
   })
   const slugField = register('slug', { onChange: (e) => suggestNames(e.target.value, getValues('label')) })
 
-  const [slug, label, description, seoTitle, seoDescription] = watch(['slug', 'label', 'description', 'seoTitle', 'seoDescription'])
+  const [slug, label, description, seoTitle, seoDescription, experienceCategory, subheading, chosenKind] =
+    watch(['slug', 'label', 'description', 'seoTitle', 'seoDescription', 'experienceCategory', 'subheading', 'kind'])
+  const isEntertainment = chosenKind === 'entertainment'
+  // its page on the website follows its type
+  const section = isEntertainment ? 'entertainment' : 'celebrations'
+  const noun = isEntertainment ? 'Entertainment' : 'Celebration'
 
   const submit = handleSubmit(async (v) => {
     setFormError('')
@@ -59,7 +68,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
       const input = formToCelebration(v, isNew)
       if (celebration) await update.mutateAsync({ id: celebration.id, ...input })
       else await create.mutateAsync(input as Parameters<typeof create.mutateAsync>[0])
-      toast.success(celebration ? 'Celebration updated' : 'Celebration added')
+      toast.success(celebration ? `${noun} updated` : `${noun} added`)
       onOpenChange(false)
     } catch (err) {
       setFormError(applyServerErrors(err, setError, CELEBRATION_FORM_FIELDS).join(' '))
@@ -71,15 +80,32 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
-      title={celebration ? `Edit ${celebration.label}` : 'Add celebration'}
-      description="Shown in the website's Celebrations menu, on its own page and as a booking occasion."
+      title={celebration ? `Edit ${celebration.label}` : `Add ${noun.toLowerCase()}`}
+      description={`Shown in the website's ${isEntertainment ? 'Entertainment' : 'Celebrations'} menu, on its own page and as a booking occasion.`}
       footer={readOnly
         ? <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
-        : <><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{celebration ? 'Save' : 'Add celebration'}</Button></>}
+        : <><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{celebration ? 'Save' : `Add ${noun.toLowerCase()}`}</Button></>}
     >
       <form onSubmit={submit} noValidate>
         <fieldset disabled={readOnly} className="space-y-5">
           {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
+
+          <Controller control={control} name="kind" render={({ field }) => (
+            <div className="space-y-1.5">
+              <SegmentedControl
+                label="Type"
+                value={field.value}
+                onChange={field.onChange}
+                options={[{ value: 'celebration', label: 'Celebration' }, { value: 'entertainment', label: 'Entertainment' }]}
+              />
+              <p className="text-xs text-slate-500">
+                {isEntertainment
+                  ? 'Listed in the Entertainment menu and page, e.g. movie premieres, match screenings, karaoke.'
+                  : 'Listed in the Celebrations menu and page, e.g. birthdays, anniversaries, proposals.'}
+                {!isNew && ' Changing it moves the page; old links lead to the new one.'}
+              </p>
+            </div>
+          )} />
 
           <div className="grid gap-4 sm:grid-cols-[6rem_1fr_1fr]">
             <FormField label="Emoji" hint="Menu icon" error={errors.emoji?.message}>{(f) => <Input {...f} maxLength={16} placeholder="🎂" {...register('emoji')} />}</FormField>
@@ -87,7 +113,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
             <FormField
               label="Slug"
               required
-              hint={isNew ? `Page link: /celebrations/${watch('slug') || '…'}. Cannot be changed later.` : 'Used by bookings and links, so it cannot be changed.'}
+              hint={isNew ? `Page link: /${section}/${watch('slug') || '…'}. Cannot be changed later.` : `Page link: /${section}/${slug}. Used by bookings, so it cannot be changed.`}
               error={errors.slug?.message}
             >
               {(f) => <Input {...f} maxLength={50} disabled={!isNew} {...slugField} />}
@@ -121,11 +147,14 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
           </FormField>
           <FormField
             label="Names to ask when booking"
-            hint="One per line, up to 4. For a new celebration this fills in from its name: two for couple events (anniversary, date, engagement…), Bride and Groom for weddings, the bride, the birthday person… Change it if needed. Customers must fill each one, up to 8 letters. Leave empty to ask no names."
+            hint="One per line, up to 4. For a new celebration this fills in from its name: two for couple events (anniversary, date, engagement…), Bride and Groom for weddings, the bride, the birthday person… Change it if needed. Each name is up to 8 letters. Leave empty to ask no names."
             error={errors.nameFields?.message}
           >
             {(f) => <Textarea {...f} rows={3} placeholder="Birthday person" {...register('nameFields')} />}
           </FormField>
+          <Controller control={control} name="nameRequired" render={({ field }) => (
+            <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="Names required" description="Off lets customers skip the names and still book. The boxes then show (optional)." />
+          )} />
           <FormField label="Suggested theatres" hint="Shown on the page in this order. None picked = all theatres are listed." error={errors.theatres?.message}>
             {() => (
               <Controller control={control} name="theatres" render={({ field }) => (
@@ -133,6 +162,47 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
               )} />
             )}
           </FormField>
+
+          <div className="border-b border-slate-100 pb-1">
+            <h3 className="text-sm font-semibold text-slate-900">Home page card</h3>
+            <p className="text-xs text-slate-500">A card in the home page's “Every Experience” section, under the tab you pick. Its “Book” button books this celebration.</p>
+          </div>
+          <FormField label="Tab" hint="No tab = no card on the home page. Cards in a tab follow this list's order." error={errors.experienceCategory?.message}>
+            {(f) => (
+              <Select
+                {...f}
+                placeholder="No card on the home page"
+                options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.isActive ? c.label : `${c.label} (hidden)` }))}
+                {...register('experienceCategory')}
+              />
+            )}
+          </FormField>
+          {experienceCategory && (
+            <>
+              <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
+                <FormField label="Card text" hint="Empty = the sub-heading" error={errors.cardText?.message}>
+                  {(f) => <Input {...f} maxLength={160} placeholder={subheading || 'e.g. Balloons, cake and a movie of your choice.'} {...register('cardText')} />}
+                </FormField>
+                <FormField label="Tag" hint='Optional, e.g. "Most booked"' error={errors.cardTag?.message}>
+                  {(f) => <Input {...f} maxLength={24} {...register('cardTag')} />}
+                </FormField>
+              </div>
+              <FormField label="Card picture" hint="Empty = the top picture. Tall (portrait) pictures fit the card best." error={errors.cardImage?.message}>
+                {(f) => (
+                  <Controller control={control} name="cardImage" render={({ field }) => (
+                    <ImageLinkField {...f} value={field.value} onChange={(url) => field.onChange(url)} disabled={readOnly} previewClassName="h-20 w-16" />
+                  )} />
+                )}
+              </FormField>
+              <FormField label="Card icon" error={errors.cardIcon?.message}>
+                {() => (
+                  <Controller control={control} name="cardIcon" render={({ field }) => (
+                    <IconPicker value={field.value} onChange={field.onChange} disabled={readOnly} allowNone noneLabel="Tab's icon" />
+                  )} />
+                )}
+              </FormField>
+            </>
+          )}
 
           <div className="border-b border-slate-100 pb-1">
             <h3 className="text-sm font-semibold text-slate-900">SEO</h3>
@@ -145,7 +215,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
             {(f) => <Textarea {...f} rows={2} maxLength={SEO_DESCRIPTION_MAX} {...register('seoDescription')} />}
           </FormField>
           <SeoPreview
-            path={`/celebrations/${slug || '…'}`}
+            path={`/${section}/${slug || '…'}`}
             title={seoTitle}
             description={seoDescription}
             fallbackTitle={`Book for ${label || 'this celebration'} in Hyderabad | BOB Talkies`}

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Phone, MapPin, Film, CalendarDays, Headphones, PartyPopper } from 'lucide-react'
+import { Phone, MapPin, Film, CalendarDays, Clapperboard, Headphones, PartyPopper } from 'lucide-react'
 import { useCallNumber, useContact, useWhatsappNumber } from '@/features/site/api'
-import { useTheatres, useCelebrations } from '@/features/catalog/api'
+import { occasionPath, useTheatres, useOccasionsOfKind } from '@/features/catalog/api'
+import type { Celebration } from '@/schemas/content'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { InstagramIcon } from '@/components/icons/InstagramIcon'
 import { FacebookIcon } from '@/components/icons/FacebookIcon'
@@ -45,6 +46,31 @@ function NavColumn({ icon, title, children }: { icon: React.ReactNode; title: st
   )
 }
 
+/** Links to occasions in two columns with a divider (Celebrations / Entertainment). */
+function FooterOccasionColumns({ items }: { items: Celebration[] }) {
+  const half = Math.ceil(items.length / 2)
+  const column = (list: Celebration[]) => (
+    <ul className="space-y-2.5">
+      {list.map((c) => (
+        <li key={c.slug}>
+          <Link to={occasionPath(c)} className="text-sm text-white/55 hover:text-white transition-colors capitalize">
+            {c.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+  return (
+    <div className="flex justify-center">
+      <div className="grid grid-cols-[auto_1px_auto] gap-x-8 w-fit">
+        {column(items.slice(0, half))}
+        <div className="bg-white/10" />
+        {column(items.slice(half))}
+      </div>
+    </div>
+  )
+}
+
 export function Footer() {
   const whatsappNumber = useWhatsappNumber()
   const call = useCallNumber()
@@ -52,8 +78,8 @@ export function Footer() {
   const { openPreferences } = useConsent()
   const { data: theatres = [] } = useTheatres()
   const theatreLinks = theatres.map((t) => ({ label: t.name, to: `/theatres/${t.slug}` }))
-  const celebrations = useCelebrations()
-  const half = Math.ceil(celebrations.length / 2)
+  const celebrations = useOccasionsOfKind('celebration')
+  const entertainment = useOccasionsOfKind('entertainment')
   const socials = [
     { icon: <InstagramIcon size={16} />, href: contact.instagramUrl, label: 'Instagram' },
     { icon: <FacebookIcon size={16} />, href: contact.facebookUrl, label: 'Facebook' },
@@ -155,30 +181,19 @@ export function Footer() {
                   </div>
                   <div className="w-8 h-0.5 bg-[#c9a84c] rounded-full" />
                 </div>
-                {/* Two columns with divider */}
-                <div className="flex justify-center">
-                <div className="grid grid-cols-[auto_1px_auto] gap-x-8 w-fit">
-                  <ul className="space-y-2.5">
-                    {celebrations.slice(0, half).map((c) => (
-                      <li key={c.slug}>
-                        <Link to={`/celebrations/${c.slug}`} className="text-sm text-white/55 hover:text-white transition-colors capitalize">
-                          {c.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="bg-white/10" />
-                  <ul className="space-y-2.5">
-                    {celebrations.slice(half).map((c) => (
-                      <li key={c.slug}>
-                        <Link to={`/celebrations/${c.slug}`} className="text-sm text-white/55 hover:text-white transition-colors capitalize">
-                          {c.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                </div>
+                <FooterOccasionColumns items={celebrations} />
+                {entertainment.length > 0 && (
+                  <>
+                    <div className="flex flex-col items-center mt-6 mb-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Clapperboard size={18} className="text-[#c9a84c]" />
+                        <h3 className="text-white font-bold text-base uppercase tracking-wider">Entertainment</h3>
+                      </div>
+                      <div className="w-8 h-0.5 bg-[#c9a84c] rounded-full" />
+                    </div>
+                    <FooterOccasionColumns items={entertainment} />
+                  </>
+                )}
               </div>
             </div>
 

@@ -9,6 +9,8 @@ import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 /** One name box of the form: what it is called, its react-hook-form registration and state. */
 export interface NameInput {
   label: string
+  /** false = may be left empty */
+  required: boolean
   registration: UseFormRegisterReturn
   /** live value, for the character counter */
   value: string
@@ -143,7 +145,7 @@ const ACCEPTED = 'image/*,video/*'
 
 /**
  * "Personalise Your Experience" block of the booking details step: the names the occasion asks
- * for (required, up to NAME_MAX characters each) and optional photos / videos for the screen.
+ * for (required unless staff made them optional, up to NAME_MAX characters each) and optional photos / videos for the screen.
  */
 export function PersonaliseSection({ names }: { names: NameInput[] }) {
   const [showInfo, setShowInfo] = useState(false)
@@ -213,7 +215,8 @@ export function PersonaliseSection({ names }: { names: NameInput[] }) {
             {names.map((n, i) => (
               <div key={n.label}>
                 <label htmlFor={nameInputId(i)} className="mb-1.5 block text-sm font-semibold text-[#3d0a24]">
-                  {n.label} <span className="text-[#c2255c]" aria-hidden="true">*</span>
+                  {n.label}{' '}
+                  {n.required ? <span className="text-[#c2255c]" aria-hidden="true">*</span> : <span className="font-normal text-[#7d4555]">(optional)</span>}
                 </label>
                 <input
                   id={nameInputId(i)}
@@ -221,7 +224,7 @@ export function PersonaliseSection({ names }: { names: NameInput[] }) {
                   maxLength={NAME_MAX}
                   autoComplete="off"
                   placeholder="Name"
-                  aria-required="true"
+                  aria-required={n.required}
                   aria-invalid={n.error ? true : undefined}
                   aria-describedby={`${nameInputId(i)}-help`}
                   {...n.registration}

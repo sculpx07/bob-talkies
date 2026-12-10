@@ -1,3 +1,4 @@
+import { TheatreCover } from '@/components/ui/TheatreCover'
 import { useMemo, useState, useRef } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Link, useNavigate } from 'react-router-dom'
@@ -25,7 +26,8 @@ interface FinderTheatre {
   minGuests: number
   maxGuests: number
   desc: string
-  image: string
+  /** its two cover photos (or the built-in picture) */
+  images: string[]
   accent: string
 }
 
@@ -39,7 +41,7 @@ function toFinderTheatre(t: Theatre): FinderTheatre {
     minGuests: t.capacityMin,
     maxGuests: t.capacityMax,
     desc: t.tagline || t.description,
-    image: t.images[0] ?? look.image,
+    images: t.images.length ? t.images.slice(0, 2) : [look.image].filter(Boolean),
     accent: look.accent,
   }
 }
@@ -241,8 +243,8 @@ export function TheatreFinder() {
                     transition={{ delay: i * 0.08, duration: 0.4 }}
                     className="overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(107,35,152,0.15)] ring-1 ring-[#f8dce4]"
                   >
-                    <div className="relative h-36 overflow-hidden">
-                      <img src={t.image} alt={t.name} className="absolute inset-0 h-full w-full object-cover" />
+                    <div className="group relative h-36 overflow-hidden">
+                      <TheatreCover images={t.images} alt={t.name} />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                       <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-white" style={{ background: t.accent }}>
                         {t.label}

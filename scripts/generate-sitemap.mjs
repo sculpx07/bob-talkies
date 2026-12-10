@@ -21,7 +21,7 @@ async function main() {
     ...STATIC_PAGES.map((p) => [p.path, '0.7']),
     ...Object.keys(SEARCH_PAGES).map((p) => [`/${p}`, '0.7']),
     ...theatres.map((t) => [`/theatres/${t.slug}`, '0.8']),
-    ...celebrations.map((c) => [`/celebrations/${c.slug}`, '0.8']),
+    ...celebrations.map((c) => [`/${c.kind === 'entertainment' ? 'entertainment' : 'celebrations'}/${c.slug}`, '0.8']),
     ...posts.map((p) => [`/blog/${p.slug}`, '0.6', day(p.updatedAt) ?? day(p.publishedAt)]),
   ]
   const seen = new Set()

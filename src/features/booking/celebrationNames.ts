@@ -24,24 +24,25 @@ export function nameError(name: string): string | null {
   return null
 }
 
-/** One required name per label, checked in order (for a react-hook-form schema). */
-export const namesSchema = (labels: string[]) =>
+/** One name per label, checked in order (for a react-hook-form schema). Optional names may be left empty. */
+export const namesSchema = (labels: string[], required = true) =>
   z.array(z.string()).superRefine((names, ctx) => {
     labels.forEach((_, i) => {
+      if (!required && !tidyName(names[i] ?? '')) return
       const message = nameError(names[i] ?? '')
       if (message) ctx.addIssue({ code: 'custom', path: [i], message })
     })
   })
 
 /**
- * The labels the chosen occasion asks for. While the celebrations load, `loading` is true;
+ * The labels the chosen occasion asks for, and whether they must be filled. While the celebrations load, `loading` is true;
  * an occasion that is not in the list asks one name (the backend does the same).
  */
-export function useNameFields(occasion: string | null | undefined): { labels: string[]; loading: boolean } {
+export function useNameFields(occasion: string | null | undefined): { labels: string[]; required: boolean; loading: boolean } {
   const { data, isLoading } = useCelebrationsQuery()
-  if (isLoading) return { labels: [], loading: true }
+  if (isLoading) return { labels: [], required: true, loading: true }
   const celebration = data?.find((c) => c.slug === occasion)
-  return { labels: celebration?.nameFields ?? ['Name'], loading: false }
+  return { labels: celebration?.nameFields ?? ['Name'], required: celebration?.nameRequired !== false, loading: false }
 }
 
 /** "Birthday person: Priya" lines, for summaries and the unfinished-booking lead. */

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useBooking } from '../../state/booking.context'
 import { bookingApi } from '../../api'
 import { Check, X, Tag, Loader2 } from 'lucide-react'
+import { offerScopeText } from '@/lib/offerScope'
 
 const SUGGESTED_COUPONS = ['BOB500', 'WEEKDAY200']
 
@@ -30,7 +31,11 @@ export function CouponStep({ embedded = false }: { embedded?: boolean }) {
         data.offer.discountType === 'flat'
           ? `₹${data.offer.discountValue / 100} off`
           : `${data.offer.discountValue}% off`
-      setAppliedMsg(`You get ${disc}.`)
+      const on = offerScopeText(data.offer)
+      // an add-on code entered before the add-ons are picked: kept, with what to add
+      setAppliedMsg(data.pending
+        ? `${disc}${on ? ` ${on}` : ''}. ${data.pending} (next steps).`
+        : `You get ${disc}${on ? ` ${on}` : ''}.`)
       setErrorMsg('')
     },
     onError: (err: Error) => {

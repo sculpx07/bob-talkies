@@ -2,19 +2,49 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, Check } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
-import { useCelebrations } from '@/features/catalog/api'
+import { occasionPath, useOccasionsOfKind, type OccasionKind } from '@/features/catalog/api'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
+/** Wording of the two hub pages; the tiles are the occasions of that kind (Admin → Website content). */
+const HUB = {
+  celebration: {
+    seoTitle: 'Celebrations — Every Occasion at BOB Talkies',
+    seoDescription: 'From birthdays and anniversaries to proposals and baby showers — BOB Talkies has a perfect private theatre experience for every celebration in Hyderabad.',
+    canonical: '/celebrations',
+    eyebrow: 'Every Occasion',
+    title: 'Choose Your Celebration',
+    text: 'From intimate date nights to grand birthday bashes, there is a private theatre experience for every milestone.',
+    alt: 'celebration',
+    ctaEyebrow: 'Something else in mind?',
+    ctaTitle: "Don't See Your Occasion?",
+    ctaText: "We cater to every celebration you can imagine. Tell us what you have planned and we'll craft it.",
+  },
+  entertainment: {
+    seoTitle: 'Entertainment — Screenings, Sports & Group Nights at BOB Talkies',
+    seoDescription: 'Movie premieres, marathons, match screenings, karaoke and corporate events on a giant private screen with Dolby Atmos sound at BOB Talkies, Hyderabad.',
+    canonical: '/entertainment',
+    eyebrow: 'Your Screen, Your Show',
+    title: 'Choose Your Entertainment',
+    text: 'Premieres, marathons, match nights, karaoke and corporate screenings — the big screen is all yours.',
+    alt: 'at BOB Talkies private theatre',
+    ctaEyebrow: 'Planning something different?',
+    ctaTitle: 'Have Another Event in Mind?',
+    ctaText: "Screenings, launches, gaming or a team night — tell us what you have planned and we'll set it up.",
+  },
+} as const
+
 export default function CelebrationsPage() {
-  const occasions = useCelebrations()
+  return <OccasionHub kind="celebration" />
+}
+
+/** /celebrations or /entertainment: a tile for every occasion of that kind. */
+export function OccasionHub({ kind }: { kind: OccasionKind }) {
+  const occasions = useOccasionsOfKind(kind)
+  const t = HUB[kind]
   return (
     <>
-      <Seo
-        title="Celebrations — Every Occasion at BOB Talkies"
-        description="From birthdays and anniversaries to proposals and baby showers — BOB Talkies has a perfect private theatre experience for every celebration in Hyderabad."
-        canonical="/celebrations"
-      />
+      <Seo title={t.seoTitle} description={t.seoDescription} canonical={t.canonical} />
       <div className="relative px-4 pb-24 pt-28 md:px-6 md:pt-36">
         <motion.span className="pointer-events-none absolute right-0 top-40 h-64 w-64 rounded-full bg-[#d9126a]/15 blur-3xl" animate={{ x: [0, -50, 0], y: [0, 40, 0] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} aria-hidden="true" />
         <motion.span className="pointer-events-none absolute left-0 top-[40%] h-64 w-64 rounded-full bg-[#f5bd61]/20 blur-3xl" animate={{ x: [0, 50, 0], y: [0, -40, 0] }} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }} aria-hidden="true" />
@@ -25,10 +55,10 @@ export default function CelebrationsPage() {
           transition={{ duration: 0.9, ease: EASE }}
           className="mx-auto max-w-3xl text-center"
         >
-          <p className="font-cursive text-3xl font-semibold text-[#8b1a3a] md:text-4xl">Every Occasion</p>
-          <h1 className="font-display text-4xl font-semibold text-[#3d0a24] md:text-6xl">Choose Your Celebration</h1>
+          <p className="font-cursive text-3xl font-semibold text-[#8b1a3a] md:text-4xl">{t.eyebrow}</p>
+          <h1 className="font-display text-4xl font-semibold text-[#3d0a24] md:text-6xl">{t.title}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#5b2535] md:text-lg">
-            From intimate date nights to grand birthday bashes, there is a private theatre experience for every milestone.
+            {t.text}
           </p>
         </motion.div>
 
@@ -45,12 +75,12 @@ export default function CelebrationsPage() {
               className={i % 5 === 0 ? 'col-span-2 md:col-span-1 lg:col-span-2' : ''}
             >
               <Link
-                to={`/celebrations/${o.slug}`}
+                to={occasionPath(o)}
                 className="group relative block aspect-[4/5] overflow-hidden rounded-[1.75rem] shadow-[0_14px_36px_rgba(107,35,152,0.18)] md:rounded-[2rem] lg:aspect-auto lg:h-[340px]"
               >
                 <img
                   src={o.heroImage}
-                  alt={`${o.label} celebration at BOB Talkies`}
+                  alt={`${o.label} ${t.alt}`}
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
@@ -80,10 +110,10 @@ export default function CelebrationsPage() {
         >
           <span className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
           <span className="pointer-events-none absolute -bottom-12 left-10 h-40 w-40 rounded-full bg-[#f5bd61]/25 blur-2xl" aria-hidden="true" />
-          <p className="relative font-cursive text-2xl text-[#f5d7a1] md:text-3xl">Something else in mind?</p>
-          <h2 className="relative mt-1 font-display text-3xl font-semibold !text-white md:text-4xl">Don't See Your Occasion?</h2>
+          <p className="relative font-cursive text-2xl text-[#f5d7a1] md:text-3xl">{t.ctaEyebrow}</p>
+          <h2 className="relative mt-1 font-display text-3xl font-semibold !text-white md:text-4xl">{t.ctaTitle}</h2>
           <p className="relative mx-auto mt-3 max-w-xl text-white/85">
-            We cater to every celebration you can imagine. Tell us what you have planned and we'll craft it.
+            {t.ctaText}
           </p>
           <div className="relative mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <Link to="/" state={{ highlightPlan: true }} className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-semibold text-[#5c1535]">

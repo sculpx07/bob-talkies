@@ -48,7 +48,7 @@ export function TheatreImages({ theatre }: { theatre: Theatre }) {
     <Card>
       <CardHeader
         title="Photos"
-        description={`The first photo is the cover on the website. ${images.length} of ${IMAGE_UPLOAD.maxPerTheatre} used.`}
+        description={`The first two photos are the covers: theatre cards show cover 1 and switch to cover 2 on hover (on phones they fade back and forth). Use the arrows to change which photos they are. ${images.length} of ${IMAGE_UPLOAD.maxPerTheatre} used.`}
       />
       <CardBody className="space-y-4">
         {images.length > 0 && (
@@ -66,7 +66,7 @@ export function TheatreImages({ theatre }: { theatre: Theatre }) {
                     className="aspect-[4/3] w-full object-cover"
                   />
                 )}
-                {i === 0 && <Badge tone="brand" className="absolute left-2 top-2 shadow-sm">Cover</Badge>}
+                {i < 2 && <Badge tone="brand" className="absolute left-2 top-2 shadow-sm">{images.length > 1 ? `Cover ${i + 1}` : 'Cover'}</Badge>}
                 <div className={cn(
                   'absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-slate-900/70 to-transparent p-1.5',
                   'opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100',

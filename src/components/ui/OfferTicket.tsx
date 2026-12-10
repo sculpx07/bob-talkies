@@ -5,6 +5,7 @@ import { useRef } from 'react'
 import { ArrowRight, Check, Copy } from 'lucide-react'
 import { formatINR } from '@/lib/utils/currency'
 import type { Offer } from '@/schemas/offer'
+import { offerScopeText } from '@/lib/offerScope'
 
 function CountUp({ to, prefix = '', suffix = '' }: { to: number; prefix?: string; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -70,6 +71,7 @@ export function OfferTicket({ offer, index = 0 }: { offer: Offer; index?: number
             </span>
           )}
           <h3 className="font-display text-[13px] font-bold text-[#3d0a24] leading-snug">{offer.title}</h3>
+          {offerScopeText(offer) && <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8a6200]">{offerScopeText(offer)}</p>}
           <p className="mt-1 text-[11px] text-[#5b2535]/70 leading-relaxed line-clamp-2">{offer.description}</p>
         </div>
 

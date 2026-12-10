@@ -22,6 +22,9 @@ export const offerFormSchema = z
     discountValue: z.number({ error: 'Enter the discount' }).positive('Must be more than 0'),
     maxDiscount: money,
     minOrder: money,
+    appliesTo: z.enum(['booking', 'theatre', 'addons']),
+    allAddonCategories: z.boolean(),
+    addonCategories: z.array(z.string()),
     allTheatres: z.boolean(),
     theatres: z.array(z.string()),
     applicableDays: z.array(z.number()).min(1, 'Pick at least one day'),
@@ -42,6 +45,7 @@ export const offerFormSchema = z
       if (v.discountValue > 100) ctx.addIssue({ code: 'custom', path: ['discountValue'], message: 'At most 100%' })
     }
     if (v.validFrom && v.validUntil && v.validUntil < v.validFrom) ctx.addIssue({ code: 'custom', path: ['validUntil'], message: 'Cannot be before the start date' })
+    if (v.appliesTo === 'addons' && !v.allAddonCategories && !v.addonCategories.length) ctx.addIssue({ code: 'custom', path: ['addonCategories'], message: 'Pick at least one category, or allow every add-on' })
     if (!v.allTheatres && !v.theatres.length) ctx.addIssue({ code: 'custom', path: ['theatres'], message: 'Pick at least one theatre, or allow every theatre' })
     if (!v.allOccasions && !v.occasions.length) ctx.addIssue({ code: 'custom', path: ['occasions'], message: 'Pick at least one occasion, or allow every occasion' })
   })
@@ -54,6 +58,13 @@ export const OFFER_FORM_FIELDS = Object.keys(offerFormSchema.shape)
 export const offerFieldMap = (f: string) =>
   ({ maxDiscountPaise: 'maxDiscount', minOrderPaise: 'minOrder' } as Record<string, string>)[f] ?? f
 
+/** Labels for the three coupon types (form, list, preview). */
+export const COUPON_SCOPE_OPTIONS = [
+  { value: 'booking', label: 'Theatre + add-ons', hint: 'Off the whole booking: theatre, extra guests, decoration and add-ons' },
+  { value: 'theatre', label: 'Theatre only', hint: 'Off the theatre price only (after any slot offer); not extra guests, decoration or add-ons' },
+  { value: 'addons', label: 'Add-ons only', hint: 'Off add-ons only: every add-on, or the categories you pick' },
+] as const
+
 const rupees = (paise: number | null) => (paise === null ? NaN : Number(paiseToRupees(paise)))
 const paise = (r: number) => (has(r) ? rupeesToPaise(r) : null)
 
@@ -62,6 +73,7 @@ export function emptyOfferForm(): OfferFormValues {
   return {
     code: '', title: '', description: '', badge: '',
     discountType: 'flat', discountValue: NaN, maxDiscount: NaN, minOrder: NaN,
+    appliesTo: 'booking', allAddonCategories: true, addonCategories: [],
     allTheatres: true, theatres: [], applicableDays: [0, 1, 2, 3, 4, 5, 6], allOccasions: true, occasions: [], firstBookingOnly: false,
     validFrom: today, validUntil: format(addMonths(new Date(), 1), 'yyyy-MM-dd'),
     usageLimit: NaN, perCustomerLimit: NaN,
@@ -76,6 +88,9 @@ export function offerToForm(o: Offer): OfferFormValues {
     discountValue: o.discountType === 'flat' ? Number(paiseToRupees(o.discountValue)) : o.discountValue,
     maxDiscount: rupees(o.maxDiscountPaise),
     minOrder: rupees(o.minOrderPaise),
+    appliesTo: o.appliesTo ?? 'booking',
+    allAddonCategories: !o.addonCategories?.length,
+    addonCategories: (o.addonCategories ?? []).map((c) => c.id),
     allTheatres: o.theatres.length === 0,
     theatres: o.theatres.map((t) => t.id),
     applicableDays: o.applicableDays,
@@ -98,6 +113,8 @@ export function formToOfferInput(v: OfferFormValues): OfferInput {
     discountValue: flat ? rupeesToPaise(v.discountValue) ?? 0 : v.discountValue,
     maxDiscountPaise: flat ? null : paise(v.maxDiscount),
     minOrderPaise: paise(v.minOrder),
+    appliesTo: v.appliesTo,
+    addonCategories: v.appliesTo === 'addons' && !v.allAddonCategories ? v.addonCategories : [],
     theatres: v.allTheatres ? [] : v.theatres,
     applicableDays: v.applicableDays,
     occasions: v.allOccasions ? [] : v.occasions,

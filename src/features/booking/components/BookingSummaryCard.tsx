@@ -41,6 +41,7 @@ export function BookingSummaryCard({ className }: { className?: string }) {
                 ))}
               </dl>
             )}
+            {quote.couponNote && <p role="status" className="mt-2 rounded-xl bg-[#fff1d6] px-3 py-2 text-xs text-[#7a4a00]">Coupon not applied: {quote.couponNote}</p>}
             <div className="my-3 border-t border-[#f5d5e0]" />
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between font-bold text-[#3d0a24]">
