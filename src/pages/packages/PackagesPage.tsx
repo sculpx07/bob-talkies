@@ -112,7 +112,7 @@ export default function PackagesPage() {
 
 function PackageCard({ pkg, t }: {
   pkg: {
-    id: string; name: string; tier: string; badge: string; description: string
+    id: string; name: string; tier: string; badge?: string; description: string
     inclusions: string[]; includedGuests: number; pricePaise: number; weekendPricePaise: number
   }
   t: typeof TIER[string]
