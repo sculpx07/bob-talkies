@@ -466,19 +466,16 @@ export default function TheatresPage() {
                   </Link>
                   <Link
                     to={`/theatres/${current.slug}`}
-                    className="rounded-full border border-white/40 px-7 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-colors"
-                    style={{ ['--hover-color' as string]: id.accent }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = id.accent; (e.currentTarget as HTMLElement).style.color = id.accent }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.4)'; (e.currentTarget as HTMLElement).style.color = 'white' }}
+                    className="rounded-full px-8 py-3.5 text-[14px] font-medium uppercase tracking-normal text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-all hover:scale-105 hover:brightness-110"
+                    style={{ background: id.accent }}
                   >
                     Discover Theatre
                   </Link>
                   <button
                     type="button"
                     onClick={() => { setShowDetails(true); setAutoPaused(true) }}
-                    className="flex items-center gap-2 rounded-full border border-white/40 px-5 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-colors"
-                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = id.accent; (e.currentTarget as HTMLElement).style.color = id.accent }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.4)'; (e.currentTarget as HTMLElement).style.color = 'white' }}
+                    className="flex items-center gap-2 rounded-full border bg-black/40 px-5 py-3 text-[14px] font-semibold uppercase tracking-normal backdrop-blur-sm transition-colors hover:bg-black/60"
+                    style={{ borderColor: id.accent, color: id.accent }}
                   >
                     <Images size={13} /> Gallery
                   </button>
@@ -614,8 +611,8 @@ export default function TheatresPage() {
               style={{ height: '60vh' }}
             >
               <div
-                className="h-full overflow-y-auto backdrop-blur-md border-t px-6 pt-5 pb-8 md:px-12"
-                style={{ background: 'rgba(10,5,20,0.90)', borderColor: `${id.accent}30` }}
+                className="h-full overflow-y-auto backdrop-blur-md border-t px-6 pt-5 pb-8 md:px-12 [&::-webkit-scrollbar]:hidden"
+                style={{ scrollbarWidth: 'none', background: 'rgba(10,5,20,0.90)', borderColor: `${id.accent}30` }}
               >
                 {/* Header */}
                 <div className="flex items-center justify-between mb-5">
