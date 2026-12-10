@@ -46,6 +46,7 @@ const Home = lazy_(() => import('@/pages/home/HomePage'), HomeSkeleton)
 const Theatres = lazy_(() => import('@/pages/theatres/TheatresPage'), TheatresSkeleton)
 const TheatreDetail = lazy_(() => import('@/pages/theatre-detail/TheatreDetailPage'), DetailPageSkeleton)
 const Celebrations = lazy_(() => import('@/pages/celebrations/CelebrationsPage'), OccasionSkeleton)
+const Entertainment = lazy_(() => import('@/pages/celebrations/EntertainmentPage'), OccasionSkeleton)
 const Occasion = lazy_(() => import('@/pages/occasion/OccasionPage'), OccasionSkeleton)
 const Packages = lazy_(() => import('@/pages/packages/PackagesPage'), ContentPageSkeleton)
 const Offers = lazy_(() => import('@/pages/offers/OffersPage'), OffersSkeleton)
@@ -106,6 +107,8 @@ export const router = createBrowserRouter([
       { path: 'theatres/:slug', element: <TheatreDetail /> },
       { path: 'celebrations', element: <Celebrations /> },
       { path: 'celebrations/:occasion', element: <Occasion /> },
+      { path: 'entertainment', element: <Entertainment /> },
+      { path: 'entertainment/:occasion', element: <Occasion /> },
       { path: 'packages', element: <Packages /> },
       { path: 'offers', element: <Offers /> },
       { path: 'gallery', element: <Gallery /> },

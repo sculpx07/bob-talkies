@@ -1,10 +1,14 @@
 import type { UserRef } from '@/admin/types/api'
 
 /** A celebration type: menu item and page on the website (bob-admin src/models/celebration.model.js). */
+export type OccasionKind = 'celebration' | 'entertainment'
+
 export interface Celebration {
   id: string
   /** set once; bookings store it as their occasion */
   slug: string
+  /** Celebrations menu (/celebrations/<slug>) or Entertainment menu (/entertainment/<slug>); missing = celebration */
+  kind?: OccasionKind
   label: string
   emoji: string
   heading: string
@@ -17,6 +21,8 @@ export interface Celebration {
   faqs: Array<{ question: string; answer: string }>
   /** names the booking form asks for, one per label, e.g. ["Birthday person"]; empty = none */
   nameFields: string[]
+  /** false = customers may leave the names empty and still book */
+  nameRequired: boolean
   /** search-result title / description of the page; '' = made from the label */
   seoTitle: string
   seoDescription: string

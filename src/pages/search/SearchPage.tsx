@@ -1,3 +1,4 @@
+import { TheatreCover } from '@/components/ui/TheatreCover'
 import { useState } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { guestRangeText } from '@/features/catalog/theatre'
@@ -89,8 +90,8 @@ export default function SearchPage() {
               <p className="text-text-muted text-sm mb-6">{filtered.length} theatres available for {guests} guests</p>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filtered.map((t) => (
-                  <div key={t.id} className="bg-bg-surface border border-border-subtle rounded-card overflow-hidden hover:border-gold-500/40 transition-all">
-                    <img src={t.images[0]} alt={t.name} className="w-full h-44 object-cover" loading="lazy" />
+                  <div key={t.id} className="group bg-bg-surface border border-border-subtle rounded-card overflow-hidden hover:border-gold-500/40 transition-all">
+                    <div className="relative h-44"><TheatreCover images={t.images} alt={t.name} /></div>
                     <div className="p-5">
                       <div className="flex items-start justify-between mb-2">
                         <h3 className="font-display text-lg font-semibold text-text-primary">{t.name}</h3>

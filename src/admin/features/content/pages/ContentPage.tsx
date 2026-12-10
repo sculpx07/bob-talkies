@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ExternalLink, Film, Gift, Image as ImageIcon, Images, LayoutGrid, PartyPopper, Plus } from 'lucide-react'
+import { Clapperboard, ExternalLink, Film, Gift, Image as ImageIcon, Images, LayoutGrid, PartyPopper, Plus } from 'lucide-react'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { Button, Card, ConfirmDialog, EmptyState, Select, Tabs, useToast } from '@/admin/components/ui'
@@ -16,7 +16,7 @@ import { OrderedList } from '../components/OrderedList'
 import { ReelFormModal } from '../components/ReelFormModal'
 import { SurpriseIdeaFormModal } from '../components/SurpriseIdeaFormModal'
 import {
-  GALLERY_CATEGORIES, type Celebration, type ExperienceCategory, type GalleryCategory, type GalleryPhoto, type InstagramReel, type SurpriseIdea,
+  GALLERY_CATEGORIES, type Celebration, type ExperienceCategory, type GalleryCategory, type GalleryPhoto, type InstagramReel, type OccasionKind, type SurpriseIdea,
 } from '../types'
 
 type Editing<T> = T | 'new' | null
@@ -30,15 +30,17 @@ export default function ContentPage() {
   const categories = experienceCategoryApi.useList()
   const ideas = surpriseIdeaApi.useList()
   const { can } = useAuth()
+  const countOf = (kind: OccasionKind) => celebrations.data?.filter((c) => (c.kind ?? 'celebration') === kind).length
 
   return (
     <>
-      <PageHeader title="Website content" description="The Celebrations menu and pages, the home page's experience and surprise sections, the Instagram reels, and the Gallery page." />
+      <PageHeader title="Website content" description="The Celebrations and Entertainment menus and pages, the home page's experience and surprise sections, the Instagram reels, and the Gallery page." />
       <Tabs
         value={f.tab}
         onValueChange={(tab) => setFilters({ tab })}
         items={[
-          { value: 'celebrations', label: 'Celebrations', count: celebrations.data?.length, content: <CelebrationsTab query={celebrations} /> },
+          { value: 'celebrations', label: 'Celebrations', count: countOf('celebration'), content: <CelebrationsTab query={celebrations} kind="celebration" /> },
+          { value: 'entertainment', label: 'Entertainment', count: countOf('entertainment'), content: <CelebrationsTab query={celebrations} kind="entertainment" /> },
           { value: 'experience-tabs', label: 'Experience tabs', count: categories.data?.length, content: <ExperienceTabsTab query={categories} celebrations={celebrations.data} /> },
           { value: 'surprises', label: 'Surprise ideas', count: ideas.data?.length, content: <SurpriseIdeasTab query={ideas} /> },
           { value: 'home-text', label: 'Home section text', content: <HomeTextForm readOnly={!can(PERMISSIONS.CONTENT_EDIT)} /> },
@@ -58,7 +60,8 @@ function useNotify() {
 
 // ---------------------------------------------------------------- celebrations
 
-function CelebrationsTab({ query }: { query: ReturnType<typeof celebrationApi.useList> }) {
+/** The celebrations or the entertainment items: one list on the server, shown apart. */
+function CelebrationsTab({ query, kind }: { query: ReturnType<typeof celebrationApi.useList>; kind: OccasionKind }) {
   const { can } = useAuth()
   const notify = useNotify()
   const setActive = celebrationApi.useSetActive()
@@ -67,15 +70,34 @@ function CelebrationsTab({ query }: { query: ReturnType<typeof celebrationApi.us
   const [editing, setEditing] = useState<Editing<Celebration>>(null)
   const [deleting, setDeleting] = useState<Celebration | null>(null)
   const canEdit = can(PERMISSIONS.CONTENT_EDIT)
+  const fun = kind === 'entertainment'
+  const ofKind = (c: Celebration) => (c.kind ?? 'celebration') === kind
+  const all = query.data
+  const shown = all?.filter(ofKind)
+  const section = fun ? 'entertainment' : 'celebrations'
+
+  /** Moving within this tab keeps the other tab's items where they are. */
+  const move = (items: Celebration[]) => {
+    if (!all) return
+    const queue = [...items]
+    reorder.mutate(all.map((c) => (ofKind(c) ? queue.shift()! : c)), notify('Order saved'))
+  }
 
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
-        <p className="text-sm text-slate-600">Shown in this order in the header menu, on the Celebrations page and as booking occasions.</p>
-        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add celebration</Button>}
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm text-slate-600">
+            {fun
+              ? 'Shown in this order in the header’s Entertainment menu, on the Entertainment page and as booking occasions.'
+              : 'Shown in this order in the header’s Celebrations menu, on the Celebrations page and as booking occasions.'}
+          </p>
+          <p className="text-xs text-slate-500">To move an item to the other menu, open it and change its Type.</p>
+        </div>
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>{fun ? 'Add entertainment' : 'Add celebration'}</Button>}
       </div>
       <OrderedList
-        items={query.data}
+        items={shown}
         loading={query.isLoading}
         error={query.error}
         onRetry={() => query.refetch()}
@@ -85,30 +107,32 @@ function CelebrationsTab({ query }: { query: ReturnType<typeof celebrationApi.us
         onEdit={setEditing}
         onDelete={setDeleting}
         onToggle={(c) => setActive.mutate({ id: c.id, isActive: !c.isActive }, notify(c.isActive ? `${c.label} hidden from the website` : `${c.label} is on the website`))}
-        onMove={(items) => reorder.mutate(items, notify('Order saved'))}
-        empty={<EmptyState icon={<PartyPopper className="h-5 w-5" />} title="No celebrations yet" description="The website menu is empty until you add some, or run npm run seed:content in bob-admin." />}
+        onMove={move}
+        empty={fun
+          ? <EmptyState icon={<Clapperboard className="h-5 w-5" />} title="No entertainment yet" description="Add one, or open a celebration and change its Type to Entertainment. npm run setup:entertainment in bob-admin files the usual ones." />
+          : <EmptyState icon={<PartyPopper className="h-5 w-5" />} title="No celebrations yet" description="The website menu is empty until you add some, or run npm run seed:content in bob-admin." />}
         renderItem={(c) => (
           <>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pink-50 text-lg">{c.emoji || '🎉'}</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pink-50 text-lg">{c.emoji || (fun ? '🎬' : '🎉')}</span>
             <span className="min-w-0">
               <span className="block truncate font-medium text-slate-900">{c.label}</span>
               <span className="block truncate text-xs text-slate-500">
-                /celebrations/{c.slug}{c.showInMenu ? '' : ' · not in menu'}{c.experienceCategory ? ` · home card in ${c.experienceCategory.label}` : ''}
+                /{section}/{c.slug}{c.showInMenu ? '' : ' · not in menu'}{c.experienceCategory ? ` · home card in ${c.experienceCategory.label}` : ''}
               </span>
             </span>
           </>
         )}
       />
 
-      <CelebrationFormModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} celebration={editing && editing !== 'new' ? editing : undefined} readOnly={!canEdit && editing !== 'new'} />
+      <CelebrationFormModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} celebration={editing && editing !== 'new' ? editing : undefined} readOnly={!canEdit && editing !== 'new'} kind={kind} />
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(o) => !o && setDeleting(null)}
-        title={`Delete ${deleting?.label ?? 'this celebration'}?`}
+        title={`Delete ${deleting?.label ?? 'this item'}?`}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
-        onConfirm={() => deleting && remove.mutate(deleting.id, { ...notify('Celebration deleted'), onSettled: () => setDeleting(null) })}
+        onConfirm={() => deleting && remove.mutate(deleting.id, { ...notify(fun ? 'Deleted' : 'Celebration deleted'), onSettled: () => setDeleting(null) })}
       >
         <p className="text-sm text-slate-600">Its page and menu item go away. Past bookings keep their occasion. To keep it for later, hide it instead.</p>
       </ConfirmDialog>

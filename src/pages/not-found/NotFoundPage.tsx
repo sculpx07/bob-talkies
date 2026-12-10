@@ -9,6 +9,7 @@ import { useWhatsappNumber } from '@/features/site/api'
 function suggestion(pathname: string): { label: string; to: string; text: string } | null {
   if (pathname.startsWith('/theatres/')) return { label: 'See all theatres', to: '/theatres', text: 'That theatre may have been renamed or is not open for bookings right now.' }
   if (pathname.startsWith('/celebrations/')) return { label: 'See all celebrations', to: '/celebrations', text: 'That celebration page may have moved.' }
+  if (pathname.startsWith('/entertainment/')) return { label: 'See all entertainment', to: '/entertainment', text: 'That page may have moved.' }
   if (pathname.startsWith('/blog/')) return { label: 'Read the blog', to: '/blog', text: 'That article may have moved or been taken down.' }
   if (pathname.startsWith('/book')) return { label: 'Start a booking', to: '/', text: 'Pick an occasion, guests and a date to see what is free.' }
   return null

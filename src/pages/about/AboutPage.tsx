@@ -3,6 +3,7 @@ import { Seo } from '@/components/seo/Seo'
 import { Button } from '@/components/ui/Button'
 import { PageShell, Section, SectionHeader } from '@/components/layout/PageShell'
 import { Heart, Star, Shield, Zap } from 'lucide-react'
+import { useSiteConfig } from '@/features/site/api'
 
 const VALUES = [
   { icon: <Heart size={28} />, title: 'Guest First', desc: 'Every decision we make starts with one question: will this make our guests\' experience better?' },
@@ -12,6 +13,8 @@ const VALUES = [
 ]
 
 export default function AboutPage() {
+  // live from Google when connected, else Admin → Settings → Reviews
+  const googleRating = useSiteConfig().data?.reviews?.googleRating
   return (
     <>
       <Seo
@@ -55,7 +58,7 @@ export default function AboutPage() {
             {[
               { num: '5', label: 'Private Theatres' },
               { num: '10,000+', label: 'Happy Celebrations' },
-              { num: '4.9★', label: 'Google Rating' },
+              { num: googleRating ? `${googleRating.toFixed(1)}★` : '★', label: 'Google Rating' },
               { num: '100%', label: 'Private Every Time' },
             ].map((s) => (
               <div key={s.label}>

@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+﻿import { TheatreCover } from '@/components/ui/TheatreCover'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { guestRangeText, reviewerInitial, theatreFacts } from '@/features/catalog/theatre'
 import { CONFIRM_TEXT } from '@/content/bookingInclusions'
@@ -642,12 +643,7 @@ export default function TheatresPage() {
                         onMouseEnter={e => { (e.currentTarget as HTMLElement).style.boxShadow = `0 22px 36px -10px rgba(0,0,0,0.70), 0 0 20px 2px ${uid.glow}` }}
                         onMouseLeave={e => { (e.currentTarget as HTMLElement).style.boxShadow = `0 18px 30px -10px rgba(0,0,0,0.65), 0 0 0 0 ${uid.glow}` }}
                       >
-                        <img
-                          src={theatre.images[0]}
-                          alt=""
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                          loading="lazy"
-                        />
+                        <TheatreCover images={theatre.images} alt="" className="transition-[opacity,transform] duration-500 group-hover:scale-110" />
                         {/* Base gradient */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                         {/* Theatre colour tint */}

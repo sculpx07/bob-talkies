@@ -107,7 +107,9 @@ async function main() {
     description: c.seoDescription || c.description || c.subheading || c.heading || '',
     image: c.heroImage,
   })
-  for (const c of celebrations) pages.push(celebrationPage(c, `/celebrations/${c.slug}`))
+  // entertainment items live at /entertainment/<slug>, celebrations at /celebrations/<slug>
+  const pathOf = (c) => `/${c.kind === 'entertainment' ? 'entertainment' : 'celebrations'}/${c.slug}`
+  for (const c of celebrations) pages.push(celebrationPage(c, pathOf(c)))
   for (const [landing, slug] of Object.entries(SEARCH_PAGES)) {
     const c = celebrations.find((x) => x.slug === slug)
     if (c) pages.push(celebrationPage(c, `/${landing}`))
