@@ -96,6 +96,7 @@ export default function HomePage() {
   const [planTried, setPlanTried] = useState(false)
   const missing = !selectedOccasion && !date ? 'an occasion and a date' : !selectedOccasion ? 'an occasion' : !date ? 'a date' : ''
   const planError = planTried && missing ? 'Please select an Occasion and Date to continue' : ''
+  // highlight only the field(s) still missing, once Book Now has been tried
   const ERR_RING = 'ring-2 ring-[#e5484d] ring-offset-0'
   const occasionErr = planTried && !selectedOccasion ? ERR_RING : ''
   const dateErr = planTried && !date ? ERR_RING : ''
@@ -216,6 +217,7 @@ export default function HomePage() {
   }, [offers])
 
   function handleQuickBook(e: React.MouseEvent<HTMLButtonElement>) {
+    if (!selectedOccasion || !date) setPlanTried(true)
     if (!selectedOccasion) {
       toast('warning', 'Select an occasion', 'Please choose what you are celebrating.')
       const mobile = (e.currentTarget.dataset.variant ?? '') === 'mobile'
