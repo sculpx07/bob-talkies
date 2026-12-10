@@ -3,20 +3,16 @@ import { motion, useInView } from 'framer-motion'
 import { Camera, ChevronLeft, ChevronRight } from 'lucide-react'
 
 const ITEMS = [
-  { id: '1',  label: '1st Birthday',        img: '/Images/gallery/gallery-1st-birthday-mom.webp' },
-  { id: '2',  label: 'Kids Day Out',         img: '/Images/gallery/gallery-kids-day-out.webp' },
-  { id: '3',  label: 'Birthday Bash',        img: '/Images/gallery/gallery-birthday-bash.webp' },
-  { id: '4',  label: 'Birthday Celebration', img: '/Images/gallery/gallery-birthday-boys.webp' },
-  { id: '5',  label: '2nd Birthday',         img: '/Images/gallery/gallery-2nd-birthday.webp' },
-  { id: '6',  label: 'Birthday Cake',        img: '/Images/gallery/gallery-birthday-cake.webp' },
-  { id: '7',  label: 'Half Saree Ceremony',  img: '/Images/gallery/gallery-half-saree-dance.webp' },
-  { id: '8',  label: 'Half Saree',           img: '/Images/gallery/gallery-half-saree.webp' },
-  { id: '9',  label: '5th Birthday',         img: '/Images/gallery/gallery-5th-birthday.webp' },
-  { id: '10', label: 'Family Gathering',     img: '/Images/gallery/gallery-family-gathering.webp' },
-  { id: '11', label: 'Bride to Be',          img: '/Images/gallery/gallery-bride-to-be.webp' },
-  { id: '12', label: 'Family Celebration',   img: '/Images/gallery/gallery-family-celebration.webp' },
-  { id: '13', label: 'Birthday Celebration', img: '/Images/gallery/gallery-celebration-13.webp' },
-  { id: '14', label: 'Special Moment',       img: '/Images/gallery/gallery-celebration-14.webp' },
+  { id: '2',  label: 'Kids Day Out',       img: '/Images/gallery/gallery-kids-day-out.webp' },
+  { id: '3',  label: 'Birthday Bash',      img: '/Images/gallery/gallery-birthday-bash.webp' },
+  { id: '5',  label: '2nd Birthday',       img: '/Images/gallery/gallery-2nd-birthday.webp' },
+  { id: '6',  label: 'Birthday Cake',      img: '/Images/gallery/gallery-birthday-cake.webp' },
+  { id: '8',  label: 'Half Saree Ceremony', img: '/Images/gallery/gallery-half-saree.webp' },
+  { id: '9',  label: '5th Birthday',       img: '/Images/gallery/gallery-5th-birthday.webp' },
+  { id: '10', label: 'Family Gathering',   img: '/Images/gallery/gallery-family-gathering.webp' },
+  { id: '11', label: 'Family Celebration',  img: '/Images/gallery/gallery-bride-to-be.webp' },
+  { id: '12', label: 'Family Celebration', img: '/Images/gallery/gallery-family-celebration.webp' },
+  { id: '14', label: 'Special Moment',     img: '/Images/gallery/gallery-celebration-14.webp' },
 ]
 
 const CARD_W = 200   // px — card width

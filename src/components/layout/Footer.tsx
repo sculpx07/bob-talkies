@@ -13,7 +13,7 @@ import { LOGO_URL } from '@/lib/brand'
 
 const BOOKING_LINKS = [
   { label: 'Book Now', to: '/book' },
-  { label: 'Packages & Pricing', to: '/packages' },
+  { label: 'Special Packages & Pricing', to: '/packages' },
   { label: 'Current Offers', to: '/offers' },
   { label: 'My Booking', to: '/my-booking' },
 ]
