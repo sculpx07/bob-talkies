@@ -805,10 +805,11 @@ export default function PersonalisePage() {
       <PageShell fullWidth className="!pt-0 md:!pt-0">
 
         {/* ── Hero (scroll-pinned) ── */}
-        <PersonaliseHero experiences={scenes} />
+        {/* ideas from Admin → Website content → Surprise ideas; the space is kept while they load */}
+        {scenes.length > 0 ? <PersonaliseHero experiences={scenes} /> : <div className="min-h-[80vh]" aria-busy="true" />}
 
         {/* ── All 8 experiences list ─────────────────────────────────────── */}
-        <ExploreSection experiences={scenes} />
+        {scenes.length > 0 && <ExploreSection experiences={scenes} />}
 
         {/* ── How It Works ─────────────────────────────────────────────────── */}
         <section

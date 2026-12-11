@@ -78,6 +78,26 @@ export interface HomeSections {
     label: string
     photos: MomentPhoto[]
   }
+  /** the "Choose an experience" grid */
+  picker: {
+    enabled: boolean
+    eyebrow: string
+    title: string
+    /** gold words after the title */
+    titleHighlight: string
+    /** words after the gold ones */
+    titleEnd: string
+    subtitle: string
+    items: PickerItem[]
+  }
+}
+
+/** A card of the "Choose an experience" grid: an Entertainment item, opened at /entertainment/<slug>. */
+export interface PickerItem {
+  slug: string
+  label: string
+  img: string
+  desc: string
 }
 
 /** A photo of the "Real Moments" strip (Admin → Website content → Recent celebrations). */

@@ -2,51 +2,41 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
 import { contentKeys } from '@/lib/api/queryKeys'
 import type { HomeSections, SurpriseIdea } from '@/schemas/homeSections'
-import { FALLBACK_HOME_SECTIONS, FALLBACK_PAGE_IDEAS } from './homeSectionsFallback'
 
 /*
- * The home page's "Every Experience" and "Personalise Your Surprise" sections, its "Real Moments"
- * photo strip and the /personalise page's ideas (Admin → Website content). Until the server answers, or when it
- * cannot be reached, the built-in copy is shown, so the page never has an empty section.
+ * The home page's "Every Experience", "Personalise Your Surprise", "Real Moments" and
+ * "Choose an experience" sections and the /personalise page's ideas: all from Admin → Website
+ * content, with no built-in copy. Until the server answers, every section is hidden (a section
+ * with nothing to show hides itself too).
  */
 
 const STALE = 0
-
-// the "Proposal Moments" card always shows the studio's own photo, whatever picture the server sends
-const PROPOSAL_IMG = '/Images/Proposal.webp'
-
-function withProposalPhoto(experiences: HomeSections['experiences']): HomeSections['experiences'] {
-  return {
-    ...experiences,
-    categories: experiences.categories.map((c) => ({
-      ...c,
-      events: c.events.map((e) => (e.slug === 'proposal' || e.slug === 'proposal-experience' ?{ ...e, img: PROPOSAL_IMG } : e)),
-    })),
-  }
-}
 
 export const homeApi = {
   sections: () => api.get<HomeSections>('/home-sections'),
   surpriseIdeas: () => api.get<SurpriseIdea[]>('/surprise-ideas'),
 }
 
-/**
- * Both home sections. A section's list (tabs / ideas) that comes back empty falls back to the
- * built-in one: the server was not set up yet. To hide a section staff switch it off instead.
- */
-export function useHomeSections(): HomeSections {
-  const { data } = useQuery({ queryKey: contentKeys.homeSections(), queryFn: homeApi.sections, staleTime: STALE })
-  if (!data) return { ...FALLBACK_HOME_SECTIONS, experiences: withProposalPhoto(FALLBACK_HOME_SECTIONS.experiences) }
-  return {
-    experiences: withProposalPhoto(data.experiences.categories.length ? data.experiences : { ...data.experiences, categories: FALLBACK_HOME_SECTIONS.experiences.categories }),
-    personalise: data.personalise.ideas.length ? data.personalise : { ...data.personalise, ideas: FALLBACK_HOME_SECTIONS.personalise.ideas },
-    // the photos have no built-in copy: none = the strip is hidden
-    moments: data.moments ?? FALLBACK_HOME_SECTIONS.moments,
-  }
+const banner = { enabled: false, eyebrow: '', title: '', titleHighlight: '', text: '', link: '' }
+
+/** What the sections are while loading (or for a backend from before a section existed): hidden. */
+const HIDDEN: HomeSections = {
+  experiences: { enabled: false, eyebrow: '', title: '', titleHighlight: '', subtitle: '', banner, categories: [] },
+  personalise: { enabled: false, eyebrow: '', title: '', subtitle: '', buttonText: '', buttonLink: '', ideaPrompt: '', ideaLinkText: '', ideaLink: '', ideas: [] },
+  moments: { enabled: false, eyebrow: '', label: '', photos: [] },
+  picker: { enabled: false, eyebrow: '', title: '', titleHighlight: '', titleEnd: '', subtitle: '', items: [] },
 }
 
-/** The /personalise page's ideas, or the built-in ones. */
+/** The home sections from Admin → Website content; hidden until they load. */
+export function useHomeSections(): HomeSections {
+  const { data } = useQuery({ queryKey: contentKeys.homeSections(), queryFn: homeApi.sections, staleTime: STALE })
+  return data ? { ...HIDDEN, ...data } : HIDDEN
+}
+
+/** The /personalise page's ideas (none while they load). */
 export function usePersonaliseIdeas(): SurpriseIdea[] {
   const { data } = useQuery({ queryKey: contentKeys.surpriseIdeas(), queryFn: homeApi.surpriseIdeas, staleTime: STALE })
-  return data?.length ? data : FALLBACK_PAGE_IDEAS
+  return data ?? NO_IDEAS
 }
+
+const NO_IDEAS: SurpriseIdea[] = []

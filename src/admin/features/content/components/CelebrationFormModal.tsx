@@ -55,8 +55,8 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
   })
   const slugField = register('slug', { onChange: (e) => suggestNames(e.target.value, getValues('label')) })
 
-  const [slug, label, description, seoTitle, seoDescription, experienceCategory, subheading, chosenKind] =
-    watch(['slug', 'label', 'description', 'seoTitle', 'seoDescription', 'experienceCategory', 'subheading', 'kind'])
+  const [slug, label, description, seoTitle, seoDescription, experienceCategory, subheading, chosenKind, featured] =
+    watch(['slug', 'label', 'description', 'seoTitle', 'seoDescription', 'experienceCategory', 'subheading', 'kind', 'featured'])
   const isEntertainment = chosenKind === 'entertainment'
   // its page on the website follows its type
   const section = isEntertainment ? 'entertainment' : 'celebrations'
@@ -204,6 +204,18 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
                 )}
               </FormField>
             </>
+          )}
+          <Controller control={control} name="featured" render={({ field }) => (
+            <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="In the “Choose an experience” grid" description="The big photo grid on the home page: up to 4 items, in this list's order." />
+          )} />
+          {featured && (
+            <FormField label="Grid picture" hint="Empty = the card picture, else the top picture. The first item's card is tall; landscape pictures suit the others." error={errors.featureImage?.message}>
+              {(f) => (
+                <Controller control={control} name="featureImage" render={({ field }) => (
+                  <ImageLinkField {...f} value={field.value} onChange={(url) => field.onChange(url)} disabled={readOnly} previewClassName="h-16 w-24" />
+                )} />
+              )}
+            </FormField>
           )}
           </>)}
 

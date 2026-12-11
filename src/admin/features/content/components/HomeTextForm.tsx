@@ -6,7 +6,7 @@ import { applyServerErrors } from '@/admin/lib/forms'
 import { useHomeContent, useUpdateHomeContent } from '../api'
 import { homeContentFormSchema, homeContentToForm, type HomeContentFormValues } from '../schema'
 
-const FIELDS = ['experiences', 'personalise', 'moments']
+const FIELDS = ['experiences', 'personalise', 'moments', 'picker']
 
 /** Headings, banner and buttons of the home page's sections, and a switch for each section. */
 export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
@@ -36,6 +36,7 @@ export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
   const e = errors.experiences
   const p = errors.personalise
   const m = errors.moments
+  const g = errors.picker
 
   return (
     <form onSubmit={submit} noValidate>
@@ -121,6 +122,27 @@ export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
             <FormField label="Script line" hint="e.g. Real Moments, Real Memories" error={m?.eyebrow?.message}>{(f) => <Input {...f} maxLength={40} {...register('moments.eyebrow')} />}</FormField>
             <FormField label="Small capitals after it" hint="e.g. Recent Celebrations. Empty hides it." error={m?.label?.message}>{(f) => <Input {...f} maxLength={40} {...register('moments.label')} />}</FormField>
           </div>
+        </Card>
+
+        <Card className="space-y-4 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-slate-900">“Choose an experience” grid</h3>
+              <p className="text-sm text-slate-500">Its cards are the Entertainment items switched on for the grid (up to 4, in list order).</p>
+            </div>
+            <Controller control={control} name="picker.enabled" render={({ field }) => (
+              <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="Shown" />
+            )} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-[14rem_1fr]">
+            <FormField label="Small line above" hint="Script font" error={g?.eyebrow?.message}>{(f) => <Input {...f} maxLength={40} {...register('picker.eyebrow')} />}</FormField>
+            <FormField label="Title" required hint="e.g. Not just a theatre," error={g?.title?.message}>{(f) => <Input {...f} maxLength={80} {...register('picker.title')} />}</FormField>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="Gold words" hint="After the title, e.g. your occasion" error={g?.titleHighlight?.message}>{(f) => <Input {...f} maxLength={60} {...register('picker.titleHighlight')} />}</FormField>
+            <FormField label="Words after them" hint="e.g. made special" error={g?.titleEnd?.message}>{(f) => <Input {...f} maxLength={60} {...register('picker.titleEnd')} />}</FormField>
+          </div>
+          <FormField label="Text beside the title" error={g?.subtitle?.message}>{(f) => <Textarea {...f} rows={2} maxLength={300} {...register('picker.subtitle')} />}</FormField>
         </Card>
 
         {!readOnly && (

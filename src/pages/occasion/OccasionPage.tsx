@@ -65,10 +65,9 @@ const heroRef = useRef<HTMLElement>(null)
     ? occasion.recommendedTheatres.flatMap((id) => theatres?.find((t) => t.id === id) ?? [])
     : theatres ?? []
 
-  // bundled photos used on the page instead of the admin's "Top picture"
-  const isBirthday = occasion.slug === 'birthday'
-  const bannerImage = isBirthday ? '/IMG_2988.webp' : occasion.heroImage
-  const aboutImage = isBirthday ? '/IMG_3029.webp' : occasion.heroImage
+  // the admin's "Top picture" (Admin → Website content)
+  const bannerImage = occasion.heroImage
+  const aboutImage = occasion.heroImage
 
   const faqJsonLd = {
     '@context': 'https://schema.org',
@@ -116,7 +115,7 @@ const heroRef = useRef<HTMLElement>(null)
             initial={{ scale: 1.2 }}
             animate={{ scale: 1 }}
             transition={{ duration: 2.2, ease: EASE }}
-            style={{ y: imgY, objectPosition: isBirthday ? 'center 20%' : undefined }}
+            style={{ y: imgY }}
             className="absolute inset-0 h-[125%] w-full object-cover"
           />
           <span className="absolute inset-0 bg-gradient-to-t from-[#1b0b3a]/95 via-[#1b0b3a]/55 to-[#1b0b3a]/25" />

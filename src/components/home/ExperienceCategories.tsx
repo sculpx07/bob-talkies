@@ -317,8 +317,14 @@ function PersonaliseBanner({ banner, reduce, inView }: { banner: Banner; reduce:
   )
 }
 
+/** The home page's "Every Experience" section (Admin → Website content). Hidden while it has no tab with cards. */
 export function ExperienceCategories() {
   const section = useHomeSections().experiences
+  if (!section.enabled || section.categories.length === 0) return null
+  return <ExperienceTabs section={section} />
+}
+
+function ExperienceTabs({ section }: { section: HomeSections['experiences'] }) {
   const categories = section.categories
   // '' = the first tab (the list can change when the live content arrives)
   const [activeId, setActiveId] = useState('')
@@ -395,9 +401,6 @@ export function ExperienceCategories() {
   // visible window of absolute indexes: one behind, active, and up to 4 ahead
   const ks: number[] = []
   for (let k = pos - 1; k <= pos + maxO; k++) ks.push(k)
-
-  // switched off in Admin → Website content → Home sections
-  if (!section.enabled) return null
 
   return (
     <section

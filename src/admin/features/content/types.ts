@@ -36,6 +36,10 @@ export interface Celebration {
   cardTag?: string
   /** '' = the category's icon */
   cardIcon?: string
+  /** in the home page's "Choose an experience" grid (Entertainment items only, up to 4) */
+  featured?: boolean
+  /** the grid's picture; '' = the card picture, else the top picture */
+  featureImage?: string
   showInMenu: boolean
   isActive: boolean
   sortOrder: number
@@ -128,6 +132,14 @@ export interface HomeContent {
     enabled: boolean
     eyebrow: string
     label: string
+  }
+  picker: {
+    enabled: boolean
+    eyebrow: string
+    title: string
+    titleHighlight: string
+    titleEnd: string
+    subtitle: string
   }
   updatedBy?: UserRef | null
   updatedAt?: string

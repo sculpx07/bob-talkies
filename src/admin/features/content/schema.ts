@@ -46,6 +46,8 @@ export const celebrationFormSchema = z.object({
   cardText: z.string().trim().max(160),
   cardTag: z.string().trim().max(24),
   cardIcon: z.string(),
+  featured: z.boolean(),
+  featureImage: link,
   showInMenu: z.boolean(),
   isActive: z.boolean(),
 })
@@ -75,6 +77,8 @@ export const celebrationToForm = (c?: Celebration, kind: OccasionKind = 'celebra
   cardText: c?.cardText ?? '',
   cardTag: c?.cardTag ?? '',
   cardIcon: c?.cardIcon ?? '',
+  featured: c?.featured ?? false,
+  featureImage: c?.featureImage ?? '',
   showInMenu: c?.showInMenu ?? true,
   isActive: c?.isActive ?? true,
 })
@@ -86,6 +90,7 @@ export const formToCelebration = ({ slug, features, nameFields, experienceCatego
   nameFields: lines(nameFields),
   // home page cards are Entertainment items only
   experienceCategory: v.kind === 'entertainment' ? experienceCategory || null : null,
+  featured: v.kind === 'entertainment' && v.featured,
   ...(isNew && { slug }),
 })
 
@@ -198,6 +203,14 @@ export const homeContentFormSchema = z.object({
     eyebrow: words(40),
     label: words(40),
   }),
+  picker: z.object({
+    enabled: z.boolean(),
+    eyebrow: words(40),
+    title: needed(80, 'title'),
+    titleHighlight: words(60),
+    titleEnd: words(60),
+    subtitle: words(300),
+  }),
 })
 
 export type HomeContentFormValues = z.infer<typeof homeContentFormSchema>
@@ -223,6 +236,7 @@ export const homeContentToForm = (h: HomeContent): HomeContentFormValues => ({
     ideaLink: h.personalise.ideaLink,
   },
   moments: { ...h.moments },
+  picker: { ...h.picker },
 })
 
 // ---------------------------------------------------------------- home page: "Real Moments" photos
