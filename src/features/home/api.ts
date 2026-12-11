@@ -10,7 +10,7 @@ import { FALLBACK_HOME_SECTIONS, FALLBACK_PAGE_IDEAS } from './homeSectionsFallb
  * cannot be reached, the built-in copy is shown, so the page never has an empty section.
  */
 
-const STALE = 5 * 60_000
+const STALE = 0
 
 // the "Proposal Moments" card always shows the studio's own photo, whatever picture the server sends
 const PROPOSAL_IMG = '/Images/Proposal.webp'
