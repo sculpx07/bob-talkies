@@ -8,22 +8,11 @@ const SHIMMER = `
   .sk{animation:skShimmer 1.6s linear infinite;
       background:linear-gradient(90deg,rgba(255,255,255,0.055) 0%,rgba(255,255,255,0.13) 50%,rgba(255,255,255,0.055) 100%);
       background-size:200% 100%;border-radius:8px}
-  .skl{animation:skShimmer 1.6s linear infinite;
-       background:linear-gradient(90deg,rgba(0,0,0,0.055) 0%,rgba(0,0,0,0.11) 50%,rgba(0,0,0,0.055) 100%);
-       background-size:200% 100%;border-radius:8px}
 `
 
 function Dark({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <div style={{ minHeight: '100vh', background: 'linear-gradient(180deg,#2a0430 0%,#430948 100%)', paddingTop: 80, ...style }}>
-      <style>{SHIMMER}</style>
-      {children}
-    </div>
-  )
-}
-function Light({ children }: { children: React.ReactNode }) {
-  return (
-    <div style={{ minHeight: '100vh', background: '#fdf6ff', paddingTop: 80 }}>
       <style>{SHIMMER}</style>
       {children}
     </div>
@@ -71,49 +60,49 @@ export function HomeSkeleton() {
 /* ── THEATRES LIST ── */
 export function TheatresSkeleton() {
   return (
-    <Light>
+    <Dark>
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 24px' }}>
-        <div className="skl" style={{ height: 42, width: 300, marginBottom: 8 }} />
-        <div className="skl" style={{ height: 18, width: 180, marginBottom: 32 }} />
+        <div className="sk" style={{ height: 42, width: 300, marginBottom: 8 }} />
+        <div className="sk" style={{ height: 18, width: 180, marginBottom: 32 }} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 24 }}>
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', boxShadow: '0 2px 12px rgba(0,0,0,0.07)' }}>
-              <div className="skl" style={{ height: 200, borderRadius: 0 }} />
+            <div key={i} style={{ borderRadius: 20, overflow: 'hidden', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(245,199,106,0.18)' }}>
+              <div className="sk" style={{ height: 200, borderRadius: 0 }} />
               <div style={{ padding: 18 }}>
-                <div className="skl" style={{ height: 20, width: '70%', marginBottom: 8 }} />
-                <div className="skl" style={{ height: 14, width: '50%', marginBottom: 12 }} />
+                <div className="sk" style={{ height: 20, width: '70%', marginBottom: 8 }} />
+                <div className="sk" style={{ height: 14, width: '50%', marginBottom: 12 }} />
                 <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-                  <div className="skl" style={{ height: 24, width: 60, borderRadius: 99 }} />
-                  <div className="skl" style={{ height: 24, width: 76, borderRadius: 99 }} />
+                  <div className="sk" style={{ height: 24, width: 60, borderRadius: 99 }} />
+                  <div className="sk" style={{ height: 24, width: 76, borderRadius: 99 }} />
                 </div>
-                <div className="skl" style={{ height: 40, borderRadius: 10 }} />
+                <div className="sk" style={{ height: 40, borderRadius: 10 }} />
               </div>
             </div>
           ))}
         </div>
       </div>
-    </Light>
+    </Dark>
   )
 }
 
 /* ── THEATRE / LOCATION DETAIL ── */
 export function DetailPageSkeleton() {
   return (
-    <Light>
-      <div className="skl" style={{ height: 420 }} />
+    <Dark>
+      <div className="sk" style={{ height: 420 }} />
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 24px', display: 'grid', gridTemplateColumns: '1fr 320px', gap: 32 }}>
         <div>
-          <div className="skl" style={{ height: 36, width: '55%', marginBottom: 12 }} />
-          <div className="skl" style={{ height: 16, width: '90%', marginBottom: 7 }} />
-          <div className="skl" style={{ height: 16, width: '75%', marginBottom: 24 }} />
+          <div className="sk" style={{ height: 36, width: '55%', marginBottom: 12 }} />
+          <div className="sk" style={{ height: 16, width: '90%', marginBottom: 7 }} />
+          <div className="sk" style={{ height: 16, width: '75%', marginBottom: 24 }} />
           <div style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
-            {[80, 100, 72].map((w, i) => <div key={i} className="skl" style={{ height: 28, width: w, borderRadius: 99 }} />)}
+            {[80, 100, 72].map((w, i) => <div key={i} className="sk" style={{ height: 28, width: w, borderRadius: 99 }} />)}
           </div>
-          <div className="skl" style={{ height: 160, borderRadius: 14 }} />
+          <div className="sk" style={{ height: 160, borderRadius: 14 }} />
         </div>
-        <div className="skl" style={{ borderRadius: 20, minHeight: 280 }} />
+        <div className="sk" style={{ borderRadius: 20, minHeight: 280 }} />
       </div>
-    </Light>
+    </Dark>
   )
 }
 
@@ -157,25 +146,25 @@ export function BookSuccessSkeleton() {
 /* ── MY BOOKING ── */
 export function MyBookingSkeleton() {
   return (
-    <Light>
+    <Dark>
       <div style={{ maxWidth: 820, margin: '0 auto', padding: '32px 24px' }}>
-        <div className="skl" style={{ height: 36, width: 240, marginBottom: 24 }} />
+        <div className="sk" style={{ height: 36, width: 240, marginBottom: 24 }} />
         {[1, 2, 3].map((i) => (
-          <div key={i} style={{ background: '#fff', borderRadius: 20, padding: 20, marginBottom: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.07)' }}>
+          <div key={i} style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 20, padding: 20, marginBottom: 16, border: '1px solid rgba(245,199,106,0.18)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
-              <div className="skl" style={{ height: 20, width: '45%' }} />
-              <div className="skl" style={{ height: 24, width: 72, borderRadius: 99 }} />
+              <div className="sk" style={{ height: 20, width: '45%' }} />
+              <div className="sk" style={{ height: 24, width: 72, borderRadius: 99 }} />
             </div>
-            <div className="skl" style={{ height: 14, width: '60%', marginBottom: 7 }} />
-            <div className="skl" style={{ height: 14, width: '40%', marginBottom: 16 }} />
+            <div className="sk" style={{ height: 14, width: '60%', marginBottom: 7 }} />
+            <div className="sk" style={{ height: 14, width: '40%', marginBottom: 16 }} />
             <div style={{ display: 'flex', gap: 10 }}>
-              <div className="skl" style={{ height: 36, width: 100, borderRadius: 10 }} />
-              <div className="skl" style={{ height: 36, width: 100, borderRadius: 10 }} />
+              <div className="sk" style={{ height: 36, width: 100, borderRadius: 10 }} />
+              <div className="sk" style={{ height: 36, width: 100, borderRadius: 10 }} />
             </div>
           </div>
         ))}
       </div>
-    </Light>
+    </Dark>
   )
 }
 
@@ -197,43 +186,43 @@ export function OffersSkeleton() {
 /* ── GALLERY ── */
 export function GallerySkeleton() {
   return (
-    <Light>
+    <Dark>
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 24px' }}>
-        <div className="skl" style={{ height: 42, width: 240, margin: '0 auto 32px' }} />
+        <div className="sk" style={{ height: 42, width: 240, margin: '0 auto 32px' }} />
         <div style={{ columns: 3, columnGap: 16 }}>
           {[220, 160, 300, 180, 260, 200, 280, 170, 240].map((h, i) => (
-            <div key={i} className="skl" style={{ height: h, borderRadius: 14, marginBottom: 16, breakInside: 'avoid' }} />
+            <div key={i} className="sk" style={{ height: h, borderRadius: 14, marginBottom: 16, breakInside: 'avoid' }} />
           ))}
         </div>
       </div>
-    </Light>
+    </Dark>
   )
 }
 
 /* ── REVIEWS ── */
 export function ReviewsSkeleton() {
   return (
-    <Light>
+    <Dark>
       <div style={{ maxWidth: 1000, margin: '0 auto', padding: '32px 24px' }}>
-        <div className="skl" style={{ height: 42, width: 220, margin: '0 auto 32px' }} />
+        <div className="sk" style={{ height: 42, width: 220, margin: '0 auto 32px' }} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 20 }}>
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} style={{ background: '#fff', borderRadius: 20, padding: 20, boxShadow: '0 2px 12px rgba(0,0,0,0.07)' }}>
+            <div key={i} style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 20, padding: 20, border: '1px solid rgba(245,199,106,0.18)' }}>
               <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
-                <div className="skl" style={{ height: 42, width: 42, borderRadius: '50%', flexShrink: 0 }} />
+                <div className="sk" style={{ height: 42, width: 42, borderRadius: '50%', flexShrink: 0 }} />
                 <div>
-                  <div className="skl" style={{ height: 16, width: 110, marginBottom: 6 }} />
-                  <div className="skl" style={{ height: 12, width: 72, borderRadius: 99 }} />
+                  <div className="sk" style={{ height: 16, width: 110, marginBottom: 6 }} />
+                  <div className="sk" style={{ height: 12, width: 72, borderRadius: 99 }} />
                 </div>
               </div>
-              <div className="skl" style={{ height: 14, width: '95%', marginBottom: 6 }} />
-              <div className="skl" style={{ height: 14, width: '82%', marginBottom: 6 }} />
-              <div className="skl" style={{ height: 14, width: '65%' }} />
+              <div className="sk" style={{ height: 14, width: '95%', marginBottom: 6 }} />
+              <div className="sk" style={{ height: 14, width: '82%', marginBottom: 6 }} />
+              <div className="sk" style={{ height: 14, width: '65%' }} />
             </div>
           ))}
         </div>
       </div>
-    </Light>
+    </Dark>
   )
 }
 
@@ -261,24 +250,24 @@ export function RewardsSkeleton() {
 /* ── LOCATIONS ── */
 export function LocationsSkeleton() {
   return (
-    <Light>
+    <Dark>
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 24px' }}>
-        <div className="skl" style={{ height: 42, width: 260, marginBottom: 32 }} />
+        <div className="sk" style={{ height: 42, width: 260, marginBottom: 32 }} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', gap: 24 }}>
           {[1, 2, 3].map((i) => (
-            <div key={i} style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', boxShadow: '0 2px 12px rgba(0,0,0,0.07)' }}>
-              <div className="skl" style={{ height: 220, borderRadius: 0 }} />
+            <div key={i} style={{ borderRadius: 20, overflow: 'hidden', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(245,199,106,0.18)' }}>
+              <div className="sk" style={{ height: 220, borderRadius: 0 }} />
               <div style={{ padding: 20 }}>
-                <div className="skl" style={{ height: 22, width: '65%', marginBottom: 10 }} />
-                <div className="skl" style={{ height: 14, width: '90%', marginBottom: 7 }} />
-                <div className="skl" style={{ height: 14, width: '55%', marginBottom: 18 }} />
-                <div className="skl" style={{ height: 42, borderRadius: 10 }} />
+                <div className="sk" style={{ height: 22, width: '65%', marginBottom: 10 }} />
+                <div className="sk" style={{ height: 14, width: '90%', marginBottom: 7 }} />
+                <div className="sk" style={{ height: 14, width: '55%', marginBottom: 18 }} />
+                <div className="sk" style={{ height: 42, borderRadius: 10 }} />
               </div>
             </div>
           ))}
         </div>
       </div>
-    </Light>
+    </Dark>
   )
 }
 
@@ -317,40 +306,40 @@ export function VibeHallSkeleton() {
 /* ── SEARCH ── */
 export function SearchSkeleton() {
   return (
-    <Light>
+    <Dark>
       <div style={{ maxWidth: 900, margin: '0 auto', padding: '32px 24px' }}>
-        <div className="skl" style={{ height: 54, borderRadius: 14, marginBottom: 28 }} />
+        <div className="sk" style={{ height: 54, borderRadius: 14, marginBottom: 28 }} />
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} style={{ display: 'flex', gap: 16, marginBottom: 20, background: '#fff', borderRadius: 16, padding: 16, boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
-            <div className="skl" style={{ height: 90, width: 120, borderRadius: 10, flexShrink: 0 }} />
+          <div key={i} style={{ display: 'flex', gap: 16, marginBottom: 20, background: 'rgba(255,255,255,0.05)', borderRadius: 16, padding: 16, border: '1px solid rgba(245,199,106,0.18)' }}>
+            <div className="sk" style={{ height: 90, width: 120, borderRadius: 10, flexShrink: 0 }} />
             <div style={{ flex: 1 }}>
-              <div className="skl" style={{ height: 20, width: '55%', marginBottom: 8 }} />
-              <div className="skl" style={{ height: 14, width: '80%', marginBottom: 6 }} />
-              <div className="skl" style={{ height: 14, width: '40%' }} />
+              <div className="sk" style={{ height: 20, width: '55%', marginBottom: 8 }} />
+              <div className="sk" style={{ height: 14, width: '80%', marginBottom: 6 }} />
+              <div className="sk" style={{ height: 14, width: '40%' }} />
             </div>
           </div>
         ))}
       </div>
-    </Light>
+    </Dark>
   )
 }
 
 /* ── LANDING / CONTENT (FAQ, About, Contact, Blog, Legal, Packages) ── */
 export function ContentPageSkeleton() {
   return (
-    <Light>
+    <Dark>
       <div style={{ maxWidth: 820, margin: '0 auto', padding: '40px 24px' }}>
-        <div className="skl" style={{ height: 46, width: '55%', margin: '0 auto 12px' }} />
-        <div className="skl" style={{ height: 20, width: '70%', margin: '0 auto 44px' }} />
+        <div className="sk" style={{ height: 46, width: '55%', margin: '0 auto 12px' }} />
+        <div className="sk" style={{ height: 20, width: '70%', margin: '0 auto 44px' }} />
         {[1, 2, 3, 4, 5].map((i) => (
           <div key={i} style={{ marginBottom: 30 }}>
-            <div className="skl" style={{ height: 24, width: '45%', marginBottom: 10 }} />
-            <div className="skl" style={{ height: 14, width: '95%', marginBottom: 6 }} />
-            <div className="skl" style={{ height: 14, width: '86%', marginBottom: 6 }} />
-            <div className="skl" style={{ height: 14, width: '72%' }} />
+            <div className="sk" style={{ height: 24, width: '45%', marginBottom: 10 }} />
+            <div className="sk" style={{ height: 14, width: '95%', marginBottom: 6 }} />
+            <div className="sk" style={{ height: 14, width: '86%', marginBottom: 6 }} />
+            <div className="sk" style={{ height: 14, width: '72%' }} />
           </div>
         ))}
       </div>
-    </Light>
+    </Dark>
   )
 }
