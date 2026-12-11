@@ -1,7 +1,7 @@
 import { useParams, useLocation } from 'react-router-dom'
 import { Seo } from '@/components/seo/Seo'
 import { PageShell } from '@/components/layout/PageShell'
-import { useContact } from '@/features/site/api'
+import { useCallNumber, useContact } from '@/features/site/api'
 
 const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdated: string; sections: { heading: string; body: string }[] }> = {
   terms: {
@@ -125,6 +125,7 @@ const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdat
 
 export default function LegalPage() {
   const contact = useContact()
+  const call = useCallNumber()
   const { slug: paramSlug } = useParams<{ slug: string }>()
   const location = useLocation()
   // Support both /legal/:slug and flat routes like /terms, /privacy, /refund-policy
@@ -166,7 +167,7 @@ export default function LegalPage() {
               For any questions about this {content.title.toLowerCase()}, contact us at{' '}
               <a href={`mailto:${contact.email}`} className="text-[#f5c76a] hover:underline">{contact.email}</a>{' '}
               or WhatsApp{' '}
-              <a href={`https://wa.me/${contact.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-[#f5c76a] hover:underline">{contact.phone || `+${contact.whatsappNumber}`}</a>.
+              <a href={`https://wa.me/${contact.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="text-[#f5c76a] hover:underline">{call.display || `+${contact.whatsappNumber}`}</a>.
             </p>
           </div>
         </div>

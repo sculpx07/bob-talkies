@@ -7,6 +7,9 @@ export const SETTINGS_SECTIONS = ['pricing', 'booking', 'contact', 'reviews', 'l
 /** Sections on the Website tab (tags, SEO, offer strip). */
 export const WEBSITE_SECTIONS = ['tracking', 'seo', 'promo', 'consent'] as const satisfies SettingsSection[]
 
+/** Settings → Contact can hold this many phone numbers (bob-admin CONTACT_LIMITS). */
+export const MAX_PHONES = 6
+
 /** an https link, or empty for none (mirrors the backend) */
 const optionalUrl = z.string().trim().max(500).refine((v) => v === '' || /^https:\/\/\S+$/i.test(v), 'An https:// link, or leave empty')
 /** an ID in the given format, or empty to switch the tag off */
@@ -35,7 +38,11 @@ export const settingsFormSchema = z.object({
   }),
   contact: z.object({
     whatsappNumber: z.string().trim().regex(/^\d{10,15}$/, 'Digits only with country code, e.g. 919876543210'),
-    phone: z.string().trim().min(5, 'Too short').max(30),
+    /** the first is the main number; same limits as the backend */
+    phones: z.array(z.object({
+      label: z.string().trim().max(30, 'At most 30 characters'),
+      number: z.string().trim().min(5, 'Enter the number, e.g. +91 98765 43210').max(30, 'At most 30 characters'),
+    })).min(1, 'Add at least one phone number').max(MAX_PHONES, `At most ${MAX_PHONES} phone numbers`),
     email: z.string().trim().toLowerCase().email('Enter a valid email'),
     address: z.string().trim().min(5, 'Too short').max(300),
     openingHours: z.string().trim().max(100),
@@ -82,12 +89,18 @@ export const settingsFormSchema = z.object({
 
 export type SettingsFormValues = z.infer<typeof settingsFormSchema>
 
+/** The phone list as editable rows; a backend from before the list sends one `phone` instead. */
+function contactPhones(contact: Settings['contact'] & { phone?: string }) {
+  if (contact.phones?.length) return contact.phones.map((p) => ({ label: p.label, number: p.number }))
+  return [{ label: '', number: contact.phone ?? '' }]
+}
+
 export function settingsToForm(s: Settings): SettingsFormValues {
   const { decorationPricePaise, ...pricing } = s.pricing
   return {
     pricing: { ...pricing, decorationPrice: Number(paiseToRupees(decorationPricePaise)) },
     booking: { ...s.booking },
-    contact: { ...s.contact },
+    contact: { ...s.contact, phones: contactPhones(s.contact) },
     reviews: { ...s.reviews },
     loyalty: {
       ...s.loyalty,
@@ -132,7 +145,8 @@ function diffSections<S extends SettingsSection>(current: Settings, next: Pick<S
   for (const section of sections) {
     for (const [field, to] of Object.entries(next[section])) {
       const from = (current[section] as Record<string, unknown>)[field]
-      if (from === to) continue
+      // by value: lists (phone numbers) are new arrays after every form edit
+      if (JSON.stringify(from) === JSON.stringify(to)) continue
       patch[section] = { ...patch[section], [field]: to }
       changes.push({ path: `${section}.${field}`, from, to })
     }

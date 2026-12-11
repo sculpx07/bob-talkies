@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Phone, MapPin, Film, CalendarDays, Clapperboard, Headphones, PartyPopper } from 'lucide-react'
-import { useCallNumber, useContact, useWhatsappNumber } from '@/features/site/api'
+import { useCallNumbers, useContact, useWhatsappNumber } from '@/features/site/api'
 import { occasionPath, useTheatres, useOccasionsOfKind } from '@/features/catalog/api'
 import type { Celebration } from '@/schemas/content'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
@@ -73,7 +73,7 @@ function FooterOccasionColumns({ items }: { items: Celebration[] }) {
 
 export function Footer() {
   const whatsappNumber = useWhatsappNumber()
-  const call = useCallNumber()
+  const calls = useCallNumbers()
   const contact = useContact()
   const { openPreferences } = useConsent()
   const { data: theatres = [] } = useTheatres()
@@ -104,10 +104,12 @@ export function Footer() {
               Hyderabad's most loved private theatre experience for every celebration worth remembering.
             </p>
             <div className="space-y-2.5 text-sm text-white/55">
-              <a href={call.href} className="flex items-center gap-2 hover:text-white transition-colors">
-                <Phone size={13} className="text-[#c9a84c] shrink-0" />
-                {call.display}
-              </a>
+              {calls.map((call) => (
+                <a key={call.href} href={call.href} className="flex items-center gap-2 hover:text-white transition-colors">
+                  <Phone size={13} className="text-[#c9a84c] shrink-0" />
+                  {call.display}{call.label && <span className="text-white/35">· {call.label}</span>}
+                </a>
+              ))}
               <a href={waLink} className="flex items-center gap-2 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon size={13} className="text-[#c9a84c] shrink-0" />
                 WhatsApp Us

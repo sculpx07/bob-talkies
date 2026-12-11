@@ -14,6 +14,11 @@ const LABELS: Record<string, { label: string; format?: (v: unknown) => string }>
   'booking.allowCustomerEdits': { label: 'Customers can change their booking', format: (v) => (v ? 'Yes' : 'No') },
   'booking.customerEditCutoffMinutes': { label: 'Changes close before the slot', format: (v) => `${v} min` },
   'contact.whatsappNumber': { label: 'WhatsApp' },
+  'contact.phones': {
+    label: 'Phone numbers',
+    format: (v) => (Array.isArray(v) ? v.map((p: { label?: string; number?: string }) => (p.label ? `${p.number} (${p.label})` : p.number)).join(', ') : String(v)),
+  },
+  // older history entries, from before the list
   'contact.phone': { label: 'Phone' },
   'contact.email': { label: 'Email' },
   'contact.address': { label: 'Address' },

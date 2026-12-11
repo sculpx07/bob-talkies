@@ -3,10 +3,11 @@ import { Seo } from '@/components/seo/Seo'
 import { Button } from '@/components/ui/Button'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
 import { MapPin, Phone, Clock, Car, ExternalLink } from 'lucide-react'
-import { useContact } from '@/features/site/api'
+import { useCallNumbers, useContact } from '@/features/site/api'
 
 export default function LocationDetailPage() {
   const contact = useContact()
+  const calls = useCallNumbers()
   return (
     <>
       <Seo
@@ -52,7 +53,11 @@ export default function LocationDetailPage() {
                 <Phone size={18} className="text-gold-400 mt-0.5 shrink-0" />
                 <div>
                   <p className="font-semibold text-text-primary mb-0.5">Contact</p>
-                  <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="hover:text-gold-400 transition-colors">{contact.phone}</a>
+                  {calls.map((call) => (
+                    <a key={call.href} href={call.href} className="block hover:text-gold-400 transition-colors">
+                      {call.display}{call.label && ` · ${call.label}`}
+                    </a>
+                  ))}
                 </div>
               </div>
             </div>

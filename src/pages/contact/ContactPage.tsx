@@ -14,7 +14,7 @@ import { getAttribution } from '@/features/tracking/attribution'
 import { getLanding } from '@/features/landing/landing'
 import { Phone, Mail, MapPin, Check, ArrowUpRight, Send, Sparkles, Users, CalendarDays } from 'lucide-react'
 import { useState } from 'react'
-import { useCallNumber, useContact } from '@/features/site/api'
+import { useCallNumbers, useContact } from '@/features/site/api'
 import { leadApi } from '@/features/leads/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { PartyCounter } from '@/components/ui/PartyCounter'
@@ -26,7 +26,7 @@ const OCCASION_OPTIONS = [
 
 export default function ContactPage() {
   const { whatsappNumber, email, address } = useContact()
-  const call = useCallNumber()
+  const calls = useCallNumbers()
   const [submitted, setSubmitted] = useState(false)
   const { toast } = useToast()
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<Lead>({
@@ -47,7 +47,7 @@ export default function ContactPage() {
   const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi! I\'d like to know more about BOB Talkies.')}`
 
   const items = [
-    { icon: <Phone size={18} />, label: 'Phone', value: call.display, href: call.href },
+    ...calls.map((call) => ({ icon: <Phone size={18} />, label: call.label ? 'Phone · ' + call.label : 'Phone', value: call.display, href: call.href })),
     { icon: <WhatsAppIcon size={18} />, label: 'WhatsApp', value: 'Chat with us', href: waLink },
     { icon: <Mail size={18} />, label: 'Email', value: email, href: `mailto:${email}` },
     { icon: <MapPin size={18} />, label: 'Location', value: address || 'Kukatpally, Hyderabad, Telangana', href: 'https://maps.google.com' },
@@ -93,7 +93,7 @@ export default function ContactPage() {
                 <div className="mt-8 space-y-3">
                   {items.map((item, i) => (
                     <motion.a
-                      key={item.label}
+                      key={item.href}
                       href={item.href}
                       target={item.href.startsWith('http') ? '_blank' : undefined}
                       rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}

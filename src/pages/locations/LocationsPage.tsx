@@ -2,9 +2,9 @@
 import { motion } from 'framer-motion'
 import { Seo } from '@/components/seo/Seo'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
-import { Mail, MapPin, Phone, PhoneCall, Clock, Car, ArrowRight } from 'lucide-react'
+import { Mail, MapPin, Phone, PhoneCall, Clock, Car, ArrowRight, type LucideIcon } from 'lucide-react'
 import type { SVGProps } from 'react'
-import { useContact } from '@/features/site/api'
+import { useCallNumbers, useContact, type CallNumber } from '@/features/site/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 const LOCATIONS = [
@@ -56,13 +56,14 @@ const socials = ({ instagramUrl, youtubeUrl, facebookUrl }: Contact) => [
   { label: 'Facebook', href: facebookUrl, Icon: FacebookIcon },
 ].filter((s) => s.href)
 
-const contactCards = ({ whatsappNumber: waNumber, phone, email, instagramUrl }: Contact) => [
+/** `call`: the main number (the others are listed with the branch below). */
+const contactCards = ({ whatsappNumber: waNumber, email, instagramUrl }: Contact, call: CallNumber) => [
   {
     icon: PhoneCall,
-    title: phone || `+${waNumber}`,
+    title: call.display,
     text: 'Call us for bookings, offers and any questions about your celebration.',
     cta: 'Call Us Now',
-    href: `tel:${(phone || `+${waNumber}`).replace(/[^\d+]/g, '')}`,
+    href: call.href,
   },
   {
     icon: WhatsAppIcon,
@@ -94,6 +95,7 @@ const VIEW = { once: true, margin: '0px 0px -80px 0px' }
 
 export default function LocationsPage() {
   const contact = useContact()
+  const calls = useCallNumbers()
   return (
     <>
       <Seo
@@ -138,7 +140,7 @@ export default function LocationsPage() {
 
         {/* Quick contact cards */}
         <ul className="mx-auto mb-16 grid max-w-6xl gap-5 sm:grid-cols-2 lg:mb-24 lg:grid-cols-4">
-          {contactCards(contact).map((c, idx) => {
+          {contactCards(contact, calls[0] ?? { label: '', href: 'tel:', display: '' }).map((c, idx) => {
             const Icon = c.icon
             const inner = (
               <>
@@ -171,11 +173,11 @@ export default function LocationsPage() {
         </ul>
 
         {LOCATIONS.map((loc) => {
-          const details = [
+          const details: Array<{ icon: LucideIcon; label: string; value: string; href?: string }> = [
             { icon: MapPin, label: 'Address', value: contact.address },
             { icon: Clock, label: 'Opening Hours', value: contact.openingHours || loc.hours },
             { icon: Car, label: 'Parking & Landmarks', value: `${loc.parking} · ${loc.landmarks}` },
-            { icon: Phone, label: 'Phone', value: contact.phone, href: `tel:${contact.phone.replace(/\s/g, '')}` },
+            ...calls.map((call) => ({ icon: Phone, label: call.label ? `Phone · ${call.label}` : 'Phone', value: call.display, href: call.href })),
           ]
           return (
             <motion.div
@@ -203,7 +205,7 @@ export default function LocationsPage() {
                     const Icon = d.icon
                     return (
                       <motion.li
-                        key={d.label}
+                        key={d.href ?? d.label}
                         initial={{ opacity: 0, x: -50 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={VIEW}

@@ -9,6 +9,18 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    # Where the build goes: the bobtalkies.com website on Hostinger.
+    # FTP_SERVER, FTP_USER and FTP_PASSWORD come from Settings -> Secrets and variables -> Actions -> Secrets
+    # (hPanel -> Websites -> bobtalkies.com -> Files -> FTP Accounts). Use the FTP IP shown there:
+    # ftp.bobtalkies.com points to the client's old server, not this website.
+    # The FTP account in the secrets logs straight into the website's public_html, so the build
+    # goes to its top folder (./). Uploading to public_html/ from there created a second
+    # public_html/public_html that the website never served (December 2026). For an account that
+    # logs in above public_html, set the repository variable FTP_SERVER_DIR, e.g. public_html/ or
+    # /domains/bobtalkies.com/public_html/ for the plan's main FTP account.
+    env:
+      FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || './' }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -43,13 +55,13 @@ jobs:
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ftp.sculpxtechlabs.co.in
+          server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
           port: 21
           local-dir: dist/
-          server-dir: /domains/sculpxtechlabs.co.in/public_html/bob/
+          server-dir: ${{ env.FTP_SERVER_DIR }}
           timeout: 600000
 
       - name: Retry FTP upload
@@ -58,24 +70,24 @@ jobs:
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ftp.sculpxtechlabs.co.in
+          server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
           port: 21
           local-dir: dist/
-          server-dir: /domains/sculpxtechlabs.co.in/public_html/bob/
+          server-dir: ${{ env.FTP_SERVER_DIR }}
           timeout: 600000
 
       - name: Retry FTP upload (last try)
         if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ftp.sculpxtechlabs.co.in
+          server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
           port: 21
           local-dir: dist/
-          server-dir: /domains/sculpxtechlabs.co.in/public_html/bob/
+          server-dir: ${{ env.FTP_SERVER_DIR }}
           timeout: 600000

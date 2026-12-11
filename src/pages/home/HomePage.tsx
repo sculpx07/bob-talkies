@@ -31,7 +31,7 @@ import { Section, SectionHeader } from '@/components/layout/PageShell'
 import { useCelebrations } from '@/features/catalog/api'
 import { HeroBackdropImage } from '@/components/home/HeroBackdropImage'
 import { useOffers, useTheatres } from '@/features/catalog/api'
-import { useCallNumber, useContact, useSiteConfig, useWhatsappNumber } from '@/features/site/api'
+import { useCallNumbers, useContact, useSiteConfig, useWhatsappNumber } from '@/features/site/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { GoogleRatingBadge } from '@/components/ui/GoogleRatingBadge'
 
@@ -73,7 +73,7 @@ const BOB_MAP_ADDRESS =
 export default function HomePage() {
   const occasionOptions = useCelebrations().map((o) => ({ value: o.slug, label: o.label }))
   const whatsappNumber = useWhatsappNumber()
-  const call = useCallNumber()
+  const calls = useCallNumbers()
   const contact = useContact()
   const navigate = useNavigate()
   const { dispatch: bookingDispatch } = useBooking()
@@ -815,7 +815,15 @@ export default function HomePage() {
                 <div className="space-y-5">
                   {[
                     { icon: <MapPin size={20} className="text-[#c9a84c]" />, label: 'Address', content: <p className="text-white/75 leading-relaxed whitespace-pre-line">{contact.address || 'BOB Talkies, Kukatpally,\nHyderabad, Telangana 500072'}</p> },
-                    { icon: <Phone size={20} className="text-[#c9a84c]" />, label: 'Phone & WhatsApp', content: <a href={call.href} className="text-white/75 hover:text-white transition-colors">{call.display}</a> },
+                    { icon: <Phone size={20} className="text-[#c9a84c]" />, label: 'Phone & WhatsApp', content: (
+                      <div className="space-y-1">
+                        {calls.map((call) => (
+                          <a key={call.href} href={call.href} className="block text-white/75 hover:text-white transition-colors">
+                            {call.display}{call.label && <span className="text-white/45"> · {call.label}</span>}
+                          </a>
+                        ))}
+                      </div>
+                    ) },
                     { icon: <CalendarDays size={20} className="text-[#c9a84c]" />, label: 'Operating Hours', content: contact.openingHours ? <p className="text-white/75">{contact.openingHours}</p> : <><p className="text-white/75">10:00 AM – 1:00 AM</p><p className="text-[#c9a84c] text-xs mt-0.5 font-semibold">Open 365 Days</p></> },
                   ].map((item, i) => (
                     <motion.div key={item.label} className="flex items-start gap-4"
