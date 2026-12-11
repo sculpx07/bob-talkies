@@ -124,9 +124,29 @@ export interface HomeContent {
     ideaLinkText: string
     ideaLink: string
   }
+  moments: {
+    enabled: boolean
+    eyebrow: string
+    label: string
+  }
   updatedBy?: UserRef | null
   updatedAt?: string
 }
+
+/** A photo of the home page's "Real Moments, Real Memories" strip (bob-admin src/models/momentPhoto.model.js). */
+export interface MomentPhoto {
+  id: string
+  image: string
+  caption: string
+  isActive: boolean
+  sortOrder: number
+  createdBy?: UserRef | null
+  updatedBy?: UserRef | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type MomentPhotoInput = Pick<MomentPhoto, 'image' | 'caption' | 'isActive'> & { sortOrder?: number }
 
 /** A card of the home page's reels strip (bob-admin src/models/instagramReel.model.js). */
 export interface InstagramReel {
@@ -145,17 +165,12 @@ export interface InstagramReel {
 
 export type InstagramReelInput = Pick<InstagramReel, 'title' | 'image' | 'url' | 'isActive'> & { sortOrder?: number }
 
-/** The website's Gallery tabs (bob-admin src/constants/content.js GALLERY_CATEGORIES). */
-export const GALLERY_CATEGORIES = ['Birthday', 'Anniversary', 'Couple', 'Proposal', 'Friends', 'Family', 'Decoration', 'Cake Cutting'] as const
-export type GalleryCategory = (typeof GALLERY_CATEGORIES)[number]
-
-/** A photo on the website's Gallery page. */
-export interface GalleryPhoto {
+/** A tab of the website's Gallery page (bob-admin src/models/galleryTab.model.js). */
+export interface GalleryTab {
   id: string
-  image: string
-  /** describes the photo for screen readers and search engines */
-  alt: string
-  category: GalleryCategory
+  /** set once */
+  slug: string
+  label: string
   isActive: boolean
   sortOrder: number
   createdBy?: UserRef | null
@@ -164,4 +179,22 @@ export interface GalleryPhoto {
   updatedAt: string
 }
 
-export type GalleryPhotoInput = Pick<GalleryPhoto, 'image' | 'alt' | 'category' | 'isActive'> & { sortOrder?: number }
+export type GalleryTabInput = Pick<GalleryTab, 'label' | 'isActive'> & { slug?: string }
+
+/** A photo on the website's Gallery page. */
+export interface GalleryPhoto {
+  id: string
+  image: string
+  /** describes the photo for screen readers and search engines */
+  alt: string
+  /** id of its GalleryTab */
+  tab: string
+  isActive: boolean
+  sortOrder: number
+  createdBy?: UserRef | null
+  updatedBy?: UserRef | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type GalleryPhotoInput = Pick<GalleryPhoto, 'image' | 'alt' | 'tab' | 'isActive'> & { sortOrder?: number }

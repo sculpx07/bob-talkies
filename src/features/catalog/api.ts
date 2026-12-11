@@ -8,7 +8,7 @@ import type { Addon } from '@/schemas/addon'
 import type { Offer } from '@/schemas/offer'
 import type { Package } from '@/schemas/package'
 import type { Review, ReviewData } from '@/schemas/review'
-import type { Celebration, GalleryPhoto, InstagramReel } from '@/schemas/content'
+import type { Celebration, GalleryData, InstagramReel } from '@/schemas/content'
 import type { BlogPost, BlogPostSummary } from '@/schemas/blog'
 
 /*
@@ -25,7 +25,7 @@ export const catalogApi = {
   reviews: () => api.get<ReviewData>('/reviews'),
   celebrations: () => api.get<Celebration[]>('/celebrations'),
   instagramReels: () => api.get<InstagramReel[]>('/instagram-reels'),
-  gallery: () => api.get<GalleryPhoto[]>('/gallery'),
+  gallery: () => api.get<GalleryData>('/gallery'),
   blogPosts: () => api.get<BlogPostSummary[]>('/blog'),
   blogPost: (slug: string) => api.get<BlogPost>(`/blog/${encodeURIComponent(slug)}`),
 }
@@ -130,8 +130,8 @@ export function useInstagramReels() {
   return useQuery({ queryKey: contentKeys.instagramReels(), queryFn: catalogApi.instagramReels, staleTime: STALE })
 }
 
-/** Gallery page photos (Admin → Website content → Gallery), in display order. */
-export function useGalleryPhotos() {
+/** The Gallery page's tabs and photos (Admin → Website content → Gallery tabs, Gallery), in display order. */
+export function useGallery() {
   return useQuery({ queryKey: contentKeys.gallery(), queryFn: catalogApi.gallery, staleTime: STALE })
 }
 

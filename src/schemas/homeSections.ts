@@ -1,5 +1,6 @@
 /*
- * The home page's "Every Experience" and "Personalise Your Surprise" sections, managed in
+ * The home page's "Every Experience" and "Personalise Your Surprise" sections and its
+ * "Real Moments, Real Memories" photo strip, managed in
  * Admin → Website content (bob-admin GET /public/home-sections and /public/surprise-ideas).
  */
 
@@ -69,4 +70,19 @@ export interface HomeSections {
     ideaLink: string
     ideas: SurpriseIdea[]
   }
+  moments: {
+    enabled: boolean
+    /** script line, e.g. "Real Moments, Real Memories" */
+    eyebrow: string
+    /** small capitals after it, e.g. "Recent Celebrations" */
+    label: string
+    photos: MomentPhoto[]
+  }
+}
+
+/** A photo of the "Real Moments" strip (Admin → Website content → Recent celebrations). */
+export interface MomentPhoto {
+  id: string
+  img: string
+  caption: string
 }

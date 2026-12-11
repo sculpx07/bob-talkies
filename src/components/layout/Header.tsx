@@ -17,7 +17,6 @@ const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Our Theatres', to: '/theatres' },
   { label: 'Celebrations', to: '/celebrations', mega: 'celebration' as OccasionKind },
-  { label: 'Entertainment', to: '/entertainment', mega: 'entertainment' as OccasionKind },
   { label: 'Personalise', to: '/personalise' },
   { label: 'Rewards', to: '/rewards' },
   { label: 'Gallery', to: '/gallery' },
