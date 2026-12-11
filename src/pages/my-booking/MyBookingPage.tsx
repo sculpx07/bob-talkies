@@ -15,7 +15,7 @@ import { referralUrl, shareLink, useMyRewards } from '@/features/rewards/api'
 import { useSavedPlan } from '@/features/booking/useSavedPlan'
 import { useRequestOtp, useVerifyOtp } from '@/features/auth/api'
 import { bookingApi } from '@/features/booking/api'
-import { useCelebration } from '@/features/catalog/api'
+import { useOccasion } from '@/features/catalog/api'
 import { customerSession } from '@/features/auth/session'
 import { ApiError } from '@/lib/api/client'
 import { config } from '@/lib/config'
@@ -30,7 +30,7 @@ function RewardsSidebar({ bookingCount }: { bookingCount: number }) {
   const repeatActive = rewards?.repeatGuest.active ?? false
   const perBooking = rewards?.pointsPerBooking ?? 0
   const { plan, resume } = useSavedPlan()
-  const occasion = useCelebration(plan?.occasion) ?? null
+  const occasion = useOccasion(plan?.occasion) ?? null
 
   function shareRef() {
     if (!rewards?.referral.code) return

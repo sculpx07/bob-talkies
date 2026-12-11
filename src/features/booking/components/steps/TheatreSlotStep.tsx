@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils/cn'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { BookingInclusions } from '../BookingInclusions'
 import { ADD_ONS_NOTE } from '@/content/bookingInclusions'
-import { useCelebration, useTheatres } from '@/features/catalog/api'
+import { useOccasion, useTheatres } from '@/features/catalog/api'
 import { theatreSpec, theatreTitle } from '@/features/catalog/theatre'
 import { useSiteConfig } from '@/features/site/api'
 import { THEATRE_THEMES } from '@/content/theatreThemes'
@@ -30,7 +30,7 @@ export function TheatreSlotStep() {
 
   const { data: theatres = [], isLoading } = useTheatres()
 
-  const occasion = useCelebration(state.occasion)
+  const occasion = useOccasion(state.occasion)
   const listed = theatres.filter((t) => t.capacityMin <= state.guests && t.capacityMax >= state.guests)
   const today = format(new Date(), 'yyyy-MM-dd')
 

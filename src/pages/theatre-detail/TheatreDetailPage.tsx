@@ -13,7 +13,7 @@ import { advanceSummary } from '@/features/booking/advance'
 import { formatTime } from '@/lib/utils/date'
 import { BookingInclusions } from '@/features/booking/components/BookingInclusions'
 import { guestRangeText, reviewerInitial, theatreFacts, theatreSpec } from '@/features/catalog/theatre'
-import { useTheatre, useTheatreReviews, useCelebrations, usePackages } from '@/features/catalog/api'
+import { useTheatre, useTheatreReviews, useOccasionOptions, usePackages } from '@/features/catalog/api'
 import type { Review } from '@/schemas/review'
 import { useCalendar, useSlots } from '@/features/booking/hooks/useAvailability'
 import { PartySelect } from '@/components/ui/PartySelect'
@@ -283,7 +283,7 @@ export default function TheatreDetailPage() {
 
   const canBook = Boolean(selectedOccasion && selectedSlotId)
 
-  const occasionOptions = useCelebrations().map((o) => ({ value: o.slug, label: o.label }))
+  const occasionOptions = useOccasionOptions()
 
   const { data: theatre, isLoading, isError, refetch } = useTheatre(slug)
   const reviews = useTheatreReviews(theatre?.slug)

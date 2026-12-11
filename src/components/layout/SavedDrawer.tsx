@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Bookmark, CalendarDays, Trash2, Users, X } from 'lucide-react'
 import { formatINR } from '@/lib/utils/currency'
 import { SAVED_EVENT, useSavedPlan } from '@/features/booking/useSavedPlan'
-import { useCelebration, usePackages, useTheatres } from '@/features/catalog/api'
+import { useOccasion, usePackages, useTheatres } from '@/features/catalog/api'
 import { useWhatsappNumber } from '@/features/site/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
@@ -33,7 +33,7 @@ export function SavedDrawer() {
 
   const theatre = theatres.find((t) => t.id === plan?.theatreId) ?? null
   const pkg = packages.find((p) => p.id === plan?.packageId) ?? null
-  const occ = useCelebration(plan?.occasion)
+  const occ = useOccasion(plan?.occasion)
   const pretty = plan ? new Date(`${plan.date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''
 
   function remove() {

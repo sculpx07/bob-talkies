@@ -84,7 +84,8 @@ export const formToCelebration = ({ slug, features, nameFields, experienceCatego
   ...v,
   features: lines(features),
   nameFields: lines(nameFields),
-  experienceCategory: experienceCategory || null,
+  // home page cards are Entertainment items only
+  experienceCategory: v.kind === 'entertainment' ? experienceCategory || null : null,
   ...(isNew && { slug }),
 })
 

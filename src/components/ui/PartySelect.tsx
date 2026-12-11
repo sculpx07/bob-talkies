@@ -6,6 +6,19 @@ import { cn } from '@/lib/utils/cn'
 export interface PartySelectOption {
   value: string
   label: string
+  /** heading of the section it is listed under; options with the same group must be next to each other */
+  group?: string
+}
+
+/** Consecutive options with the same group, in order (one untitled section when none has a group). */
+function sectionsOf(options: PartySelectOption[]) {
+  const sections: Array<{ title?: string; options: PartySelectOption[] }> = []
+  for (const o of options) {
+    const last = sections[sections.length - 1]
+    if (last && last.title === o.group) last.options.push(o)
+    else sections.push({ title: o.group, options: [o] })
+  }
+  return sections
 }
 
 interface PartySelectProps {
@@ -69,17 +82,26 @@ export function PartySelect({ id, value, onValueChange, options, placeholder, ic
           <Select.Viewport
             className="max-h-[280px] overflow-y-auto p-1.5 [scrollbar-color:#e9b4c8_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#e9b4c8] [&::-webkit-scrollbar-track]:bg-transparent"
           >
-            {options.map((o) => (
-              <Select.Item
-                key={o.value}
-                value={o.value}
-                className="relative flex cursor-pointer select-none items-center justify-between rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-[#5c1535] outline-none transition-colors data-[highlighted]:bg-[#f6e6ef] data-[state=checked]:bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] data-[state=checked]:text-white"
-              >
-                <Select.ItemText>{o.label}</Select.ItemText>
-                <Select.ItemIndicator>
-                  <Check size={16} />
-                </Select.ItemIndicator>
-              </Select.Item>
+            {sectionsOf(options).map((section, si) => (
+              <Select.Group key={section.title ?? si}>
+                {section.title && (
+                  <Select.Label className="px-3.5 pb-1 pt-2.5 text-[11px] font-black uppercase tracking-[0.16em] text-[#a06a7c]">
+                    {section.title}
+                  </Select.Label>
+                )}
+                {section.options.map((o) => (
+                  <Select.Item
+                    key={o.value}
+                    value={o.value}
+                    className="relative flex cursor-pointer select-none items-center justify-between rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-[#5c1535] outline-none transition-colors data-[highlighted]:bg-[#f6e6ef] data-[state=checked]:bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] data-[state=checked]:text-white"
+                  >
+                    <Select.ItemText>{o.label}</Select.ItemText>
+                    <Select.ItemIndicator>
+                      <Check size={16} />
+                    </Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+              </Select.Group>
             ))}
           </Select.Viewport>
 

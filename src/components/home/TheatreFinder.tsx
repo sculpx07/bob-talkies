@@ -4,7 +4,7 @@ import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Link, useNavigate } from 'react-router-dom'
 import { Users, ChevronRight, Sparkles, Minus, Plus, CalendarDays } from 'lucide-react'
 import { CinemaFloatBackground } from './CinemaFloatBackground'
-import { useTheatres, useCelebrations } from '@/features/catalog/api'
+import { useTheatres, useOccasionsOfKind } from '@/features/catalog/api'
 import { guestRangeText } from '@/features/catalog/theatre'
 import { useToast } from '@/components/ui/Toast'
 import type { Theatre } from '@/schemas/theatre'
@@ -70,7 +70,12 @@ export function TheatreFinder() {
   const [showResult, setShowResult] = useState(false)
 
   const { data } = useTheatres()
-  const celebrations = useCelebrations()
+  const celebrations = useOccasionsOfKind('celebration')
+  const entertainment = useOccasionsOfKind('entertainment')
+  const occasionGroups = [
+    { title: 'Celebrations', items: celebrations },
+    { title: 'Entertainment', items: entertainment },
+  ].filter((g) => g.items.length > 0)
   const theatres = useMemo(() => (data ?? []).map(toFinderTheatre), [data])
   const ranked = rankTheatres(theatres, guests)
   const setG = (n: number) => { setGuests(Math.min(40, Math.max(1, n))); setShowResult(false) }
@@ -197,15 +202,23 @@ export function TheatreFinder() {
           <div className="p-7 md:p-8">
             {/* Occasion chips — dynamic from admin */}
             <label className="mb-4 block text-xs font-bold uppercase tracking-[0.2em] text-[#a81a3a]">Occasion</label>
-            <div className="flex flex-wrap gap-2">
-              {celebrations.map(c => (
-                <button
-                  key={c.slug}
-                  onClick={() => { setOccasionSlug(c.slug); setShowResult(false) }}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${occasionSlug === c.slug ? 'bg-[linear-gradient(135deg,#5c1535,#a81a3a)] text-white shadow-[0_8px_20px_rgba(50,16,95,0.28)]' : 'bg-[#fce8f0] text-[#5b2535] hover:bg-[#efe0f8]'}`}
-                >
-                  {c.label}
-                </button>
+            {/* Celebrations and Entertainment are separate lists: one group each */}
+            <div className="space-y-4">
+              {occasionGroups.map((group) => (
+                <div key={group.title}>
+                  <p className="mb-2 text-[11px] font-black uppercase tracking-[0.16em] text-[#a06a7c]">{group.title}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {group.items.map(c => (
+                      <button
+                        key={c.slug}
+                        onClick={() => { setOccasionSlug(c.slug); setShowResult(false) }}
+                        className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${occasionSlug === c.slug ? 'bg-[linear-gradient(135deg,#5c1535,#a81a3a)] text-white shadow-[0_8px_20px_rgba(50,16,95,0.28)]' : 'bg-[#fce8f0] text-[#5b2535] hover:bg-[#efe0f8]'}`}
+                      >
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
 

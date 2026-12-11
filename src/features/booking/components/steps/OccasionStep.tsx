@@ -1,7 +1,7 @@
 ﻿import { motion } from 'framer-motion'
 import { Check } from 'lucide-react'
 import { useBooking } from '../../state/booking.context'
-import { useCelebrations } from '@/features/catalog/api'
+import { useAllOccasions } from '@/features/catalog/api'
 import { cn } from '@/lib/utils/cn'
 
 const IMAGES: Record<string, string> = {
@@ -17,7 +17,7 @@ const IMAGES: Record<string, string> = {
 
 export function OccasionStep() {
   const { state, dispatch } = useBooking()
-  const occasions = useCelebrations()
+  const occasions = useAllOccasions()
   return (
     <div>
       <h2 className="mb-1 font-display text-3xl font-bold text-[#3d0a24] md:text-4xl">What are you celebrating?</h2>

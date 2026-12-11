@@ -163,9 +163,11 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
             )}
           </FormField>
 
+          {/* home page cards are Entertainment items only (the Celebrations menu never shares items with the home tabs) */}
+          {chosenKind === 'entertainment' && (<>
           <div className="border-b border-slate-100 pb-1">
             <h3 className="text-sm font-semibold text-slate-900">Home page card</h3>
-            <p className="text-xs text-slate-500">A card in the home page's “Every Experience” section, under the tab you pick. Its “Book” button books this celebration.</p>
+            <p className="text-xs text-slate-500">A card in the home page's “Every Experience” section, under the tab you pick. Its “Book” button books this item.</p>
           </div>
           <FormField label="Tab" hint="No tab = no card on the home page. Cards in a tab follow this list's order." error={errors.experienceCategory?.message}>
             {(f) => (
@@ -203,6 +205,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
               </FormField>
             </>
           )}
+          </>)}
 
           <div className="border-b border-slate-100 pb-1">
             <h3 className="text-sm font-semibold text-slate-900">SEO</h3>
