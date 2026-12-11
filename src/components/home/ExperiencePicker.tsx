@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils/cn'
 /** Experiences offered on the homepage. Each one maps to an existing occasion page (or the celebrations hub). */
 const PICKS = [
   { slug: 'birthday', to: '/celebrations/birthday', image: '/IMG_3010.webp', span: 'lg:col-span-5 lg:row-span-2', chips: 4 },
-  { slug: 'proposal', to: '/celebrations/proposal', image: '/Date Night.webp', position: 'center 55%', span: 'lg:col-span-7', chips: 4 },
+  { slug: 'proposal', to: '/celebrations/proposal', image: '/Images/Proposal.webp', position: 'center 45%', clear: true, span: 'lg:col-span-7', chips: 4 },
   { slug: 'private-screenings', to: '/celebrations/private-screenings', image: '/Energetic Cinema Crowd Celebration.webp', span: 'lg:col-span-4', chips: 2 },
   { slug: 'grand-gatherings', to: '/celebrations', image: '/IMG_3017.webp', span: 'lg:col-span-3', chips: 0, label: 'Celebrations', blurb: 'Every celebration we host, in one place.', cta: 'See all' },
 ] as const
@@ -37,7 +37,8 @@ function Card({ pick, index }: { pick: Pick; index: number }) {
         aria-label={`${label}: ${'cta' in pick ? pick.cta : 'Explore Experience'}`}
         className="group relative flex h-full min-h-[280px] flex-col justify-between overflow-hidden rounded-[2rem] bg-[#1b0b3a] p-5 text-white shadow-[0_18px_44px_rgba(50,16,95,0.22)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_28px_60px_rgba(107,35,152,0.38)]"
       >
-        <img src={pick.image} alt="" loading="lazy" style={'position' in pick ? { objectPosition: pick.position } : undefined} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
+        {/* `clear`: the caption's glass blurs only lightly, so the photo behind it stays visible */}
+        <img src={pick.image} alt="" loading="lazy" style={'position' in pick ? { objectPosition: pick.position } : undefined} className={cn('absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-105')} />
         <span className="absolute inset-0 bg-gradient-to-t from-[#1b0b3a]/90 via-[#1b0b3a]/25 to-transparent" aria-hidden="true" />
 
         {/* top row */}
@@ -51,7 +52,7 @@ function Card({ pick, index }: { pick: Pick; index: number }) {
         </div>
 
         {/* glass caption */}
-        <div className="relative rounded-2xl bg-white/12 p-4 backdrop-blur-md ring-1 ring-white/25">
+        <div className={cn('relative rounded-2xl bg-white/12 p-4 backdrop-blur-md ring-1 ring-white/25', 'clear' in pick && 'backdrop-blur-[2px] [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]')}>
           <h3 className={cn('font-display font-semibold leading-tight !text-white', big ? 'text-3xl' : 'text-2xl')}>{label}</h3>
           <p className={cn('mt-1 text-white/85', big ? 'text-base' : 'line-clamp-2 text-sm')}>{blurb}</p>
           {pick.chips > 0 && groups.length > 0 && (
