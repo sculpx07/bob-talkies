@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils/cn'
 /** Experiences offered on the homepage. Each one maps to an existing occasion page (or the celebrations hub). */
 const PICKS = [
   { slug: 'birthday', to: '/celebrations/birthday', image: '/IMG_3010.webp', span: 'lg:col-span-5 lg:row-span-2', chips: 4 },
-  { slug: 'proposal', to: '/celebrations/proposal', image: '/IMG_0108 - Copy.webp', position: 'center 35%', span: 'lg:col-span-7', chips: 4 },
+  { slug: 'proposal', to: '/celebrations/proposal', image: '/Date Night.webp', position: 'center 55%', span: 'lg:col-span-7', chips: 4 },
   { slug: 'private-screenings', to: '/celebrations/private-screenings', image: '/Energetic Cinema Crowd Celebration.webp', span: 'lg:col-span-4', chips: 2 },
   { slug: 'grand-gatherings', to: '/celebrations', image: '/IMG_3017.webp', span: 'lg:col-span-3', chips: 0, label: 'Celebrations', blurb: 'Every celebration we host, in one place.', cta: 'See all' },
 ] as const
