@@ -20,7 +20,7 @@ function withProposalPhoto(experiences: HomeSections['experiences']): HomeSectio
     ...experiences,
     categories: experiences.categories.map((c) => ({
       ...c,
-      events: c.events.map((e) => (e.slug === 'proposal' ? { ...e, img: PROPOSAL_IMG } : e)),
+      events: c.events.map((e) => (e.slug === 'proposal' || e.slug === 'proposal-experience' ?{ ...e, img: PROPOSAL_IMG } : e)),
     })),
   }
 }

@@ -12,7 +12,9 @@ export const CATEGORY_LABEL: Record<string, string> = {
  */
 export const OCCASION_SERVICE_CATEGORIES: Record<string, AddonCategory[]> = {
   birthday: ['cake', 'decor', 'effects', 'gifts', 'photography', 'videography'],
+  'birthday-experience': ['cake', 'decor', 'effects', 'gifts', 'photography', 'videography'],
   proposal: ['decor', 'flowers', 'photography', 'videography', 'effects', 'gifts'],
+  'proposal-experience': ['decor', 'flowers', 'photography', 'videography', 'effects', 'gifts'],
   'date-night': ['flowers', 'decor', 'gifts', 'cake', 'photography'],
   'private-screenings': ['decor', 'effects', 'photography', 'videography'],
 }
