@@ -101,7 +101,7 @@ export default function LocationsPage() {
         description="Find BOB Talkies private theatre locations in Hyderabad. Currently located in Kukatpally."
         canonical="/locations"
       />
-      <PageShell>
+      <PageShell className="theme-plum">
         <motion.div
           initial={{ opacity: 0, y: 50, filter: 'blur(12px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -128,7 +128,7 @@ export default function LocationsPage() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={label}
-              className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[#8b1a3a]/60 bg-transparent text-[#8b1a3a] hover:border-[#8b1a3a] hover:bg-[#8b1a3a] hover:text-white"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[#f5c76a]/60 bg-transparent text-[#f5c76a] hover:border-[#f5c76a] hover:bg-[#f5c76a] hover:text-[#2a0430]"
             >
               <Icon size={20} />
             </motion.a>

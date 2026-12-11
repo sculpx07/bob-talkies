@@ -35,7 +35,7 @@ export default function FaqPage() {
         description="Got questions about booking a private theatre at BOB Talkies? Find answers to all your questions about booking, payment, cancellation, food, decorations and more."
         canonical="/faq"
       />
-      <PageShell>
+      <PageShell className="theme-plum">
         <SectionHeader
           eyebrow="FAQ"
           title="Frequently Asked Questions"

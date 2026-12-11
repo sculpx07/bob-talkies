@@ -122,7 +122,7 @@ export function Header() {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 60)
+      setScrolled(window.scrollY > 10)
       setStripOffset(Math.max(0, PROMO_STRIP_HEIGHT - window.scrollY))
     }
     onScroll()
@@ -161,13 +161,13 @@ export function Header() {
   return (
     <header
       className={cn(
-        'fixed top-0 left-0 right-0 z-40 transition-[background-color,border-color,box-shadow] duration-300',
-        (scrolled || !/^\/($|theatres|celebrations\/|entertainment\/|personalise|rewards|reviews|gallery|book$|book\/success|pass\/|my-booking|vibe-hall)/.test(location.pathname))
-          ? 'border-b border-[#c9a84c]/25 shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
+        'fixed top-0 left-0 right-0 z-40 transition-[background-color,box-shadow] duration-300',
+        scrolled
+          ? 'shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
           : 'bg-transparent',
       )}
       style={
-        (scrolled || !/^\/($|theatres|celebrations\/|entertainment\/|personalise|rewards|reviews|gallery|book$|book\/success|pass\/|my-booking|vibe-hall)/.test(location.pathname))
+        scrolled
           ? { background: 'linear-gradient(180deg, #130020 0%, #1e0030 100%)', ...(promo ? { top: stripOffset } : {}) }
           : promo ? { top: stripOffset } : undefined
       }

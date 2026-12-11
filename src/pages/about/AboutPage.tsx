@@ -22,7 +22,7 @@ export default function AboutPage() {
         description="Learn about BOB Talkies — Hyderabad's most loved private theatre experience for birthdays, anniversaries, proposals and celebrations."
         canonical="/about"
       />
-      <PageShell>
+      <PageShell className="theme-plum">
         <div className="max-w-4xl mx-auto">
           <SectionHeader
             eyebrow="Our Story"

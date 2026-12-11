@@ -46,7 +46,7 @@ export default function BlogPostPage() {
 
   if (isLoading) {
     return (
-      <PageShell>
+      <PageShell className="theme-plum">
         <div className="max-w-3xl mx-auto space-y-4" aria-busy="true" aria-label="Loading article">
           <Skeleton className="h-6 w-24" />
           <Skeleton className="h-10 w-5/6" />
@@ -61,7 +61,7 @@ export default function BlogPostPage() {
 
   if (isError && !isNotFound(error)) {
     return (
-      <PageShell>
+      <PageShell className="theme-plum">
         <ErrorState title="Could not load this article" description="Please try again in a moment." retry={() => refetch()} />
       </PageShell>
     )
@@ -71,7 +71,7 @@ export default function BlogPostPage() {
     return (
       <>
         <Seo title="Post Not Found | BOB Talkies Blog" description="This blog post could not be found." noindex />
-        <PageShell>
+        <PageShell className="theme-plum">
           <div className="max-w-2xl mx-auto text-center py-24">
             <p className="text-text-muted mb-6">This post doesn't exist or may have been moved.</p>
             <Button asChild>
@@ -121,7 +121,7 @@ export default function BlogPostPage() {
         {/* "<" escaped so text in a post can never close the script tag */}
         <script type="application/ld+json">{JSON.stringify(articleJsonLd).replace(/</g, '\\u003c')}</script>
       </Helmet>
-      <PageShell>
+      <PageShell className="theme-plum">
         <div className="max-w-3xl mx-auto">
           {/* Back link */}
           <Link to="/blog" className="inline-flex items-center gap-2 text-text-muted hover:text-gold-400 text-sm mb-8 transition-colors">

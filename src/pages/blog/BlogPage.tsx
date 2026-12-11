@@ -29,7 +29,7 @@ export default function BlogPage() {
         description="Celebration ideas, planning guides and inspiration for birthdays, anniversaries, proposals and more from the BOB Talkies blog."
         canonical="/blog"
       />
-      <PageShell>
+      <PageShell className="theme-plum">
         <SectionHeader
           eyebrow="The BOB Blog"
           title="Celebration Ideas & Guides"
@@ -100,7 +100,7 @@ export default function BlogPage() {
 
             {/* Grid */}
             {rest.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-[#ddd0f5] px-4 py-12 text-center text-sm text-[#7d4555]">No more articles in this category yet.</p>
+              <p className="rounded-2xl border border-dashed border-border-subtle px-4 py-12 text-center text-sm text-text-muted">No more articles in this category yet.</p>
             ) : (
               <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((post, i) => (
