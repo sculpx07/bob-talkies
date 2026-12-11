@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Camera, Clapperboard, ExternalLink, Film, FolderOpen, Gift, Image as ImageIcon, Images, LayoutGrid, PartyPopper, Plus } from 'lucide-react'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
-import { Button, Card, ConfirmDialog, EmptyState, Select, Tabs, useToast } from '@/admin/components/ui'
+import { Button, Card, ConfirmDialog, EmptyState, SegmentedControl, Select, Tabs, useToast } from '@/admin/components/ui'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { PERMISSIONS } from '@/admin/types/permissions'
@@ -25,7 +25,7 @@ type Editing<T> = T | 'new' | null
 
 /** Website content: the Celebrations menu (with each celebration's page), the Instagram reels strip and the Gallery page (tabs and photos). */
 export default function ContentPage() {
-  const [f, setFilters] = useUrlFilters({ tab: 'celebrations' })
+  const [f, setFilters] = useUrlFilters({ tab: 'celebrations', view: '' })
   const celebrations = celebrationApi.useList()
   const reels = reelApi.useList()
   const gallery = galleryApi.useList()
@@ -35,26 +35,76 @@ export default function ContentPage() {
   const moments = momentPhotoApi.useList()
   const { can } = useAuth()
   const countOf = (kind: OccasionKind) => celebrations.data?.filter((c) => (c.kind ?? 'celebration') === kind).length
+  const countText = (n?: number) => (n === undefined ? '' : ` (${n})`)
+
+  // links from before the merge (?tab=experience-tabs / gallery-tabs) open the same list in its new place
+  const legacy = { 'experience-tabs': ['entertainment', 'home-tabs'], 'gallery-tabs': ['gallery', 'tabs'] } as Record<string, [string, string]>
+  const [tab, view] = legacy[f.tab] ?? [f.tab, f.view]
+  const open = (nextView: string) => setFilters({ tab, view: nextView })
 
   return (
     <>
-      <PageHeader title="Website content" description="The Celebrations and Entertainment menus and pages, the home page's experience and surprise sections, the Instagram reels, and the Gallery page." />
+      <PageHeader title="Website content" description="The Celebrations and Entertainment menus and pages, the home page's sections, the Instagram reels, and the Gallery page." />
       <Tabs
-        value={f.tab}
-        onValueChange={(tab) => setFilters({ tab })}
+        value={tab}
+        onValueChange={(next) => setFilters({ tab: next, view: '' })}
         items={[
           { value: 'celebrations', label: 'Celebrations', count: countOf('celebration'), content: <CelebrationsTab query={celebrations} kind="celebration" /> },
-          { value: 'entertainment', label: 'Entertainment', count: countOf('entertainment'), content: <CelebrationsTab query={celebrations} kind="entertainment" /> },
-          { value: 'experience-tabs', label: 'Experience tabs', count: categories.data?.length, content: <ExperienceTabsTab query={categories} celebrations={celebrations.data} /> },
+          {
+            value: 'entertainment',
+            label: 'Entertainment',
+            count: countOf('entertainment'),
+            content: (
+              <SubViews
+                label="Entertainment"
+                value={view === 'home-tabs' ? 'home-tabs' : 'items'}
+                onChange={open}
+                options={[
+                  { value: 'items', label: `Items${countText(countOf('entertainment'))}`, content: <CelebrationsTab query={celebrations} kind="entertainment" /> },
+                  { value: 'home-tabs', label: `Home page tabs${countText(categories.data?.length)}`, content: <ExperienceTabsTab query={categories} celebrations={celebrations.data} /> },
+                ]}
+              />
+            ),
+          },
           { value: 'surprises', label: 'Surprise ideas', count: ideas.data?.length, content: <SurpriseIdeasTab query={ideas} /> },
           { value: 'moments', label: 'Recent celebrations', count: moments.data?.length, content: <MomentPhotosTab query={moments} /> },
           { value: 'home-text', label: 'Home section text', content: <HomeTextForm readOnly={!can(PERMISSIONS.CONTENT_EDIT)} /> },
           { value: 'reels', label: 'Instagram reels', count: reels.data?.length, content: <ReelsTab query={reels} /> },
-          { value: 'gallery', label: 'Gallery', count: gallery.data?.length, content: <GalleryPhotosTab query={gallery} tabs={galleryTabs.data} /> },
-          { value: 'gallery-tabs', label: 'Gallery tabs', count: galleryTabs.data?.length, content: <GalleryTabsTab query={galleryTabs} photos={gallery.data} /> },
+          {
+            value: 'gallery',
+            label: 'Gallery',
+            count: gallery.data?.length,
+            content: (
+              <SubViews
+                label="Gallery"
+                value={view === 'tabs' ? 'tabs' : 'photos'}
+                onChange={open}
+                options={[
+                  { value: 'photos', label: `Photos${countText(gallery.data?.length)}`, content: <GalleryPhotosTab query={gallery} tabs={galleryTabs.data} /> },
+                  { value: 'tabs', label: `Tabs${countText(galleryTabs.data?.length)}`, content: <GalleryTabsTab query={galleryTabs} photos={gallery.data} /> },
+                ]}
+              />
+            ),
+          },
         ]}
       />
     </>
+  )
+}
+
+/** Two lists that belong together under one tab (e.g. Entertainment items and the home page tabs they fill), switched at the top. */
+function SubViews({ label, value, onChange, options }: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  options: Array<{ value: string; label: string; content: ReactNode }>
+}) {
+  const current = options.find((o) => o.value === value) ?? options[0]
+  return (
+    <div className="space-y-4">
+      <SegmentedControl label={label} value={current.value} onChange={onChange} options={options.map(({ value: v, label: l }) => ({ value: v, label: l }))} />
+      {current.content}
+    </div>
   )
 }
 
@@ -363,7 +413,7 @@ function GalleryTabsTab({ query, photos }: { query: ReturnType<typeof galleryTab
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Tabs of the website's Gallery page, in this order. A tab with no shown photo is left out.</p>
-          <p className="text-xs text-slate-500">Renaming a tab keeps its photos. To put a photo in a tab, open it in the Gallery list.</p>
+          <p className="text-xs text-slate-500">Renaming a tab keeps its photos. To put a photo in a tab, open it under Photos.</p>
         </div>
         {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add tab</Button>}
       </div>
@@ -432,8 +482,8 @@ function ExperienceTabsTab({ query, celebrations }: { query: ReturnType<typeof e
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
         <div className="min-w-0 space-y-1">
-          <p className="text-sm text-slate-600">Tabs of the home page's “Every Experience” section, in this order. A tab with no shown celebration is left out.</p>
-          <p className="text-xs text-slate-500">Cards are Entertainment items only: to put one in a tab, open it in the Entertainment tab and pick the tab under “Home page card”.</p>
+          <p className="text-sm text-slate-600">Tabs of the home page's “Every Experience” section, in this order. A tab with no shown item is left out.</p>
+          <p className="text-xs text-slate-500">Cards are Entertainment items only: to put one in a tab, open it under Items and pick the tab under “Home page card”.</p>
         </div>
         {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add tab</Button>}
       </div>
