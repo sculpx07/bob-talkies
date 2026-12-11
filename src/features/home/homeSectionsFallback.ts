@@ -14,7 +14,7 @@ const IDEA_DEFAULTS = { tagline: '', screenLabel: '' }
 /** The home carousel's ideas. */
 const HOME_IDEAS: SurpriseIdea[] = [
   { ...IDEA_DEFAULTS, id: 'memory-reel', title: 'Our Memory Reel', desc: 'Childhood, friendship & family moments — their whole story on the big screen.', img: '/Images/Personalise/1.webp', pageImg: '/Images/Personalise/1.webp', color: '#a78bfa' },
-  { ...IDEA_DEFAULTS, id: 'big-proposal', title: 'The Big Proposal', desc: "Your love story, timeline and the question — in a cinematic moment they'll never forget.", img: '/Images/proposal-moments.webp', pageImg: '/Images/proposal-moments.webp', color: '#f43f5e' },
+  { ...IDEA_DEFAULTS, id: 'big-proposal', title: 'The Big Proposal', desc: "Your love story, timeline and the question — in a cinematic moment they'll never forget.", img: '/Images/Proposal.webp', pageImg: '/Images/Proposal.webp', color: '#f43f5e' },
   { ...IDEA_DEFAULTS, id: 'birthday-surprise', title: 'Birthday Screen Surprise', desc: 'A personalised birthday video, childhood memories and wishes from everyone they love.', img: '/Images/Personalise/2.webp', pageImg: '/Images/Personalise/2.webp', color: '#f59e0b' },
   { ...IDEA_DEFAULTS, id: 'video-wishes', title: 'Video Wishes', desc: 'Collect messages from friends and family anywhere in the world into one surprise video.', img: '/Images/Personalise/3.webp', pageImg: '/Images/Personalise/3.webp', color: '#10b981' },
   { ...IDEA_DEFAULTS, id: 'love-story', title: 'Love Story on Screen', desc: 'Your journey together — first meeting, special dates, favourite memories — on the theatre screen.', img: '/Images/Personalise/couple.webp', pageImg: '/Images/Personalise/couple.webp', color: '#ec4899' },
@@ -60,7 +60,7 @@ export const FALLBACK_HOME_SECTIONS: HomeSections = {
         events: [
           { label: 'Birthday Parties', slug: 'birthday', icon: 'Cake', tag: 'Most booked', img: '/Images/Delight/review-3.webp', desc: 'Balloons, cake and a movie of your choice on a giant private screen.' },
           { label: 'Date Nights', slug: 'date-night', icon: 'Moon', img: '/Images/date-night.webp', desc: 'A cosy, candle-lit evening for two — just you, the screen and the moment.' },
-          { label: 'Proposal Moments', slug: 'proposal', icon: 'Gem', tag: 'She said yes', img: '/Images/proposal-moments.webp', desc: 'We stage the surprise, you ask the question. Photography included.' },
+          { label: 'Proposal Moments', slug: 'proposal', icon: 'Gem', tag: 'She said yes', img: '/Images/Proposal.webp', desc: 'We stage the surprise, you ask the question. Photography included.' },
           { label: 'Grand Gatherings', slug: 'grand-gatherings', icon: 'Crown', img: '/Images/grand-gathering.webp', desc: 'Anniversaries and big family occasions, celebrated in style.' },
         ],
       },

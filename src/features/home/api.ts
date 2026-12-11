@@ -12,6 +12,19 @@ import { FALLBACK_HOME_SECTIONS, FALLBACK_PAGE_IDEAS } from './homeSectionsFallb
 
 const STALE = 5 * 60_000
 
+// the "Proposal Moments" card always shows the studio's own photo, whatever picture the server sends
+const PROPOSAL_IMG = '/Images/Proposal.webp'
+
+function withProposalPhoto(experiences: HomeSections['experiences']): HomeSections['experiences'] {
+  return {
+    ...experiences,
+    categories: experiences.categories.map((c) => ({
+      ...c,
+      events: c.events.map((e) => (e.slug === 'proposal' ? { ...e, img: PROPOSAL_IMG } : e)),
+    })),
+  }
+}
+
 export const homeApi = {
   sections: () => api.get<HomeSections>('/home-sections'),
   surpriseIdeas: () => api.get<SurpriseIdea[]>('/surprise-ideas'),
@@ -23,9 +36,9 @@ export const homeApi = {
  */
 export function useHomeSections(): HomeSections {
   const { data } = useQuery({ queryKey: contentKeys.homeSections(), queryFn: homeApi.sections, staleTime: STALE })
-  if (!data) return FALLBACK_HOME_SECTIONS
+  if (!data) return { ...FALLBACK_HOME_SECTIONS, experiences: withProposalPhoto(FALLBACK_HOME_SECTIONS.experiences) }
   return {
-    experiences: data.experiences.categories.length ? data.experiences : { ...data.experiences, categories: FALLBACK_HOME_SECTIONS.experiences.categories },
+    experiences: withProposalPhoto(data.experiences.categories.length ? data.experiences : { ...data.experiences, categories: FALLBACK_HOME_SECTIONS.experiences.categories }),
     personalise: data.personalise.ideas.length ? data.personalise : { ...data.personalise, ideas: FALLBACK_HOME_SECTIONS.personalise.ideas },
     // the photos have no built-in copy: none = the strip is hidden
     moments: data.moments ?? FALLBACK_HOME_SECTIONS.moments,
