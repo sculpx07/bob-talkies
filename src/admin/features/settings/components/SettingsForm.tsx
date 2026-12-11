@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Lock } from 'lucide-react'
-import { Button, ConfirmDialog, FormField, FormSection, FullWidth, Input, MoneyInput, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
+import { ArrowUpToLine, Lock, Plus, Trash2 } from 'lucide-react'
+import { Button, ConfirmDialog, FormField, FormSection, FullWidth, IconButton, Input, MoneyInput, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { formatPaise, rupeesToPaise } from '@/admin/lib/utils/money'
 import { useUpdateSettings } from '../api'
 import { formatSettingValue, settingLabel } from '../labels'
-import { SETTINGS_SECTIONS, diffSettings, settingsFormSchema, settingsToForm, type SettingsFormValues } from '../schema'
+import { MAX_PHONES, SETTINGS_SECTIONS, diffSettings, settingsFormSchema, settingsToForm, type SettingsFormValues } from '../schema'
 import type { SettingChange, Settings } from '../types'
 
 const num = { valueAsNumber: true } as const
@@ -39,6 +39,8 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
 
   const { register, control, handleSubmit, reset, setError, watch, formState: { errors, isDirty } } =
     useForm<SettingsFormValues>({ resolver: zodResolver(settingsFormSchema), defaultValues: settingsToForm(settings) })
+
+  const phones = useFieldArray({ control, name: 'contact.phones' })
 
   useEffect(() => { reset(settingsToForm(settings)) }, [settings, reset])
 
@@ -141,9 +143,35 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
           <FormField label="WhatsApp number" required hint="Digits only, with country code" error={e.contact?.whatsappNumber?.message}>
             {(f) => <Input {...f} inputMode="numeric" placeholder="919876543210" {...register('contact.whatsappNumber')} />}
           </FormField>
-          <FormField label="Phone" required error={e.contact?.phone?.message}>
-            {(f) => <Input {...f} {...register('contact.phone')} />}
-          </FormField>
+          <FullWidth>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium text-slate-700">Phone numbers <span className="text-red-600" aria-hidden="true">*</span></legend>
+              <p className="text-xs text-slate-500">All are listed on the website (footer, contact and location pages). The first is the main number: Call buttons, invoices and messages use it.</p>
+              {phones.fields.map((row, i) => (
+                <div key={row.id} className="flex items-start gap-2">
+                  <div className="w-44 shrink-0">
+                    <Input aria-label={`Number ${i + 1}: label`} placeholder={i === 0 ? 'Label, e.g. Bookings' : 'Label, e.g. Events'} maxLength={30} disabled={!canEdit} invalid={Boolean(e.contact?.phones?.[i]?.label)} {...register(`contact.phones.${i}.label`)} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <Input aria-label={`Number ${i + 1}`} placeholder="+91 98765 43210" inputMode="tel" maxLength={30} disabled={!canEdit} invalid={Boolean(e.contact?.phones?.[i]?.number)} {...register(`contact.phones.${i}.number`)} />
+                    {e.contact?.phones?.[i]?.number && <p role="alert" className="mt-1 text-xs text-red-600">{e.contact.phones[i]?.number?.message}</p>}
+                  </div>
+                  {i === 0
+                    ? <span className="mt-2 shrink-0 rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700">Main</span>
+                    : canEdit && (
+                      <>
+                        <IconButton label={`Make number ${i + 1} the main one`} size="sm" onClick={() => phones.move(i, 0)}><ArrowUpToLine className="h-4 w-4" /></IconButton>
+                        <IconButton label={`Remove number ${i + 1}`} size="sm" onClick={() => phones.remove(i)}><Trash2 className="h-4 w-4" /></IconButton>
+                      </>
+                    )}
+                </div>
+              ))}
+              {e.contact?.phones?.message && <p role="alert" className="text-xs text-red-600">{e.contact.phones.message}</p>}
+              {canEdit && phones.fields.length < MAX_PHONES && (
+                <Button variant="secondary" size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => phones.append({ label: '', number: '' })}>Add number</Button>
+              )}
+            </fieldset>
+          </FullWidth>
           <FullWidth>
             <FormField label="Email" required error={e.contact?.email?.message}>
               {(f) => <Input {...f} type="email" {...register('contact.email')} />}

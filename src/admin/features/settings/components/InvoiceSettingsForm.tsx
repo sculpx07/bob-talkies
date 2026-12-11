@@ -31,7 +31,7 @@ function sampleInvoice(v: InvoiceFormValues['invoice'], contact: Settings['conta
       tagline: v.tagline,
       highlights: v.highlights,
       address: contact.address,
-      phone: contact.phone,
+      phone: contact.phones[0]?.number ?? '',
       email: contact.email,
       website: v.website || 'www.bobtalkies.com',
       gstin: v.gstin,

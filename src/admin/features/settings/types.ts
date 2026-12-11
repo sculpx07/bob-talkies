@@ -1,6 +1,12 @@
 import type { UserRef } from '@/admin/types/api'
 
 /** Business settings from bob-admin (src/models/setting.model.js). Money is paise. */
+/** A number to call, e.g. { label: 'Events', number: '+91 98765 43210' }; label '' = none. */
+export interface ContactPhone {
+  label: string
+  number: string
+}
+
 export interface Settings {
   pricing: {
     gstPercent: number
@@ -21,7 +27,8 @@ export interface Settings {
   }
   contact: {
     whatsappNumber: string
-    phone: string
+    /** numbers to call; the first is the main one (Call buttons, invoices, messages) */
+    phones: ContactPhone[]
     email: string
     address: string
     openingHours: string

@@ -21,6 +21,9 @@ export interface SiteConfig {
   contact: {
     /** digits with country code, e.g. 919876543210 */
     whatsappNumber: string
+    /** numbers to call (Admin → Settings → Contact); the first is the main one */
+    phones?: Array<{ label: string; number: string }>
+    /** the main number (also sent for pages built before the list) */
     phone: string
     email: string
     address: string
@@ -105,18 +108,33 @@ export function useWhatsappNumber(): string {
 
 const telLink = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
 
+/** A number to call: `href` is the tel: link, `display` what to show, `label` what it is for ('' = none). */
+export interface CallNumber {
+  label: string
+  href: string
+  display: string
+}
+
 /**
- * The number to call: the campaign's number for visitors of a campaign that has one, else the
- * phone number from Settings, else the WhatsApp number. `href` is the tel: link, `display` what to show.
+ * Every number to call, main one first: for visitors of a campaign that has a number, only that
+ * number; else the numbers from Admin → Settings → Contact; else the WhatsApp number.
  */
-export function useCallNumber(): { href: string; display: string } {
+export function useCallNumbers(): CallNumber[] {
   const { data } = useSiteConfig()
   const whatsappNumber = useWhatsappNumber()
   const campaign = useCampaignNumber()
-  const phone = campaign?.phone || data?.contact.phone
-  if (phone) return { href: telLink(phone), display: phone }
-  if (!whatsappNumber) return { href: 'tel:', display: '' }
-  return { href: `tel:+${whatsappNumber}`, display: `+91 ${whatsappNumber.slice(2)}` }
+  if (campaign?.phone) return [{ label: '', href: telLink(campaign.phone), display: campaign.phone }]
+  // phones: the list; phone alone: a backend from before the list
+  const saved = data?.contact.phones ?? (data?.contact.phone ? [{ label: '', number: data.contact.phone }] : [])
+  const phones = saved.filter((p) => p.number.trim())
+  if (phones.length) return phones.map((p) => ({ label: p.label, href: telLink(p.number), display: p.number }))
+  if (!whatsappNumber) return []
+  return [{ label: '', href: `tel:+${whatsappNumber}`, display: `+91 ${whatsappNumber.slice(2)}` }]
+}
+
+/** The main number to call (the first of useCallNumbers), for Call buttons. */
+export function useCallNumber(): CallNumber {
+  return useCallNumbers()[0] ?? { label: '', href: 'tel:', display: '' }
 }
 
 /** Contact details from Admin → Settings → Contact. */
@@ -126,7 +144,6 @@ export function useContact() {
   const campaign = useCampaignNumber()
   return {
     whatsappNumber: campaign?.whatsappNumber || c?.whatsappNumber || '',
-    phone: campaign?.phone || (c?.phone ?? ''),
     email: c?.email ?? '',
     address: c?.address ?? '',
     openingHours: c?.openingHours ?? '',
