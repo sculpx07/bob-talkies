@@ -13,11 +13,13 @@ jobs:
     # FTP_SERVER, FTP_USER and FTP_PASSWORD come from Settings -> Secrets and variables -> Actions -> Secrets
     # (hPanel -> Websites -> bobtalkies.com -> Files -> FTP Accounts). Use the FTP IP shown there:
     # ftp.bobtalkies.com points to the client's old server, not this website.
-    # The website's own FTP account (u688999380.bobtalkies.com) logs in above public_html, so the
-    # build goes to public_html/. The repository variable FTP_SERVER_DIR overrides it, e.g.
+    # The FTP account in the secrets logs straight into the website's public_html, so the build
+    # goes to its top folder (./). Uploading to public_html/ from there created a second
+    # public_html/public_html that the website never served (December 2026). For an account that
+    # logs in above public_html, set the repository variable FTP_SERVER_DIR, e.g. public_html/ or
     # /domains/bobtalkies.com/public_html/ for the plan's main FTP account.
     env:
-      FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+      FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || './' }}
 
     steps:
       - name: Checkout repository
