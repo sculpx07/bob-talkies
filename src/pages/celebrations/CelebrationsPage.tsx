@@ -45,7 +45,7 @@ export function OccasionHub({ kind }: { kind: OccasionKind }) {
   return (
     <>
       <Seo title={t.seoTitle} description={t.seoDescription} canonical={t.canonical} />
-      <div className="relative px-4 pb-24 pt-28 md:px-6 md:pt-36">
+      <div className="theme-plum relative px-4 pb-24 pt-28 md:px-6 md:pt-36">
         <motion.span className="pointer-events-none absolute right-0 top-40 h-64 w-64 rounded-full bg-[#d9126a]/15 blur-3xl" animate={{ x: [0, -50, 0], y: [0, 40, 0] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} aria-hidden="true" />
         <motion.span className="pointer-events-none absolute left-0 top-[40%] h-64 w-64 rounded-full bg-[#f5bd61]/20 blur-3xl" animate={{ x: [0, 50, 0], y: [0, -40, 0] }} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }} aria-hidden="true" />
         {/* Heading */}
@@ -55,9 +55,9 @@ export function OccasionHub({ kind }: { kind: OccasionKind }) {
           transition={{ duration: 0.9, ease: EASE }}
           className="mx-auto max-w-3xl text-center"
         >
-          <p className="font-cursive text-3xl font-semibold text-[#8b1a3a] md:text-4xl">{t.eyebrow}</p>
-          <h1 className="font-display text-4xl font-semibold text-[#3d0a24] md:text-6xl">{t.title}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#5b2535] md:text-lg">
+          <p className="font-cursive text-3xl font-semibold text-[#f5a0bc] md:text-4xl">{t.eyebrow}</p>
+          <h1 className="font-display text-4xl font-semibold text-white md:text-6xl">{t.title}</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
             {t.text}
           </p>
         </motion.div>
@@ -76,14 +76,16 @@ export function OccasionHub({ kind }: { kind: OccasionKind }) {
             >
               <Link
                 to={occasionPath(o)}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-[1.75rem] shadow-[0_14px_36px_rgba(107,35,152,0.18)] md:rounded-[2rem] lg:aspect-auto lg:h-[340px]"
+                className="group relative block aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-[linear-gradient(160deg,#6b1535,#2a0e4f)] shadow-[0_14px_36px_rgba(107,35,152,0.18)] md:rounded-[2rem] lg:aspect-auto lg:h-[340px]"
               >
-                <img
-                  src={o.heroImage}
-                  alt={`${o.label} ${t.alt}`}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
+                {o.heroImage && (
+                  <img
+                    src={o.heroImage}
+                    alt={`${o.label} ${t.alt}`}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                )}
                 <span className="absolute inset-0 bg-gradient-to-t from-[#1b0b3a]/90 via-[#1b0b3a]/25 to-transparent" />
                 <span className="absolute left-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-xl shadow-md md:left-4 md:top-4 md:h-11 md:w-11">
                   {o.emoji}

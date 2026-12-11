@@ -14,7 +14,7 @@ export default function LocationDetailPage() {
         description="BOB Talkies private theatre in Kukatpally, Hyderabad. 5 private theatres for 2–40 guests. Easy to reach, free parking."
         canonical="/locations/kukatpally"
       />
-      <PageShell>
+      <PageShell className="theme-plum">
         <div className="max-w-4xl mx-auto">
           <SectionHeader
             eyebrow="Our Location"
