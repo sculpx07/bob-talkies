@@ -39,8 +39,9 @@ const REVIEWS: CardReview[] = [
   { id: '9', name: 'Nisha R.',      avatar: 'N', occasion: 'Proposal'     as Filter, verified: false, repeat: false, rating: 5, text: 'He surprised me here and I literally could not stop crying. The setup was everything I could have dreamed of. We will be back for every anniversary!' },
 ]
 
-/** cards shown before "Show More": two rows of two */
+/** cards shown before "Show More": up to six Google reviews, four of the stand-in ones */
 const INITIAL_COUNT = 4
+const INITIAL_GOOGLE_COUNT = 6
 
 const VIDEOS = [
   { id: 'v1', title: 'Birthday Surprise Reaction',    thumb: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=400&q=70', ytId: 'dQw4w9WgXcQ' },
@@ -78,7 +79,7 @@ export function ReviewsSection() {
   const fromGoogle = googleReviews.length > 0
   const all = fromGoogle ? googleReviews : REVIEWS
   const filtered = fromGoogle || activeFilter === 'All' ? all : all.filter(r => r.occasion === activeFilter)
-  const displayed = showAll ? filtered : filtered.slice(0, INITIAL_COUNT)
+  const displayed = showAll ? filtered : filtered.slice(0, fromGoogle ? INITIAL_GOOGLE_COUNT : INITIAL_COUNT)
 
   return (
     <section
@@ -256,7 +257,7 @@ export function ReviewsSection() {
 
         {/* Show more / all reviews link */}
         <div className="mt-14 flex justify-center gap-4 md:mt-16">
-          {!showAll && filtered.length > INITIAL_COUNT && (
+          {filtered.length > displayed.length && (
             <button
               onClick={() => setShowAll(true)}
               className="rounded-full border border-[#c9a84c]/40 px-6 py-2.5 text-sm font-semibold text-[#c9a84c] hover:bg-[#c9a84c]/8 transition-colors"
