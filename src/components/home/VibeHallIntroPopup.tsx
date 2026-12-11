@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { X, ArrowRight, Zap } from 'lucide-react'
 import { useWhatsappNumber } from '@/features/site/api'
+import { useTheatres } from '@/features/catalog/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { getConsent } from '@/features/tracking/consent'
 
@@ -20,6 +21,9 @@ function markSeen(): void {
 export function VibeHallIntroPopup() {
   const whatsappNumber = useWhatsappNumber()
   const [open, setOpen] = useState(false)
+  // cover 1 from Admin → Theatres → Vibe Hall → Photos
+  const { data: theatres } = useTheatres()
+  const cover = theatres?.find((t) => t.slug === 'vibe-hall')?.images?.[0]
 
   useEffect(() => {
     if (seenThisSession()) return
@@ -71,11 +75,9 @@ export function VibeHallIntroPopup() {
 
             {/* Image strip */}
             <div className="relative h-48 sm:h-56 w-full overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&q=80"
-                alt="Vibe Hall"
-                className="h-full w-full object-cover object-center"
-              />
+              {cover && (
+                <img src={cover} alt="Vibe Hall" className="h-full w-full object-cover object-center" />
+              )}
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#1a0510]/40 to-[#1a0510]" />
               {/* Label over image */}
               <div className="absolute left-5 top-4 flex items-center gap-2">
