@@ -91,14 +91,22 @@ export async function fetchJson(path, label = 'seo') {
 const isSlug = (s) => typeof s === 'string' && /^[a-z0-9-]+$/.test(s)
 const listOf = (data) => (Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : []).filter((x) => isSlug(x?.slug))
 
-/** Theatres, celebrations, blog posts and the site settings, from the API (empty when it is unreachable). */
+/**
+ * Theatres, celebrations and entertainment items, blog posts and the site settings, from the API
+ * (empty when it is unreachable). Celebrations and entertainment come from their own endpoints;
+ * pages are made for both, so they are returned as one list (each item keeps its kind).
+ */
 export async function loadSiteData(label) {
   if (!apiBase) console.warn(`[${label}] VITE_API_BASE_URL is not set; static pages only`)
-  const [theatres, celebrations, blog, config] = await Promise.all([
+  const [theatres, celebrations, entertainment, blog, config] = await Promise.all([
     fetchJson('/theatres', label),
     fetchJson('/celebrations', label),
+    fetchJson('/entertainment', label),
     fetchJson('/blog', label),
     fetchJson('/config', label),
   ])
-  return { theatres: listOf(theatres), celebrations: listOf(celebrations), posts: listOf(blog), config: config ?? null }
+  // a backend from before the split sends both kinds from /celebrations and has no /entertainment
+  const occasions = [...listOf(celebrations), ...listOf(entertainment)]
+  const unique = occasions.filter((c, i) => occasions.findIndex((x) => x.slug === c.slug) === i)
+  return { theatres: listOf(theatres), celebrations: unique, posts: listOf(blog), config: config ?? null }
 }

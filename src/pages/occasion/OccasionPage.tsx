@@ -9,7 +9,7 @@ import { Seo } from '@/components/seo/Seo'
 import { Accordion } from '@/components/ui/Accordion'
 import { TheatreCardSkeleton } from '@/components/ui/Skeleton'
 import { formatINR } from '@/lib/utils/currency'
-import { occasionPath, useCelebrationsQuery } from '@/features/catalog/api'
+import { occasionPath, useAllOccasionsQuery } from '@/features/catalog/api'
 import NotFoundPage from '@/pages/not-found/NotFoundPage'
 import type { Celebration } from '@/schemas/content'
 import { useOccasionServices, OccasionServiceList } from '@/components/home/OccasionServices'
@@ -37,7 +37,7 @@ export default function OccasionPage() {
 
   // Resolve slug — could be a celebration slug or an SEO landing slug
   const slug = rawSlug ?? SEO_SLUG_MAP[location.pathname.replace('/', '')] ?? 'birthday'
-  const { data: celebrations, isLoading } = useCelebrationsQuery()
+  const { data: celebrations, isLoading } = useAllOccasionsQuery()
   const occasion = celebrations?.find((o) => o.slug === slug)
 
   if (isLoading) return <div className="min-h-screen" aria-busy="true" />

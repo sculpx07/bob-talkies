@@ -24,6 +24,7 @@ export const catalogApi = {
   offers: () => api.get<Offer[]>('/offers'),
   reviews: () => api.get<ReviewData>('/reviews'),
   celebrations: () => api.get<Celebration[]>('/celebrations'),
+  entertainment: () => api.get<Celebration[]>('/entertainment'),
   instagramReels: () => api.get<InstagramReel[]>('/instagram-reels'),
   gallery: () => api.get<GalleryData>('/gallery'),
   blogPosts: () => api.get<BlogPostSummary[]>('/blog'),
@@ -86,16 +87,6 @@ export function useTheatreReviews(slug: string | undefined): Review[] {
   return useMemo(() => (slug && data ? data.data.filter((r) => r.theatreSlug === slug) : NO_REVIEWS), [data, slug])
 }
 
-/** Celebrations (Admin → Website content), in menu order. */
-export function useCelebrationsQuery() {
-  return useQuery({ queryKey: contentKeys.celebrations(), queryFn: catalogApi.celebrations, staleTime: STALE })
-}
-
-/** Every occasion (celebrations and entertainment), or none while they load. Booking forms offer all of them. */
-export function useCelebrations(): Celebration[] {
-  return useCelebrationsQuery().data ?? []
-}
-
 export type OccasionKind = 'celebration' | 'entertainment'
 
 /** An occasion's kind; older servers send none = celebration. */
@@ -105,10 +96,63 @@ export const kindOf = (c: Pick<Celebration, 'kind'>): OccasionKind => c.kind ?? 
 export const occasionPath = (c: Pick<Celebration, 'kind' | 'slug'>) =>
   `/${kindOf(c) === 'entertainment' ? 'entertainment' : 'celebrations'}/${c.slug}`
 
-/** Occasions of one kind (the Celebrations or the Entertainment page), in menu order. */
-export function useOccasionsOfKind(kind: OccasionKind): Celebration[] {
-  return useCelebrations().filter((c) => kindOf(c) === kind)
+/*
+ * Celebrations and Entertainment are separate lists with separate endpoints
+ * (GET /public/celebrations, GET /public/entertainment); they are never mixed in one list.
+ * Each list is also filtered by kind, for a backend from before the split, whose /celebrations
+ * sent both (its missing /entertainment then falls back to that list).
+ */
+async function fetchOccasions(kind: OccasionKind): Promise<Celebration[]> {
+  if (kind === 'celebration') return (await catalogApi.celebrations()).filter((c) => kindOf(c) === kind)
+  try {
+    return await catalogApi.entertainment()
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.status !== 404) throw err
+    return (await catalogApi.celebrations()).filter((c) => kindOf(c) === kind)
+  }
 }
+
+const occasionsKey = (kind: OccasionKind) => (kind === 'celebration' ? contentKeys.celebrations() : contentKeys.entertainment())
+
+/** One list (Celebrations or Entertainment, Admin → Website content), in menu order. */
+export function useOccasionsQuery(kind: OccasionKind) {
+  return useQuery({ queryKey: occasionsKey(kind), queryFn: () => fetchOccasions(kind), staleTime: STALE })
+}
+
+/** Items of one list, or none while they load. */
+export function useOccasionsOfKind(kind: OccasionKind): Celebration[] {
+  return useOccasionsQuery(kind).data ?? []
+}
+
+/**
+ * Both lists, for what can book either kind (the booking form, occasion pickers, saved plans):
+ * Celebrations first, then Entertainment, never interleaved.
+ */
+export function useAllOccasionsQuery() {
+  const celebrations = useOccasionsQuery('celebration')
+  const entertainment = useOccasionsQuery('entertainment')
+  const data = useMemo(
+    () => (celebrations.data && entertainment.data ? [...celebrations.data, ...entertainment.data] : undefined),
+    [celebrations.data, entertainment.data],
+  )
+  return { data, isLoading: celebrations.isLoading || entertainment.isLoading }
+}
+
+/** Choices for an Occasion dropdown: both lists, each under its own heading. */
+export function useOccasionOptions(): Array<{ value: string; label: string; group: string }> {
+  const occasions = useAllOccasions()
+  return useMemo(
+    () => occasions.map((o) => ({ value: o.slug, label: o.label, group: kindOf(o) === 'entertainment' ? 'Entertainment' : 'Celebrations' })),
+    [occasions],
+  )
+}
+
+/** Both lists, or none while they load. */
+export function useAllOccasions(): Celebration[] {
+  return useAllOccasionsQuery().data ?? NO_OCCASIONS
+}
+
+const NO_OCCASIONS: Celebration[] = []
 
 /** Items of the header's Celebrations or Entertainment menu. */
 export function useMenuOccasions(kind: OccasionKind): Celebration[] {
@@ -120,9 +164,10 @@ export function useMenuCelebrations(): Celebration[] {
   return useMenuOccasions('celebration')
 }
 
-export function useCelebration(slug: string | null | undefined): Celebration | undefined {
-  const celebrations = useCelebrations()
-  return slug ? celebrations.find((c) => c.slug === slug) : undefined
+/** The occasion (celebration or entertainment item) with this slug, e.g. a booking's. */
+export function useOccasion(slug: string | null | undefined): Celebration | undefined {
+  const occasions = useAllOccasions()
+  return slug ? occasions.find((c) => c.slug === slug) : undefined
 }
 
 /** Cards of the home page's Instagram reels strip (Admin → Website content). */

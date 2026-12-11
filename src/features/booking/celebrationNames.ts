@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { useCelebrationsQuery } from '@/features/catalog/api'
+import { useAllOccasionsQuery } from '@/features/catalog/api'
 
 /*
  * Names asked for when booking a celebration, e.g. the birthday person or the bride
@@ -39,7 +39,7 @@ export const namesSchema = (labels: string[], required = true) =>
  * an occasion that is not in the list asks one name (the backend does the same).
  */
 export function useNameFields(occasion: string | null | undefined): { labels: string[]; required: boolean; loading: boolean } {
-  const { data, isLoading } = useCelebrationsQuery()
+  const { data, isLoading } = useAllOccasionsQuery()
   if (isLoading) return { labels: [], required: true, loading: true }
   const celebration = data?.find((c) => c.slug === occasion)
   return { labels: celebration?.nameFields ?? ['Name'], required: celebration?.nameRequired !== false, loading: false }

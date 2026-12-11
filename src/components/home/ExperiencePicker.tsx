@@ -1,7 +1,7 @@
 ﻿import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
-import { occasionPath, useCelebration } from '@/features/catalog/api'
+import { occasionPath, useOccasion } from '@/features/catalog/api'
 import { useOccasionServices } from './OccasionServices'
 import { cn } from '@/lib/utils/cn'
 
@@ -17,7 +17,7 @@ const PICKS = [
 type Pick = (typeof PICKS)[number]
 
 function Card({ pick, index }: { pick: Pick; index: number }) {
-  const occasion = useCelebration(pick.slug)
+  const occasion = useOccasion(pick.slug)
   const { groups } = useOccasionServices(pick.slug)
   if (!occasion) return null
   const label = 'label' in pick ? pick.label : occasion.label

@@ -28,7 +28,7 @@ import { Card, CardBody } from '@/components/ui/Card'
 import { PriceTag } from '@/components/ui/PriceTag'
 import { Skeleton, TheatreCardSkeleton } from '@/components/ui/Skeleton'
 import { Section, SectionHeader } from '@/components/layout/PageShell'
-import { useCelebrations } from '@/features/catalog/api'
+import { useOccasionOptions } from '@/features/catalog/api'
 import { HeroBackdropImage } from '@/components/home/HeroBackdropImage'
 import { useOffers, useTheatres } from '@/features/catalog/api'
 import { useCallNumbers, useContact, useSiteConfig, useWhatsappNumber } from '@/features/site/api'
@@ -71,7 +71,7 @@ const BOB_MAP_ADDRESS =
   'Bob Talkies, Plot 2 & 3, 4th Floor, SR A2Z Heights, Gokul Plots Junction, near KPHB 9th Phase, Kukatpally, Hyderabad 500085'
 
 export default function HomePage() {
-  const occasionOptions = useCelebrations().map((o) => ({ value: o.slug, label: o.label }))
+  const occasionOptions = useOccasionOptions()
   const whatsappNumber = useWhatsappNumber()
   const calls = useCallNumbers()
   const contact = useContact()

@@ -425,14 +425,15 @@ function ExperienceTabsTab({ query, celebrations }: { query: ReturnType<typeof e
   const [editing, setEditing] = useState<Editing<ExperienceCategory>>(null)
   const [deleting, setDeleting] = useState<ExperienceCategory | null>(null)
   const canEdit = can(PERMISSIONS.CONTENT_EDIT)
-  const cardsIn = (id: string) => celebrations?.filter((c) => c.experienceCategory?.id === id) ?? []
+  // cards are Entertainment items only (the website shows no others)
+  const cardsIn = (id: string) => celebrations?.filter((c) => c.kind === 'entertainment' && c.experienceCategory?.id === id) ?? []
 
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Tabs of the home page's “Every Experience” section, in this order. A tab with no shown celebration is left out.</p>
-          <p className="text-xs text-slate-500">To put a card in a tab, open the celebration (Celebrations tab) and pick the tab under “Home page card”.</p>
+          <p className="text-xs text-slate-500">Cards are Entertainment items only: to put one in a tab, open it in the Entertainment tab and pick the tab under “Home page card”.</p>
         </div>
         {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add tab</Button>}
       </div>

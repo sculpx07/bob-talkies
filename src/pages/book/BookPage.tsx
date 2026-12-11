@@ -19,7 +19,7 @@ import { CakeStep } from '@/features/booking/components/steps/CakeStep'
 import { CelebrationNamesSummary } from '@/features/booking/components/PersonaliseSection'
 import { BookingSummaryCard } from '@/features/booking/components/BookingSummaryCard'
 import { PaymentStep } from '@/features/booking/components/steps/PaymentStep'
-import { useAddons, useCelebration, useTheatres } from '@/features/catalog/api'
+import { useAddons, useOccasion, useTheatres } from '@/features/catalog/api'
 import { useDraftAutosave } from '@/features/booking/draft'
 
 /* Occasion, guests and date are chosen on the home page finder, so this booking
@@ -113,7 +113,7 @@ export default function BookPage() {
   const chosenAddons = addonList.filter((ad) => state.addonIds.includes(ad.id))
   const hasCakeSelected = chosenAddons.some((ad) => ad.category === 'cake')
 
-  const occasionData = useCelebration(occasion)
+  const occasionData = useOccasion(occasion)
 
   if (!occasion) return <Navigate to="/" state={{ highlightPlan: true }} replace />
 
