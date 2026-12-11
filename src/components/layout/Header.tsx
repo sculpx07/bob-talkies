@@ -1,4 +1,4 @@
-﻿import { occasionPath, useMenuOccasions, type OccasionKind } from '@/features/catalog/api'
+﻿import { occasionPath, useMenuOccasions, useTheatres, type OccasionKind } from '@/features/catalog/api'
 import { useState, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -33,18 +33,22 @@ function TopContactBar() {
   const call = useCallNumber()
   const whatsappNumber = useWhatsappNumber()
   const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to know more about BOB Talkies.")}`
-  // Google rating: live from Google when connected, else Admin → Settings → Reviews
-  const rating = useSiteConfig().data?.reviews
+  // every message comes from the admin panel; one with no data behind it is left out
+  const { data: site } = useSiteConfig()
+  const { data: theatres } = useTheatres()
+  const occasions = useMenuOccasions('celebration')
+  const rating = site?.reviews
+  // "…, Kukatpally, Hyderabad 500085" → "Kukatpally, Hyderabad"
+  const area = site?.contact.address.replace(/\s*\d{6}\s*$/, '').split(',').map((part) => part.trim()).filter(Boolean).slice(-2).join(', ')
+  const hours = site?.contact.openingHours
   const tickerItems = [
-    "✦ Hyderabad's #1 Private Celebrations Venue",
-    '🎬 5 Exclusive Private Theatres',
-    '📍 Kukatpally, Hyderabad',
-    ...(rating?.googleRating
-      ? [`⭐ ${rating.googleRating.toFixed(1)} Google Rating${rating.googleReviewCount ? ` · ${rating.googleReviewCount.toLocaleString('en-IN')} Reviews` : ''}`]
-      : []),
-    '🎂 Birthdays · Anniversaries · Proposals',
-    '🕐 Open 9 AM – 11 PM Daily',
-  ]
+    site?.seo?.homeTitle && `✦ ${site.seo.homeTitle}`,
+    theatres?.length && `🎬 ${theatres.length} Exclusive Private Theatres`,
+    area && `📍 ${area}`,
+    rating?.googleRating && `⭐ ${rating.googleRating.toFixed(1)} Google Rating${rating.googleReviewCount ? ` · ${rating.googleReviewCount.toLocaleString('en-IN')} Reviews` : ''}`,
+    occasions.length && `🎂 ${occasions.slice(0, 3).map((o) => o.label).join(' · ')}`,
+    hours && `🕐 Open ${hours}`,
+  ].filter((item): item is string => Boolean(item))
   return (
     <div className="hidden md:block overflow-hidden" style={{ background: 'linear-gradient(90deg,#1a0025 0%,#3a0845 50%,#1a0025 100%)' }}>
       <style>{`
