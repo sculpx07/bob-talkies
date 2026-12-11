@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import {
-  GALLERY_CATEGORIES, type Celebration, type CelebrationInput, type OccasionKind, type ExperienceCategory, type ExperienceCategoryInput, type GalleryPhoto,
-  type GalleryPhotoInput, type HomeContent, type InstagramReel, type InstagramReelInput, type SurpriseIdea, type SurpriseIdeaInput,
+  type Celebration, type CelebrationInput, type OccasionKind, type ExperienceCategory, type ExperienceCategoryInput, type GalleryPhoto,
+  type GalleryPhotoInput, type GalleryTab, type GalleryTabInput, type HomeContent, type InstagramReel, type MomentPhoto, type MomentPhotoInput, type InstagramReelInput, type SurpriseIdea, type SurpriseIdeaInput,
 } from './types'
 
 /** Form rules. Limits mirror the backend (bob-admin src/validators/content.validator.js). */
@@ -192,6 +192,11 @@ export const homeContentFormSchema = z.object({
     ideaLinkText: words(40),
     ideaLink: neededLink,
   }),
+  moments: z.object({
+    enabled: z.boolean(),
+    eyebrow: words(40),
+    label: words(40),
+  }),
 })
 
 export type HomeContentFormValues = z.infer<typeof homeContentFormSchema>
@@ -216,7 +221,28 @@ export const homeContentToForm = (h: HomeContent): HomeContentFormValues => ({
     ideaLinkText: h.personalise.ideaLinkText,
     ideaLink: h.personalise.ideaLink,
   },
+  moments: { ...h.moments },
 })
+
+// ---------------------------------------------------------------- home page: "Real Moments" photos
+
+export const momentPhotoFormSchema = z.object({
+  image: link.refine((v) => v !== '', 'Add the photo'),
+  caption: z.string().trim().min(2, 'Write a short caption').max(60),
+  isActive: z.boolean(),
+})
+
+export type MomentPhotoFormValues = z.infer<typeof momentPhotoFormSchema>
+
+export const MOMENT_PHOTO_FORM_FIELDS = Object.keys(momentPhotoFormSchema.shape)
+
+export const momentPhotoToForm = (p?: MomentPhoto): MomentPhotoFormValues => ({
+  image: p?.image ?? '',
+  caption: p?.caption ?? '',
+  isActive: p?.isActive ?? true,
+})
+
+export const formToMomentPhoto = (v: MomentPhotoFormValues): MomentPhotoInput => v
 
 // ---------------------------------------------------------------- Instagram reels
 
@@ -245,7 +271,7 @@ export const formToReel = (v: ReelFormValues): InstagramReelInput => v
 export const galleryFormSchema = z.object({
   image: link.refine((v) => v !== '', 'Add the photo'),
   alt: z.string().trim().min(3, 'Describe the photo in a few words').max(150),
-  category: z.enum(GALLERY_CATEGORIES),
+  tab: z.string().min(1, 'Pick a tab'),
   isActive: z.boolean(),
 })
 
@@ -253,11 +279,32 @@ export type GalleryFormValues = z.infer<typeof galleryFormSchema>
 
 export const GALLERY_FORM_FIELDS = Object.keys(galleryFormSchema.shape)
 
-export const galleryToForm = (p?: GalleryPhoto, category?: GalleryPhoto['category']): GalleryFormValues => ({
+/** tab: where a new photo starts (the tab being viewed) */
+export const galleryToForm = (p?: GalleryPhoto, tab?: string): GalleryFormValues => ({
   image: p?.image ?? '',
   alt: p?.alt ?? '',
-  category: p?.category ?? category ?? 'Birthday',
+  tab: p?.tab ?? tab ?? '',
   isActive: p?.isActive ?? true,
 })
 
 export const formToGallery = (v: GalleryFormValues): GalleryPhotoInput => v
+
+// ---------------------------------------------------------------- gallery tabs
+
+export const galleryTabFormSchema = z.object({
+  slug: slugRule,
+  label: z.string().trim().min(2, 'Enter the tab name').max(40),
+  isActive: z.boolean(),
+})
+
+export type GalleryTabFormValues = z.infer<typeof galleryTabFormSchema>
+
+export const GALLERY_TAB_FORM_FIELDS = Object.keys(galleryTabFormSchema.shape)
+
+export const galleryTabToForm = (t?: GalleryTab): GalleryTabFormValues => ({
+  slug: t?.slug ?? '',
+  label: t?.label ?? '',
+  isActive: t?.isActive ?? true,
+})
+
+export const formToGalleryTab = ({ slug, ...v }: GalleryTabFormValues, isNew: boolean): GalleryTabInput => ({ ...v, ...(isNew && { slug }) })

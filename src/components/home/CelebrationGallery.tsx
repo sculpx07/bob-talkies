@@ -1,31 +1,28 @@
 ﻿import { useRef, useEffect, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Camera, ChevronLeft, ChevronRight } from 'lucide-react'
-
-const ITEMS = [
-  { id: '2',  label: 'Kids Day Out',       img: '/Images/gallery/gallery-kids-day-out.webp' },
-  { id: '3',  label: 'Birthday Bash',      img: '/Images/gallery/gallery-birthday-bash.webp' },
-  { id: '5',  label: '2nd Birthday',       img: '/Images/gallery/gallery-2nd-birthday.webp' },
-  { id: '6',  label: 'Birthday Cake',      img: '/Images/gallery/gallery-birthday-cake.webp' },
-  { id: '8',  label: 'Half Saree Ceremony', img: '/Images/gallery/gallery-half-saree.webp' },
-  { id: '9',  label: '5th Birthday',       img: '/Images/gallery/gallery-5th-birthday.webp' },
-  { id: '10', label: 'Family Gathering',   img: '/Images/gallery/gallery-family-gathering.webp' },
-  { id: '11', label: 'Family Celebration',  img: '/Images/gallery/gallery-bride-to-be.webp' },
-  { id: '12', label: 'Family Celebration', img: '/Images/gallery/gallery-family-celebration.webp' },
-  { id: '14', label: 'Special Moment',     img: '/Images/gallery/gallery-celebration-14.webp' },
-]
+import { useHomeSections } from '@/features/home/api'
+import type { HomeSections } from '@/schemas/homeSections'
 
 const CARD_W = 200   // px — card width
 const GAP    = 12    // px — gap between cards
 
+/** The home page's "Real Moments, Real Memories" strip (Admin → Website content → Recent celebrations). Hidden while it has no photos. */
 export function CelebrationGallery() {
+  const section = useHomeSections().moments
+  if (!section.enabled || section.photos.length === 0) return null
+  return <MomentsStrip section={section} />
+}
+
+function MomentsStrip({ section }: { section: HomeSections['moments'] }) {
+  const { photos } = section
   const sectionRef = useRef(null)
   const stripRef   = useRef<HTMLDivElement>(null)
   const inView     = useInView(sectionRef, { once: true, margin: '0px 0px 18% 0px' })
   const [current, setCurrent]   = useState(0)
   const pausedRef = useRef(false)
 
-  const total = ITEMS.length
+  const total = photos.length
 
   function scrollTo(idx: number) {
     const el = stripRef.current
@@ -78,9 +75,9 @@ export function CelebrationGallery() {
           className="flex items-center gap-2 mb-6"
         >
           <Camera size={14} className="text-[#d4a94a]" />
-          <p className="font-cursive text-xl text-[#c9933a]">Real Moments, Real Memories</p>
+          <p className="font-cursive text-xl text-[#c9933a]">{section.eyebrow}</p>
           <span className="h-px flex-1 max-w-[40px] bg-[#d4a94a]/40" />
-          <span className="text-[10px] font-black uppercase tracking-widest text-white/60">Recent Celebrations</span>
+          {section.label && <span className="text-[10px] font-black uppercase tracking-widest text-white/60">{section.label}</span>}
         </motion.div>
 
         {/* Strip + arrow buttons */}
@@ -123,7 +120,7 @@ export function CelebrationGallery() {
               maskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)',
             }}
           >
-            {ITEMS.map((item) => (
+            {photos.map((item) => (
               <div
                 key={item.id}
                 className="group relative shrink-0 overflow-hidden rounded-2xl"
@@ -131,12 +128,12 @@ export function CelebrationGallery() {
               >
                 <img
                   src={item.img}
-                  alt={item.label}
+                  alt={item.caption}
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <p className="absolute bottom-2.5 left-3 right-3 text-[11px] font-bold text-white truncate">{item.label}</p>
+                <p className="absolute bottom-2.5 left-3 right-3 text-[11px] font-bold text-white truncate">{item.caption}</p>
               </div>
             ))}
           </div>
@@ -144,12 +141,12 @@ export function CelebrationGallery() {
 
         {/* Dot indicators */}
         <div className="flex justify-center items-center gap-1.5 mt-4">
-          {ITEMS.map((_, i) => (
+          {photos.map((photo, i) => (
             <button
-              key={i}
+              key={photo.id}
               type="button"
               onClick={() => scrollTo(i)}
-              aria-label={`Go to ${ITEMS[i].label}`}
+              aria-label={`Go to ${photo.caption}`}
               className="transition-all duration-300 rounded-full"
               style={{
                 width: i === current ? 20 : 7,

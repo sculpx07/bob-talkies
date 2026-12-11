@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Clapperboard, ExternalLink, Film, Gift, Image as ImageIcon, Images, LayoutGrid, PartyPopper, Plus } from 'lucide-react'
+import { Camera, Clapperboard, ExternalLink, Film, FolderOpen, Gift, Image as ImageIcon, Images, LayoutGrid, PartyPopper, Plus } from 'lucide-react'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { Button, Card, ConfirmDialog, EmptyState, Select, Tabs, useToast } from '@/admin/components/ui'
@@ -7,28 +7,32 @@ import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { PERMISSIONS } from '@/admin/types/permissions'
 import { iconFor } from '@/lib/experienceIcons'
-import { celebrationApi, experienceCategoryApi, galleryApi, reelApi, surpriseIdeaApi } from '../api'
+import { celebrationApi, experienceCategoryApi, galleryApi, galleryTabApi, momentPhotoApi, reelApi, surpriseIdeaApi } from '../api'
 import { CelebrationFormModal } from '../components/CelebrationFormModal'
 import { ExperienceCategoryFormModal } from '../components/ExperienceCategoryFormModal'
 import { GalleryPhotoFormModal } from '../components/GalleryPhotoFormModal'
+import { GalleryTabFormModal } from '../components/GalleryTabFormModal'
 import { HomeTextForm } from '../components/HomeTextForm'
+import { MomentPhotoFormModal } from '../components/MomentPhotoFormModal'
 import { OrderedList } from '../components/OrderedList'
 import { ReelFormModal } from '../components/ReelFormModal'
 import { SurpriseIdeaFormModal } from '../components/SurpriseIdeaFormModal'
 import {
-  GALLERY_CATEGORIES, type Celebration, type ExperienceCategory, type GalleryCategory, type GalleryPhoto, type InstagramReel, type OccasionKind, type SurpriseIdea,
+  type Celebration, type ExperienceCategory, type GalleryPhoto, type GalleryTab, type InstagramReel, type MomentPhoto, type OccasionKind, type SurpriseIdea,
 } from '../types'
 
 type Editing<T> = T | 'new' | null
 
-/** Website content: the Celebrations menu (with each celebration's page), the Instagram reels strip and the Gallery page. */
+/** Website content: the Celebrations menu (with each celebration's page), the Instagram reels strip and the Gallery page (tabs and photos). */
 export default function ContentPage() {
   const [f, setFilters] = useUrlFilters({ tab: 'celebrations' })
   const celebrations = celebrationApi.useList()
   const reels = reelApi.useList()
   const gallery = galleryApi.useList()
+  const galleryTabs = galleryTabApi.useList()
   const categories = experienceCategoryApi.useList()
   const ideas = surpriseIdeaApi.useList()
+  const moments = momentPhotoApi.useList()
   const { can } = useAuth()
   const countOf = (kind: OccasionKind) => celebrations.data?.filter((c) => (c.kind ?? 'celebration') === kind).length
 
@@ -43,9 +47,11 @@ export default function ContentPage() {
           { value: 'entertainment', label: 'Entertainment', count: countOf('entertainment'), content: <CelebrationsTab query={celebrations} kind="entertainment" /> },
           { value: 'experience-tabs', label: 'Experience tabs', count: categories.data?.length, content: <ExperienceTabsTab query={categories} celebrations={celebrations.data} /> },
           { value: 'surprises', label: 'Surprise ideas', count: ideas.data?.length, content: <SurpriseIdeasTab query={ideas} /> },
+          { value: 'moments', label: 'Recent celebrations', count: moments.data?.length, content: <MomentPhotosTab query={moments} /> },
           { value: 'home-text', label: 'Home section text', content: <HomeTextForm readOnly={!can(PERMISSIONS.CONTENT_EDIT)} /> },
           { value: 'reels', label: 'Instagram reels', count: reels.data?.length, content: <ReelsTab query={reels} /> },
-          { value: 'gallery', label: 'Gallery', count: gallery.data?.length, content: <GalleryTab query={gallery} /> },
+          { value: 'gallery', label: 'Gallery', count: gallery.data?.length, content: <GalleryPhotosTab query={gallery} tabs={galleryTabs.data} /> },
+          { value: 'gallery-tabs', label: 'Gallery tabs', count: galleryTabs.data?.length, content: <GalleryTabsTab query={galleryTabs} photos={gallery.data} /> },
         ]}
       />
     </>
@@ -140,6 +146,63 @@ function CelebrationsTab({ query, kind }: { query: ReturnType<typeof celebration
   )
 }
 
+// ---------------------------------------------------------------- home page: "Real Moments" photos
+
+function MomentPhotosTab({ query }: { query: ReturnType<typeof momentPhotoApi.useList> }) {
+  const { can } = useAuth()
+  const notify = useNotify()
+  const setActive = momentPhotoApi.useSetActive()
+  const reorder = momentPhotoApi.useReorder()
+  const remove = momentPhotoApi.useDelete()
+  const [editing, setEditing] = useState<Editing<MomentPhoto>>(null)
+  const [deleting, setDeleting] = useState<MomentPhoto | null>(null)
+  const canEdit = can(PERMISSIONS.CONTENT_EDIT)
+
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm text-slate-600">Photos in the home page's “Real Moments, Real Memories” strip, in this order. With none shown, the strip is hidden.</p>
+          <p className="text-xs text-slate-500">Its headings are under Home section text.</p>
+        </div>
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add photo</Button>}
+      </div>
+      <OrderedList
+        items={query.data}
+        loading={query.isLoading}
+        error={query.error}
+        onRetry={() => query.refetch()}
+        canEdit={canEdit}
+        canDelete={can(PERMISSIONS.CONTENT_DELETE)}
+        busy={reorder.isPending}
+        onEdit={setEditing}
+        onDelete={setDeleting}
+        onToggle={(p) => setActive.mutate({ id: p.id, isActive: !p.isActive }, notify(p.isActive ? 'Photo hidden' : 'Photo shown'))}
+        onMove={(items) => reorder.mutate(items, notify('Order saved'))}
+        empty={<EmptyState icon={<Camera className="h-5 w-5" />} title="No photos yet" description="Add photos from your celebrations, or run npm run setup:home-moments in bob-admin." />}
+        renderItem={(p) => (
+          <>
+            <img src={p.image} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-md border border-slate-200 object-cover" />
+            <span className="min-w-0 truncate font-medium text-slate-900">{p.caption}</span>
+          </>
+        )}
+      />
+
+      <MomentPhotoFormModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} photo={editing && editing !== 'new' ? editing : undefined} readOnly={!canEdit && editing !== 'new'} />
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title="Delete this photo?"
+        description={deleting?.caption}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={() => deleting && remove.mutate(deleting.id, { ...notify('Photo deleted'), onSettled: () => setDeleting(null) })}
+      />
+    </Card>
+  )
+}
+
 // ---------------------------------------------------------------- Instagram reels
 
 function ReelsTab({ query }: { query: ReturnType<typeof reelApi.useList> }) {
@@ -201,27 +264,28 @@ function ReelsTab({ query }: { query: ReturnType<typeof reelApi.useList> }) {
 
 // ---------------------------------------------------------------- gallery photos
 
-function GalleryTab({ query }: { query: ReturnType<typeof galleryApi.useList> }) {
+function GalleryPhotosTab({ query, tabs }: { query: ReturnType<typeof galleryApi.useList>; tabs?: GalleryTab[] }) {
   const { can } = useAuth()
   const notify = useNotify()
   const setActive = galleryApi.useSetActive()
   const reorder = galleryApi.useReorder()
   const remove = galleryApi.useDelete()
-  const [tab, setTab] = useState<GalleryCategory | ''>('')
+  const [tab, setTab] = useState('') // tab id; '' = all
   const [editing, setEditing] = useState<Editing<GalleryPhoto>>(null)
   const [deleting, setDeleting] = useState<GalleryPhoto | null>(null)
   const canEdit = can(PERMISSIONS.CONTENT_EDIT)
 
   const all = query.data
-  const shown = tab && all ? all.filter((p) => p.category === tab) : all
-  const countOf = (c: GalleryCategory) => all?.filter((p) => p.category === c && p.isActive).length ?? 0
+  const shown = tab && all ? all.filter((p) => p.tab === tab) : all
+  const countOf = (id: string) => all?.filter((p) => p.tab === id && p.isActive).length ?? 0
+  const tabName = (id: string) => tabs?.find((t) => t.id === id)?.label ?? 'No tab'
 
   /** Moving within one tab keeps every other photo where it is. */
   const move = (items: GalleryPhoto[]) => {
     if (!all) return
     if (!tab) return reorder.mutate(items, notify('Order saved'))
     const queue = [...items]
-    reorder.mutate(all.map((p) => (p.category === tab ? queue.shift()! : p)), notify('Order saved'))
+    reorder.mutate(all.map((p) => (p.tab === tab ? queue.shift()! : p)), notify('Order saved'))
   }
 
   return (
@@ -236,8 +300,8 @@ function GalleryTab({ query }: { query: ReturnType<typeof galleryApi.useList> })
             aria-label="Tab"
             className="w-48"
             value={tab}
-            onChange={(e) => setTab(e.target.value as GalleryCategory | '')}
-            options={[{ value: '', label: 'All tabs' }, ...GALLERY_CATEGORIES.map((c) => ({ value: c, label: `${c} (${countOf(c)} shown)` }))]}
+            onChange={(e) => setTab(e.target.value)}
+            options={[{ value: '', label: 'All tabs' }, ...(tabs ?? []).map((t) => ({ value: t.id, label: `${t.label} (${countOf(t.id)} shown${t.isActive ? '' : ', tab hidden'})` }))]}
           />
           {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add photo</Button>}
         </div>
@@ -254,19 +318,19 @@ function GalleryTab({ query }: { query: ReturnType<typeof galleryApi.useList> })
         onDelete={setDeleting}
         onToggle={(p) => setActive.mutate({ id: p.id, isActive: !p.isActive }, notify(p.isActive ? 'Photo hidden' : 'Photo shown'))}
         onMove={move}
-        empty={<EmptyState icon={<Images className="h-5 w-5" />} title={tab ? `No photos in ${tab} yet` : 'No photos yet'} description="Add photos from your celebrations, or run npm run seed:content in bob-admin." />}
+        empty={<EmptyState icon={<Images className="h-5 w-5" />} title={tab ? `No photos in ${tabName(tab)} yet` : 'No photos yet'} description="Add photos from your celebrations, or run npm run seed:content in bob-admin." />}
         renderItem={(p) => (
           <>
             <img src={p.image} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-md border border-slate-200 object-cover" />
             <span className="min-w-0">
               <span className="block truncate font-medium text-slate-900">{p.alt}</span>
-              <span className="block truncate text-xs text-slate-500">{p.category}{/pexels\.com|unsplash\.com/i.test(p.image) ? ' · stock photo' : ''}</span>
+              <span className="block truncate text-xs text-slate-500">{tabName(p.tab)}{/pexels\.com|unsplash\.com/i.test(p.image) ? ' · stock photo' : ''}</span>
             </span>
           </>
         )}
       />
 
-      <GalleryPhotoFormModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} photo={editing && editing !== 'new' ? editing : undefined} category={tab || undefined} readOnly={!canEdit && editing !== 'new'} />
+      <GalleryPhotoFormModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} photo={editing && editing !== 'new' ? editing : undefined} tab={tab || undefined} readOnly={!canEdit && editing !== 'new'} />
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(o) => !o && setDeleting(null)}
@@ -277,6 +341,75 @@ function GalleryTab({ query }: { query: ReturnType<typeof galleryApi.useList> })
         loading={remove.isPending}
         onConfirm={() => deleting && remove.mutate(deleting.id, { ...notify('Photo deleted'), onSettled: () => setDeleting(null) })}
       />
+    </Card>
+  )
+}
+
+// ---------------------------------------------------------------- gallery tabs
+
+function GalleryTabsTab({ query, photos }: { query: ReturnType<typeof galleryTabApi.useList>; photos?: GalleryPhoto[] }) {
+  const { can } = useAuth()
+  const notify = useNotify()
+  const setActive = galleryTabApi.useSetActive()
+  const reorder = galleryTabApi.useReorder()
+  const remove = galleryTabApi.useDelete()
+  const [editing, setEditing] = useState<Editing<GalleryTab>>(null)
+  const [deleting, setDeleting] = useState<GalleryTab | null>(null)
+  const canEdit = can(PERMISSIONS.CONTENT_EDIT)
+  const photosIn = (id: string) => photos?.filter((p) => p.tab === id) ?? []
+
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm text-slate-600">Tabs of the website's Gallery page, in this order. A tab with no shown photo is left out.</p>
+          <p className="text-xs text-slate-500">Renaming a tab keeps its photos. To put a photo in a tab, open it in the Gallery list.</p>
+        </div>
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add tab</Button>}
+      </div>
+      <OrderedList
+        items={query.data}
+        loading={query.isLoading}
+        error={query.error}
+        onRetry={() => query.refetch()}
+        canEdit={canEdit}
+        canDelete={can(PERMISSIONS.CONTENT_DELETE)}
+        busy={reorder.isPending}
+        onEdit={setEditing}
+        onDelete={setDeleting}
+        onToggle={(t) => setActive.mutate({ id: t.id, isActive: !t.isActive }, notify(t.isActive ? `${t.label} hidden from the website` : `${t.label} is on the website`))}
+        onMove={(items) => reorder.mutate(items, notify('Order saved'))}
+        empty={<EmptyState icon={<FolderOpen className="h-5 w-5" />} title="No tabs yet" description="Add a tab, or run npm run setup:gallery-tabs in bob-admin to create the usual ones." />}
+        renderItem={(t) => {
+          const all = photosIn(t.id)
+          const shown = all.filter((p) => p.isActive).length
+          return (
+            <span className="min-w-0">
+              <span className="block truncate font-medium text-slate-900">{t.label}</span>
+              <span className="block truncate text-xs text-slate-500">
+                {all.length ? `${all.length} photo${all.length > 1 ? 's' : ''}, ${shown} shown` : 'No photos yet: not shown on the website'}
+              </span>
+            </span>
+          )
+        }}
+      />
+
+      <GalleryTabFormModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} tab={editing && editing !== 'new' ? editing : undefined} readOnly={!canEdit && editing !== 'new'} />
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title={`Delete the ${deleting?.label ?? ''} tab?`}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={() => deleting && remove.mutate(deleting.id, { ...notify('Tab deleted'), onSettled: () => setDeleting(null) })}
+      >
+        <p className="text-sm text-slate-600">
+          {deleting && photosIn(deleting.id).length
+            ? 'It still has photos, so it cannot be deleted: move them to another tab or delete them first. To take it off the website and keep its photos, hide it instead.'
+            : 'It has no photos. To keep it for later, hide it instead.'}
+        </p>
+      </ConfirmDialog>
     </Card>
   )
 }

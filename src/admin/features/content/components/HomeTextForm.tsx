@@ -6,9 +6,9 @@ import { applyServerErrors } from '@/admin/lib/forms'
 import { useHomeContent, useUpdateHomeContent } from '../api'
 import { homeContentFormSchema, homeContentToForm, type HomeContentFormValues } from '../schema'
 
-const FIELDS = ['experiences', 'personalise']
+const FIELDS = ['experiences', 'personalise', 'moments']
 
-/** Headings, banner and buttons of the home page's two sections, and a switch for each section. */
+/** Headings, banner and buttons of the home page's sections, and a switch for each section. */
 export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
   const toast = useToast()
   const query = useHomeContent()
@@ -35,6 +35,7 @@ export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
 
   const e = errors.experiences
   const p = errors.personalise
+  const m = errors.moments
 
   return (
     <form onSubmit={submit} noValidate>
@@ -103,6 +104,22 @@ export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
             <FormField label="Box under the cards" hint="Empty hides the box" error={p?.ideaPrompt?.message}>{(f) => <Input {...f} maxLength={80} {...register('personalise.ideaPrompt')} />}</FormField>
             <FormField label="Box link text" error={p?.ideaLinkText?.message}>{(f) => <Input {...f} maxLength={40} {...register('personalise.ideaLinkText')} />}</FormField>
             <FormField label="Box opens" required error={p?.ideaLink?.message}>{(f) => <Input {...f} {...register('personalise.ideaLink')} />}</FormField>
+          </div>
+        </Card>
+
+        <Card className="space-y-4 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-slate-900">“Real Moments, Real Memories” strip</h3>
+              <p className="text-sm text-slate-500">The photos come from Recent celebrations.</p>
+            </div>
+            <Controller control={control} name="moments.enabled" render={({ field }) => (
+              <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="Shown" />
+            )} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="Script line" hint="e.g. Real Moments, Real Memories" error={m?.eyebrow?.message}>{(f) => <Input {...f} maxLength={40} {...register('moments.eyebrow')} />}</FormField>
+            <FormField label="Small capitals after it" hint="e.g. Recent Celebrations. Empty hides it." error={m?.label?.message}>{(f) => <Input {...f} maxLength={40} {...register('moments.label')} />}</FormField>
           </div>
         </Card>
 

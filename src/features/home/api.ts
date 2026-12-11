@@ -5,8 +5,8 @@ import type { HomeSections, SurpriseIdea } from '@/schemas/homeSections'
 import { FALLBACK_HOME_SECTIONS, FALLBACK_PAGE_IDEAS } from './homeSectionsFallback'
 
 /*
- * The home page's "Every Experience" and "Personalise Your Surprise" sections and the
- * /personalise page's ideas (Admin → Website content). Until the server answers, or when it
+ * The home page's "Every Experience" and "Personalise Your Surprise" sections, its "Real Moments"
+ * photo strip and the /personalise page's ideas (Admin → Website content). Until the server answers, or when it
  * cannot be reached, the built-in copy is shown, so the page never has an empty section.
  */
 
@@ -27,6 +27,8 @@ export function useHomeSections(): HomeSections {
   return {
     experiences: data.experiences.categories.length ? data.experiences : { ...data.experiences, categories: FALLBACK_HOME_SECTIONS.experiences.categories },
     personalise: data.personalise.ideas.length ? data.personalise : { ...data.personalise, ideas: FALLBACK_HOME_SECTIONS.personalise.ideas },
+    // the photos have no built-in copy: none = the strip is hidden
+    moments: data.moments ?? FALLBACK_HOME_SECTIONS.moments,
   }
 }
 

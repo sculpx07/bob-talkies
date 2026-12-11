@@ -5,7 +5,7 @@ import { Seo } from '@/components/seo/Seo'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState'
-import { useGalleryPhotos } from '@/features/catalog/api'
+import { useGallery } from '@/features/catalog/api'
 import type { GalleryPhoto } from '@/schemas/content'
 import { cn } from '@/lib/utils/cn'
 
@@ -13,19 +13,10 @@ import { cn } from '@/lib/utils/cn'
 const PYRAMID = [1, 2, 3, 2, 1]
 const TILE_COUNT = 9
 
-/** The page's tabs, in order (bob-admin constants/content.js GALLERY_CATEGORIES). A tab without photos is left out. */
-const CATEGORIES = ['Birthday', 'Anniversary', 'Couple', 'Proposal', 'Friends', 'Family', 'Decoration', 'Cake Cutting']
+/** the first tab: a mix of every tab's photos */
+const ALL = 'all'
 
 const EASE = [0.22, 1, 0.36, 1] as const
-
-/** Bundled Birthday photos (public/Images/Birthday), shown first in the Birthday tab. */
-const BIRTHDAY_FILES = ['1.webp', '2.jpg', '3.webp', '4.webp', '5.jpg', '6.jpg', '7.jpg', '8.jpg', '9.webp']
-const BIRTHDAY_PHOTOS: GalleryPhoto[] = BIRTHDAY_FILES.map((file, i) => ({
-  id: `local-birthday-${i + 1}`,
-  src: `/Images/Birthday/${file}`,
-  alt: `Birthday celebration at BOB Talkies ${i + 1}`,
-  category: 'Birthday',
-}))
 
 /** "All" takes one photo from every tab in turn, as many as the mosaic holds. */
 function mixOfTabs(byTab: GalleryPhoto[][]): GalleryPhoto[] {
@@ -59,20 +50,19 @@ function Tile({ photo, onOpen, delay }: { photo: GalleryPhoto; onOpen: () => voi
   )
 }
 
-/** Photos from Admin → Website content → Gallery, by tab. */
+/** Tabs and photos from Admin → Website content → Gallery tabs and Gallery. */
 export default function GalleryPage() {
-  const [activeCategory, setActiveCategory] = useState('All')
+  const [activeTab, setActiveTab] = useState(ALL)
   const [albumIndex, setAlbumIndex] = useState<number | null>(null)
-  const { data: photos = [], isLoading, isError, refetch } = useGalleryPhotos()
+  const { data, isLoading, isError, refetch } = useGallery()
 
-  const byTab = CATEGORIES.map((c) => {
-    // the Birthday tab shows only the bundled photos (admin-added Birthday photos are not shown)
-    if (c === 'Birthday') return BIRTHDAY_PHOTOS
-    return photos.filter((p) => p.category === c)
-  })
-  const tabs = ['All', ...CATEGORIES.filter((_, i) => byTab[i].length > 0)]
-  const tab = tabs.includes(activeCategory) ? activeCategory : 'All'
-  const shown = tab === 'All' ? mixOfTabs(byTab) : byTab[CATEGORIES.indexOf(tab)]
+  // a tab without photos is left out
+  const filled = (data?.tabs ?? [])
+    .map((t) => ({ ...t, photos: (data?.photos ?? []).filter((p) => p.tab === t.slug) }))
+    .filter((t) => t.photos.length > 0)
+  const tabs = [{ slug: ALL, label: 'All' }, ...filled]
+  const tab = tabs.some((t) => t.slug === activeTab) ? activeTab : ALL
+  const shown = tab === ALL ? mixOfTabs(filled.map((t) => t.photos)) : filled.find((t) => t.slug === tab)!.photos
 
   // a full mosaic when there are enough photos; the rest (or all, when fewer) in a plain grid
   const mosaic = shown.length >= TILE_COUNT ? shown.slice(0, TILE_COUNT) : []
@@ -119,22 +109,22 @@ export default function GalleryPage() {
           centered
         />
 
-        {/* Category tabs */}
+        {/* Tabs */}
         {tabs.length > 1 && (
           <div className="mb-10 flex justify-center">
             <div
               role="tablist"
-              aria-label="Gallery categories"
+              aria-label="Gallery tabs"
               className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-white/10 p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.3)] backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              {tabs.map((cat) => {
-                const active = tab === cat
+              {tabs.map((t) => {
+                const active = tab === t.slug
                 return (
                   <button
-                    key={cat}
+                    key={t.slug}
                     role="tab"
                     aria-selected={active}
-                    onClick={() => { setActiveCategory(cat); setAlbumIndex(null) }}
+                    onClick={() => { setActiveTab(t.slug); setAlbumIndex(null) }}
                     className={cn(
                       'whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300',
                       active
@@ -142,7 +132,7 @@ export default function GalleryPage() {
                         : 'text-white/85 hover:bg-white/10',
                     )}
                   >
-                    {cat}
+                    {t.label}
                   </button>
                 )
               })}

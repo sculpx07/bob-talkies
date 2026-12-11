@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
 import type {
-  Celebration, CelebrationInput, ExperienceCategory, ExperienceCategoryInput, GalleryPhoto, GalleryPhotoInput, HomeContent,
+  Celebration, CelebrationInput, ExperienceCategory, ExperienceCategoryInput, GalleryPhoto, GalleryPhotoInput, GalleryTab, GalleryTabInput, HomeContent, MomentPhoto, MomentPhotoInput,
   InstagramReel, InstagramReelInput, SurpriseIdea, SurpriseIdeaInput,
 } from './types'
 
@@ -19,8 +19,10 @@ export const contentKeys = {
   celebrations: () => [...contentKeys.all, 'celebrations'] as const,
   reels: () => [...contentKeys.all, 'reels'] as const,
   gallery: () => [...contentKeys.all, 'gallery'] as const,
+  galleryTabs: () => [...contentKeys.all, 'gallery-tabs'] as const,
   experienceCategories: () => [...contentKeys.all, 'experience-categories'] as const,
   surpriseIdeas: () => [...contentKeys.all, 'surprise-ideas'] as const,
+  momentPhotos: () => [...contentKeys.all, 'moment-photos'] as const,
   homeContent: () => [...contentKeys.all, 'home-content'] as const,
 }
 
@@ -58,9 +60,11 @@ function contentHooks<T extends { id: string }, Input>(path: string, key: () => 
 export const celebrationApi = contentHooks<Celebration, CelebrationInput>('/celebrations', contentKeys.celebrations, 'celebration', 'celebrations')
 export const reelApi = contentHooks<InstagramReel, InstagramReelInput>('/instagram-reels', contentKeys.reels, 'reel', 'reels')
 export const galleryApi = contentHooks<GalleryPhoto, GalleryPhotoInput>('/gallery-photos', contentKeys.gallery, 'photo', 'photos', ALL_PHOTOS)
+export const galleryTabApi = contentHooks<GalleryTab, GalleryTabInput>('/gallery-tabs', contentKeys.galleryTabs, 'tab', 'tabs', { limit: 100, sort: 'sortOrder' })
 
 // home page: "Every Experience" tabs and "Personalise Your Surprise" ideas
 export const experienceCategoryApi = contentHooks<ExperienceCategory, ExperienceCategoryInput>('/experience-categories', contentKeys.experienceCategories, 'category', 'categories', { limit: 100, sort: 'sortOrder' })
+export const momentPhotoApi = contentHooks<MomentPhoto, MomentPhotoInput>('/moment-photos', contentKeys.momentPhotos, 'photo', 'photos', { limit: 100, sort: 'sortOrder' })
 export const surpriseIdeaApi = contentHooks<SurpriseIdea, SurpriseIdeaInput>('/surprise-ideas', contentKeys.surpriseIdeas, 'idea', 'ideas', { limit: 100, sort: 'sortOrder' })
 
 /** Headings of the two home sections. */

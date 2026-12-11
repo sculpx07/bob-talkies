@@ -3,31 +3,32 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, FormField, Input, Modal, Select, Switch, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
-import { galleryApi } from '../api'
+import { galleryApi, galleryTabApi } from '../api'
 import { GALLERY_FORM_FIELDS, formToGallery, galleryFormSchema, galleryToForm, type GalleryFormValues } from '../schema'
-import { GALLERY_CATEGORIES, type GalleryCategory, type GalleryPhoto } from '../types'
+import type { GalleryPhoto } from '../types'
 import { ImageLinkField } from './ImageLinkField'
 
 /** Add or edit a photo of the website's Gallery page. */
-export function GalleryPhotoFormModal({ open, onOpenChange, photo, category, readOnly }: {
+export function GalleryPhotoFormModal({ open, onOpenChange, photo, tab, readOnly }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   /** given = edit */
   photo?: GalleryPhoto
-  /** tab a new photo starts in */
-  category?: GalleryCategory
+  /** id of the tab a new photo starts in */
+  tab?: string
   readOnly?: boolean
 }) {
   const toast = useToast()
   const create = galleryApi.useCreate()
   const update = galleryApi.useUpdate()
+  const tabs = galleryTabApi.useList()
   const [formError, setFormError] = useState('')
 
   const { register, control, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<GalleryFormValues>({
     resolver: zodResolver(galleryFormSchema),
-    defaultValues: galleryToForm(photo, category),
+    defaultValues: galleryToForm(photo, tab),
   })
-  useEffect(() => { if (open) { reset(galleryToForm(photo, category)); setFormError('') } }, [open, photo, category, reset])
+  useEffect(() => { if (open) { reset(galleryToForm(photo, tab)); setFormError('') } }, [open, photo, tab, reset])
 
   const submit = handleSubmit(async (v) => {
     setFormError('')
@@ -63,8 +64,15 @@ export function GalleryPhotoFormModal({ open, onOpenChange, photo, category, rea
               )} />
             )}
           </FormField>
-          <FormField label="Tab" required hint="Where the photo appears on the Gallery page" error={errors.category?.message}>
-            {(f) => <Select {...f} options={GALLERY_CATEGORIES.map((c) => ({ value: c, label: c }))} {...register('category')} />}
+          <FormField label="Tab" required hint="Where the photo appears on the Gallery page" error={errors.tab?.message}>
+            {(f) => (
+              <Select
+                {...f}
+                placeholder="Pick a tab"
+                options={(tabs.data ?? []).map((t) => ({ value: t.id, label: t.isActive ? t.label : `${t.label} (hidden)` }))}
+                {...register('tab')}
+              />
+            )}
           </FormField>
           <FormField label="Description" required hint="What is in the photo, e.g. Birthday decoration in The Delight. Read out by screen readers and used by Google." error={errors.alt?.message}>
             {(f) => <Input {...f} maxLength={150} {...register('alt')} />}

@@ -122,4 +122,11 @@ export const FALLBACK_HOME_SECTIONS: HomeSections = {
     ideaLink: '/personalise',
     ideas: HOME_IDEAS,
   },
+  // no built-in photos: the strip stays hidden until the server sends them
+  moments: {
+    enabled: true,
+    eyebrow: 'Real Moments, Real Memories',
+    label: 'Recent Celebrations',
+    photos: [],
+  },
 }

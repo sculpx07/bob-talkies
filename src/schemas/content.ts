@@ -47,6 +47,18 @@ export interface GalleryPhoto {
   id: string
   src: string
   alt: string
-  /** a tab of the page, e.g. "Birthday" */
-  category: string
+  /** slug of its GalleryTab */
+  tab: string
+}
+
+/** A tab of the Gallery page (Admin → Website content → Gallery tabs). */
+export interface GalleryTab {
+  slug: string
+  label: string
+}
+
+/** GET /gallery: the shown tabs and their shown photos, in the admin's order. */
+export interface GalleryData {
+  tabs: GalleryTab[]
+  photos: GalleryPhoto[]
 }
