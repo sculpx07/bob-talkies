@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { CinemaFloatBackground } from './CinemaFloatBackground'
@@ -44,9 +45,9 @@ const INITIAL_COUNT = 4
 const INITIAL_GOOGLE_COUNT = 6
 
 const VIDEOS = [
-  { id: 'v1', title: 'Birthday Surprise Reaction',    thumb: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=400&q=70', ytId: 'dQw4w9WgXcQ' },
-  { id: 'v2', title: 'Anniversary Night — Cosmos',    thumb: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=400&q=70', ytId: 'dQw4w9WgXcQ' },
-  { id: 'v3', title: '"She Said Yes!" Proposal Story', thumb: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=400&q=70', ytId: 'dQw4w9WgXcQ' },
+  { id: 'v1', title: 'Birthday Surprise Reaction',    thumb: 'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=400&q=70', reel: 'DVqrcmqE1Es' },
+  { id: 'v2', title: 'Anniversary Night — Cosmos',    thumb: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=400&q=70', reel: 'Db4Nhyxz200' },
+  { id: 'v3', title: '"She Said Yes!" Proposal Story', thumb: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=400&q=70', reel: 'DMZz_untxMp' },
 ]
 
 export function ReviewsSection() {
@@ -275,13 +276,13 @@ export function ReviewsSection() {
       </div>
 
       {/* Video popup */}
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
         {playingId && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-4"
             onClick={() => setPlayingId(null)}
           >
             <motion.div
@@ -289,25 +290,29 @@ export function ReviewsSection() {
               animate={{ scale: 1 }}
               exit={{ scale: 0.85 }}
               onClick={e => e.stopPropagation()}
-              className="relative w-full max-w-2xl rounded-2xl overflow-hidden bg-black"
-              style={{ aspectRatio: '16/9' }}
+              // narrow enough that the whole 4:5 video (under Instagram's 54px header) fits the height
+              className="relative h-[min(720px,85svh)] w-[min(400px,100%,calc((85svh-54px)*0.8))] rounded-2xl overflow-hidden bg-white"
             >
               <iframe
-                className="absolute inset-0 w-full h-full"
-                src={`https://www.youtube.com/embed/${VIDEOS.find(v => v.id === playingId)?.ytId}?autoplay=1`}
-                allow="autoplay; fullscreen"
+                title={VIDEOS.find(v => v.id === playingId)?.title}
+                className="absolute inset-0 w-full h-full border-0"
+                src={`https://www.instagram.com/reel/${VIDEOS.find(v => v.id === playingId)?.reel}/embed/`}
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                 allowFullScreen
+                scrolling="no"
               />
-              <button
-                onClick={() => setPlayingId(null)}
-                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 flex items-center justify-center text-white hover:bg-black/80"
-              >
-                <X size={16} />
-              </button>
             </motion.div>
+            <button
+              type="button"
+              aria-label="Close video"
+              onClick={() => setPlayingId(null)}
+              className="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30"
+            >
+              <X size={22} />
+            </button>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </section>
   )
 }
