@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion
 import { ArrowRight, Check, Clapperboard, Cake, Monitor, ShieldCheck, Sparkles, Users, Volume2 } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
 import { useTheatres } from '@/features/catalog/api'
+import { VideoLightbox } from '@/components/ui/VideoLightbox'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const VIEW = { once: true, margin: '0px 0px -80px 0px' }
@@ -175,6 +176,7 @@ export default function VibeHallPage() {
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#f5d7a1]/80 mb-1">Live Experience</p>
               <p className="font-display text-2xl font-semibold text-white md:text-4xl">Vibe Hall in Action</p>
             </div>
+            <VideoLightbox src="/Videos/vibe_vdio.mp4" title="Vibe Hall in action" />
           </div>
         </section>
 

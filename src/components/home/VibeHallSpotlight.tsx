@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Zap } from 'lucide-react'
 import { useWhatsappNumber } from '@/features/site/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
+import { VideoLightbox } from '@/components/ui/VideoLightbox'
 
 const USE_CASES = [
   { emoji: '🎂', label: 'Large Birthday Parties' },
@@ -81,6 +82,7 @@ export function VibeHallSpotlight() {
                 20–40 Guests
               </span>
             </div>
+            <VideoLightbox src="/Videos/vibe_vdio.mp4" title="Vibe Hall in action" />
           </motion.div>
 
           {/* Content */}
