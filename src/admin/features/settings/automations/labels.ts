@@ -8,6 +8,7 @@ export const SUBJECT_LABELS: Record<RuleSubject, string> = {
   lead: 'Enquiries',
   reward: 'BOB Points',
   otp: 'Login',
+  staff: 'Staff',
 }
 
 export const OP_LABELS: Record<string, string> = {
@@ -29,7 +30,7 @@ export const OP_LABELS: Record<string, string> = {
 }
 
 /** "MAJOR_VALUE" / "partially_paid" -> "Partially paid" */
-export const words = (v: string) => v.replace(/[_-]+/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())
+export const words = (v: string) => v.replace(/[._-]+/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())
 
 export const UNITS = [
   { value: 'minutes', label: 'minutes', minutes: 1 },

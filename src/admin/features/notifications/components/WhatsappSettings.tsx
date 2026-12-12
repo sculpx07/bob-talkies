@@ -4,9 +4,9 @@ import { errorMessage } from '@/admin/lib/api/errors'
 import { useUpdateWhatsappPreference, useWhatsappPreference } from '../api'
 
 /**
- * "WhatsApp alerts": the person's own on / off for getting their bell notifications on WhatsApp too.
- * The same per-event switches below decide which ones (a muted kind is not sent on WhatsApp either).
- * The number is set by an admin on the Staff screen; this only switches WhatsApp off or back on.
+ * "WhatsApp alerts": the person's own on / off for the WhatsApp automations sent to staff
+ * (Settings → WhatsApp automations, "When: Staff gets a notification"). A muted kind below is not
+ * sent on WhatsApp either. The number is set on the Staff screen; this only switches it off or on.
  */
 export function WhatsappSettings() {
   const toast = useToast()
@@ -45,15 +45,15 @@ export function WhatsappSettings() {
             label="WhatsApp alerts"
             description={description}
           />
-          {p.available && (p.events.length ? (
+          {p.available && (p.automations.length ? (
             <div className="text-xs text-slate-600">
-              <p className="font-medium text-slate-700">{p.active ? 'You get on WhatsApp:' : 'Would come on WhatsApp:'}</p>
+              <p className="font-medium text-slate-700">{p.active ? 'Sent to you on WhatsApp:' : 'Sent to staff on WhatsApp:'}</p>
               <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                {p.events.map((e) => <li key={e.key}>{e.label}</li>)}
+                {p.automations.map((a) => <li key={a.id}>{a.label}</li>)}
               </ul>
             </div>
           ) : (
-            <p className="text-xs text-slate-500">Every notification is muted below, so nothing is sent on WhatsApp.</p>
+            <p className="text-xs text-slate-500">No WhatsApp automation sends staff notifications yet. An admin can add one in Settings → WhatsApp automations, with “When: Staff gets a notification”.</p>
           ))}
         </div>
       </div>

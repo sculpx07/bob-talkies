@@ -106,8 +106,6 @@ export interface TestNotificationResult {
   notification: StaffNotification
   /** null when push is off on the server */
   push: { devices: number; sent: number; failed: number } | null
-  /** null when WhatsApp did not run for it; otherwise sent / failed / skipped, with the reason */
-  whatsapp: { status: 'sending' | 'sent' | 'failed' | 'skipped'; reason: string } | null
 }
 
 /**
@@ -126,7 +124,7 @@ export function useSendTestNotification() {
 
 const whatsappKey = [...notificationKeys.all, 'whatsapp'] as const
 
-/** This person's WhatsApp switch and number, and which notifications reach them on WhatsApp. */
+/** This person's WhatsApp switch and number, and the staff WhatsApp automations that are on. */
 export function useWhatsappPreference() {
   return useQuery({ queryKey: whatsappKey, queryFn: () => api.get<WhatsappPreference>(`${BASE}/whatsapp`) })
 }

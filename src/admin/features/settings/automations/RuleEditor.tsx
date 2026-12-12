@@ -103,7 +103,7 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
           ? { kind: 'change', record: d.change.record, action: d.change.action, ...(d.change.action === 'changed' && { field: d.change.field, to: d.change.to }) }
           : { kind: 'schedule', anchor: d.anchor, offsetMinutes: joinOffset(d.amount, d.unit, d.before) },
     conditions: direct ? [] : d.conditions,
-    requireOptIn: direct ? false : d.requireOptIn,
+    requireOptIn: direct || subject === 'staff' ? false : d.requireOptIn,
     enabled: d.enabled,
   })
 
@@ -209,8 +209,15 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
           </section>
         )}
 
+        {subject === 'staff' && (
+          <section className="rounded-lg bg-violet-50 px-4 py-3 text-sm text-violet-950 ring-1 ring-violet-100">
+            <p className="font-medium">Staff notifications</p>
+            <p>Sent to each staff member who gets the notification in their bell (their role, minus what they muted, never their own actions), on the number from the Staff screen. Leave “Only when” empty for every kind, or pick kinds of notification. Each person can switch WhatsApp off on their Notifications page.</p>
+          </section>
+        )}
+
         <section className="space-y-3 border-t border-slate-100 pt-5">
-          {!direct && <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />}
+          {!direct && subject !== 'staff' && <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />}
           <Switch checked={d.enabled} onChange={(v) => set('enabled', v)} label="Switched on" description="Choose and test its template in the CRM first; a message without a template is not sent" />
         </section>
 

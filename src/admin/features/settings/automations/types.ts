@@ -3,7 +3,8 @@ import type { LogStatus } from '../notifications/types'
 
 /** WhatsApp automations from bob-admin (src/constants/messageRules.js, src/models/messageRule.model.js). */
 
-export type RuleSubject = 'booking' | 'refund' | 'lead' | 'reward' | 'otp'
+/** staff: a staff member's bell notification, sent to that staff member's own WhatsApp */
+export type RuleSubject = 'booking' | 'refund' | 'lead' | 'reward' | 'otp' | 'staff'
 export type FieldType = 'enum' | 'number' | 'text' | 'boolean'
 export type RuleCategory = 'utility' | 'marketing'
 
