@@ -30,6 +30,12 @@ const SPARKS = [
   { left: '92%', top: '62%', size: 12, delay: 1.1 },
 ]
 
+/** Pictures pinned in code over the admin's card picture, keyed by the celebration's label (lower case). */
+const IMAGE_OVERRIDES: Record<string, string> = {
+  'proposal moments': '/Images/Romantic-proposal.webp',
+}
+const cardImg = (ev: { label: string; img: string }) => IMAGE_OVERRIDES[ev.label.trim().toLowerCase()] ?? ev.img
+
 const mod = (a: number, n: number) => ((a % n) + n) % n
 
 /** Measures an element's size so the 3D cards always fit the space they are given. */
@@ -669,7 +675,7 @@ function ExperienceTabs({ section }: { section: HomeSections['experiences'] }) {
                               }}
                             >
                               <img
-                                src={ev.img}
+                                src={cardImg(ev)}
                                 alt={ev.label}
                                 draggable={false}
                                 className="absolute inset-0 h-full w-full select-none object-cover"
@@ -713,7 +719,7 @@ function ExperienceTabs({ section }: { section: HomeSections['experiences'] }) {
                               }}
                             >
                               <img
-                                src={ev.img}
+                                src={cardImg(ev)}
                                 alt=""
                                 draggable={false}
                                 className="absolute left-0 w-full object-cover blur-[2px]"
