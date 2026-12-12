@@ -49,7 +49,7 @@ const CEL_ROW1 = [
   { label: 'Anniversary',      sub: 'Book for',  img: '/Images/occasions/anniversary.webp',       overlay: 'from-[#ec4899]/80' },
   { label: 'Bride to Be',      sub: 'Book for',  img: '/Images/occasions/bride-to-be.webp',       overlay: 'from-[#db2777]/80' },
   { label: 'Proposal',         sub: 'Book for',  img: '/Images/occasions/proposal.webp',           overlay: 'from-[#9b1a3a]/80' },
-  { label: 'Will You Marry Me',sub: 'Book for',  img: '/Images/occasions/will-you-marry-me.webp', overlay: 'from-[#7c3aed]/80' },
+  { label: 'Will You Marry Me',sub: 'Book for',  img: '/Images/Romantic-proposal.webp', overlay: 'from-[#7c3aed]/80' },
   { label: 'Date Night',       sub: 'Book for',  img: '/Images/occasions/date-night.webp',        overlay: 'from-[#be185d]/80' },
   { label: '1st Birthday',     sub: 'Celebrate', img: '/Images/occasions/first-birthday.webp',    overlay: 'from-[#f59e0b]/80' },
   { label: 'Special Moments',  sub: 'Book for',  img: '/Images/occasions/special-moments.webp',   overlay: 'from-[#0ea5e9]/80' },
