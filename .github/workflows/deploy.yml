@@ -38,6 +38,12 @@ jobs:
           VITE_OTP_TEST_CODE: ${{ secrets.VITE_OTP_TEST_CODE }}
           VITE_GTM_ID: ${{ secrets.VITE_GTM_ID }}
           VITE_RAZORPAY_KEY: ${{ secrets.VITE_RAZORPAY_KEY }}
+          # admin push notifications (Firebase web app); all empty = push off
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_VAPID_KEY: ${{ secrets.VITE_FIREBASE_VAPID_KEY }}
 
       # Upload with lftp, 8 files at a time, reconnecting on its own if Hostinger drops the line.
       # Pass 1 skips files already on the server with the same size (photos, videos, hashed

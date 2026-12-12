@@ -107,6 +107,26 @@ export interface SpecialDate {
 
 export type ScheduleSlotStatus = 'open' | 'blocked' | 'held' | 'booked'
 
+/**
+ * Someone tried to book the slot on the website but did not finish (bookings board, red):
+ * an unfinished booking form, or a hold that was never paid. mobile is '' when not typed in full.
+ */
+export interface SlotAttempt {
+  kind: 'unfinished_form' | 'unpaid_booking'
+  name: string
+  mobile: string
+  /** when they last touched it */
+  at: string
+  guests: number | null
+  /** unfinished form: furthest step reached, and the lead made from it */
+  step?: number
+  leadId?: string | null
+  /** unpaid hold: the booking */
+  bookingId?: string
+  bookingNumber?: string
+  source?: string
+}
+
 /** GET /slots/schedule?theatre=&date= */
 export interface DaySchedule {
   date: string
@@ -140,8 +160,11 @@ export interface DaySchedule {
       bookingNumber: string
       status: BookingStatus
       customerName: string
+      customerMobile?: string
       guests: number
       holdExpiresAt: string | null
     } | null
+    /** bookings board only: people who tried to book this slot but did not finish */
+    attempts?: SlotAttempt[]
   }>
 }

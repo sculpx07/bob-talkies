@@ -12,6 +12,7 @@ export const PERMISSIONS = {
   BOOKINGS_CANCEL: 'bookings.cancel',
   BOOKINGS_PAYMENTS: 'bookings.payments',
   BOOKINGS_REMOVE_PAYMENT: 'bookings.remove_payment',
+  BOOKINGS_DISCOUNT: 'bookings.discount',
 
   LEADS_VIEW: 'leads.view',
   LEADS_CREATE: 'leads.create',

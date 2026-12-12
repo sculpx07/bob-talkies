@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom'
-import { ChevronDown, ExternalLink, LogOut, Menu as MenuIcon, UserRound } from 'lucide-react'
+import { Bell, ChevronDown, ExternalLink, LogOut, Menu as MenuIcon, UserRound } from 'lucide-react'
 import { useAuth, useCurrentUser } from '@/admin/auth/AuthProvider'
 import { Badge, IconButton, Menu } from '@/admin/components/ui'
 import { env } from '@/admin/config/env'
+import { NotificationBell } from '@/admin/features/notifications'
 
 const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase()
 
@@ -28,6 +29,8 @@ export function Topbar({ onOpenNav }: { onOpenNav: () => void }) {
         View website <ExternalLink className="h-3.5 w-3.5" />
       </a>
 
+      <NotificationBell />
+
       <Menu
         header={
           <div className="text-sm">
@@ -37,6 +40,7 @@ export function Topbar({ onOpenNav }: { onOpenNav: () => void }) {
         }
         items={[
           { label: 'My account', icon: <UserRound />, onSelect: () => navigate('/account') },
+          { label: 'Notifications', icon: <Bell />, onSelect: () => navigate('/notifications') },
           {
             label: 'Sign out',
             icon: <LogOut />,

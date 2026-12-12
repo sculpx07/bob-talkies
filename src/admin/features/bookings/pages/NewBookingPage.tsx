@@ -22,6 +22,13 @@ import { blockingIssues, onlyOverridable, useQuote, type AddonLine } from '../qu
 import { bookingErrorMessages } from '../utils'
 import { useConvertLead, useLead } from '@/admin/features/leads/api'
 import { errorMessage } from '@/admin/lib/api/errors'
+import { useAuth } from '@/admin/auth/AuthProvider'
+import { PERMISSIONS } from '@/admin/types/permissions'
+import { PackagePicker } from '../components/PackagePicker'
+import { usePackageOptions } from '@/admin/features/packages/api'
+import { isPackageAtTheatre } from '@/admin/features/packages/utils'
+import { InstantDiscountCard } from '../components/InstantDiscountCard'
+import { discountDraftSchema, discountForBooking, discountForQuote, EMPTY_DISCOUNT } from '../manualDiscount'
 
 const STAFF_SOURCES = ['phone', 'whatsapp', 'walk_in', 'admin'] as const
 
@@ -33,6 +40,8 @@ const schema = z
     guests: z.number({ error: 'Enter guests' }).int().min(1, 'At least 1'),
     kids: z.number({ error: 'Enter a number' }).int().min(0),
     decoration: z.boolean(),
+    /** '' = theatre price, no package */
+    package: z.string(),
     addons: z.array(z.object({ addon: z.string(), variant: z.string().optional(), quantity: z.number() })),
     couponCode: z.string(),
     usePoints: z.boolean(),
@@ -52,6 +61,7 @@ const schema = z
     payMethod: z.enum(MANUAL_PAYMENT_METHODS),
     payReference: z.string().trim().max(100),
     allowOverride: z.boolean(),
+    discount: discountDraftSchema,
   })
   .superRefine((v, ctx) => {
     if (v.kids > v.guests) ctx.addIssue({ code: 'custom', path: ['kids'], message: 'Cannot be more than the guests' })
@@ -61,43 +71,54 @@ type FormValues = z.infer<typeof schema>
 
 const num = { valueAsNumber: true } as const
 
-/** Phone / WhatsApp / walk-in booking with a live quote. ?theatre=&date=&slot= pre-fills from the board. */
+/** Phone / WhatsApp / walk-in booking with a live quote. ?theatre=&date=&slot=&package= pre-fill it (e.g. from the board). */
 export default function NewBookingPage() {
   const navigate = useNavigate()
   const toast = useToast()
   const [params] = useSearchParams()
   const theatres = useTheatreOptions()
+  const packages = usePackageOptions()
   const create = useCreateBooking()
   // ?lead=<id>: booking for an enquiry; the lead is marked converted once saved
   const leadId = params.get('lead') ?? ''
   const leadQuery = useLead(leadId)
   const convertLead = useConvertLead()
+  const { can } = useAuth()
+  const mayDiscount = can(PERMISSIONS.BOOKINGS_DISCOUNT)
   const lead = leadQuery.data?.lead
   const [couponText, setCouponText] = useState('')
   const [submitErrors, setSubmitErrors] = useState<string[]>([])
 
-  const { register, control, handleSubmit, watch, setValue, getFieldState, formState: { errors, isSubmitting } } = useForm<FormValues>({
+  const { register, control, handleSubmit, watch, setValue, getValues, getFieldState, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       theatre: params.get('theatre') ?? '', date: params.get('date') ?? todayISO(), slot: params.get('slot') ?? '',
-      guests: 2, kids: 0, decoration: true, addons: [], couponCode: '', usePoints: false,
+      guests: 2, kids: 0, decoration: !params.get('package'), package: params.get('package') ?? '', addons: [], couponCode: '', usePoints: false,
       name: '', mobile: '', email: '', occasion: '', consentWhatsapp: true,
       specialInstructions: '', cakeRequest: '', addonRequest: '', internalNotes: '',
       source: 'phone', mode: 'confirm', recordPayment: true, payAmount: NaN, payMethod: 'upi', payReference: '', allowOverride: false,
+      discount: EMPTY_DISCOUNT,
     },
   })
 
-  const [theatreId, date, slot, guests, decoration, addons, couponCode, mode, recordPayment, allowOverride, mobile, usePoints] =
-    watch(['theatre', 'date', 'slot', 'guests', 'decoration', 'addons', 'couponCode', 'mode', 'recordPayment', 'allowOverride', 'mobile', 'usePoints'])
+  const [theatreId, date, slot, guests, decoration, addons, couponCode, mode, recordPayment, allowOverride, mobile, usePoints, packageId, discount] =
+    watch(['theatre', 'date', 'slot', 'guests', 'decoration', 'addons', 'couponCode', 'mode', 'recordPayment', 'allowOverride', 'mobile', 'usePoints', 'package', 'discount'])
   // regular-customer discount: once a full mobile number is typed
   const customerMobile = /^[6-9]\d{9}$/.test(mobile?.trim() ?? '') ? mobile.trim() : undefined
   const theatre = theatres.data?.find((t) => t.id === theatreId)
 
+  const manualDiscount = mayDiscount ? discountForQuote(discount) : undefined
   const quoteInput = useMemo(() => (
     theatreId && date && slot && guests >= 1
-      ? { theatre: theatreId, date, slot, guests, decoration, addons, ...(couponCode && { couponCode }), ...(customerMobile && { customerMobile, ...(usePoints && { usePoints: true }) }) }
+      ? {
+          theatre: theatreId, date, slot, guests, decoration, addons,
+          ...(packageId && { package: packageId }),
+          ...(manualDiscount && { manualDiscount }),
+          ...(couponCode && { couponCode }),
+          ...(customerMobile && { customerMobile, ...(usePoints && { usePoints: true }) }),
+        }
       : null
-  ), [theatreId, date, slot, guests, decoration, addons, couponCode, customerMobile, usePoints])
+  ), [theatreId, date, slot, guests, decoration, addons, packageId, manualDiscount?.type, manualDiscount?.value, couponCode, customerMobile, usePoints]) // eslint-disable-line react-hooks/exhaustive-deps
   const quote = useQuote(quoteInput)
   const q = quoteInput ? quote.data : undefined
 
@@ -131,6 +152,8 @@ export default function NewBookingPage() {
     try {
       const booking = await create.mutateAsync({
         theatre: v.theatre, date: v.date, slot: v.slot, guests: v.guests, kids: v.kids, decoration: v.decoration, addons: v.addons,
+        ...(v.package && { package: v.package }),
+        ...(mayDiscount && discountForBooking(v.discount) && { manualDiscount: discountForBooking(v.discount) }),
         ...(v.couponCode && { couponCode: v.couponCode }),
         ...(v.usePoints && q?.points?.used && { usePoints: true }),
         customer: { name: v.name, mobile: v.mobile, email: v.email },
@@ -151,6 +174,18 @@ export default function NewBookingPage() {
       quote.refetch()
     }
   })
+
+  // packages bring their own decoration: switched off when one is picked (staff can still add it, charged)
+  const choosePackage = (id: string) => {
+    setValue('package', id)
+    setValue('decoration', !id)
+  }
+
+  // a new theatre keeps the chosen package only if it is offered there
+  const keepPackageIfOffered = (theatre: string) => {
+    const chosen = packages.data?.find((p) => p.id === getValues('package'))
+    if (chosen && !isPackageAtTheatre(chosen, theatre)) choosePackage('')
+  }
 
   const applyCoupon = () => setValue('couponCode', couponText.trim().toUpperCase())
   const clearCoupon = () => { setValue('couponCode', ''); setCouponText('') }
@@ -176,7 +211,7 @@ export default function NewBookingPage() {
                 <FormField label="Theatre" required error={errors.theatre?.message}>
                   {(f) => (
                     <Controller control={control} name="theatre" render={({ field }) => (
-                      <TheatreSelect id={f.id} invalid={f.invalid} value={field.value} allLabel="Pick a theatre" onChange={(id) => { field.onChange(id); setValue('slot', ''); setValue('addons', []) }} />
+                      <TheatreSelect id={f.id} invalid={f.invalid} value={field.value} allLabel="Pick a theatre" onChange={(id) => { field.onChange(id); setValue('slot', ''); setValue('addons', []); keepPackageIfOffered(id) }} />
                     )} />
                   )}
                 </FormField>
@@ -195,12 +230,26 @@ export default function NewBookingPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Guests & decoration" description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests, ${theatre.includedGuests} included in the price` : undefined} />
+            <CardHeader title="Package" description="Optional. A package's price replaces the theatre price and covers its included guests." />
+            <CardBody>
+              {theatreId
+                ? <PackagePicker theatreId={theatreId} date={date} value={packageId} onChange={choosePackage} />
+                : <p className="text-sm text-slate-500">Pick a theatre first.</p>}
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Guests & decoration"
+              description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined}
+            />
             <CardBody className="grid gap-4 sm:grid-cols-3">
               <FormField label="Guests (total)" required error={errors.guests?.message}>{(f) => <Input {...f} type="number" min={1} max={theatre?.capacityMax} {...register('guests', num)} />}</FormField>
               <FormField label="of which kids (3-10)" error={errors.kids?.message}>{(f) => <Input {...f} type="number" min={0} {...register('kids', num)} />}</FormField>
               <div className="flex items-end pb-1.5">
-                <Controller control={control} name="decoration" render={({ field }) => <Switch id="decoration" checked={field.value} onChange={field.onChange} label="Decoration" />} />
+                <Controller control={control} name="decoration" render={({ field }) => (
+                  <Switch id="decoration" checked={field.value} onChange={field.onChange} label="Decoration" description={packageId ? 'The package has its own; switch on only to charge extra' : undefined} />
+                )} />
               </div>
             </CardBody>
           </Card>
@@ -258,6 +307,17 @@ export default function NewBookingPage() {
               {couponProblem && <p className="mt-2 text-xs text-amber-700">{q?.coupon?.reason}. Remove it to continue.</p>}
             </CardBody>
           </Card>
+
+          {mayDiscount && (
+            <Controller control={control} name="discount" render={({ field }) => (
+              <InstantDiscountCard
+                value={field.value}
+                onChange={field.onChange}
+                errors={{ amount: errors.discount?.amount?.message, reason: errors.discount?.reason?.message }}
+                appliedPaise={manualDiscount ? q?.manualDiscount?.discountPaise : undefined}
+              />
+            )} />
+          )}
 
           {/* BOB Points of the customer typed in (by mobile) */}
           {q?.points?.enabled && customerMobile && (

@@ -328,6 +328,18 @@ export default function BookingDetailPage() {
                 <Row label="Occasion">{b.occasion ? occasionLabel(b.occasion) : '—'}</Row>
                 <Row label="Guests">{b.guests}{b.kids ? ` (incl. ${b.kids} kids)` : ''}</Row>
                 <Row label="Decoration">{b.decoration ? 'Yes' : 'No'}</Row>
+                {b.package && (
+                  <Row label="Package">
+                    <span title={b.package.inclusions.join('\n')}>{b.package.name}</span>
+                    <span className="text-slate-500"> · {formatPaise(b.package.pricePaise)}, {b.package.includedGuests} guests included</span>
+                  </Row>
+                )}
+                {b.manualDiscount && (
+                  <Row label="Instant discount">
+                    −{formatPaise(b.manualDiscount.discountPaise)}{b.manualDiscount.type === 'percent' ? ` (${b.manualDiscount.value}%)` : ''}
+                    <span className="text-slate-500"> · {b.manualDiscount.reason}{b.manualDiscount.by ? `, by ${b.manualDiscount.by.name}` : ''}</span>
+                  </Row>
+                )}
                 {b.coupon && <Row label="Coupon"><Badge tone="brand">{b.coupon.code}</Badge> −{formatPaise(b.coupon.discountPaise)}{b.coupon.appliesTo === 'theatre' ? ' (theatre only)' : b.coupon.appliesTo === 'addons' ? ' (add-ons only)' : ''}</Row>}
               </dl>
               {(b.celebrationNames?.length ?? 0) > 0 && (

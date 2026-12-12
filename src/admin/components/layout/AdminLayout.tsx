@@ -4,6 +4,7 @@ import { Drawer, LoadingBlock } from '@/admin/components/ui'
 import { useDisclosure } from '@/admin/hooks/useDisclosure'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
+import { PushListener } from '@/admin/features/notifications'
 
 /** Shell for signed-in pages: sidebar (drawer on mobile), top bar and the page. */
 export function AdminLayout() {
@@ -14,6 +15,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen">
+      <PushListener />
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 lg:block">
         <Sidebar />
       </aside>

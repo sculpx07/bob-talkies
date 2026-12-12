@@ -10,6 +10,16 @@ export const packageKeys = {
 
 type Reply = { package: CelebrationPackage }
 
+/** Packages staff can book (switched on), in display order; the New booking page filters them by theatre. */
+export function usePackageOptions() {
+  return useQuery({
+    queryKey: packageKeys.list({ isAvailable: true, limit: 100, sort: 'sortOrder' }),
+    queryFn: () => api.get<Paginated<'packages', CelebrationPackage>>('/packages', { isAvailable: true, limit: 100, sort: 'sortOrder' }),
+    select: (r) => r.packages,
+    staleTime: 5 * 60_000,
+  })
+}
+
 export function usePackages(params: PackageListParams) {
   return useQuery({
     queryKey: packageKeys.list(params),

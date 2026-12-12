@@ -55,11 +55,31 @@ export interface BookingPayment {
 }
 
 export interface BookingLineItem {
-  type: 'theatre' | 'extra_guests' | 'decoration' | 'addon' | 'slot_offer' | 'loyalty' | 'discount' | 'points' | 'tax'
+  type: 'theatre' | 'extra_guests' | 'decoration' | 'addon' | 'slot_offer' | 'loyalty' | 'discount' | 'manual_discount' | 'points' | 'tax'
   label: string
   paise: number
   /** GST already inside the prices: shown, not added */
   included: boolean
+}
+
+/** The package a booking was made with, as priced then (bob-admin booking.package). */
+export interface BookedPackage {
+  package: string
+  name: string
+  tier: string
+  includedGuests: number
+  /** the package price charged (weekday or weekend) */
+  pricePaise: number
+  inclusions: string[]
+}
+
+/** Staff instant discount: a percentage, or a flat amount in paise. */
+export type ManualDiscountType = 'percent' | 'flat'
+export interface ManualDiscountInput {
+  type: ManualDiscountType
+  /** percentage, or paise for 'flat' */
+  value: number
+  reason?: string
 }
 
 /** GET /bookings/:id */
@@ -68,6 +88,10 @@ export interface BookingDetail extends Omit<BookingListItem, 'theatre' | 'slot'>
   slot: { id: string; startTime: string; endTime: string; label: string }
   decoration: boolean
   addons: Array<{ addon: string; variant: string | null; name: string; unitPricePaise: number; quantity: number; linePaise: number }>
+  /** null = the theatre's own price */
+  package?: BookedPackage | null
+  /** given by staff (bookings.discount); discountPaise follows later price changes */
+  manualDiscount?: (Required<ManualDiscountInput> & { discountPaise: number; by: UserRef | null }) | null
   /** appliesTo: what it was taken off (missing on older bookings = the whole booking) */
   coupon: { code: string; offer: { id: string; code: string; title: string } | null; discountPaise: number; appliesTo?: 'booking' | 'theatre' | 'addons' } | null
   consentWhatsapp: boolean
@@ -125,6 +149,13 @@ export interface BookingListParams {
 }
 
 /** GET /bookings/board?date= */
+/** GET /bookings/board/range?from=&to= (at most 31 days) */
+export interface BoardRange {
+  from: string
+  to: string
+  days: DayBoard[]
+}
+
 export interface DayBoard {
   date: string
   theatres: DaySchedule[]

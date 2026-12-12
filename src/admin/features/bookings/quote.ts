@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import { useDebouncedValue } from '@/admin/hooks/useDebouncedValue'
-import type { BookingIssue, BookingLineItem } from './types'
+import type { BookedPackage, BookingIssue, BookingLineItem, ManualDiscountInput } from './types'
 
 /** One add-on line in a booking or quote request. */
 export interface AddonLine {
@@ -24,8 +24,12 @@ export interface QuoteInput {
   customerMobile?: string
   /** spend the customer's BOB Points */
   usePoints?: boolean
-  /** price a change to this existing booking */
+  /** price a change to this existing booking (its package and instant discount are kept) */
   booking?: string
+  /** a package (Silver, Gold, ...): its price replaces the slot's */
+  package?: string
+  /** staff instant discount */
+  manualDiscount?: Omit<ManualDiscountInput, 'reason'>
 }
 
 /** POST /pricing/quote (bob-admin src/services/pricing.service.js). Money is paise. */
@@ -40,11 +44,15 @@ export interface Quote {
   addons: Array<{ addonId: string; variant: { id: string; label: string } | null; name: string; unitPricePaise: number; quantity: number; linePaise: number }>
   /** appliesToLabel: '' (whole booking), 'the theatre price', 'add-ons' or category names */
   coupon: { code: string; applied: boolean; reason: string | null; discountPaise: number; appliesToLabel?: string; checkedAtCheckout?: string[] } | null
+  /** the package priced, or null */
+  package: (BookedPackage & { id: string }) | null
+  /** the instant discount and what it takes off */
+  manualDiscount: { type: ManualDiscountInput['type']; value: number; label: string; discountPaise: number } | null
   /** regular-customer discount: why it is (not) given */
   loyalty?: { enabled: boolean; eligible: boolean; applied: boolean; completedBookings: number; needed: number; discountPaise: number; label: string; reason: string; bonusPoints: number }
   /** BOB Points of the customer (by mobile): balance, how many this booking can take, what it earns */
   points?: { enabled: boolean; balance: number; usable: number; used: number; discountPaise: number; pointValuePaise: number; earnPoints: number; regularBonusPoints: number; label: string }
-  breakdown: { subtotalPaise: number; discountPaise: number; loyaltyPaise?: number; gstPercent: number; pricesIncludeGst: boolean; gstPaise: number }
+  breakdown: { subtotalPaise: number; discountPaise: number; loyaltyPaise?: number; manualDiscountPaise?: number; gstPercent: number; pricesIncludeGst: boolean; gstPaise: number }
   totalPaise: number
   /** the theatre's advance rule; advancePercent is null for a fixed amount */
   advanceType: 'percent' | 'fixed'

@@ -41,6 +41,7 @@ const PaymentsPage = lazy(() => import('./features/payments/pages/PaymentsPage')
 const RewardsPage = lazy(() => import('./features/rewards/pages/RewardsPage'))
 const StaffPage = lazy(() => import('./features/users/pages/StaffPage'))
 const AccountPage = lazy(() => import('./features/account/pages/AccountPage'))
+const NotificationsPage = lazy(() => import('./features/notifications/pages/NotificationsPage'))
 const RolesPage = lazy(() => import('./features/roles/pages/RolesPage'))
 const RoleEditorPage = lazy(() => import('./features/roles/pages/RoleEditorPage'))
 
@@ -137,6 +138,8 @@ const builtRoutes: RouteObject[] = [
   },
   // every signed-in staff member; reached from the user menu, not the sidebar
   { path: 'account', element: <AccountPage /> },
+  // everyone signed in: the backend only returns what the person's role may see
+  { path: 'notifications', element: <NotificationsPage /> },
 ]
 
 const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/content', '/blog', '/staff', '/roles'])

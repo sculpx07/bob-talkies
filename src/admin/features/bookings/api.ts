@@ -3,7 +3,7 @@ import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
 import { scheduleKeys } from '@/admin/features/slots/api'
 import { dashboardKeys } from '@/admin/features/dashboard/api'
-import type { BookingDetail, BookingDetailsInput, BookingListItem, BookingListParams, BookingSource, DayBoard, PaymentAttempt, PaymentInput } from './types'
+import type { BookingDetail, BookingDetailsInput, BookingListItem, BookingListParams, BookingSource, BoardRange, PaymentAttempt, PaymentInput } from './types'
 import type { AddonLine } from './quote'
 import type { Invoice } from '@/features/invoice/types'
 
@@ -11,7 +11,7 @@ export const bookingKeys = {
   all: ['bookings'] as const,
   lists: () => [...bookingKeys.all, 'list'] as const,
   list: (params: BookingListParams) => [...bookingKeys.lists(), params] as const,
-  board: (date: string) => [...bookingKeys.all, 'board', date] as const,
+  board: (from: string, to: string) => [...bookingKeys.all, 'board', from, to] as const,
   detail: (id: string) => [...bookingKeys.all, 'detail', id] as const,
 }
 
@@ -27,10 +27,11 @@ export function useBookings(params: BookingListParams) {
   })
 }
 
-export function useDayBoard(date: string) {
+/** The board for each day of a period (one day, a week, a month or a custom range). */
+export function useBoard({ from, to }: { from: string; to: string }) {
   return useQuery({
-    queryKey: bookingKeys.board(date),
-    queryFn: () => api.get<DayBoard>('/bookings/board', { date }),
+    queryKey: bookingKeys.board(from, to),
+    queryFn: () => api.get<BoardRange>('/bookings/board/range', { from, to }),
     placeholderData: keepPreviousData,
     refetchInterval: 60_000, // holds expire and new bookings arrive
   })

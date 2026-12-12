@@ -4,6 +4,7 @@ import { tokens } from '@/admin/lib/api/tokens'
 import { queryClient } from '@/admin/lib/api/queryClient'
 import type { AdminUser, SignInResponse } from '@/admin/types/auth'
 import type { Permission } from '@/admin/types/permissions'
+import { runBeforeSignOut } from './signOutHooks'
 
 type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
 
@@ -72,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signOut = useCallback(async () => {
+    await runBeforeSignOut()
     const refreshToken = tokens.getRefresh()
     if (refreshToken) {
       await api.post('/auth/logout', { refreshToken }, { auth: false }).catch(() => { /* signed out locally anyway */ })

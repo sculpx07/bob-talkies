@@ -1,4 +1,7 @@
-import { format, formatDistanceToNow, parseISO } from 'date-fns'
+import { format, formatDistanceToNow, isWeekend, parseISO } from 'date-fns'
+
+/** Saturday or Sunday, as weekend prices use (bob-admin WEEKEND_DAYS). */
+export const isWeekendDate = (date: string | null | undefined) => Boolean(date) && isWeekend(parseISO(date!))
 
 /** Today as "YYYY-MM-DD" in the browser's timezone (staff are at the venue). */
 export const todayISO = () => format(new Date(), 'yyyy-MM-dd')
