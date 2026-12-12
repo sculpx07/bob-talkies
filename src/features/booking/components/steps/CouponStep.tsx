@@ -1,18 +1,34 @@
-﻿import { useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useBooking } from '../../state/booking.context'
 import { bookingApi } from '../../api'
 import { Check, X, Tag, Loader2 } from 'lucide-react'
 import { offerScopeText } from '@/lib/offerScope'
-
-const SUGGESTED_COUPONS = ['BOB500', 'WEEKDAY200']
+import { useOffers } from '@/features/catalog/api'
 
 export function CouponStep({ embedded = false }: { embedded?: boolean }) {
   const { state, dispatch } = useBooking()
   const [code, setCode] = useState(state.couponCode ?? '')
   const [errorMsg, setErrorMsg] = useState('')
   const [appliedMsg, setAppliedMsg] = useState('')
+
+  // the live offers from the API: only codes that are on and inside their dates
+  const { data: offers } = useOffers()
+  const suggestedCoupons = useMemo(() => {
+    const now = Date.now()
+    const seen = new Set<string>()
+    return (offers ?? []).filter((o) => {
+      const code = o.code?.trim().toUpperCase()
+      if (!code || seen.has(code) || !o.isActive) return false
+      const from = Date.parse(o.validFrom)
+      const until = Date.parse(o.validUntil)
+      if (!Number.isNaN(from) && from > now) return false
+      if (!Number.isNaN(until) && until < now) return false
+      seen.add(code)
+      return true
+    }).map((o) => o.code.trim().toUpperCase())
+  }, [offers])
 
   const { mutate: validate, isPending } = useMutation({
     mutationFn: (c: string) =>
@@ -120,9 +136,9 @@ export function CouponStep({ embedded = false }: { embedded?: boolean }) {
             </div>
             {errorMsg && <p className="mt-2 pl-5 text-sm text-[#c2255c]">{errorMsg}</p>}
 
-            <p className="mb-2 mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#7d4555]">Popular codes</p>
+            {suggestedCoupons.length > 0 && <p className="mb-2 mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#7d4555]">Popular codes</p>}
             <div className="flex flex-wrap gap-3">
-              {SUGGESTED_COUPONS.map((c, i) => (
+              {suggestedCoupons.map((c, i) => (
                 <motion.button
                   key={c}
                   type="button"
