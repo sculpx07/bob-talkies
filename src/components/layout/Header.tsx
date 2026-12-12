@@ -36,6 +36,7 @@ function TopContactBar() {
   // every message comes from the admin panel; one with no data behind it is left out
   const { data: site } = useSiteConfig()
   const { data: theatres } = useTheatres()
+  const occasions = useMenuOccasions('celebration')
   const rating = site?.reviews
   // "…, Kukatpally, Hyderabad 500085" → "Kukatpally, Hyderabad"
   const area = site?.contact.address.replace(/\s*\d{6}\s*$/, '').split(',').map((part) => part.trim()).filter(Boolean).slice(-2).join(', ')
@@ -45,6 +46,7 @@ function TopContactBar() {
     theatres?.length && `🎬 ${theatres.length} Exclusive Private Theatres`,
     area && `📍 ${area}`,
     rating?.googleRating && `⭐ ${rating.googleRating.toFixed(1)} Google Rating${rating.googleReviewCount ? ` · ${rating.googleReviewCount.toLocaleString('en-IN')} Reviews` : ''}`,
+    occasions.length && `🎂 ${occasions.slice(0, 3).map((o) => o.label).join(' · ')}`,
     hours && `🕐 Open ${hours}`,
   ].filter((item): item is string => Boolean(item))
   return (
