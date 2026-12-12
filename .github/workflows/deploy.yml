@@ -2,44 +2,35 @@ name: Deploy Frontend to Hostinger
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+# A newer push cancels a deploy that is still running.
+concurrency:
+  group: deploy
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
-    # Where the build goes: the bobtalkies.com website on Hostinger.
-    # FTP_SERVER, FTP_USER and FTP_PASSWORD come from Settings -> Secrets and variables -> Actions -> Secrets
-    # (hPanel -> Websites -> bobtalkies.com -> Files -> FTP Accounts). Use the FTP IP shown there:
-    # ftp.bobtalkies.com points to the client's old server, not this website.
-    # The FTP account in the secrets logs straight into the website's public_html, so the build
-    # goes to its top folder (./). Uploading to public_html/ from there created a second
-    # public_html/public_html that the website never served (December 2026). For an account that
-    # logs in above public_html, set the repository variable FTP_SERVER_DIR, e.g. public_html/ or
-    # /domains/bobtalkies.com/public_html/ for the plan's main FTP account.
-    env:
-      FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || './' }}
+    timeout-minutes: 20
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies
-        # Falls back to npm install if package-lock.json was committed out of sync.
-        run: npm ci || npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
 
       - name: Build
         run: npm run build
         env:
-          # Customer site and admin panel both talk to the bob-admin API.
-          # Values come from Settings -> Secrets and variables -> Actions -> Secrets.
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           VITE_ADMIN_API_URL: ${{ secrets.VITE_ADMIN_API_URL }}
           VITE_SITE_URL: ${{ secrets.VITE_SITE_URL }}
@@ -48,46 +39,27 @@ jobs:
           VITE_GTM_ID: ${{ secrets.VITE_GTM_ID }}
           VITE_RAZORPAY_KEY: ${{ secrets.VITE_RAZORPAY_KEY }}
 
-      # Hostinger's FTP server sometimes drops the connection (ECONNRESET), so the upload is
-      # tried up to three times. After the first full upload, later deploys send only changed files.
-      - name: Deploy build to Hostinger via FTP
-        id: ftp1
-        continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftp
-          port: 21
-          local-dir: dist/
-          server-dir: ${{ env.FTP_SERVER_DIR }}
-          timeout: 600000
-
-      - name: Retry FTP upload
-        id: ftp2
-        if: steps.ftp1.outcome == 'failure'
-        continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftp
-          port: 21
-          local-dir: dist/
-          server-dir: ${{ env.FTP_SERVER_DIR }}
-          timeout: 600000
-
-      - name: Retry FTP upload (last try)
-        if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftp
-          port: 21
-          local-dir: dist/
-          server-dir: ${{ env.FTP_SERVER_DIR }}
-          timeout: 600000
+      # Upload with lftp, 8 files at a time, reconnecting on its own if Hostinger drops the line.
+      # Pass 1 skips files already on the server with the same size (photos, videos, hashed
+      # assets), so only new files go up. Pass 2 always re-sends the small text files (HTML,
+      # sitemap, robots, .htaccess), whose size may not change when their content does.
+      # FTP_SERVER / FTP_USER / FTP_PASSWORD: repository secrets (hPanel -> FTP Accounts, use the IP).
+      # The FTP account logs straight into public_html; set the variable FTP_SERVER_DIR otherwise.
+      - name: Deploy via FTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || './' }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
+          set ftp:ssl-allow no
+          set net:timeout 30
+          set net:max-retries 5
+          set net:reconnect-interval-base 5
+          set cmd:fail-exit yes
+          mirror --reverse --ignore-time --parallel=8 --verbose=1 dist/ "$FTP_SERVER_DIR"
+          mirror --reverse --parallel=8 --verbose=1 --include-glob '*.html' --include-glob '*.xml' --include-glob '*.txt' --include-glob '.htaccess' dist/ "$FTP_SERVER_DIR"
+          bye
+          EOF
