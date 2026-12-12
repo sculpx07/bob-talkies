@@ -12,6 +12,12 @@ export const staffSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
   email: z.string().trim().toLowerCase().email('Enter a valid email'),
   role: z.string().min(1, 'Choose a role'),
+  /** WhatsApp number for staff automations; same rule as the backend (common.validator.js staffMobile) */
+  mobile: z
+    .string()
+    .transform((v) => v.replace(/[\s-]/g, ''))
+    .refine((v) => v !== '', 'Enter their WhatsApp number')
+    .refine((v) => v === '' || /^[6-9]\d{9}$/.test(v) || /^\+\d{8,15}$/.test(v), 'Enter a 10-digit mobile, or the number with its country code (+...)'),
 })
 export type StaffFormValues = z.infer<typeof staffSchema>
 

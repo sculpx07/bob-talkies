@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
-import type { NotificationList, NotificationListParams, NotificationPreference, StaffEvent, StaffNotification } from './types'
+import type { NotificationList, NotificationListParams, NotificationPreference, StaffEvent, StaffNotification, WhatsappPreference } from './types'
 
 /*
  * The signed-in staff member's notifications (bob-admin /staff-notifications).
@@ -106,6 +106,8 @@ export interface TestNotificationResult {
   notification: StaffNotification
   /** null when push is off on the server */
   push: { devices: number; sent: number; failed: number } | null
+  /** null when WhatsApp did not run for it; otherwise sent / failed / skipped, with the reason */
+  whatsapp: { status: 'sending' | 'sent' | 'failed' | 'skipped'; reason: string } | null
 }
 
 /**
@@ -117,6 +119,23 @@ export function useSendTestNotification() {
   return useMutation({
     mutationFn: (event?: StaffEvent) => api.post<TestNotificationResult>(`${BASE}/test`, event ? { event } : {}),
     onSettled: () => refreshNotifications(qc),
+  })
+}
+
+// ---------------------------------------------------------------- WhatsApp ("WhatsApp me")
+
+const whatsappKey = [...notificationKeys.all, 'whatsapp'] as const
+
+/** This person's WhatsApp switch and number, and which notifications reach them on WhatsApp. */
+export function useWhatsappPreference() {
+  return useQuery({ queryKey: whatsappKey, queryFn: () => api.get<WhatsappPreference>(`${BASE}/whatsapp`) })
+}
+
+export function useUpdateWhatsappPreference() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { enabled: boolean }) => api.put<WhatsappPreference>(`${BASE}/whatsapp`, body),
+    onSuccess: (data) => qc.setQueryData(whatsappKey, data),
   })
 }
 

@@ -3,6 +3,7 @@ import { errorMessage } from '@/admin/lib/api/errors'
 import { useNotificationPreferences, useUpdateNotificationPreferences } from '../api'
 import type { NotificationPreference, StaffEvent } from '../types'
 import { PushSettings } from '../push/PushSettings'
+import { WhatsappSettings } from './WhatsappSettings'
 
 const byGroup = (list: NotificationPreference[]) =>
   list.reduce<Array<{ group: string; items: NotificationPreference[] }>>((groups, p) => {
@@ -33,6 +34,7 @@ export function NotificationPreferences({ id }: { id?: string }) {
       <CardHeader title="What to notify me about" description="Only what your role can see is listed. Changes save at once." />
       <CardBody className="space-y-5">
         <PushSettings />
+        <WhatsappSettings />
         {prefs.isPending ? (
           <div className="space-y-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10" />)}</div>
         ) : prefs.isError ? (

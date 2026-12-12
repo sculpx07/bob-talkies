@@ -41,7 +41,7 @@ export function StaffFormModal({ open, onOpenChange, member, isSelf, onCreated, 
 
   // new staff start on the first role this person may give that is not Super Admin
   const firstRole = roles.data?.find((r) => !r.isSystem && canAssignRole(me, r))?.id ?? ''
-  const defaults = (): StaffFormValues => ({ name: member?.name ?? '', email: member?.email ?? '', role: member?.role?.id ?? firstRole })
+  const defaults = (): StaffFormValues => ({ name: member?.name ?? '', email: member?.email ?? '', mobile: member?.mobile ?? '', role: member?.role?.id ?? firstRole })
   const { register, handleSubmit, reset, setError, watch, setValue, formState: { errors, isSubmitting } } = useForm<StaffFormValues>({
     resolver: zodResolver(staffSchema),
     defaultValues: defaults(),
@@ -53,7 +53,7 @@ export function StaffFormModal({ open, onOpenChange, member, isSelf, onCreated, 
     setFormError('')
     try {
       if (member) {
-        const saved = await update.mutateAsync({ id: member.id, name: v.name, email: v.email, ...(!isSelf && { role: v.role }) })
+        const saved = await update.mutateAsync({ id: member.id, name: v.name, email: v.email, mobile: v.mobile, ...(!isSelf && { role: v.role }) })
         toast.success('Staff member updated')
         onSaved?.(saved)
       } else {
@@ -79,6 +79,9 @@ export function StaffFormModal({ open, onOpenChange, member, isSelf, onCreated, 
         <FormField label="Name" required error={errors.name?.message}>{(f) => <Input {...f} autoComplete="off" {...register('name')} />}</FormField>
         <FormField label="Email" required error={errors.email?.message} hint="They sign in with this.">
           {(f) => <Input {...f} type="email" autoComplete="off" {...register('email')} />}
+        </FormField>
+        <FormField label="WhatsApp number" required error={errors.mobile?.message} hint="Staff WhatsApp alerts go to this number, for what their role can see. They can switch them off in their notification settings.">
+          {(f) => <Input {...f} type="tel" inputMode="tel" autoComplete="off" placeholder="10-digit mobile" {...register('mobile')} />}
         </FormField>
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-slate-700">Role</legend>

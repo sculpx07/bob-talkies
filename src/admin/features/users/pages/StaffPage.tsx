@@ -89,7 +89,7 @@ export default function StaffPage() {
       cell: (m) => (
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 font-medium text-slate-900">{m.name}{isMe(m) && <Badge>You</Badge>}</p>
-          <p className="truncate text-xs text-slate-500">{m.email}</p>
+          <p className="truncate text-xs text-slate-500">{m.email}{m.mobile ? ` · WhatsApp ${m.mobile}` : ''}</p>
         </div>
       ),
     },

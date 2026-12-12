@@ -8,7 +8,7 @@ import type { StaffEvent } from '../types'
 
 /**
  * "Send a test": pick any notification your role receives; an example of it is sent to you
- * only (bell + push), so the whole path can be checked without a real booking or refund.
+ * only (bell, push and WhatsApp), so the whole path can be checked without a real booking or refund.
  */
 export function SendTestMenu() {
   const toast = useToast()

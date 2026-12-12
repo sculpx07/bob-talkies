@@ -50,3 +50,17 @@ export interface NotificationPreference {
   level: NotificationLevel
   enabled: boolean
 }
+
+/** "WhatsApp alerts": the bell notifications, also sent on WhatsApp (one CRM message, staff.notification). */
+export interface WhatsappPreference {
+  /** WhatsApp can be sent at all (Sculpx CRM connected) */
+  available: boolean
+  /** their own switch: on unless they turned it off */
+  enabled: boolean
+  /** they get messages now: a number, and not switched off */
+  active: boolean
+  /** their WhatsApp number (set on the Staff screen) */
+  mobile: string
+  /** the notifications that reach them on WhatsApp: what their role can see, minus what they muted */
+  events: { key: StaffEvent; label: string }[]
+}

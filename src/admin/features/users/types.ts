@@ -11,6 +11,8 @@ export interface StaffMember {
   id: string
   name: string
   email: string
+  /** WhatsApp number (required for new staff; older accounts may not have one yet) */
+  mobile?: string
   role: StaffRole | null
   isActive: boolean
   lastLoginAt?: string | null
@@ -32,6 +34,7 @@ export interface StaffInput {
   email: string
   /** role id */
   role: string
+  mobile?: string
 }
 
 /** Create and reset-password replies carry a one-time password. */
