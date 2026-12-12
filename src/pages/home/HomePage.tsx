@@ -56,8 +56,8 @@ const CEL_ROW1 = [
   { label: 'Half Saree',       sub: 'Book for',  img: '/Images/occasions/half-saree.webp',        overlay: 'from-[#dc2626]/80' },
 ]
 const CEL_ROW2 = [
-  { label: 'Mom to Be',        sub: 'Book for', img: '/Images/occasions/mom-to-be.webp',       overlay: 'from-[#f9a8d4]/80' },
-  { label: 'Baby Shower',      sub: 'Book for', img: '/Images/occasions/baby-shower.webp',     overlay: 'from-[#c084fc]/80' },
+  { label: 'Mom to Be',        sub: 'Book for', img: '/Images/occasions/mom-to-be-v2.webp',       overlay: 'from-[#f9a8d4]/80' },
+  { label: 'Baby Shower',      sub: 'Book for', img: '/Images/occasions/baby-shower-v2.webp',     overlay: 'from-[#c084fc]/80' },
   { label: 'Family',           sub: 'Book for', img: '/Images/occasions/family.webp',          overlay: 'from-[#f97316]/80' },
   { label: 'Grand Gathering',  sub: 'Book for', img: '/Images/occasions/grand-gathering.webp', overlay: 'from-[#6366f1]/80' },
   { label: 'Kids Birthday',    sub: 'Celebrate',img: '/Images/occasions/kids-birthday.webp',   overlay: 'from-[#10b981]/80' },
