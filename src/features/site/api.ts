@@ -95,7 +95,7 @@ export function useSiteConfig() {
   return useQuery({
     queryKey: siteKeys.config,
     queryFn: () => api.get<SiteConfig>('/config'),
-    staleTime: 10 * 60_000,
+    staleTime: 0,
   })
 }
 
