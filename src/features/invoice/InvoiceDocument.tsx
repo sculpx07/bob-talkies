@@ -164,9 +164,11 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
 
       {/* ---------------------------------------------------------------- footer */}
       <footer className="inv-footer">
+        {/* the footer's own gradient shows below the curve; the wave only paints the page colour
+            above it and the gold line, so there is no seam between the two */}
         <svg className="inv-footer-wave" viewBox="0 0 800 30" preserveAspectRatio="none" aria-hidden="true">
-          <path className="inv-footer-wave-gold" d="M0 30 L0 14 Q400 -8 800 14 L800 30 Z" />
-          <path className="inv-footer-wave-fill" d="M0 30 L0 18 Q400 -3 800 18 L800 30 Z" />
+          <path className="inv-footer-wave-page" d="M0 0 H800 V14 Q400 -8 0 14 Z" />
+          <path className="inv-footer-wave-gold" d="M0 14 Q400 -8 800 14 V18 Q400 -3 0 18 Z" />
         </svg>
         <div className="inv-footer-inner">
           <div className={biz.address.length > 45 ? 'inv-contact inv-contact-stacked' : 'inv-contact'}>
