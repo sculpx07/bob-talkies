@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import '@/styles/globals.css'
 import { initAttribution } from '@/features/tracking/attribution'
+import { removeMockWorker } from '@/lib/removeMockWorker'
 
 async function prepare() {
   if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const { worker } = await import('@/mocks/browser')
     await worker.start()
+  } else {
+    void removeMockWorker()
   }
 }
 

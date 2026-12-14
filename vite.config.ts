@@ -32,9 +32,39 @@ function adminSpaFallback(): Plugin {
   }
 }
 
+/**
+ * The mock API's service worker (public/mockServiceWorker.js) is for development only. A real
+ * build (VITE_USE_MOCKS not "true") ships a worker under the same name that removes itself, so
+ * browsers that registered the mock one from an older build are freed from it.
+ */
+const MOCK_WORKER_REMOVER = `// Not the mock API: this build has none. Removes itself from browsers that still have it.
+self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.registration.unregister())
+})
+`
+
+function noMockWorkerInProduction(): Plugin {
+  let outDir = ''
+  let mocks = false
+  return {
+    name: 'no-mock-worker-in-production',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+      mocks = config.env.VITE_USE_MOCKS === 'true'
+    },
+    closeBundle() {
+      if (mocks) return
+      const file = path.join(outDir, 'mockServiceWorker.js')
+      if (fs.existsSync(file)) fs.writeFileSync(file, MOCK_WORKER_REMOVER)
+    },
+  }
+}
+
 export default defineConfig({
   root: ROOT,
-  plugins: [react(), adminSpaFallback()],
+  plugins: [react(), adminSpaFallback(), noMockWorkerInProduction()],
   resolve: {
     alias: {
       '@': path.join(ROOT, 'src'),
