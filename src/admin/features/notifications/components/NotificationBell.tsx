@@ -26,10 +26,13 @@ export function NotificationBell() {
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <IconButton label={unread ? `Notifications, ${unread} unread` : 'Notifications'} className="relative">
-          <Bell className="h-5 w-5" />
+        <IconButton
+          label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+          className="relative rounded-full bg-[#f1f3f8] text-[#475569] hover:bg-[#e7eaf2] hover:text-[#334155] dark:bg-[#181e34] dark:text-slate-200 dark:ring-1 dark:ring-white/10 dark:hover:bg-[#222a46]"
+        >
+          <Bell className="h-[18px] w-[18px]" />
           {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-red-500 px-1 text-[0.625rem] font-semibold leading-none text-white ring-2 ring-white">
+            <span className="absolute -right-0.5 -top-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-red-500 px-1 text-[0.625rem] font-semibold leading-none text-white ring-2 ring-white dark:ring-[#0e1222]">
               {badge}
             </span>
           )}

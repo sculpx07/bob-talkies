@@ -12,12 +12,26 @@
   html,
   body {
     height: 100%;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-[#FAF9FC] text-[#0f172b] antialiased;
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     font-feature-settings: 'cv11', 'ss01';
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
   }
 
   #admin-root {
@@ -30,20 +44,93 @@
 }
 
 @layer components {
+
   /* Shared focus ring for interactive elements */
   .focus-ring {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
   }
 
   /* Base look shared by inputs, selects and textareas */
   .field {
-    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-sm
-      placeholder:text-slate-400
-      focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20
-      disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500;
+    @apply block w-full rounded-lg border border-zinc-300/90 bg-white px-3 text-sm text-[#0f172b] shadow-sm placeholder:text-zinc-400 focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-600/15 disabled:cursor-not-allowed disabled:bg-zinc-50 disabled:text-zinc-500;
   }
 
   .field-invalid {
     @apply border-red-400 focus:border-red-500 focus:ring-red-500/20;
+  }
+
+  /* Hide visual scrollbar while keeping scrollability on smaller viewports */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  :where(html.dark) body {
+    @apply bg-[#090b16] text-slate-100;
+  }
+
+  :where(html.dark) aside,
+  :where(html.dark) nav[aria-label='Main'],
+  :where(html.dark) header.sticky {
+    background-color: #0e1222;
+  }
+
+  :where(html.dark) .bg-white {
+    background-color: #12172a;
+  }
+
+  :where(html.dark) .bg-slate-50\/80,
+  :where(html.dark) .bg-zinc-50\/75,
+  :where(html.dark) .bg-zinc-50\/70,
+  :where(html.dark) .bg-zinc-50\/60,
+  :where(html.dark) .bg-zinc-50 {
+    background-color: #181e34;
+  }
+
+  :where(html.dark) .bg-zinc-100,
+  :where(html.dark) .bg-slate-100 {
+    background-color: #1d243d;
+  }
+
+  :where(html.dark) [class*='border-zinc-200'],
+  :where(html.dark) [class*='border-slate-200'],
+  :where(html.dark) [class*='border-zinc-100'],
+  :where(html.dark) [class*='border-slate-100'],
+  :where(html.dark) [class*='divide-zinc-'],
+  :where(html.dark) [class*='divide-slate-'] {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  :where(html.dark) .text-\[\#0f172b\],
+  :where(html.dark) .text-\[\#141318\],
+  :where(html.dark) .text-slate-900,
+  :where(html.dark) .text-zinc-900,
+  :where(html.dark) .text-zinc-700,
+  :where(html.dark) .text-slate-700 {
+    color: #f1f5f9;
+  }
+
+  :where(html.dark) .text-\[\#62748e\],
+  :where(html.dark) .text-zinc-500,
+  :where(html.dark) .text-zinc-600,
+  :where(html.dark) .text-zinc-400,
+  :where(html.dark) .text-slate-500,
+  :where(html.dark) .text-slate-600,
+  :where(html.dark) .text-slate-400 {
+    color: #94a3b8;
+  }
+
+  :where(html.dark) tr:hover {
+    background-color: rgba(139, 92, 246, 0.08);
+  }
+
+  :where(html.dark) .focus-ring {
+    @apply focus-visible:ring-offset-[#0e1222];
   }
 }

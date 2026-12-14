@@ -49,8 +49,8 @@ export function DataTable<T>({
 
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead className="bg-slate-50/80">
+      <table className="min-w-full divide-y divide-zinc-200/80 text-sm">
+        <thead className="bg-zinc-50/75">
           <tr>
             {columns.map((col) => {
               const active = sortField === col.key
@@ -60,14 +60,14 @@ export function DataTable<T>({
                   scope="col"
                   aria-sort={active ? (sortDesc ? 'descending' : 'ascending') : undefined}
                   className={cn(
-                    'whitespace-nowrap px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500',
+                    'whitespace-nowrap px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-500',
                     alignClass[col.align ?? 'left'],
                     col.hideOnMobile && 'hidden md:table-cell',
                     col.className,
                   )}
                 >
                   {col.sortable && onSortChange ? (
-                    <button type="button" onClick={() => toggleSort(col.key)} className="focus-ring inline-flex items-center gap-1 rounded hover:text-slate-800">
+                    <button type="button" onClick={() => toggleSort(col.key)} className="focus-ring inline-flex items-center gap-1 rounded hover:text-[#0f172b]">
                       {col.header}
                       {active ? (sortDesc ? <ArrowDown className="h-3.5 w-3.5" /> : <ArrowUp className="h-3.5 w-3.5" />) : <ArrowUpDown className="h-3.5 w-3.5 opacity-40" />}
                     </button>
@@ -79,33 +79,33 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 bg-white">
+        <tbody className="divide-y divide-zinc-100 bg-white">
           {loading && !rows?.length
             ? Array.from({ length: skeletonRows }, (_, i) => (
-                <tr key={i}>
-                  {columns.map((col) => (
-                    <td key={col.key} className={cn('px-4 py-3', col.hideOnMobile && 'hidden md:table-cell')}>
-                      <Skeleton className="h-4 w-full max-w-[10rem]" />
-                    </td>
-                  ))}
-                </tr>
-              ))
+              <tr key={i}>
+                {columns.map((col) => (
+                  <td key={col.key} className={cn('px-4 py-3', col.hideOnMobile && 'hidden md:table-cell')}>
+                    <Skeleton className="h-4 w-full max-w-[10rem]" />
+                  </td>
+                ))}
+              </tr>
+            ))
             : rows?.map((row) => (
-                <tr
-                  key={rowKey(row)}
-                  onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  className={cn('transition-colors', onRowClick && 'cursor-pointer hover:bg-slate-50', loading && 'opacity-60')}
-                >
-                  {columns.map((col) => (
-                    <td
-                      key={col.key}
-                      className={cn('px-4 py-3 text-slate-700', alignClass[col.align ?? 'left'], col.hideOnMobile && 'hidden md:table-cell', col.className)}
-                    >
-                      {col.cell(row)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              <tr
+                key={rowKey(row)}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                className={cn('transition-colors', onRowClick && 'cursor-pointer hover:bg-violet-50/40', loading && 'opacity-60')}
+              >
+                {columns.map((col) => (
+                  <td
+                    key={col.key}
+                    className={cn('px-4 py-3.5 text-zinc-700', alignClass[col.align ?? 'left'], col.hideOnMobile && 'hidden md:table-cell', col.className)}
+                  >
+                    {col.cell(row)}
+                  </td>
+                ))}
+              </tr>
+            ))}
         </tbody>
       </table>
       {!loading && rows?.length === 0 && (empty ?? <EmptyState title="Nothing here yet" />)}

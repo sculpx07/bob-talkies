@@ -35,7 +35,7 @@ export default function LocationDetailPage() {
               <div className="flex items-start gap-3 text-text-secondary">
                 <Clock size={18} className="text-gold-400 mt-0.5 shrink-0" />
                 <div>
-                  <p className="font-semibold text-text-primary mb-0.5">Operating Hours</p>
+                  <p className="font-medium text-text-primary mb-0.5">Operating Hours</p>
                   Monday – Sunday: 10:00 AM – 1:30 AM (next day)<br />
                   Open all public holidays
                 </div>
