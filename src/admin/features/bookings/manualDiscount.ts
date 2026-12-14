@@ -28,7 +28,9 @@ export const discountDraftSchema = z
   .object({
     enabled: z.boolean(),
     type: z.enum(['percent', 'flat']),
-    amount: z.number(),
+    // NaN while the box is empty: zod 4 rejects NaN for z.number(), which silently blocked every
+    // booking with the discount switched off (the form never submitted). Checked below, only when on.
+    amount: z.number().or(z.nan()),
     reason: z.string().trim().max(200),
   })
   .superRefine((d, ctx) => {

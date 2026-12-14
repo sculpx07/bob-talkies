@@ -20,6 +20,7 @@ import { QuotePanel } from '../components/QuotePanel'
 import { SlotPicker } from '../components/SlotPicker'
 import { blockingIssues, onlyOverridable, useQuote, type AddonLine } from '../quote'
 import { bookingErrorMessages } from '../utils'
+import { formIssues, logForm } from '../formIssues'
 import { useConvertLead, useLead } from '@/admin/features/leads/api'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { useAuth } from '@/admin/auth/AuthProvider'
@@ -147,8 +148,10 @@ export default function NewBookingPage() {
   const couponProblem = q?.coupon && !q.coupon.applied ? `Coupon ${q.coupon.code} cannot be used: ${q.coupon.reason}` : null
   const canSubmit = Boolean(q) && !quote.isFetching && !couponProblem && (blocking.length === 0 || (overridable && allowOverride))
 
+  const LOG = 'new-booking'
   const submit = handleSubmit(async (v) => {
     setSubmitErrors([])
+    logForm(LOG, 'sending', { theatre: v.theatre, date: v.date, slot: v.slot, mode: v.mode, total: q?.totalPaise })
     try {
       const booking = await create.mutateAsync({
         theatre: v.theatre, date: v.date, slot: v.slot, guests: v.guests, kids: v.kids, decoration: v.decoration, addons: v.addons,
@@ -162,6 +165,7 @@ export default function NewBookingPage() {
         source: v.source, mode: v.mode, allowOverride: v.allowOverride,
         ...(v.recordPayment && { payment: { amountPaise: rupeesToPaise(v.payAmount) ?? 0, method: v.payMethod, ...(v.payReference && { reference: v.payReference }) } }),
       })
+      logForm(LOG, 'saved', { id: booking.id, bookingNumber: booking.bookingNumber, status: booking.status })
       toast.success(`${booking.bookingNumber} ${booking.status === 'CONFIRMED' ? 'confirmed' : 'created, slot held'}`)
       if (leadId) {
         await convertLead.mutateAsync({ id: leadId, booking: booking.id })
@@ -170,9 +174,15 @@ export default function NewBookingPage() {
       }
       navigate(`/bookings/${booking.id}`, { replace: true })
     } catch (err) {
+      console.error(`[${LOG}] the server refused it`, err)
       setSubmitErrors(bookingErrorMessages(err))
       quote.refetch()
     }
+  }, (invalid) => {
+    // the form's own checks failed: say which field, even if it is hidden or shows no message
+    const issues = formIssues(invalid)
+    console.warn(`[${LOG}] not sent: the form has problems`, issues, invalid)
+    setSubmitErrors(['Not saved: fix these first.', ...issues])
   })
 
   // packages bring their own decoration: switched off when one is picked (staff can still add it, charged)
