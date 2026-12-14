@@ -50,6 +50,12 @@ const METHOD_LOOK: Record<PaymentMethod, { icon: React.ReactNode; tone: SoftTone
   card: { icon: <CreditCard />, tone: 'sky' },
   bank_transfer: { icon: <Landmark />, tone: 'amber' },
   online: { icon: <Globe />, tone: 'fuchsia' },
+  ne: { icon: <Landmark />, tone: 'amber' },
+  c_upi: { icon: <Smartphone />, tone: 'violet' },
+  l_upi: { icon: <Smartphone />, tone: 'violet' },
+  bp: { icon: <Wallet />, tone: 'orange' },
+  swipe_credit: { icon: <CreditCard />, tone: 'sky' },
+  swipe_debit: { icon: <CreditCard />, tone: 'sky' },
 }
 const Tile = ({ tone, children }: { tone: SoftTone; children: React.ReactNode }) => (
   <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl [&>svg]:h-5 [&>svg]:w-5', SOFT_TONES[tone])}>{children}</span>
