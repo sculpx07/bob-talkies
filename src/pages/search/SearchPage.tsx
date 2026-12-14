@@ -1,3 +1,4 @@
+import { fitsGuests } from '@/features/booking/overflow'
 import { TheatreCover } from '@/components/ui/TheatreCover'
 import { useState } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
@@ -29,7 +30,7 @@ export default function SearchPage() {
   }
 
   const filtered = theatres.filter(
-    (t) => t.capacityMin <= parseInt(guests) && t.capacityMax >= parseInt(guests),
+    (t) => fitsGuests(t, parseInt(guests)),
   )
 
   return (

@@ -171,7 +171,7 @@ export default function DashboardPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.45, ease: easeOutExpo }}
-            className="xl:col-span-7"
+            className="xl:col-span-12"
           >
             <TodayScheduleCard
               rows={todays}
@@ -188,7 +188,7 @@ export default function DashboardPage() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.45, delay: 0.06, ease: easeOutExpo }}
-          className={seesBookings ? 'xl:col-span-5' : 'xl:col-span-12'}
+          className="xl:col-span-12"
         >
           <UnpaidUpcomingCard
             bookings={o?.unpaidUpcoming.bookings}

@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { hasOverflow, OVERFLOW_MAX_GUESTS } from '@/features/booking/overflow'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -64,7 +65,7 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
   const { data: slots = [] } = useSlots(state.theatreId, state.date)
   const slot = slots.find((s) => s.id === state.slotId)
   // the picked slot's maximum (a Vibe Hall option can differ from the theatre's)
-  const capacity = slot?.maxGuests ?? theatre?.capacityMax ?? 100
+  const capacity = theatre && hasOverflow(theatre) ? OVERFLOW_MAX_GUESTS : (slot?.maxGuests ?? theatre?.capacityMax ?? 100)
 
   // every theatre is listed on the previous page, so a larger group may have picked a smaller room: trim to fit
   useEffect(() => {

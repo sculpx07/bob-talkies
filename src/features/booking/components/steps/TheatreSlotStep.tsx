@@ -1,3 +1,6 @@
+import { fitsGuests, hasOverflow, overflowGuests, OVERFLOW_MAX_GUESTS, OVERFLOW_SEATING, OVERFLOW_PER_GUEST_PAISE } from '@/features/booking/overflow'
+import { OverflowNote } from '@/features/booking/components/OverflowNote'
+import { noTheatreFitMessage } from '@/features/catalog/theatre'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { format, getDay, parseISO } from 'date-fns'
@@ -31,7 +34,7 @@ export function TheatreSlotStep() {
   const { data: theatres = [], isLoading } = useTheatres()
 
   const occasion = useOccasion(state.occasion)
-  const listed = theatres.filter((t) => t.capacityMin <= state.guests && t.capacityMax >= state.guests)
+  const listed = theatres.filter((t) => fitsGuests(t, state.guests))
   const today = format(new Date(), 'yyyy-MM-dd')
 
   // No date yet — show a prominent date picker before listing theatres
@@ -41,7 +44,7 @@ export function TheatreSlotStep() {
         <h2 className="mb-1 font-display text-3xl font-bold text-white md:text-4xl">Choose your date</h2>
         <p className="mb-6 text-sm text-white/80">
           {occasion ? <><strong className="text-white">{occasion.emoji} {occasion.label}</strong> · </> : null}
-          <strong className="text-white">{state.guests === 30 ? '30+' : state.guests} guests</strong>
+          <strong className="text-white">{state.guests} guests</strong>
         </p>
         <div className="max-w-sm rounded-3xl border border-white/15 p-6" style={{ background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(12px)' }}>
           <div className="flex items-center gap-2 mb-4">
@@ -73,12 +76,12 @@ export function TheatreSlotStep() {
       <h2 className="mb-1 font-display text-3xl font-bold text-white md:text-4xl">Choose your theatre</h2>
       <p className="mb-5 text-sm text-white/80">
         {occasion ? <><strong className="text-white">{occasion.emoji} {occasion.label}</strong> · </> : null}
-        <strong className="text-white">{state.guests === 30 ? '30+' : state.guests} guests</strong> · <strong className="text-white">{state.date}</strong>
+        <strong className="text-white">{state.guests} guests</strong> · <strong className="text-white">{state.date}</strong>
       </p>
 
       {listed.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[#ddd0f5] px-4 py-10 text-center text-sm text-[#7d4555]">
-          No theatres available for <strong>{state.guests} guests</strong>. Please go back and reduce your group size.
+          {noTheatreFitMessage(theatres, state.guests)}
         </p>
       ) : (
         <div className="grid gap-7 sm:grid-cols-2">
@@ -130,7 +133,7 @@ function TheatreListingCard({
   const renderSlot = (slot: Slot) => {
     const booked = slot.status === 'booked' || slot.status === 'held'
     // this slot's option holds fewer people than the group
-    const tooSmall = slot.maxGuests != null && guests > slot.maxGuests
+    const tooSmall = slot.maxGuests != null && guests > (hasOverflow(theatre) ? OVERFLOW_MAX_GUESTS : slot.maxGuests)
     const hot = slot.status === 'high_demand'
     const active = selectedSlotId === slot.id
     const onOffer = !booked && slot.originalPricePaise != null && slot.originalPricePaise > slot.pricePaise
@@ -240,10 +243,13 @@ function TheatreListingCard({
 
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] leading-snug text-[#5b2535]">
           <li className="flex items-center gap-2"><Users size={15} className="shrink-0 text-[#a81a3a]" />
-            {rules.minGuests > 1 ? `${rules.minGuests}–${rules.maxGuests} People` : `Max ${rules.maxGuests} People`}
+            {rules.minGuests > 1 ? `${rules.minGuests}–${rules.maxGuests} People` : `Max ${rules.maxGuests} People`}{hasOverflow(theatre) && ` (${OVERFLOW_SEATING} seats, up to ${OVERFLOW_MAX_GUESTS} guests · ${formatINR(OVERFLOW_PER_GUEST_PAISE)} each above ${OVERFLOW_SEATING})`}
             {guests > rules.maxGuests && <strong className="text-[#c2255c]"> (your group is larger)</strong>}
           </li>
           <li className="flex items-center gap-2"><Palette size={15} className="shrink-0 text-[#a81a3a]" />Decor {site ? formatINR(site.pricing.decorationPricePaise) : '…'} extra</li>
+          {overflowGuests(theatre, guests) > 0 && (
+            <li className="basis-full"><OverflowNote theatre={theatre} guests={guests} /></li>
+          )}
           <li className="flex items-center gap-2"><UserPlus size={15} className="shrink-0 text-[#a81a3a]" />{rules.extraGuestPricePaise > 0 && rules.maxGuests > rules.includedGuests ? `Extra guests: ${formatINR(rules.extraGuestPricePaise)} each` : 'No extra guest charge'}</li>
           <li className="flex items-center gap-2"><Monitor size={15} className="shrink-0 text-[#a81a3a]" />{theatreSpec(theatre)}</li>
           <li className="flex items-center gap-2"><Cake size={15} className="shrink-0 text-[#a81a3a]" />{ADD_ONS_NOTE}</li>

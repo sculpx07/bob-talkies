@@ -1,3 +1,4 @@
+import { hasOverflow, OVERFLOW_MAX_GUESTS } from './overflow'
 import type { Slot } from './hooks/useAvailability'
 import type { Theatre } from '@/schemas/theatre'
 import { formatINR } from '@/lib/utils/currency'
@@ -20,7 +21,8 @@ export interface GuestRules {
 export function guestRules(slot: Slot | undefined, theatre: Theatre): GuestRules {
   return {
     minGuests: slot?.minGuests ?? theatre.capacityMin,
-    maxGuests: slot?.maxGuests ?? theatre.capacityMax,
+    // a 40-seat theatre takes up to 80 guests (the extra is charged per head; see overflow.ts)
+    maxGuests: hasOverflow(theatre) ? OVERFLOW_MAX_GUESTS : (slot?.maxGuests ?? theatre.capacityMax),
     includedGuests: slot?.includedGuests ?? theatre.includedGuests,
     extraGuestPricePaise: slot?.extraGuestPricePaise ?? theatre.extraGuestPricePaise,
   }
@@ -48,7 +50,7 @@ export const hoursText = (minutes: number) => `${Number((minutes / 60).toFixed(1
 /**
  * One line about an option, from its slots:
  *   "3 hrs · ₹7,999 for up to 20 guests · ₹300 per extra guest · 1–40 guests"
- *   "4 hrs · ₹10,999–₹12,999 for up to 40 guests · 1–40 guests"
+ *   "4 hrs · ₹12,999 for up to 20 guests · ₹200 per extra guest · 1–40 guests"
  */
 export function optionSummary(slots: Slot[]): string {
   const [first] = slots
