@@ -1,4 +1,7 @@
-﻿import { useState } from 'react'
+import { useBooking } from '../state/booking.context'
+import { useTheatres } from '@/features/catalog/api'
+import { OverflowNote } from './OverflowNote'
+import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useCurrentQuote } from '../hooks/useCurrentQuote'
 import { formatINR } from '@/lib/utils/currency'
@@ -8,6 +11,9 @@ import { cn } from '@/lib/utils/cn'
 /** Running total and breakdown, all taken from the server price quote. */
 export function BookingSummaryCard({ className }: { className?: string }) {
   const { data: quote, isLoading } = useCurrentQuote()
+  const { state } = useBooking()
+  const { data: theatres = [] } = useTheatres()
+  const theatre = theatres.find((t) => t.id === state.theatreId)
   const [open, setOpen] = useState(true)
 
   return (
@@ -41,6 +47,7 @@ export function BookingSummaryCard({ className }: { className?: string }) {
                 ))}
               </dl>
             )}
+            <OverflowNote theatre={theatre} guests={state.guests + state.kids} className="mt-3" />
             {quote.couponNote && <p role="status" className="mt-2 rounded-xl bg-[#fff1d6] px-3 py-2 text-xs text-[#7a4a00]">Coupon not applied: {quote.couponNote}</p>}
             <div className="my-3 border-t border-[#f5d5e0]" />
             <dl className="space-y-2 text-sm">

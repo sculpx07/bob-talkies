@@ -1,3 +1,5 @@
+import { fitsGuests } from '@/features/booking/overflow'
+import { noTheatreFitMessage } from '@/features/catalog/theatre'
 import { useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isBefore, startOfDay, parseISO } from 'date-fns'
@@ -41,7 +43,7 @@ export function DateStep() {
   const month = format(currentMonth, 'yyyy-MM')
 
   const { data: theatres = [] } = useTheatres()
-  const eligible = theatres.filter((t) => t.capacityMin <= state.guests && t.capacityMax >= state.guests)
+  const eligible = theatres.filter((t) => fitsGuests(t, state.guests))
 
   const calendars = useQueries({
     queries: eligible.map((t) => ({
@@ -70,7 +72,7 @@ export function DateStep() {
   return (
     <div>
       <h2 className="mb-1 font-display text-3xl font-bold text-[#3d0a24] md:text-4xl">Pick your date</h2>
-      <p className="mb-6 text-sm text-[#5b2535]">Availability is checked for theatres that fit {state.guests === 30 ? '30+' : state.guests} guests.</p>
+      <p className="mb-6 text-sm text-[#5b2535]">Availability is checked for theatres that fit {state.guests} guests.</p>
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
         <div className="rounded-3xl bg-white p-4 shadow-[0_10px_30px_rgba(107,35,152,0.1)] ring-1 ring-[#f5d5e0]">
@@ -126,7 +128,7 @@ export function DateStep() {
           {!state.date ? (
             <p className="rounded-2xl border border-dashed border-[#ddd0f5] px-4 py-10 text-center text-sm text-[#7d4555]">Choose a date to see live availability.</p>
           ) : eligible.length === 0 ? (
-            <p className="rounded-2xl bg-[#fff1f5] px-4 py-4 text-sm text-[#c2255c]">No theatre fits this guest count. Go back and adjust the number of guests.</p>
+            <p className="rounded-2xl bg-[#fff1f5] px-4 py-4 text-sm text-[#c2255c]">{noTheatreFitMessage(theatres, state.guests)}</p>
           ) : (
             <>
               <p className="mb-3 text-sm text-[#5b2535]">{format(parseISO(state.date), 'EEEE, d MMMM yyyy')}</p>

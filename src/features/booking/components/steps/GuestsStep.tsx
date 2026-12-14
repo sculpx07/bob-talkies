@@ -1,4 +1,6 @@
-﻿import { motion } from 'framer-motion'
+import { fitsGuests } from '@/features/booking/overflow'
+import { noTheatreFitMessage } from '@/features/catalog/theatre'
+import { motion } from 'framer-motion'
 import { Users } from 'lucide-react'
 import { useBooking } from '../../state/booking.context'
 import { GUEST_OPTIONS } from '@/lib/constants'
@@ -8,7 +10,7 @@ import { useTheatres } from '@/features/catalog/api'
 export function GuestsStep() {
   const { state, dispatch } = useBooking()
   const { data: theatres = [] } = useTheatres()
-  const fits = theatres.filter((t) => t.capacityMin <= state.guests && t.capacityMax >= state.guests)
+  const fits = theatres.filter((t) => fitsGuests(t, state.guests))
 
   return (
     <div>
@@ -43,8 +45,8 @@ export function GuestsStep() {
       {theatres.length > 0 && (
         <p className="mt-5 rounded-2xl bg-[#fdf6ff] px-4 py-3 text-sm text-[#5b2535]">
           {fits.length > 0
-            ? <>Suited to <strong className="text-[#5c1535]">{state.guests === 30 ? '30+' : state.guests} guests</strong>: {fits.map((t) => t.name).join(', ')}.</>
-            : 'No theatre fits this group size. Please pick a different guest count.'}
+            ? <>Suited to <strong className="text-[#5c1535]">{state.guests} guests</strong>: {fits.map((t) => t.name).join(', ')}.</>
+            : noTheatreFitMessage(theatres, state.guests)}
         </p>
       )}
     </div>

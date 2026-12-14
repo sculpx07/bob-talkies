@@ -221,11 +221,6 @@ export default function VibeHallPage() {
                   </div>
                   <p className="mt-3 text-sm font-medium text-[#5a4630]">20 people included · Maximum capacity 40</p>
 
-                  <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-[#3d0a24] px-5 py-3.5 text-white">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#f5d7a1]">Weekday offer</span>
-                    <span className="font-display text-2xl font-semibold">₹6,499</span>
-                  </div>
-
                   <span className="mt-8 block border-t-2 border-dashed border-[#3d0a24]/25" aria-hidden="true" />
 
                   <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
@@ -253,14 +248,14 @@ export default function VibeHallPage() {
                       <p className="text-[11px] font-black uppercase tracking-[0.35em] text-[#f5d7a1]">The Premiere</p>
                       <h3 className="mt-2 font-display text-3xl font-semibold !text-white md:text-4xl">4 Hours</h3>
                     </div>
-                    <span className="rounded-full border border-[#e8b95c]/60 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.25em] text-[#f5d7a1]">40 included</span>
+                    <span className="rounded-full border border-[#e8b95c]/60 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.25em] text-[#f5d7a1]">20 included</span>
                   </div>
 
                   <div className="relative mt-6 flex items-end gap-3">
-                    <p className="bg-gradient-to-r from-[#f5d7a1] via-[#e8b95c] to-[#c9933a] bg-clip-text font-display text-6xl font-semibold leading-none tracking-tight text-transparent md:text-7xl">₹10,999</p>
+                    <p className="bg-gradient-to-r from-[#f5d7a1] via-[#e8b95c] to-[#c9933a] bg-clip-text font-display text-6xl font-semibold leading-none tracking-tight text-transparent md:text-7xl">₹12,999</p>
                     <p className="pb-2 text-xs font-semibold uppercase tracking-widest text-white/50">incl. taxes</p>
                   </div>
-                  <p className="relative mt-3 text-sm font-medium text-white/75">40 people included · Maximum capacity 40</p>
+                  <p className="relative mt-3 text-sm font-medium text-white/75">20 people included · Maximum capacity 40</p>
 
                   <span className="relative mt-8 block h-px bg-gradient-to-r from-transparent via-[#e8b95c]/60 to-transparent" aria-hidden="true" />
 

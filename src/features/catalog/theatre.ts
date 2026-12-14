@@ -30,3 +30,18 @@ export function theatreFacts(t: Theatre): string[] {
 
 /** First letter of a reviewer's name, for the round badge on review cards. */
 export const reviewerInitial = (name: string) => name.trim().charAt(0).toUpperCase() || '?'
+
+/**
+ * Why no theatre fits `guests`: names the real limit instead of a generic "reduce your group".
+ * Capacities come from Admin → Theatres; nothing here widens them.
+ */
+export function noTheatreFitMessage(theatres: Pick<Theatre, 'capacityMin' | 'capacityMax'>[], guests: number): string {
+  if (theatres.length === 0) return `No theatres are available right now.`
+  const largest = Math.max(...theatres.map((t) => t.capacityMax))
+  if (guests > largest) {
+    return `None of our theatres hold ${guests} guests. Our largest space fits up to ${largest}. For bigger groups, please contact us and we'll help you plan.`
+  }
+  const smallest = Math.min(...theatres.map((t) => t.capacityMin))
+  if (guests < smallest) return `Our theatres need at least ${smallest} guests. Please increase your group size.`
+  return `No theatre is set up for exactly ${guests} guests. Please try a nearby group size.`
+}

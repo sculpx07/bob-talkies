@@ -1,3 +1,5 @@
+import { bookableMax, hasOverflow } from '@/features/booking/overflow'
+import { noTheatreFitMessage } from '@/features/catalog/theatre'
 import { TheatreCover } from '@/components/ui/TheatreCover'
 import { useMemo, useState, useRef } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
@@ -37,9 +39,9 @@ function toFinderTheatre(t: Theatre): FinderTheatre {
     slug: t.slug,
     name: t.name,
     label: look.label,
-    capacity: guestRangeText(t, 'guests'),
+    capacity: hasOverflow(t) ? `${t.capacityMin}–${bookableMax(t)} guests` : guestRangeText(t, 'guests'),
     minGuests: t.capacityMin,
-    maxGuests: t.capacityMax,
+    maxGuests: bookableMax(t),
     desc: t.tagline || t.description,
     images: t.images.length ? t.images.slice(0, 2) : [look.image].filter(Boolean),
     accent: look.accent,
@@ -53,9 +55,8 @@ function rankTheatres(theatres: FinderTheatre[], guests: number): FinderTheatre[
   if (fits.length) {
     return [...fits].sort((a, b) => Math.abs(middle(a) - guests) - Math.abs(middle(b) - guests) || a.maxGuests - b.maxGuests)
   }
-  const holds = theatres.filter((t) => t.maxGuests >= guests).sort((a, b) => a.maxGuests - b.maxGuests)
-  if (holds.length) return holds.slice(0, 1)
-  return [...theatres].sort((a, b) => b.maxGuests - a.maxGuests).slice(0, 1)
+  // nothing fits: show nothing (never a theatre that cannot hold the group)
+  return []
 }
 
 export function TheatreFinder() {
@@ -78,7 +79,21 @@ export function TheatreFinder() {
   ].filter((g) => g.items.length > 0)
   const theatres = useMemo(() => (data ?? []).map(toFinderTheatre), [data])
   const ranked = rankTheatres(theatres, guests)
-  const setG = (n: number) => { setGuests(Math.min(40, Math.max(1, n))); setShowResult(false) }
+  // 1–80 via the +/- buttons, the slider or by typing; theatre capacity is checked by the ranking and the booking flow
+  const MAX_GUESTS = 80
+  const [draft, setDraft] = useState<string | null>(null) // text being typed, null = show the committed number
+  const setG = (n: number) => {
+    if (!Number.isFinite(n)) return
+    setGuests(Math.min(MAX_GUESTS, Math.max(1, Math.round(n))))
+    setDraft(null)
+    setShowResult(false)
+  }
+  const commitDraft = () => {
+    if (draft === null) return
+    const n = parseInt(draft, 10)
+    if (Number.isNaN(n)) setDraft(null)
+    else setG(n)
+  }
 
   const today = new Date().toISOString().split('T')[0]
 
@@ -161,22 +176,33 @@ export function TheatreFinder() {
             <div className="relative mt-5 flex items-center justify-between gap-3">
               <button type="button" onClick={() => setG(guests - 1)} aria-label="Decrease group size" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/25"><Minus size={18} /></button>
               <div className="text-center">
-                <motion.span key={guests} initial={{ scale: 1.25, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} className="block font-display text-6xl font-bold leading-none tabular-nums">{guests}</motion.span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={MAX_GUESTS}
+                  value={draft ?? guests}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onBlur={commitDraft}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitDraft() } }}
+                  aria-label="Number of guests"
+                  className="block w-24 appearance-none rounded-lg bg-transparent text-center font-display text-6xl font-bold leading-none tabular-nums outline-none focus:bg-white/10 focus:ring-2 focus:ring-[#f5d7a1]/60 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:textfield]"
+                />
                 <span className="mt-1 block text-xs text-white/70">guests</span>
               </div>
-              <button type="button" onClick={() => setG(guests + 1)} aria-label="Increase group size" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/25"><Plus size={18} /></button>
+              <button type="button" onClick={() => setG(guests + 1)} disabled={guests >= MAX_GUESTS} aria-label="Increase group size" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/25 disabled:opacity-40"><Plus size={18} /></button>
             </div>
             <input
               type="range"
               min={1}
-              max={40}
+              max={MAX_GUESTS}
               value={guests}
               onChange={e => setG(Number(e.target.value))}
-              aria-label="Number of guests"
+              aria-label="Number of guests slider"
               className="relative mt-6 w-full cursor-pointer"
               style={{ accentColor: '#f5d7a1' }}
             />
-            <div className="relative mt-1 flex justify-between text-xs text-white/60"><span>1</span><span>40</span></div>
+            <div className="relative mt-1 flex justify-between text-xs text-white/60"><span>1</span><span>{MAX_GUESTS}</span></div>
 
             {/* Date — below guests */}
             <div className="relative mt-6 border-t border-white/20 pt-5">
@@ -235,6 +261,16 @@ export function TheatreFinder() {
 
         {/* Results */}
         <AnimatePresence>
+          {showResult && ranked.length === 0 && (
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="mb-4 rounded-2xl bg-white/10 px-4 py-4 text-center text-sm font-semibold text-white/80"
+            >
+              {noTheatreFitMessage((data ?? []), guests)}
+            </motion.p>
+          )}
           {showResult && ranked.length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: 24 }}
