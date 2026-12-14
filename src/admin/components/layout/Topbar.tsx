@@ -32,7 +32,7 @@ export function Topbar({ onOpenNav }: { onOpenNav: () => void }) {
   }, [dark])
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-zinc-200/75 bg-white/85 px-4 backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0e1222]/90 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center gap-3 border-b border-zinc-200/75 bg-white px-4 dark:border-white/[0.07] dark:bg-[#0e1222] sm:px-6 lg:px-8">
       <IconButton label="Open menu" className="lg:hidden" onClick={onOpenNav}>
         <MenuIcon className="h-5 w-5" />
       </IconButton>
@@ -43,17 +43,16 @@ export function Topbar({ onOpenNav }: { onOpenNav: () => void }) {
         href={env.siteUrl}
         target="_blank"
         rel="noreferrer"
-        className="focus-ring hidden items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:border-zinc-300 hover:bg-white hover:text-[#0f172b] dark:border-white/10 dark:bg-[#181e34] dark:text-slate-300 dark:hover:bg-[#202845] dark:hover:text-white sm:inline-flex"
-      >
-        View website <ExternalLink className="h-3.5 w-3.5 text-zinc-400" />
+        className="focus-ring hidden h-10 items-center gap-2 rounded-full bg-[#f4f5f9] px-4 text-[13px] font-semibold text-[#334155] transition-colors hover:bg-violet-600 hover:text-white dark:bg-[#181e34] dark:text-slate-200 dark:ring-1 dark:ring-white/10 dark:hover:bg-violet-600 sm:inline-flex">
+        View website <ExternalLink className="h-3.5 w-3.5" />
       </a>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <NotificationBell />
         <IconButton
           label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
           onClick={() => setDark((prev) => !prev)}
-          className="rounded-full bg-[#f1f3f8] text-[#475569] hover:bg-[#e7eaf2] hover:text-[#334155] dark:bg-[#181e34] dark:text-slate-200 dark:ring-1 dark:ring-white/10 dark:hover:bg-[#222a46]"
+          className="h-10 w-10 rounded-full bg-[#f4f5f9] text-[#475569] hover:bg-[#e9ebf3] hover:text-[#334155] dark:bg-[#181e34] dark:text-slate-200 dark:ring-1 dark:ring-white/10 dark:hover:bg-[#222a46]"
         >
           {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
         </IconButton>
@@ -61,9 +60,14 @@ export function Topbar({ onOpenNav }: { onOpenNav: () => void }) {
 
       <Menu
         header={
-          <div className="text-sm">
-            <p className="font-medium text-[#0f172b]">{user.name}</p>
-            <p className="truncate text-xs text-zinc-500">{user.email}</p>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-700 text-xs font-semibold tracking-wide text-white">
+              {initials(user.name)}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-[#0f172b] dark:text-white">{user.name}</p>
+              <p className="truncate text-xs text-zinc-500 dark:text-slate-400">{user.email}</p>
+            </div>
           </div>
         }
         items={[
@@ -80,8 +84,8 @@ export function Topbar({ onOpenNav }: { onOpenNav: () => void }) {
           },
         ]}
         trigger={
-          <button type="button" className="focus-ring flex items-center gap-2.5 rounded-lg py-1 pl-1.5 pr-2 transition-colors hover:bg-zinc-100/80">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-700 text-xs font-semibold tracking-wide text-white ring-2 ring-violet-100">
+          <button type="button" className="focus-ring ml-1 flex items-center gap-2.5 rounded-xl border-l border-zinc-200/80 py-1 pl-4 pr-2 transition-colors hover:bg-zinc-50 dark:border-white/[0.08] dark:hover:bg-white/[0.05]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-700 text-xs font-semibold tracking-wide text-white ring-2 ring-violet-100 dark:ring-violet-500/30">
               {initials(user.name)}
             </span>
             <span className="hidden text-left leading-tight sm:block">

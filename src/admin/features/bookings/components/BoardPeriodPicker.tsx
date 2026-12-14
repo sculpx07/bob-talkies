@@ -43,8 +43,8 @@ export function BoardPeriodPicker({ value, onChange }: { value: BoardPeriod; onC
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-1">
-        <IconButton label={`Previous ${STEP_NAME[value.kind]}`} variant="secondary" onClick={() => step(-1)}><ChevronLeft className="h-4 w-4" /></IconButton>
-        <IconButton label={`Next ${STEP_NAME[value.kind]}`} variant="secondary" onClick={() => step(1)}><ChevronRight className="h-4 w-4" /></IconButton>
+        <IconButton label={`Previous ${STEP_NAME[value.kind]}`} variant="secondary" className="!rounded-full" onClick={() => step(-1)}><ChevronLeft className="h-4 w-4" /></IconButton>
+        <IconButton label={`Next ${STEP_NAME[value.kind]}`} variant="secondary" className="!rounded-full" onClick={() => step(1)}><ChevronRight className="h-4 w-4" /></IconButton>
       </div>
 
       {value.kind === 'day' ? (
@@ -57,7 +57,7 @@ export function BoardPeriodPicker({ value, onChange }: { value: BoardPeriod; onC
         </div>
       ) : null}
 
-      <p className="text-sm font-medium text-slate-900">{periodLabel(value)}</p>
+      <p className="font-display text-lg font-bold tracking-tight text-[#0f172b] dark:text-white">{periodLabel(value)}</p>
       {problem && <p role="alert" className="text-xs text-red-600">{problem}</p>}
 
       <div className="w-full lg:ml-auto lg:w-auto">

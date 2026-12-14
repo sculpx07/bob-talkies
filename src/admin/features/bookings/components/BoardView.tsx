@@ -17,14 +17,30 @@ import { SlotAttemptsModal, type AttemptedSlot } from './SlotAttemptsModal'
 type BoardSlot = DaySchedule['slots'][number]
 type SlotStatus = BoardSlot['status']
 
-const slotStyle: Record<SlotStatus, string> = {
-  open: 'border-emerald-200 bg-emerald-50/60 text-emerald-900',
-  held: 'border-amber-300 bg-amber-50 text-amber-900',
-  booked: 'border-violet-300 bg-violet-50 text-violet-900 hover:border-violet-500',
-  blocked: 'border-slate-200 bg-slate-100 text-slate-500',
+/** per-status look of a slot tile: surface, accent bar, small status label */
+const slotLook: Record<SlotStatus, { tile: string; bar: string; tag: string; tagText: string }> = {
+  open: {
+    tile: 'bg-white ring-slate-200/90 hover:ring-emerald-400 hover:shadow-[0_10px_24px_-14px_rgba(16,185,129,0.6)] dark:bg-[#181e34] dark:ring-white/10',
+    bar: 'bg-emerald-500', tag: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', tagText: 'Open',
+  },
+  held: {
+    tile: 'bg-amber-50/70 ring-amber-200 dark:bg-amber-500/10 dark:ring-amber-400/25',
+    bar: 'bg-amber-500', tag: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200', tagText: 'Held',
+  },
+  booked: {
+    tile: 'bg-violet-50/70 ring-violet-200 hover:ring-violet-400 hover:shadow-[0_10px_24px_-14px_rgba(124,58,237,0.6)] dark:bg-violet-500/10 dark:ring-violet-400/25',
+    bar: 'bg-violet-600', tag: 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-200', tagText: 'Booked',
+  },
+  blocked: {
+    tile: 'bg-slate-50 ring-slate-200 dark:bg-white/[0.03] dark:ring-white/10',
+    bar: 'bg-slate-300 dark:bg-slate-600', tag: 'bg-slate-200/70 text-slate-600 dark:bg-white/10 dark:text-slate-300', tagText: 'Blocked',
+  },
 }
 /** an open slot someone tried to book but did not finish */
-const TRIED_STYLE = 'border-red-300 bg-red-50 text-red-900 hover:border-red-500'
+const TRIED_LOOK = {
+  tile: 'bg-rose-50/70 ring-rose-200 hover:ring-rose-400 hover:shadow-[0_10px_24px_-14px_rgba(244,63,94,0.55)] dark:bg-rose-500/10 dark:ring-rose-400/25',
+  bar: 'bg-rose-500', tag: 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200', tagText: 'Tried',
+}
 
 const triedCount = (slot: BoardSlot) => slot.attempts?.length ?? 0
 /** "Priya, Ravi +2" */
@@ -48,14 +64,25 @@ function countSlots(days: DayBoard[]): Record<SlotStatus | 'tried', number> {
 
 const hasBookings = (day: DayBoard) => day.theatres.some((t) => t.slots.some((s) => s.booking))
 
+function CountPill({ n, label, dot, className }: { n: number; label: string; dot: string; className: string }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums', className)}>
+      <span className={cn('h-1.5 w-1.5 rounded-full', dot)} aria-hidden="true" />
+      {n} {label}
+    </span>
+  )
+}
+
 function SlotCounts({ days }: { days: DayBoard[] }) {
   const c = countSlots(days)
   return (
-    <p className="text-sm text-slate-500">
-      <span className="font-medium text-violet-700">{c.booked} booked</span> · <span className="text-amber-700">{c.held} held</span> · <span className="text-emerald-700">{c.open} open</span>
-      {c.blocked > 0 && <> · {c.blocked} blocked</>}
-      {c.tried > 0 && <> · <span className="font-medium text-red-700">{c.tried} tried, not booked</span></>}
-    </p>
+    <div className="flex flex-wrap items-center gap-1.5">
+      <CountPill n={c.booked} label="booked" dot="bg-violet-600" className="bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300" />
+      <CountPill n={c.held} label="held" dot="bg-amber-500" className="bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" />
+      <CountPill n={c.open} label="open" dot="bg-emerald-500" className="bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" />
+      {c.blocked > 0 && <CountPill n={c.blocked} label="blocked" dot="bg-slate-400" className="bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300" />}
+      {c.tried > 0 && <CountPill n={c.tried} label="tried, not booked" dot="bg-rose-500" className="bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300" />}
+    </div>
   )
 }
 
@@ -67,35 +94,42 @@ function SlotCell({ slot, now, theatre, date, onShowAttempts }: {
   onShowAttempts: ShowAttempts
 }) {
   const tried = triedCount(slot)
+  const openAndTried = slot.status === 'open' && tried > 0
+  const look = openAndTried ? TRIED_LOOK : slotLook[slot.status]
   const body = (
     <>
-      <p className="flex items-center justify-between gap-1 text-xs font-semibold">
-        <span>{formatTime(slot.startTime)}{slot.option && <span className="font-normal opacity-80"> · {slot.option}</span>}</span>
+      <span className={cn('absolute inset-y-2.5 left-0 w-1 rounded-r-full', look.bar)} aria-hidden="true" />
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-[13px] font-bold tabular-nums text-[#0f172b] dark:text-white">
+          {formatTime(slot.startTime)}
+          {slot.option && <span className="ml-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">· {slot.option}</span>}
+        </p>
         {/* on a slot that is no longer open, a tag shows that others had tried for it */}
-        {tried > 0 && slot.status !== 'open' && (
-          <span className="shrink-0 rounded-full bg-red-100 px-1.5 text-[10px] font-semibold text-red-700" title={`Tried, not booked: ${triedNames(slot)}`}>{tried} tried</span>
+        {tried > 0 && slot.status !== 'open' ? (
+          <span className="shrink-0 rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-200" title={`Tried, not booked: ${triedNames(slot)}`}>{tried} tried</span>
+        ) : (
+          <span className={cn('shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide', look.tag)}>{look.tagText}</span>
         )}
-      </p>
+      </div>
       {slot.booking ? (
         <>
-          <p className="mt-0.5 truncate text-sm font-medium">{slot.booking.customerName}</p>
-          <p className="text-xs opacity-80">
+          <p className="mt-1.5 truncate text-sm font-semibold text-[#0f172b] dark:text-white">{slot.booking.customerName}</p>
+          <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-slate-400">
             {slot.booking.guests} guests
             {slot.status === 'held' && slot.booking.holdExpiresAt && ` · hold ${formatCountdown(slot.booking.holdExpiresAt, now)}`}
           </p>
         </>
       ) : slot.status === 'blocked' ? (
-        <p className="mt-0.5 flex items-center gap-1 truncate text-xs"><Lock className="h-3 w-3 shrink-0" />{slot.blockReason}</p>
+        <p className="mt-1.5 flex items-center gap-1 truncate text-xs text-slate-500 dark:text-slate-400"><Lock className="h-3 w-3 shrink-0" />{slot.blockReason}</p>
       ) : (
         <>
-          <p className="mt-0.5 text-xs">Open · {formatPaise(slot.pricePaise)}</p>
-          {tried > 0 && <p className="mt-0.5 truncate text-xs font-medium">{tried} tried · {triedNames(slot)}</p>}
+          <p className="mt-1.5 font-display text-sm font-bold tabular-nums text-[#0f172b] dark:text-white">{formatPaise(slot.pricePaise)}</p>
+          {tried > 0 && <p className="mt-0.5 truncate text-[11.5px] font-medium text-rose-700 dark:text-rose-300">{tried} tried · {triedNames(slot)}</p>}
         </>
       )}
     </>
   )
-  const openAndTried = slot.status === 'open' && tried > 0
-  const className = cn('block w-40 shrink-0 rounded-lg border px-3 py-2 text-left transition-colors', openAndTried ? TRIED_STYLE : slotStyle[slot.status])
+  const className = cn('relative block w-[10.5rem] shrink-0 overflow-hidden rounded-2xl py-2.5 pl-4 pr-3 text-left ring-1 transition-all', look.tile)
   if (slot.booking) {
     return <Link to={`/bookings/${slot.booking.id}`} className={cn('focus-ring', className)} title={`${slot.booking.bookingNumber} · ${slot.booking.status}`}>{body}</Link>
   }
@@ -109,7 +143,7 @@ function SlotCell({ slot, now, theatre, date, onShowAttempts }: {
   if (slot.status === 'open') {
     // an open slot starts a booking for exactly this theatre, date and slot
     return (
-      <Link to={`/bookings/new?theatre=${theatre.id}&date=${date}&slot=${slot.id}`} className={cn('focus-ring hover:border-emerald-500', className)} title="Book this slot">
+      <Link to={`/bookings/new?theatre=${theatre.id}&date=${date}&slot=${slot.id}`} className={cn('focus-ring hover:-translate-y-0.5', className)} title="Book this slot">
         {body}
       </Link>
     )
@@ -120,21 +154,27 @@ function SlotCell({ slot, now, theatre, date, onShowAttempts }: {
 /** One day: a row per theatre with its slots. */
 function TheatreRows({ day, now, onShowAttempts }: { day: DayBoard; now: number; onShowAttempts: ShowAttempts }) {
   return (
-    <ul className="divide-y divide-slate-100">
+    <ul className="space-y-3 p-4">
       {day.theatres.map((t) => (
-        <li key={t.theatre.id} className="flex flex-col gap-3 p-4 lg:flex-row lg:items-start">
-          <div className="w-40 shrink-0">
-            <p className="font-medium text-slate-900">{t.theatre.name}</p>
-            <div className="mt-1 flex flex-wrap gap-1">
-              {!t.theatre.isActive && <span className="text-xs text-red-600">Inactive</span>}
-              {t.dayBlocked && <span className="text-xs text-slate-500">Closed: {t.dayBlocked.reason}</span>}
-              {t.specialDate && <StatusBadge status={t.specialDate.type} map={SPECIAL_DATE_BADGE} />}
+        <li key={t.theatre.id} className="flex flex-col gap-3 rounded-2xl bg-[#f7f8fc] p-3.5 ring-1 ring-zinc-200/60 dark:bg-white/[0.03] dark:ring-white/[0.06] lg:flex-row lg:items-start">
+          <div className="flex w-full shrink-0 items-center gap-3 lg:w-44">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#7c3aed,#4f46e5)] font-display text-sm font-bold text-white shadow-[0_6px_14px_-6px_rgba(79,70,229,0.6)]">
+              {t.theatre.name.charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-display text-sm font-semibold text-[#0f172b] dark:text-white">{t.theatre.name}</p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                {!t.theatre.isActive && <span className="text-xs font-medium text-red-600">Inactive</span>}
+                {t.dayBlocked && <span className="text-xs text-slate-500">Closed: {t.dayBlocked.reason}</span>}
+                {t.specialDate && <StatusBadge status={t.specialDate.type} map={SPECIAL_DATE_BADGE} />}
+                {t.theatre.isActive && !t.dayBlocked && !t.specialDate && <span className="text-xs text-slate-400">{t.slots.length} slot{t.slots.length === 1 ? '' : 's'}</span>}
+              </div>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {t.slots.length
               ? t.slots.map((s) => <SlotCell key={s.id} slot={s} now={now} theatre={t.theatre} date={day.date} onShowAttempts={onShowAttempts} />)
-              : <p className="text-sm text-slate-400">No slots run this day</p>}
+              : <p className="py-2 text-sm text-slate-400">No slots run this day</p>}
           </div>
         </li>
       ))}
@@ -157,8 +197,8 @@ export function BoardView({ period, onPeriodChange }: { period: BoardPeriod; onP
   const shown = isRange && bookedOnly ? days.filter(hasBookings) : days
 
   return (
-    <Card className="overflow-hidden">
-      <div className="space-y-3 border-b border-slate-100 p-4">
+    <Card className="overflow-hidden !rounded-[28px]">
+      <div className="space-y-4 p-5 pb-2">
         <BoardPeriodPicker value={period} onChange={onPeriodChange} />
         {board.data && (
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -177,13 +217,13 @@ export function BoardView({ period, onPeriodChange }: { period: BoardPeriod; onP
       ) : shown.length === 0 ? (
         <p className="p-8 text-center text-sm text-slate-500">No bookings in this period.</p>
       ) : (
-        <div className={cn('divide-y divide-slate-200', board.isPlaceholderData && 'opacity-60')}>
+        <div className={cn('divide-y divide-slate-100 dark:divide-white/[0.06]', board.isPlaceholderData && 'opacity-60')}>
           {shown.map((day) => (
             <section key={day.date} aria-label={formatDate(day.date)}>
-              <header className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-2">
-                <h3 className="text-sm font-semibold text-slate-900">
+              <header className="flex flex-wrap items-center justify-between gap-2 px-5 pb-0 pt-4">
+                <h3 className="font-display text-sm font-bold text-[#0f172b] dark:text-white">
                   {formatDate(day.date)}
-                  {day.date === todayISO() && <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-700">Today</span>}
+                  {day.date === todayISO() && <span className="ml-2 rounded-full bg-violet-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">Today</span>}
                 </h3>
                 <SlotCounts days={[day]} />
               </header>

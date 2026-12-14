@@ -14,7 +14,7 @@ export function AdminLayout() {
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
 
   return (
-    <div className="min-h-screen bg-[#FAF9FC] dark:bg-[#090b16]">
+    <div className="min-h-screen bg-[#F6F7FB] dark:bg-[#090b16]">
       <PushListener />
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-zinc-200/80 bg-white dark:border-white/[0.07] dark:bg-[#0e1222] lg:block">
         <Sidebar />
