@@ -14,7 +14,7 @@ import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelec
 import { formatDate, todayISO } from '@/admin/lib/utils/date'
 import { formatPaise, paiseToRupees, rupeesToPaise } from '@/admin/lib/utils/money'
 import { useCreateBooking } from '../api'
-import { MANUAL_PAYMENT_METHODS, PAYMENT_METHOD_LABELS, SOURCE_LABELS } from '../constants'
+import { MANUAL_PAYMENT_METHODS, SOURCE_LABELS, STAFF_BOOKING_SOURCES, STAFF_PAYMENT_METHOD_OPTIONS } from '../constants'
 import { AddonPicker } from '../components/AddonPicker'
 import { QuotePanel } from '../components/QuotePanel'
 import { SlotPicker } from '../components/SlotPicker'
@@ -31,7 +31,7 @@ import { isPackageAtTheatre } from '@/admin/features/packages/utils'
 import { InstantDiscountCard } from '../components/InstantDiscountCard'
 import { discountDraftSchema, discountForBooking, discountForQuote, EMPTY_DISCOUNT } from '../manualDiscount'
 
-const STAFF_SOURCES = ['phone', 'whatsapp', 'walk_in', 'admin'] as const
+const STAFF_SOURCES = STAFF_BOOKING_SOURCES
 
 const schema = z
   .object({
@@ -97,7 +97,7 @@ export default function NewBookingPage() {
       guests: 2, kids: 0, decoration: !params.get('package'), package: params.get('package') ?? '', addons: [], couponCode: '', usePoints: false,
       name: '', mobile: '', email: '', occasion: '', consentWhatsapp: true,
       specialInstructions: '', cakeRequest: '', addonRequest: '', internalNotes: '',
-      source: 'phone', mode: 'confirm', recordPayment: true, payAmount: NaN, payMethod: 'upi', payReference: '', allowOverride: false,
+      source: 'phone', mode: 'confirm', recordPayment: true, payAmount: NaN, payMethod: 'cash', payReference: '', allowOverride: false,
       discount: EMPTY_DISCOUNT,
     },
   })
@@ -366,7 +366,7 @@ export default function NewBookingPage() {
               {recordPayment && (
                 <div className="grid grid-cols-2 gap-3">
                   <FormField label="Amount" error={errors.payAmount?.message}>{(f) => <MoneyInput {...f} {...register('payAmount', num)} />}</FormField>
-                  <FormField label="Method">{(f) => <Select {...f} options={MANUAL_PAYMENT_METHODS.map((m) => ({ value: m, label: PAYMENT_METHOD_LABELS[m] }))} {...register('payMethod')} />}</FormField>
+                  <FormField label="Method">{(f) => <Select {...f} options={STAFF_PAYMENT_METHOD_OPTIONS} {...register('payMethod')} />}</FormField>
                   <div className="col-span-2"><FormField label="Reference">{(f) => <Input {...f} placeholder="UPI / card ref" {...register('payReference')} />}</FormField></div>
                 </div>
               )}

@@ -40,15 +40,38 @@ export const canMoveTo = (from: BookingStatus, to: BookingStatus) => STATUS_TRAN
 /** Payments can be recorded on these (backend PAYABLE). */
 export const PAYABLE_STATUSES: BookingStatus[] = ['SLOT_HELD', 'PAYMENT_PENDING', 'CONFIRMED', 'COMPLETED', 'NO_SHOW']
 
+/** Where a booking came from (bob-admin BOOKING_SOURCE_LABELS). */
 export const SOURCE_LABELS: Record<BookingSource, string> = {
   website: 'Website',
-  phone: 'Phone',
-  whatsapp: 'WhatsApp',
+  meta: 'Meta',
   walk_in: 'Walk-in',
+  phone: 'Inbound call',
+  whatsapp: 'WhatsApp',
+  facebook: 'Facebook',
+  landing_popup: 'Landing popup',
+  website_form: 'Website horizontal form',
+  website_popup: 'New website popup',
+  chatbot: 'Chatbot',
+  wa_meta: 'WA Meta',
+  wa_google: 'WA Google inbound message',
+  collect_chat: 'Collect Chat',
+  reference: 'Reference',
   admin: 'Admin',
 }
 
+/** "Booked via" on a manual booking, in this order (bob-admin STAFF_BOOKING_SOURCES). */
+export const STAFF_BOOKING_SOURCES = [
+  'meta', 'walk_in', 'phone', 'whatsapp', 'facebook', 'landing_popup', 'website_form',
+  'website_popup', 'chatbot', 'wa_meta', 'wa_google', 'collect_chat', 'reference',
+] as const satisfies readonly BookingSource[]
+
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  ne: 'N.E',
+  c_upi: 'C.UPI',
+  l_upi: 'L UPI',
+  bp: 'B.P',
+  swipe_credit: 'Swipe credit',
+  swipe_debit: 'Swipe debit',
   cash: 'Cash',
   upi: 'UPI',
   card: 'Card',
@@ -56,8 +79,13 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   online: 'Online (gateway)',
 }
 
-/** Methods staff can record by hand (online comes from the payment gateway). */
-export const MANUAL_PAYMENT_METHODS = ['cash', 'upi', 'card', 'bank_transfer'] as const
+/** Every method staff may record by hand, older ones included (online comes from the payment gateway). */
+export const MANUAL_PAYMENT_METHODS = ['ne', 'c_upi', 'l_upi', 'bp', 'swipe_credit', 'swipe_debit', 'cash', 'upi', 'card', 'bank_transfer'] as const
+
+/** What staff are offered when recording a payment, in this order (bob-admin STAFF_PAYMENT_METHODS). */
+export const STAFF_PAYMENT_METHODS = ['ne', 'c_upi', 'l_upi', 'bp', 'swipe_credit', 'swipe_debit', 'cash'] as const
+
+export const STAFF_PAYMENT_METHOD_OPTIONS = STAFF_PAYMENT_METHODS.map((m) => ({ value: m, label: PAYMENT_METHOD_LABELS[m] }))
 
 export const STATUS_FILTER_OPTIONS: Array<{ value: string; label: string; statuses: BookingStatus[] }> = [
   { value: 'upcoming', label: 'Active (held + confirmed)', statuses: ['SLOT_HELD', 'PAYMENT_PENDING', 'CONFIRMED'] },

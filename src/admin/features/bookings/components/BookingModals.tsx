@@ -14,7 +14,7 @@ import { cn } from '@/admin/lib/utils/cn'
 import {
   useAddPayment, useCancelBooking, useCompleteBooking, useConfirmBooking, useMarkNoShow, useRescheduleBooking, useUpdateBookingDetails,
 } from '../api'
-import { MANUAL_PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from '../constants'
+import { MANUAL_PAYMENT_METHODS, STAFF_PAYMENT_METHOD_OPTIONS } from '../constants'
 import type { BookingDetail, PaymentInput } from '../types'
 import { advanceRuleText, bookingErrorMessages, hoursUntilSlot, needsOverride } from '../utils'
 import { SlotPicker } from './SlotPicker'
@@ -32,7 +32,7 @@ const ErrorList = ({ messages }: { messages: string[] }) =>
     </div>
   ) : null
 
-const METHOD_OPTIONS = MANUAL_PAYMENT_METHODS.map((m) => ({ value: m, label: PAYMENT_METHOD_LABELS[m] }))
+const METHOD_OPTIONS = STAFF_PAYMENT_METHOD_OPTIONS
 
 // ---------------------------------------------------------------- payment fields (shared by record + confirm)
 
@@ -99,10 +99,10 @@ export function ConfirmBookingModal({ booking, open, onOpenChange }: ModalProps)
   const due = Number(paiseToRupees(booking.balanceDuePaise))
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<PaymentValues>({
     resolver: zodResolver(paymentSchema(due)),
-    defaultValues: { amount: advance, method: 'upi', reference: '', note: '' },
+    defaultValues: { amount: advance, method: 'cash', reference: '', note: '' },
   })
   useEffect(() => {
-    if (open) { reset({ amount: advance, method: 'upi', reference: '', note: '' }); setErrorsTop([]); setNote(''); setWithPayment(booking.balanceDuePaise > 0) }
+    if (open) { reset({ amount: advance, method: 'cash', reference: '', note: '' }); setErrorsTop([]); setNote(''); setWithPayment(booking.balanceDuePaise > 0) }
   }, [open, advance, reset, booking.balanceDuePaise])
 
   const run = async (payment?: PaymentInput) => {

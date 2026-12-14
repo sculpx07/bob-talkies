@@ -6,8 +6,13 @@ import type { DaySchedule } from '@/admin/features/slots/types'
 
 export type BookingStatus = 'SLOT_HELD' | 'PAYMENT_PENDING' | 'CONFIRMED' | 'COMPLETED' | 'NO_SHOW' | 'CANCELLED' | 'FAILED'
 export type PaymentStatus = 'unpaid' | 'partially_paid' | 'paid'
-export type BookingSource = 'website' | 'phone' | 'whatsapp' | 'walk_in' | 'admin'
-export type PaymentMethod = 'cash' | 'upi' | 'card' | 'bank_transfer' | 'online'
+/** Mirrors bob-admin constants/booking.js (stored values; labels in ./constants.ts). */
+export type BookingSource =
+  | 'website' | 'meta' | 'walk_in' | 'phone' | 'whatsapp' | 'facebook' | 'landing_popup' | 'website_form'
+  | 'website_popup' | 'chatbot' | 'wa_meta' | 'wa_google' | 'collect_chat' | 'reference' | 'admin'
+export type PaymentMethod =
+  | 'ne' | 'c_upi' | 'l_upi' | 'bp' | 'swipe_credit' | 'swipe_debit' | 'cash'
+  | 'upi' | 'card' | 'bank_transfer' | 'online'
 
 /** A row in the bookings list (no payments / history). */
 export interface BookingListItem {
