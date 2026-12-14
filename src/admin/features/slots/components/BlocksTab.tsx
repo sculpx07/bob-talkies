@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { CalendarX2, Plus, Trash2 } from 'lucide-react'
-import { differenceInCalendarDays, parseISO } from 'date-fns'
-import { Badge, Button, Card, CardHeader, ConfirmDialog, DataTable, EmptyState, IconButton, Pagination, Select, useToast, type Column } from '@/admin/components/ui'
+import { differenceInCalendarDays, format, parseISO } from 'date-fns'
+import { Button, ConfirmDialog, EmptyState, ErrorState, IconButton, Pagination, ROW_CARD, Select, Skeleton, SoftHeader, useToast } from '@/admin/components/ui'
 import { useDisclosure, useDisclosureWith } from '@/admin/hooks/useDisclosure'
+import { cn } from '@/admin/lib/utils/cn'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDate, formatTime, todayISO } from '@/admin/lib/utils/date'
 import { useDeleteBlock, useSlotBlocks } from '../api'
@@ -10,6 +11,16 @@ import type { SlotBlock, TheatreRef } from '../types'
 import { BlockFormModal } from './BlockFormModal'
 import { Can } from '@/admin/auth/guards'
 import { PERMISSIONS } from '@/admin/types/permissions'
+
+function DateTile({ iso, tone }: { iso: string; tone: string }) {
+  const d = parseISO(iso)
+  return (
+    <span className={cn('flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl leading-none', tone)}>
+      <span className="text-[10px] font-bold uppercase tracking-wider opacity-80">{format(d, 'MMM')}</span>
+      <span className="mt-1 text-xl font-bold">{format(d, 'd')}</span>
+    </span>
+  )
+}
 
 const days = (b: SlotBlock) => differenceInCalendarDays(parseISO(b.endDate), parseISO(b.startDate)) + 1
 
@@ -31,63 +42,55 @@ export function BlocksTab({ theatre }: { theatre: TheatreRef }) {
     })
   }
 
-  const columns: Column<SlotBlock>[] = [
-    {
-      key: 'dates',
-      header: 'Dates',
-      cell: (b) => (
-        <div>
-          <p className="font-medium text-slate-900">{formatDate(b.startDate)}{b.endDate !== b.startDate && <> – {formatDate(b.endDate)}</>}</p>
-          {days(b) > 1 && <p className="text-xs text-slate-500">{days(b)} days</p>}
-        </div>
-      ),
-    },
-    {
-      key: 'scope',
-      header: 'Applies to',
-      cell: (b) =>
-        !b.theatre ? <Badge tone="warning">All theatres</Badge>
-          : b.slot ? <span>{b.theatre.name} · {formatTime(b.slot.startTime)} slot</span>
-          : <span>{b.theatre.name} · whole day</span>,
-    },
-    { key: 'reason', header: 'Reason', cell: (b) => b.reason },
-    { key: 'by', header: 'Added by', hideOnMobile: true, cell: (b) => <span className="text-slate-500">{b.createdBy?.name ?? '—'}</span> },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Actions</span>,
-      align: 'right',
-      className: 'w-12',
-      cell: (b) => (
-        <IconButton label="Remove block" onClick={() => confirmDelete.open(b)}>
-          <Trash2 className="h-4 w-4" />
-        </IconButton>
-      ),
-    },
-  ]
+  const header = (
+    <SoftHeader
+      icon={<CalendarX2 />}
+      tone="rose"
+      title="Blocked dates"
+      description={`Blocks for ${theatre.name}, plus those for all theatres.`}
+      actions={
+        <>
+          <div className="w-40">
+            <Select className="!rounded-full !border !border-zinc-200/80 !bg-white !px-5 !text-[13px] !font-medium !shadow-none dark:!border-white/10 dark:!bg-[#12172a]" aria-label="Which blocks" value={range} onChange={(e) => { setRange(e.target.value as 'upcoming' | 'all'); setPage(1) }} options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'all', label: 'All, incl. past' }]} />
+          </div>
+          <Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Block dates</Button></Can>
+        </>
+      }
+    />
+  )
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader
-        title="Blocked dates"
-        description={`Blocks for ${theatre.name}, plus those for all theatres.`}
-        actions={
-          <>
-            <div className="w-36">
-              <Select aria-label="Which blocks" value={range} onChange={(e) => { setRange(e.target.value as 'upcoming' | 'all'); setPage(1) }} options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'all', label: 'All, incl. past' }]} />
+    <div>
+      {header}
+      {blocks.error ? <ErrorState error={blocks.error} retry={() => blocks.refetch()} /> : blocks.isLoading ? (
+        <div className="grid gap-4 md:grid-cols-2">{[1, 2].map((i) => <Skeleton key={i} className="h-28 !rounded-[28px]" />)}</div>
+      ) : !blocks.data?.blocks.length ? (
+        <EmptyState icon={<CalendarX2 className="h-5 w-5" />} title={range === 'upcoming' ? 'No upcoming blocks' : 'No blocks'} description="Every slot can be booked." />
+      ) : (
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          {blocks.data.blocks.map((b) => (
+            <div key={b.id} className={cn(ROW_CARD, 'flex items-start gap-4')}>
+              <DateTile iso={b.startDate} tone="bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300" />
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-slate-900 dark:text-white">
+                  {formatDate(b.startDate)}{b.endDate !== b.startDate && <> – {formatDate(b.endDate)}</>}
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  {days(b) > 1 && <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-500/20 dark:text-rose-200">{days(b)} days</span>}
+                  {!b.theatre
+                    ? <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-500/20 dark:text-amber-200">All theatres</span>
+                    : <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">{b.theatre.name} · {b.slot ? `${formatTime(b.slot.startTime)} slot` : 'whole day'}</span>}
+                </div>
+                <p className="mt-2.5 text-sm text-slate-700 dark:text-slate-200">{b.reason}</p>
+                <p className="mt-1 text-xs text-slate-400">Added by {b.createdBy?.name ?? '—'}</p>
+              </div>
+              <IconButton label="Remove block" onClick={() => confirmDelete.open(b)}>
+                <Trash2 className="h-4 w-4" />
+              </IconButton>
             </div>
-            <Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Block dates</Button></Can>
-          </>
-        }
-      />
-      <DataTable
-        columns={columns}
-        rows={blocks.data?.blocks}
-        rowKey={(b) => b.id}
-        loading={blocks.isLoading}
-        error={blocks.error}
-        onRetry={() => blocks.refetch()}
-        empty={<EmptyState icon={<CalendarX2 className="h-5 w-5" />} title={range === 'upcoming' ? 'No upcoming blocks' : 'No blocks'} description="Every slot can be booked." />}
-      />
+          ))}
+        </div>
+      )}
       <Pagination pagination={blocks.data?.pagination} onPageChange={setPage} />
 
       <BlockFormModal open={add.isOpen} onOpenChange={add.setOpen} theatre={theatre} />
@@ -101,6 +104,6 @@ export function BlocksTab({ theatre }: { theatre: TheatreRef }) {
         loading={remove.isPending}
         onConfirm={doDelete}
       />
-    </Card>
+    </div>
   )
 }

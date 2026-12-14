@@ -4,8 +4,8 @@ import { Spinner } from './Spinner'
 
 const variants = {
   primary: 'bg-violet-600 text-white shadow-sm hover:bg-violet-700 active:bg-violet-800',
-  secondary: 'bg-white text-slate-700 border border-slate-300 shadow-sm hover:bg-slate-50 active:bg-slate-100',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+  secondary: 'bg-white text-slate-700 shadow-[0_2px_8px_-2px_rgba(20,19,24,0.14)] ring-1 ring-zinc-200/70 hover:bg-zinc-50 active:bg-zinc-100 dark:bg-[#181e34] dark:text-slate-100 dark:shadow-none dark:ring-0 dark:hover:bg-[#222a46] dark:hover:text-white dark:active:bg-[#2a3354]',
+  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white',
   danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700 active:bg-red-800',
   'danger-outline': 'bg-white text-red-600 border border-red-200 hover:bg-red-50',
 } as const

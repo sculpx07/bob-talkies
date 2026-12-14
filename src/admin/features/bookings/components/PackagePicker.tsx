@@ -68,19 +68,21 @@ function Option({ selected, onSelect, title, subtitle, badge, price, inclusions 
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        'relative rounded-xl border p-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500',
-        selected ? 'border-violet-500 bg-violet-50 ring-1 ring-violet-500' : 'border-slate-200 hover:border-slate-300'
+        'relative rounded-2xl p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500',
+        selected
+          ? 'bg-violet-50 ring-2 ring-violet-500 dark:bg-violet-500/10'
+          : 'bg-zinc-50 ring-1 ring-zinc-200 hover:bg-white hover:ring-violet-300 dark:bg-[#181e34] dark:ring-white/10 dark:hover:ring-violet-400/40'
       )}
     >
-      {selected && <Check className="absolute right-3 top-3 h-4 w-4 text-violet-600" aria-hidden />}
+      {selected && <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-violet-600 text-white"><Check className="h-3 w-3" aria-hidden /></span>}
       <div className="flex items-center gap-2 pr-6">
-        <span className="font-semibold text-slate-900">{title}</span>
+        <span className="font-semibold text-[#0f172b] dark:text-white">{title}</span>
         {badge}
       </div>
-      {price && <p className="mt-1 text-sm font-medium tabular-nums text-slate-900">{price}</p>}
-      <p className="text-xs text-slate-500">{subtitle}</p>
+      {price && <p className="mt-1 text-sm font-bold tabular-nums text-violet-700 dark:text-violet-300">{price}</p>}
+      <p className="text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
       {shown.length > 0 && (
-        <ul className="mt-2 space-y-0.5 text-xs text-slate-600" title={inclusions.join('\n')}>
+        <ul className="mt-2 space-y-0.5 text-xs text-slate-600 dark:text-slate-300" title={inclusions.join('\n')}>
           {shown.map((i) => <li key={i} className="truncate">• {i}</li>)}
           {more > 0 && <li className="text-slate-400">+ {more} more</li>}
         </ul>

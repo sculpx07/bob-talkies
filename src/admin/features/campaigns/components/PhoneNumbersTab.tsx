@@ -3,11 +3,12 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { MoreHorizontal, Pencil, Phone, Plus, Trash2 } from 'lucide-react'
 import {
-  Badge, Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, IconButton, Input, Menu, Modal, Switch, useToast, type Column,
+  Button, ConfirmDialog, EmptyState, ErrorState, FormField, IconButton, Input, Menu, Modal, ROW_CARD, Skeleton, Switch, useToast,
 } from '@/admin/components/ui'
 import { Can } from '@/admin/auth/guards'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
+import { cn } from '@/admin/lib/utils/cn'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { useCampaignNumbers, useDeleteCampaignNumber, useSaveCampaignNumber } from '../api'
@@ -16,9 +17,6 @@ import type { CampaignNumber } from '../types'
 
 const num = { valueAsNumber: true } as const
 
-/** "source = google · medium = cpc" */
-const rule = (n: CampaignNumber) =>
-  [n.source && `source = ${n.source}`, n.medium && `medium = ${n.medium}`, n.campaign && `campaign = ${n.campaign}`].filter(Boolean).join(' · ')
 
 function NumberModal({ open, onOpenChange, number }: { open: boolean; onOpenChange: (o: boolean) => void; number?: CampaignNumber }) {
   const toast = useToast()
@@ -46,6 +44,8 @@ function NumberModal({ open, onOpenChange, number }: { open: boolean; onOpenChan
       open={open}
       onOpenChange={onOpenChange}
       size="lg"
+      icon={<Phone />}
+      tone="emerald"
       title={number ? `Edit ${number.label}` : 'Add campaign number'}
       description="Visitors who arrive from the campaign below see this number on the website instead of the usual one."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{number ? 'Save' : 'Add number'}</Button></>}
@@ -59,7 +59,7 @@ function NumberModal({ open, onOpenChange, number }: { open: boolean; onOpenChan
         <FormField label="WhatsApp number" hint="Optional. Digits with country code; leave empty to keep the usual WhatsApp number" error={errors.whatsappNumber?.message}>
           {(f) => <Input {...f} inputMode="numeric" placeholder="919876543210" {...register('whatsappNumber')} />}
         </FormField>
-        <fieldset className="rounded-xl border border-slate-200 p-4">
+        <fieldset className="rounded-[24px] bg-zinc-50 p-5 dark:bg-white/[0.04]">
           <legend className="px-1 text-sm font-medium text-slate-700">Shown to visitors whose link has</legend>
           <p className="mb-3 text-xs text-slate-500">Fill in at least one. Every value you fill in must match the visitor's link (utm_source, utm_medium, utm_campaign). Empty means any.</p>
           <div className="grid gap-4 sm:grid-cols-3">
@@ -90,55 +90,69 @@ export function PhoneNumbersTab() {
   const [deleting, setDeleting] = useState<CampaignNumber | null>(null)
   const canEdit = can(PERMISSIONS.OFFERS_EDIT)
 
-  const columns: Column<CampaignNumber>[] = [
-    { key: 'label', header: 'Number', cell: (n) => <div><p className="font-medium text-slate-900">{n.label}</p><p className="text-xs text-slate-500">{n.phone}{n.whatsappNumber ? ` · WhatsApp ${n.whatsappNumber}` : ''}</p></div> },
-    { key: 'rule', header: 'Shown to visitors with', cell: (n) => <span className="font-mono text-xs text-slate-700">{rule(n) || '—'}</span> },
-    { key: 'order', header: 'Order', align: 'right', hideOnMobile: true, cell: (n) => n.sortOrder },
-    {
-      key: 'active',
-      header: 'In use',
-      cell: (n) => canEdit
-        ? <Switch checked={n.isActive} disabled={save.isPending} onChange={(isActive) => save.mutate({ id: n.id, isActive }, { onError: (err) => toast.error(errorMessage(err)) })} label={n.isActive ? 'On' : 'Off'} />
-        : <Badge tone={n.isActive ? 'success' : 'neutral'}>{n.isActive ? 'On' : 'Off'}</Badge>,
-    },
-    {
-      key: 'actions',
-      header: '',
-      align: 'right',
-      cell: (n) => (
-        <Can permission={[PERMISSIONS.OFFERS_EDIT, PERMISSIONS.OFFERS_DELETE]}>
-          <Menu
-            trigger={<IconButton label={`Actions for ${n.label}`}><MoreHorizontal className="h-4 w-4" /></IconButton>}
-            items={[
-              ...(canEdit ? [{ label: 'Edit', icon: <Pencil />, onSelect: () => setEditing(n) }] : []),
-              ...(can(PERMISSIONS.OFFERS_DELETE) ? [{ label: 'Delete', icon: <Trash2 />, danger: true, onSelect: () => setDeleting(n) }] : []),
-            ]}
-          />
-        </Can>
-      ),
-    },
-  ]
+  const renderNumber = (n: CampaignNumber) => {
+    const rules = [n.source && ['source', n.source], n.medium && ['medium', n.medium], n.campaign && ['campaign', n.campaign]].filter((r): r is string[] => Boolean(r))
+    return (
+      <div key={n.id} className={cn(ROW_CARD, 'flex flex-col gap-4', !n.isActive && 'opacity-70')}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300"><Phone className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <p className="truncate text-lg font-bold leading-tight tabular-nums text-slate-900 dark:text-white">{n.phone}</p>
+              <p className="mt-0.5 truncate text-xs text-slate-500">{n.label}</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {canEdit
+              ? <Switch checked={n.isActive} disabled={save.isPending} onChange={(isActive) => save.mutate({ id: n.id, isActive }, { onError: (err) => toast.error(errorMessage(err)) })} />
+              : <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', n.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-zinc-100 text-slate-600')}>{n.isActive ? 'On' : 'Off'}</span>}
+            <Can permission={[PERMISSIONS.OFFERS_EDIT, PERMISSIONS.OFFERS_DELETE]}>
+              <Menu
+                trigger={<IconButton label={`Actions for ${n.label}`}><MoreHorizontal className="h-4 w-4" /></IconButton>}
+                items={[
+                  ...(canEdit ? [{ label: 'Edit', icon: <Pencil />, onSelect: () => setEditing(n) }] : []),
+                  ...(can(PERMISSIONS.OFFERS_DELETE) ? [{ label: 'Delete', icon: <Trash2 />, danger: true, onSelect: () => setDeleting(n) }] : []),
+                ]}
+              />
+            </Can>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[0.04]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Shown to visitors with</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {rules.length ? rules.map(([k, v]) => (
+              <span key={k} className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-500/20 dark:text-violet-200">
+                <span className="opacity-60">{k} = </span><span className="font-mono font-semibold">{v}</span>
+              </span>
+            )) : <span className="text-xs text-slate-400">Anyone</span>}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+          {n.whatsappNumber ? <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-200">WhatsApp {n.whatsappNumber}</span> : <span>Usual WhatsApp</span>}
+          <span>Order {n.sortOrder}</span>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-2xl text-sm text-slate-600">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <p className="max-w-2xl text-sm text-slate-600 dark:text-slate-300">
           Give a campaign its own phone number. Visitors who arrive from that campaign see it everywhere on the website, so a call to that number came from that campaign.
           Calls themselves are counted by your phone provider; the website records the click.
         </p>
         <Can permission={PERMISSIONS.OFFERS_CREATE}><Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add number</Button></Can>
       </div>
-      <Card>
-        <DataTable
-          columns={columns}
-          rows={query.data}
-          rowKey={(n) => n.id}
-          loading={query.isLoading}
-          error={query.error}
-          onRetry={() => query.refetch()}
-          empty={<EmptyState icon={<Phone className="h-5 w-5" />} title="No campaign numbers yet" description="Everyone sees the usual number from Settings → Contact." />}
-        />
-      </Card>
+      {query.error ? <ErrorState error={query.error} retry={() => query.refetch()} /> : query.isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-52 !rounded-[28px]" />)}</div>
+      ) : !query.data?.length ? (
+        <EmptyState icon={<Phone className="h-5 w-5" />} title="No campaign numbers yet" description="Everyone sees the usual number from Settings → Contact." />
+      ) : (
+        <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">{query.data.map(renderNumber)}</div>
+      )}
 
       <NumberModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} number={editing && editing !== 'new' ? editing : undefined} />
       <ConfirmDialog

@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from 'react'
+﻿import { useState, type ReactNode } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 
@@ -35,6 +35,31 @@ export function PartyCounter({
     if (count < max) onValueChange(String(count + 1))
   }
 
+  // the number can be typed (65 guests needs no 65 taps); it is applied on Enter / leaving the field
+  const [draft, setDraft] = useState<string | null>(null)
+  const commit = () => {
+    if (draft === null) return
+    const n = parseInt(draft, 10)
+    setDraft(null)
+    if (!Number.isNaN(n)) onValueChange(String(Math.min(max, Math.max(min, n))))
+  }
+  const shown = draft ?? String(count)
+  const countInput = (
+    <input
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      value={shown}
+      onChange={(e) => setDraft(e.target.value.replace(/\D/g, '').slice(0, 3))}
+      onFocus={(e) => e.target.select()}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); e.currentTarget.blur() } }}
+      aria-label="Number of guests"
+      style={{ width: `${Math.max(shown.length, 1) + 0.6}ch` }}
+      className="rounded-md bg-transparent p-0 text-left font-[inherit] tabular-nums text-inherit outline-none focus:bg-black/5 focus:ring-2 focus:ring-[#a81a3a]/30"
+    />
+  )
+
   const displayLabel = count === 1 ? 'Guest' : count >= max ? 'Guests+' : 'Guests'
 
   return (
@@ -61,8 +86,8 @@ export function PartyCounter({
             {label}
           </span>
           <div className="flex w-full items-center gap-2">
-            <span className="min-w-0 flex-1 whitespace-nowrap text-left text-base font-semibold tabular-nums text-[#7b1535]">
-              {count} {displayLabel}
+            <span className="flex min-w-0 flex-1 items-center gap-[0.3em] whitespace-nowrap text-left text-base font-semibold tabular-nums text-[#7b1535]">
+              {countInput} {displayLabel}
             </span>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
@@ -88,13 +113,13 @@ export function PartyCounter({
         </>
       ) : (
         <div className="flex w-full items-center gap-2">
-          <span className={cn('min-w-0 flex-1 whitespace-nowrap text-left text-base tabular-nums',
+          <span className={cn('flex min-w-0 flex-1 items-center gap-[0.3em] whitespace-nowrap text-left text-base tabular-nums',
             count === min ? 'font-medium' : 'font-semibold',
             dark
               ? 'text-white'
               : (count === min ? 'text-[#b0a0c8]' : 'text-[#7b1535]')
           )}>
-            {count} {displayLabel}
+            {countInput} {displayLabel}
           </span>
           <div className="flex shrink-0 items-center gap-1.5">
             <button

@@ -43,7 +43,7 @@ export function Topbar({ onOpenNav }: { onOpenNav: () => void }) {
         href={env.siteUrl}
         target="_blank"
         rel="noreferrer"
-        className="focus-ring hidden h-10 items-center gap-2 rounded-full bg-[#f4f5f9] px-4 text-[13px] font-semibold text-[#334155] transition-colors hover:bg-violet-600 hover:text-white dark:bg-[#181e34] dark:text-slate-200 dark:ring-1 dark:ring-white/10 dark:hover:bg-violet-600 sm:inline-flex">
+        className="focus-ring hidden h-10 items-center gap-2 rounded-full bg-[#f4f5f9] px-4 text-[13px] font-semibold text-[#334155] transition-colors hover:bg-violet-600 hover:text-white dark:bg-[#181e34] dark:text-slate-200 dark:hover:bg-violet-600 sm:inline-flex">
         View website <ExternalLink className="h-3.5 w-3.5" />
       </a>
 
@@ -52,7 +52,7 @@ export function Topbar({ onOpenNav }: { onOpenNav: () => void }) {
         <IconButton
           label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
           onClick={() => setDark((prev) => !prev)}
-          className="h-10 w-10 rounded-full bg-[#f4f5f9] text-[#475569] hover:bg-[#e9ebf3] hover:text-[#334155] dark:bg-[#181e34] dark:text-slate-200 dark:ring-1 dark:ring-white/10 dark:hover:bg-[#222a46]"
+          className="h-10 w-10 rounded-full bg-[#f4f5f9] text-[#475569] hover:bg-[#e9ebf3] hover:text-[#334155] dark:bg-[#181e34] dark:text-slate-200 dark:hover:bg-[#222a46]"
         >
           {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
         </IconButton>
@@ -84,8 +84,8 @@ export function Topbar({ onOpenNav }: { onOpenNav: () => void }) {
           },
         ]}
         trigger={
-          <button type="button" className="focus-ring ml-1 flex items-center gap-2.5 rounded-xl border-l border-zinc-200/80 py-1 pl-4 pr-2 transition-colors hover:bg-zinc-50 dark:border-white/[0.08] dark:hover:bg-white/[0.05]">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-700 text-xs font-semibold tracking-wide text-white ring-2 ring-violet-100 dark:ring-violet-500/30">
+          <button type="button" className="focus-ring ml-1 flex items-center gap-2.5 rounded-xl border-l border-zinc-200/80 py-1 pl-4 pr-2 transition-colors hover:bg-zinc-50 dark:border-l-0 dark:hover:bg-white/[0.05]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-700 text-xs font-semibold tracking-wide text-white ring-2 ring-violet-100 dark:ring-0">
               {initials(user.name)}
             </span>
             <span className="hidden text-left leading-tight sm:block">

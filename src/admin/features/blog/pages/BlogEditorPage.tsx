@@ -5,8 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ExternalLink, Eye, EyeOff, ImagePlus, MoreHorizontal, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Badge, Button, ConfirmDialog, ErrorState, FormField, FormSection, FullWidth, IconButton, Input, LoadingBlock, Menu, SegmentedControl, TagInput, Textarea, useToast,
-} from '@/admin/components/ui'
+  Badge, Button, ConfirmDialog, ErrorState, FormField, FormSection, FullWidth, IconButton, Input, LoadingBlock, Menu, SegmentedControl, TagInput, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
 import { CharCount, SeoPreview } from '@/admin/components/ui/SeoPreview'
 import { Can } from '@/admin/auth/guards'
 import { useAuth } from '@/admin/auth/AuthProvider'
@@ -297,7 +296,7 @@ export default function BlogEditorPage() {
         </fieldset>
 
         {!readOnly && (
-          <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <FloatingActions>
             <Button variant="secondary" onClick={() => navigate('/blog')} disabled={isSubmitting}>Cancel</Button>
             {isNew ? (
               <>
@@ -307,7 +306,7 @@ export default function BlogEditorPage() {
             ) : (
               <Button type="submit" loading={isSubmitting} disabled={!isDirty && !isSubmitting}>Save changes</Button>
             )}
-          </div>
+          </FloatingActions>
         )}
       </form>
 

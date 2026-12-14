@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowUpToLine, Lock, Plus, Trash2 } from 'lucide-react'
-import { Button, ConfirmDialog, FormField, FormSection, FullWidth, IconButton, Input, MoneyInput, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
+import { Button, ConfirmDialog, FormField, FormSection, FullWidth, IconButton, Input, MoneyInput, Select, Switch, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { formatPaise, rupeesToPaise } from '@/admin/lib/utils/money'
 import { useUpdateSettings } from '../api'
@@ -303,10 +303,10 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
       </fieldset>
 
       {canEdit && (
-        <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <FloatingActions>
           <Button variant="secondary" disabled={!isDirty} onClick={() => reset(settingsToForm(settings))}>Discard changes</Button>
           <Button type="submit" disabled={!isDirty}>Review & save</Button>
-        </div>
+        </FloatingActions>
       )}
 
       <ConfirmDialog

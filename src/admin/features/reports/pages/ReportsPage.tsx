@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { BadgePercent, CalendarCheck, Download, IndianRupee, Receipt, Ticket, Wallet } from 'lucide-react'
+import { BadgePercent, CalendarCheck, Download, IndianRupee, LineChart, Receipt, Ticket, Wallet } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { Delta, TrendBars } from '@/admin/components/charts'
-import { Button, Card, CardBody, CardHeader, ErrorState, LoadingBlock, SegmentedControl, StatCard, useToast } from '@/admin/components/ui'
+import { Button, ErrorState, LoadingBlock, SegmentedControl, SoftCard, SoftHeader, StatCard, useToast } from '@/admin/components/ui'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDate } from '@/admin/lib/utils/date'
@@ -69,12 +69,10 @@ export default function ReportsPage() {
         }
       />
 
-      <Card className="mb-6">
-        <CardBody>
-          <ReportFilters value={f} onChange={setFilters} showTheatre={view === 'sales'} />
-          {invalid && <p role="alert" className="mt-2 text-sm text-red-600">The end date must be on or after the start date.</p>}
-        </CardBody>
-      </Card>
+      <div className="mb-6">
+        <ReportFilters value={f} onChange={setFilters} showTheatre={view === 'sales'} />
+        {invalid && <p role="alert" className="mt-2 text-sm text-red-600">The end date must be on or after the start date.</p>}
+      </div>
 
       {view === 'website' ? (
         <WebsiteReportView from={f.from} to={f.to} enabled={!invalid} />
@@ -89,43 +87,43 @@ export default function ReportsPage() {
               hint={<Delta current={s.totals.revenuePaise} previous={s.previous.revenuePaise} />} />
             <StatCard label="Money collected" value={formatPaise(s.totals.collectedPaise)} icon={<Wallet />} tone="success"
               hint={<Delta current={s.totals.collectedPaise} previous={s.previous.collectedPaise} />} />
-            <StatCard label="Bookings" value={s.totals.bookings} icon={<CalendarCheck />}
+            <StatCard label="Bookings" value={s.totals.bookings} icon={<CalendarCheck />} tone="brand"
               hint={<Delta current={s.totals.bookings} previous={s.previous.bookings} />} />
-            <StatCard label="Average booking value" value={formatPaise(s.totals.averageOrderPaise)} icon={<Receipt />}
+            <StatCard label="Average booking value" value={formatPaise(s.totals.averageOrderPaise)} icon={<Receipt />} tone="success"
               hint={<Delta current={s.totals.averageOrderPaise} previous={s.previous.averageOrderPaise} />} />
-            <StatCard label="Occupancy" value={`${s.totals.occupancy}%`} icon={<Ticket />}
+            <StatCard label="Occupancy" value={`${s.totals.occupancy}%`} icon={<Ticket />} tone="warning"
               hint={`${s.totals.bookings} of ${s.totals.sellableSlots} open slots sold`} />
             <StatCard label="Cancellations" value={`${s.totals.cancellationRate}%`} icon={<BadgePercent />} tone={s.totals.cancellationRate > 15 ? 'warning' : 'neutral'}
               hint={<><span className="mr-1">{s.totals.cancelled} cancelled · {s.totals.noShows} no-show ·</span><Delta current={s.totals.cancellationRate} previous={s.previous.cancellationRate} lowerIsBetter points /></>} />
           </div>
 
-          <Card className="mb-6">
-            <CardHeader
+          <SoftCard className="mb-6">
+            <SoftHeader
+              icon={<LineChart />}
+              tone="violet"
               title={m.title}
               description={m.description}
               actions={<SegmentedControl label="Chart shows" options={METRICS} value={metric} onChange={setMetric} />}
             />
-            <CardBody>
-              <TrendBars
-                ariaLabel={`${m.title}, ${rangeLabel(s.range.from, s.range.to)}`}
-                format={fmt}
-                points={s.daily.map((d) => ({ label: shortDate(d.date), value: d[metric], details: <>{formatDate(d.date)}<br />{details(d)}</> }))}
-              />
-              <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-sm sm:grid-cols-4">
-                {([
-                  ['Still to collect', formatPaise(s.totals.outstandingPaise)],
-                  ['Discounts given', formatPaise(s.totals.discountPaise)],
-                  ['GST in revenue', formatPaise(s.totals.gstPaise)],
-                  ['Guests hosted', s.totals.guests],
-                ] as const).map(([label, value]) => (
-                  <div key={label}>
-                    <dt className="text-xs text-slate-500">{label}</dt>
-                    <dd className="font-semibold tabular-nums text-slate-900">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </CardBody>
-          </Card>
+            <TrendBars
+              ariaLabel={`${m.title}, ${rangeLabel(s.range.from, s.range.to)}`}
+              format={fmt}
+              points={s.daily.map((d) => ({ label: shortDate(d.date), value: d[metric], details: <>{formatDate(d.date)}<br />{details(d)}</> }))}
+            />
+            <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {([
+                ['Still to collect', formatPaise(s.totals.outstandingPaise)],
+                ['Discounts given', formatPaise(s.totals.discountPaise)],
+                ['GST in revenue', formatPaise(s.totals.gstPaise)],
+                ['Guests hosted', s.totals.guests],
+              ] as const).map(([label, value]) => (
+                <div key={label} className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-[#181e34]">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</dt>
+                  <dd className="mt-0.5 font-display text-lg font-bold tabular-nums text-[#0f172b] dark:text-white">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </SoftCard>
 
           <BreakdownCards s={s} />
           <p className="mt-6 text-xs text-slate-500">

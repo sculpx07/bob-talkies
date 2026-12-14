@@ -116,7 +116,7 @@ const heroRef = useRef<HTMLElement>(null)
             animate={{ scale: 1 }}
             transition={{ duration: 2.2, ease: EASE }}
             style={{ y: imgY }}
-            className="absolute inset-0 h-[125%] w-full object-cover"
+            className="absolute inset-0 h-[115%] w-full object-cover object-[50%_28%]"
           />
           <span className="absolute inset-0 bg-gradient-to-t from-[#1b0b3a]/95 via-[#1b0b3a]/55 to-[#1b0b3a]/25" />
           <motion.div style={{ y: textY, opacity: textOpacity }} className="relative z-10 mx-auto w-full max-w-6xl text-white">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, FormField, FormSection, FullWidth, Input, MoneyInput, SegmentedControl, Select, Switch, TagInput, Textarea } from '@/admin/components/ui'
+import { Button, FormField, FormSection, FullWidth, Input, MoneyInput, SegmentedControl, Select, Switch, TagInput, Textarea, FloatingActions } from '@/admin/components/ui'
 import { FACILITY_SUGGESTIONS, LOCATIONS, OCCASIONS, occasionLabel } from '@/admin/constants/catalog'
 import { useOfferOptions } from '@/admin/features/offers/api'
 import { useSettings } from '@/admin/features/settings/api'
@@ -249,10 +249,10 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
         </FullWidth>
       </FormSection>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <FloatingActions>
         {onCancel && <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>}
         <Button type="submit" loading={isSubmitting} disabled={!isDirty && !isSubmitting}>{submitLabel}</Button>
-      </div>
+      </FloatingActions>
     </form>
   )
 }

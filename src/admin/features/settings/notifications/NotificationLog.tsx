@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { RotateCcw } from 'lucide-react'
-import { Button, Card, CardBody, CardHeader, DataTable, Pagination, StatusBadge, useToast, type Column } from '@/admin/components/ui'
+import { MessageSquare, RotateCcw } from 'lucide-react'
+import { Button, Card, CardBody, CardHeader, DataTable, SoftCard, SoftHeader, Pagination, StatusBadge, useToast, type Column } from '@/admin/components/ui'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime } from '@/admin/lib/utils/date'
 import { useNotificationLog, useRetryNotification } from './api'
@@ -102,14 +102,14 @@ export function BookingMessagesCard({ bookingId }: { bookingId: string }) {
   const entries = query.data?.entries ?? []
   if (query.isLoading || query.error || !entries.length) return null // nothing worth a card
   return (
-    <Card>
-      <CardHeader title="Messages to the customer" description="Confirmation, payment, reminder and cancellation messages." />
-      <CardBody>
-        <ul className="divide-y divide-slate-100 text-sm">
+    <SoftCard>
+      <SoftHeader icon={<MessageSquare />} tone="sky" title="Messages to the customer" description="Confirmation, payment, reminder and cancellation messages." />
+      <div>
+        <ul className="space-y-2 text-sm">
           {entries.map((e) => {
             const Icon = CHANNEL_ICONS[e.channel]
             return (
-              <li key={e.id} className="flex items-start justify-between gap-3 py-2">
+              <li key={e.id} className="flex items-start justify-between gap-3 rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-[#181e34]">
                 <span className="flex min-w-0 items-start gap-2">
                   <Icon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                   <span className="min-w-0">
@@ -123,7 +123,7 @@ export function BookingMessagesCard({ bookingId }: { bookingId: string }) {
             )
           })}
         </ul>
-      </CardBody>
-    </Card>
+      </div>
+    </SoftCard>
   )
 }

@@ -5,8 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Copy, CopyPlus, ExternalLink, Eye, EyeOff, MoreHorizontal, Plus, Trash2, Upload } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Badge, Button, Card, ConfirmDialog, ErrorState, FormField, FormSection, FullWidth, IconButton, Input, LoadingBlock, Menu, Select, Switch, TagInput, Textarea, useToast,
-} from '@/admin/components/ui'
+  Badge, Button, Card, ConfirmDialog, ErrorState, FormField, FormSection, FullWidth, IconButton, Input, LoadingBlock, Menu, Select, Switch, TagInput, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
 import { Can } from '@/admin/auth/guards'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
@@ -370,10 +369,10 @@ export default function LandingPageEditorPage() {
           </FormSection>
 
           {!readOnly && (
-            <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+            <FloatingActions>
               <Button variant="secondary" onClick={() => navigate('/campaigns')} disabled={isSubmitting}>Cancel</Button>
               <Button type="submit" loading={isSubmitting} disabled={!isDirty && !isSubmitting}>{isNew ? 'Create page' : 'Save changes'}</Button>
-            </div>
+            </FloatingActions>
           )}
         </form>
       </div>

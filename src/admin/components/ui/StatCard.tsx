@@ -23,11 +23,11 @@ export function StatCard({ label, value, hint, icon, to, loading, tone = 'neutra
   ring?: StatCardRing
 }) {
   const accentColor = {
-    neutral: { tab: 'bg-zinc-400', icon: 'text-zinc-500 dark:text-slate-400', stroke: 'stroke-zinc-400', dot: 'fill-zinc-500', text: 'text-zinc-600 dark:text-slate-300' },
-    brand: { tab: 'bg-violet-600', icon: 'text-violet-600 dark:text-violet-400', stroke: 'stroke-violet-600 dark:stroke-violet-400', dot: 'fill-violet-700 dark:fill-violet-300', text: 'text-violet-700 dark:text-violet-300' },
-    warning: { tab: 'bg-amber-500', icon: 'text-amber-500 dark:text-amber-400', stroke: 'stroke-amber-500 dark:stroke-amber-400', dot: 'fill-amber-600 dark:fill-amber-300', text: 'text-amber-700 dark:text-amber-300' },
-    danger: { tab: 'bg-red-500', icon: 'text-red-500 dark:text-red-400', stroke: 'stroke-red-500 dark:stroke-red-400', dot: 'fill-red-600 dark:fill-red-300', text: 'text-red-600 dark:text-red-300' },
-    success: { tab: 'bg-emerald-500', icon: 'text-emerald-500 dark:text-emerald-400', stroke: 'stroke-emerald-500 dark:stroke-emerald-400', dot: 'fill-emerald-600 dark:fill-emerald-300', text: 'text-emerald-700 dark:text-emerald-300' },
+    neutral: { wash: 'bg-[linear-gradient(145deg,#f4f4f7,#ffffff_65%)] dark:bg-none', tile: 'bg-zinc-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300', tab: 'bg-zinc-400', icon: 'text-zinc-500 dark:text-slate-400', stroke: 'stroke-zinc-400', dot: 'fill-zinc-500', text: 'text-zinc-600 dark:text-slate-300' },
+    brand: { wash: 'bg-[linear-gradient(145deg,#f1ebff,#ffffff_65%)] dark:bg-none', tile: 'bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300', tab: 'bg-violet-600', icon: 'text-violet-600 dark:text-violet-400', stroke: 'stroke-violet-600 dark:stroke-violet-400', dot: 'fill-violet-700 dark:fill-violet-300', text: 'text-violet-700 dark:text-violet-300' },
+    warning: { wash: 'bg-[linear-gradient(145deg,#fff5dc,#ffffff_65%)] dark:bg-none', tile: 'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300', tab: 'bg-amber-500', icon: 'text-amber-500 dark:text-amber-400', stroke: 'stroke-amber-500 dark:stroke-amber-400', dot: 'fill-amber-600 dark:fill-amber-300', text: 'text-amber-700 dark:text-amber-300' },
+    danger: { wash: 'bg-[linear-gradient(145deg,#ffe9ee,#ffffff_65%)] dark:bg-none', tile: 'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300', tab: 'bg-red-500', icon: 'text-red-500 dark:text-red-400', stroke: 'stroke-red-500 dark:stroke-red-400', dot: 'fill-red-600 dark:fill-red-300', text: 'text-red-600 dark:text-red-300' },
+    success: { wash: 'bg-[linear-gradient(145deg,#e3f8ef,#ffffff_65%)] dark:bg-none', tile: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300', tab: 'bg-emerald-500', icon: 'text-emerald-500 dark:text-emerald-400', stroke: 'stroke-emerald-500 dark:stroke-emerald-400', dot: 'fill-emerald-600 dark:fill-emerald-300', text: 'text-emerald-700 dark:text-emerald-300' },
   }[tone]
 
   const pct = ring ? Math.min(100, Math.max(0, ring.percent)) : 0
@@ -41,20 +41,18 @@ export function StatCard({ label, value, hint, icon, to, loading, tone = 'neutra
   const body = (
     <div
       className={cn(
-        'relative flex h-full flex-col justify-between overflow-hidden rounded-[30px] border border-zinc-200/75 bg-white p-5 pr-7 shadow-[0_8px_24px_-14px_rgba(20,19,24,0.12)] transition-all duration-200 dark:border-white/[0.08] dark:bg-[#12172a] dark:shadow-[0_12px_30px_-14px_rgba(0,0,0,0.65)]',
-        to && 'group hover:-translate-y-0.5 hover:border-violet-300/80 hover:shadow-[0_12px_28px_-12px_rgba(109,40,217,0.16)] dark:hover:border-violet-500/40 dark:hover:shadow-[0_14px_32px_-12px_rgba(124,58,237,0.28)]',
+        'relative flex h-full flex-col justify-between overflow-hidden rounded-[28px] bg-white p-6 shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] transition-all duration-200 dark:bg-[#12172a] dark:shadow-none',
+        accentColor.wash,
+        to && 'group hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-18px_rgba(79,70,229,0.45)]',
       )}
     >
-      {/* Right-edge chamfered accent tab */}
-      <span
-        className={cn('pointer-events-none absolute right-0 top-1/2 h-[52%] w-2 -translate-y-1/2', accentColor.tab)}
-        style={{ clipPath: 'polygon(0 12%, 100% 0, 100% 100%, 0 88%)' }}
-        aria-hidden="true"
-      />
+      {icon && (
+        <span aria-hidden="true" className={cn('pointer-events-none absolute -bottom-5 -right-4 rotate-12 opacity-[0.08] dark:opacity-[0.1] [&>svg]:h-32 [&>svg]:w-32 [&>svg]:stroke-[1.25]', accentColor.icon)}>{icon}</span>
+      )}
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="relative flex items-center justify-between gap-3">
         {icon ? (
-          <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center [&>svg]:h-6 [&>svg]:w-6 [&>svg]:stroke-[1.75]', accentColor.icon)}>
+          <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl [&>svg]:h-5 [&>svg]:w-5', accentColor.tile)}>
             {icon}
           </span>
         ) : (
@@ -107,8 +105,8 @@ export function StatCard({ label, value, hint, icon, to, loading, tone = 'neutra
         )}
       </div>
 
-      <div className="mt-3">
-        <p className="text-[13px] font-medium text-zinc-500 dark:text-slate-400">{label}</p>
+      <div className="relative mt-5">
+        <p className="text-[13px] font-semibold text-zinc-500 dark:text-slate-400">{label}</p>
         {loading ? (
           <Skeleton className="mt-2 h-8 w-24" />
         ) : (
@@ -116,10 +114,10 @@ export function StatCard({ label, value, hint, icon, to, loading, tone = 'neutra
             {value}
           </p>
         )}
-        {hint && <p className="mt-1.5 text-xs leading-relaxed text-zinc-400 dark:text-slate-400">{hint}</p>}
+        {hint && <p className="mt-3 inline-flex max-w-full flex-wrap items-center rounded-full bg-white/80 px-3 py-1 text-xs leading-relaxed text-zinc-500 ring-1 ring-black/[0.04] dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10">{hint}</p>}
       </div>
     </div>
   )
 
-  return to ? <Link to={to} className="focus-ring block h-full rounded-[30px]">{body}</Link> : body
+  return to ? <Link to={to} className="focus-ring block h-full rounded-[28px]">{body}</Link> : body
 }

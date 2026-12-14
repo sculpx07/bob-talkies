@@ -28,7 +28,7 @@ export function NotificationBell() {
       <Popover.Trigger asChild>
         <IconButton
           label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-          className="relative h-10 w-10 rounded-full bg-[#f4f5f9] text-[#475569] hover:bg-[#e7eaf2] hover:text-[#334155] dark:bg-[#181e34] dark:text-slate-200 dark:ring-1 dark:ring-white/10 dark:hover:bg-[#222a46]"
+          className="relative h-10 w-10 rounded-full bg-[#f4f5f9] text-[#475569] hover:bg-[#e7eaf2] hover:text-[#334155] dark:bg-[#181e34] dark:text-slate-200 dark:hover:bg-[#222a46]"
         >
           <Bell className="h-[18px] w-[18px]" />
           {unread > 0 && (

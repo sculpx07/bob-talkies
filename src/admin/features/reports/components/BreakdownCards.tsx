@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { BarList } from '@/admin/components/charts'
-import { Card, CardBody, CardHeader } from '@/admin/components/ui'
+import { Clapperboard, Clock, Gift, Globe, PartyPopper, Tag, Users, Wallet } from 'lucide-react'
+import { SoftCard, SoftHeader, TwoColumns, type SoftTone } from '@/admin/components/ui'
 import { occasionLabel } from '@/admin/constants/catalog'
 import { PAYMENT_METHOD_LABELS, SOURCE_LABELS } from '@/admin/features/bookings/constants'
 import { LEAD_SOURCE_LABELS } from '@/admin/features/leads/constants'
@@ -11,12 +12,24 @@ import { minutesLabel } from '../utils'
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+const LOOK: Record<string, { icon: ReactNode; tone: SoftTone }> = {
+  Theatres: { icon: <Clapperboard />, tone: 'violet' },
+  'Popular start times': { icon: <Clock />, tone: 'sky' },
+  Occasions: { icon: <PartyPopper />, tone: 'fuchsia' },
+  'Booking channels': { icon: <Globe />, tone: 'amber' },
+  'Top add-ons': { icon: <Gift />, tone: 'rose' },
+  'Offers used': { icon: <Tag />, tone: 'orange' },
+  'Money received by method': { icon: <Wallet />, tone: 'emerald' },
+  Leads: { icon: <Users />, tone: 'sky' },
+}
+
+function Section({ title, description, children }: { title: string; description?: string; weight?: number; children: ReactNode }) {
+  const look = LOOK[title]
   return (
-    <Card>
-      <CardHeader title={title} description={description} />
-      <CardBody>{children}</CardBody>
-    </Card>
+    <SoftCard>
+      <SoftHeader icon={look?.icon} tone={look?.tone} title={title} description={description} />
+      {children}
+    </SoftCard>
   )
 }
 
@@ -24,8 +37,8 @@ function Section({ title, description, children }: { title: string; description?
 export function BreakdownCards({ s }: { s: ReportSummary }) {
   const L = s.leads
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Section title="Theatres" description="Revenue, bookings and how full each theatre was.">
+    <TwoColumns>
+      <Section weight={s.byTheatre.length} title="Theatres" description="Revenue, bookings and how full each theatre was.">
         <BarList
           rows={s.byTheatre.map((t) => ({
             key: t.theatre.id,
@@ -37,7 +50,7 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
         />
       </Section>
 
-      <Section title="Popular start times" description="Bookings by slot start time.">
+      <Section weight={s.bySlotTime.length} title="Popular start times" description="Bookings by slot start time.">
         <BarList
           rows={[...s.bySlotTime].sort((a, b) => b.bookings - a.bookings).map((t) => ({
             key: t.key,
@@ -48,7 +61,7 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
         />
       </Section>
 
-      <Section title="Occasions">
+      <Section weight={s.byOccasion.length} title="Occasions">
         <BarList
           rows={s.byOccasion.map((o) => ({
             key: o.key ?? 'none',
@@ -60,7 +73,7 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
         />
       </Section>
 
-      <Section title="Booking channels" description="Where bookings were made.">
+      <Section weight={s.bySource.length} title="Booking channels" description="Where bookings were made.">
         <BarList
           rows={s.bySource.map((o) => ({
             key: o.key,
@@ -72,7 +85,7 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
         />
       </Section>
 
-      <Section title="Top add-ons" description="By revenue. Cakes, decor, effects and gifts.">
+      <Section weight={s.topAddons.length} title="Top add-ons" description="By revenue. Cakes, decor, effects and gifts.">
         <BarList
           empty="No add-ons sold in this period"
           rows={s.topAddons.map((a) => ({
@@ -85,7 +98,7 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
         />
       </Section>
 
-      <Section title="Offers used" description="Coupon codes on sold bookings.">
+      <Section weight={s.offers.length} title="Offers used" description="Coupon codes on sold bookings.">
         <BarList
           empty="No coupons used in this period"
           rows={s.offers.map((o) => ({
@@ -98,7 +111,7 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
         />
       </Section>
 
-      <Section title="Money received by method" description="Payments recorded in this period, by the day they came in.">
+      <Section weight={s.paymentMethods.length} title="Money received by method" description="Payments recorded in this period, by the day they came in.">
         <BarList
           empty="No payments received in this period"
           rows={s.paymentMethods.map((p) => ({
@@ -111,7 +124,7 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
         />
       </Section>
 
-      <Section title="Leads" description="Enquiries received in this period and how many booked.">
+      <Section weight={L.bySource.length + 3} title="Leads" description="Enquiries received in this period and how many booked.">
         <dl className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {([
             ['Received', L.received - L.spam],
@@ -119,9 +132,9 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
             ['Conversion', `${L.conversionRate}%`],
             ['First reply', minutesLabel(L.avgFirstResponseMinutes)],
           ] as const).map(([label, value]) => (
-            <div key={label} className="rounded-lg bg-slate-50 px-3 py-2">
-              <dt className="text-xs text-slate-500">{label}</dt>
-              <dd className="text-lg font-semibold tabular-nums text-slate-900">{value}</dd>
+            <div key={label} className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-[#181e34]">
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</dt>
+              <dd className="mt-0.5 font-display text-lg font-bold tabular-nums text-[#0f172b] dark:text-white">{value}</dd>
             </div>
           ))}
         </dl>
@@ -137,6 +150,6 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
         />
         {L.spam > 0 && <p className="mt-3 text-xs text-slate-500">{L.spam} spam {L.spam === 1 ? 'enquiry' : 'enquiries'} not counted.</p>}
       </Section>
-    </div>
+    </TwoColumns>
   )
 }

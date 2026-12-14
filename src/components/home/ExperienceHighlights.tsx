@@ -18,7 +18,7 @@ const HIGHLIGHTS = [
   {
     id: 'Baby Shower',
     accent: '#a78bfa',
-    img: '/Images/baby-shower-celebration.webp',
+    img: '/Images/Baby%20shower.jpeg',
     eyebrow:'Baby Shower Celebrations',
     tagline: "Welcoming Little Miracles",
     desc: 'Celebrate the joy of welcoming your little one with beautiful decor, a warm ambience, and unforgettable moments shared with family and friends on a 250" screen',

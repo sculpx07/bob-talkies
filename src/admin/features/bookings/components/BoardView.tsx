@@ -154,7 +154,7 @@ function SlotCell({ slot, now, theatre, date, onShowAttempts }: {
 /** One day: a row per theatre with its slots. */
 function TheatreRows({ day, now, onShowAttempts }: { day: DayBoard; now: number; onShowAttempts: ShowAttempts }) {
   return (
-    <ul className="space-y-3 p-4">
+    <ul className="space-y-4 px-6 py-4">
       {day.theatres.map((t) => (
         <li key={t.theatre.id} className="flex flex-col gap-3 rounded-2xl bg-[#f7f8fc] p-3.5 ring-1 ring-zinc-200/60 dark:bg-white/[0.03] dark:ring-white/[0.06] lg:flex-row lg:items-start">
           <div className="flex w-full shrink-0 items-center gap-3 lg:w-44">
@@ -187,21 +187,21 @@ function TheatreRows({ day, now, onShowAttempts }: { day: DayBoard; now: number;
  * booked (opens the booking) or blocked. Open slots someone tried to book but did not finish are red
  * (click for who, to follow them up). A range lists each day under its own heading.
  */
-export function BoardView({ period, onPeriodChange }: { period: BoardPeriod; onPeriodChange: (p: BoardPeriod) => void }) {
+export function BoardView({ period, onPeriodChange, theatreId, hidePicker }: { period: BoardPeriod; onPeriodChange: (p: BoardPeriod) => void; /** show only this theatre */ theatreId?: string; /** the parent already has a period picker */ hidePicker?: boolean }) {
   const board = useBoard(period)
   const now = useNow()
   const [bookedOnly, setBookedOnly] = useState(false)
   const [attemptsOf, setAttemptsOf] = useState<AttemptedSlot | null>(null)
-  const days = board.data?.days ?? []
+  const days = (board.data?.days ?? []).map((d) => (theatreId ? { ...d, theatres: d.theatres.filter((t) => t.theatre.id === theatreId) } : d))
   const isRange = period.from !== period.to
   const shown = isRange && bookedOnly ? days.filter(hasBookings) : days
 
   return (
-    <Card className="overflow-hidden !rounded-[28px]">
-      <div className="space-y-4 p-5 pb-2">
-        <BoardPeriodPicker value={period} onChange={onPeriodChange} />
+    <Card className={cn('overflow-hidden !rounded-[28px]', hidePicker && '!bg-transparent !shadow-none !ring-0')}>
+      <div className={cn('space-y-5 p-6 pb-3', hidePicker && 'p-0 pb-3')}>
+        {!hidePicker && <BoardPeriodPicker value={period} onChange={onPeriodChange} />}
         {board.data && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-1">
             <SlotCounts days={days} />
             {isRange && <Switch id="bookedOnly" checked={bookedOnly} onChange={setBookedOnly} label="Only days with bookings" />}
           </div>
@@ -220,7 +220,7 @@ export function BoardView({ period, onPeriodChange }: { period: BoardPeriod; onP
         <div className={cn('divide-y divide-slate-100 dark:divide-white/[0.06]', board.isPlaceholderData && 'opacity-60')}>
           {shown.map((day) => (
             <section key={day.date} aria-label={formatDate(day.date)}>
-              <header className="flex flex-wrap items-center justify-between gap-2 px-5 pb-0 pt-4">
+              <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 pb-1 pt-6">
                 <h3 className="font-display text-sm font-bold text-[#0f172b] dark:text-white">
                   {formatDate(day.date)}
                   {day.date === todayISO() && <span className="ml-2 rounded-full bg-violet-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">Today</span>}

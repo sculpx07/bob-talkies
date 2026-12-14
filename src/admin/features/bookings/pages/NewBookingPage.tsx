@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Star, Tag, X } from 'lucide-react'
+import { ArrowLeft, Info, Star, Tag, Wallet, X } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Badge, Button, Card, CardBody, CardHeader, Checkbox, FormField, Input, MoneyInput, SegmentedControl, Select, Switch, Textarea, useToast,
+  Badge, Button, Checkbox, DatePicker, FormField, Input, MoneyInput, SegmentedControl, Select, Switch, Textarea, useToast,
 } from '@/admin/components/ui'
+import { FIELD_LOOK, Panel, Step } from '../components/FormCards'
+import { cn } from '@/admin/lib/utils/cn'
 import { OCCASIONS } from '@/admin/constants/catalog'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
@@ -107,6 +109,8 @@ export default function NewBookingPage() {
   // regular-customer discount: once a full mobile number is typed
   const customerMobile = /^[6-9]\d{9}$/.test(mobile?.trim() ?? '') ? mobile.trim() : undefined
   const theatre = theatres.data?.find((t) => t.id === theatreId)
+  const [custName, occasion] = watch(['name', 'occasion'])
+  const pkg = packages.data?.find((p) => p.id === packageId)
 
   const manualDiscount = mayDiscount ? discountForQuote(discount) : undefined
   const quoteInput = useMemo(() => (
@@ -205,18 +209,21 @@ export default function NewBookingPage() {
       <PageHeader
         title="New booking"
         description="Phone, WhatsApp or walk-in. The price updates as you choose."
-        back={lead ? { to: `/leads/${lead.id}`, label: `${lead.name}'s enquiry` } : { to: '/bookings', label: 'Bookings' }}
+        actions={
+          <Link to={lead ? `/leads/${lead.id}` : '/bookings'}>
+            <Button variant="secondary" leftIcon={<ArrowLeft className="h-4 w-4" />} className="!border-0 !bg-white !text-slate-700 !shadow-[0_2px_8px_-2px_rgba(20,19,24,0.12)] hover:!bg-zinc-50 dark:!shadow-none dark:!bg-[#181e34] dark:!text-slate-200 dark:hover:!bg-[#222a46]">Back</Button>
+          </Link>
+        }
       />
       {lead && (
-        <div className="mb-6 rounded-xl bg-violet-50 px-4 py-3 text-sm text-violet-800">
+        <div className="mb-6 rounded-2xl bg-violet-50 px-5 py-3.5 text-sm text-violet-800 dark:bg-violet-500/10 dark:text-violet-200">
           Booking for <strong>{lead.name}</strong>'s enquiry. Their details are filled in, and the enquiry is marked converted when you save.
         </div>
       )}
-      <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card>
-            <CardHeader title="When" />
-            <CardBody className="space-y-4">
+      <form onSubmit={submit} noValidate className={cn('grid gap-6 lg:grid-cols-3', FIELD_LOOK)}>
+        <div className="space-y-10 lg:col-span-2">
+          <Step n={1} title="When" done={Boolean(theatreId && date && slot)}>
+            <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField label="Theatre" required error={errors.theatre?.message}>
                   {(f) => (
@@ -226,7 +233,11 @@ export default function NewBookingPage() {
                   )}
                 </FormField>
                 <FormField label="Date" required error={errors.date?.message} hint={date ? formatDate(date) : undefined}>
-                  {(f) => <Input {...f} type="date" {...register('date', { onChange: () => setValue('slot', '') })} />}
+                  {(f) => (
+                    <Controller control={control} name="date" render={({ field }) => (
+                      <DatePicker id={f.id} aria-label="Date" value={field.value} invalid={f.invalid} clearable={false} className="!h-9 w-full !rounded-xl" onChange={(v) => { field.onChange(v); setValue('slot', '') }} />
+                    )} />
+                  )}
                 </FormField>
               </div>
               <FormField label="Slot" required error={errors.slot?.message}>
@@ -236,24 +247,20 @@ export default function NewBookingPage() {
                   )} />
                 )}
               </FormField>
-            </CardBody>
-          </Card>
+            </div>
+          </Step>
 
-          <Card>
-            <CardHeader title="Package" description="Optional. A package's price replaces the theatre price and covers its included guests." />
-            <CardBody>
+          <Step n={2} title="Package" description="Optional. A package's price replaces the theatre price and covers its included guests." done={Boolean(packageId)}>
+            <div>
               {theatreId
                 ? <PackagePicker theatreId={theatreId} date={date} value={packageId} onChange={choosePackage} />
                 : <p className="text-sm text-slate-500">Pick a theatre first.</p>}
-            </CardBody>
-          </Card>
+            </div>
+          </Step>
 
-          <Card>
-            <CardHeader
-              title="Guests & decoration"
-              description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined}
-            />
-            <CardBody className="grid gap-4 sm:grid-cols-3">
+          <Step n={3} title="Guests & decoration"
+              description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined} done={guests >= 1}>
+            <div className="grid gap-4 sm:grid-cols-3">
               <FormField label="Guests (total)" required error={errors.guests?.message}>{(f) => <Input {...f} type="number" min={1} max={theatre?.capacityMax} {...register('guests', num)} />}</FormField>
               <FormField label="of which kids (3-10)" error={errors.kids?.message}>{(f) => <Input {...f} type="number" min={0} {...register('kids', num)} />}</FormField>
               <div className="flex items-end pb-1.5">
@@ -261,12 +268,11 @@ export default function NewBookingPage() {
                   <Switch id="decoration" checked={field.value} onChange={field.onChange} label="Decoration" description={packageId ? 'The package has its own; switch on only to charge extra' : undefined} />
                 )} />
               </div>
-            </CardBody>
-          </Card>
+            </div>
+          </Step>
 
-          <Card>
-            <CardHeader title="Cakes & add-ons" description="Only what this theatre offers. Out-of-stock items cannot be added." />
-            <CardBody>
+          <Step n={4} title="Cakes & add-ons" description="Only what this theatre offers. Out-of-stock items cannot be added." done={addons.length > 0}>
+            <div>
               {theatreId
                 ? <Controller control={control} name="addons" render={({ field }) => <AddonPicker theatreId={theatreId} value={field.value as AddonLine[]} onChange={field.onChange} />} />
                 : <p className="text-sm text-slate-500">Pick a theatre first.</p>}
@@ -274,12 +280,11 @@ export default function NewBookingPage() {
                 <FormField label="Cake request" hint="Message on the cake, flavour wishes…">{(f) => <Textarea {...f} rows={2} {...register('cakeRequest')} />}</FormField>
                 <FormField label="Add-on request">{(f) => <Textarea {...f} rows={2} {...register('addonRequest')} />}</FormField>
               </div>
-            </CardBody>
-          </Card>
+            </div>
+          </Step>
 
-          <Card>
-            <CardHeader title="Customer" />
-            <CardBody className="space-y-4">
+          <Step n={5} title="Customer" done={Boolean(custName && customerMobile && occasion)} last>
+            <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <FormField label="Name" required error={errors.name?.message}>{(f) => <Input {...f} {...register('name')} />}</FormField>
                 <FormField label="Mobile" required error={errors.mobile?.message}>{(f) => <Input {...f} inputMode="numeric" maxLength={10} placeholder="10 digits" {...register('mobile')} />}</FormField>
@@ -294,14 +299,25 @@ export default function NewBookingPage() {
               </div>
               <FormField label="Special instructions">{(f) => <Textarea {...f} rows={2} {...register('specialInstructions')} />}</FormField>
               <FormField label="Internal notes" hint="Staff only">{(f) => <Textarea {...f} rows={2} {...register('internalNotes')} />}</FormField>
-            </CardBody>
-          </Card>
+            </div>
+          </Step>
         </div>
 
         <div className="space-y-6 lg:sticky lg:top-20 lg:self-start">
-          <Card>
-            <CardHeader title="Coupon" />
-            <CardBody>
+          <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(155deg,#1b1340_0%,#2d1b69_100%)] p-6 text-white shadow-[0_24px_50px_-20px_rgba(76,29,149,0.6)] dark:shadow-none dark:ring-1 dark:ring-white/10">
+            <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-fuchsia-500/25 blur-3xl" />
+            <p className="relative text-[11px] font-semibold uppercase tracking-[0.22em] text-violet-200/80">Booking summary</p>
+            <p className="relative mt-1 font-display text-3xl font-bold tabular-nums">{q ? formatPaise(q.totalPaise) : '—'}</p>
+            <div className="relative mt-4 flex flex-wrap gap-1.5 text-xs font-medium">
+              <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">{theatre?.name ?? 'No theatre yet'}</span>
+              {date && <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">{formatDate(date)}</span>}
+              <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">{guests >= 1 ? guests : 0} guests</span>
+              {pkg && <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">{pkg.name}</span>}
+            </div>
+          </div>
+
+          <Panel title="Coupon">
+<div>
               {couponCode ? (
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone={q?.coupon?.applied ? 'success' : 'warning'}>{couponCode}{q?.coupon?.applied ? ` −${formatPaise(q.coupon.discountPaise)}` : ''}{q?.coupon?.appliesToLabel ? ` on ${q.coupon.appliesToLabel}` : ''}</Badge>
@@ -311,12 +327,12 @@ export default function NewBookingPage() {
                 <div className="flex gap-2">
                   <Input aria-label="Coupon code" placeholder="Code" value={couponText} onChange={(e) => setCouponText(e.target.value)} className="font-mono uppercase" leading={<Tag className="h-4 w-4" />}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon() } }} />
-                  <Button variant="secondary" onClick={applyCoupon} disabled={!couponText.trim()}>Apply</Button>
+                  <Button onClick={applyCoupon} disabled={!couponText.trim()} className="!rounded-full !px-5">Apply</Button>
                 </div>
               )}
               {couponProblem && <p className="mt-2 text-xs text-amber-700">{q?.coupon?.reason}. Remove it to continue.</p>}
-            </CardBody>
-          </Card>
+            </div>
+</Panel>
 
           {mayDiscount && (
             <Controller control={control} name="discount" render={({ field }) => (
@@ -331,9 +347,8 @@ export default function NewBookingPage() {
 
           {/* BOB Points of the customer typed in (by mobile) */}
           {q?.points?.enabled && customerMobile && (
-            <Card>
-              <CardHeader title="BOB Points" description={`Balance ${q.points.balance.toLocaleString('en-IN')} pts · this booking earns ${q.points.earnPoints} pts when completed${q.points.regularBonusPoints ? ` (incl. ${q.points.regularBonusPoints} regular bonus)` : ''}`} />
-              <CardBody>
+            <Panel title="BOB Points" description={`Balance ${q.points.balance.toLocaleString('en-IN')} pts · this booking earns ${q.points.earnPoints} pts when completed${q.points.regularBonusPoints ? ` (incl. ${q.points.regularBonusPoints} regular bonus)` : ''}`}>
+<div>
                 {q.points.usable > 0 ? (
                   <Controller control={control} name="usePoints" render={({ field }) => (
                     <Switch
@@ -347,43 +362,52 @@ export default function NewBookingPage() {
                 ) : (
                   <p className="flex items-center gap-2 text-sm text-slate-500"><Star className="h-4 w-4 text-amber-500" />{q.points.balance > 0 ? 'Not enough points for this booking yet.' : 'No points yet.'}</p>
                 )}
-              </CardBody>
-            </Card>
+              </div>
+</Panel>
           )}
 
           <QuotePanel quote={q} loading={quote.isLoading} error={quoteInput ? quote.error : undefined} refreshing={quote.isFetching && Boolean(q)} />
 
-          <Card>
-            <CardHeader title="Save as" />
-            <CardBody className="space-y-4">
+          <Panel title="Save as">
+<div className="space-y-4">
               <Controller control={control} name="mode" render={({ field }) => (
-                <SegmentedControl label="Save as" value={field.value} onChange={field.onChange} options={[{ value: 'confirm', label: 'Confirm now' }, { value: 'hold', label: 'Hold slot' }]} />
+                <SegmentedControl label="Save as" fullWidth value={field.value} onChange={field.onChange} options={[{ value: 'confirm', label: 'Confirm now' }, { value: 'hold', label: 'Hold slot' }]} />
               )} />
-              <p className="text-xs text-slate-500">{mode === 'confirm' ? 'Confirmed straight away; the customer gets their pass.' : 'The slot is held for a few minutes while payment is awaited; confirm it from the booking page.'}</p>
+              <p className="flex items-start gap-2.5 rounded-2xl bg-violet-50 px-4 py-3 text-xs leading-relaxed text-violet-900 dark:bg-violet-500/10 dark:text-violet-200">
+                <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                {mode === 'confirm' ? 'Confirmed straight away; the customer gets their pass.' : 'The slot is held for a few minutes while payment is awaited; confirm it from the booking page.'}
+              </p>
+              <div className="rounded-2xl bg-emerald-50/70 p-4 ring-1 ring-emerald-100 dark:bg-emerald-500/10 dark:ring-emerald-400/20">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white"><Wallet className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+                <div className="min-w-0 flex-1">
               <Controller control={control} name="recordPayment" render={({ field }) => (
-                <Switch id="recordPayment" checked={field.value} onChange={field.onChange} label="Payment received now" />
+                <Switch id="recordPayment" checked={field.value} onChange={field.onChange} label="Payment received now" description="Record the money taken at the desk" />
               )} />
+                </div>
+              </div>
               {recordPayment && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-emerald-100 pt-4 dark:border-white/10">
                   <FormField label="Amount" error={errors.payAmount?.message}>{(f) => <MoneyInput {...f} {...register('payAmount', num)} />}</FormField>
                   <FormField label="Method">{(f) => <Select {...f} options={STAFF_PAYMENT_METHOD_OPTIONS} {...register('payMethod')} />}</FormField>
                   <div className="col-span-2"><FormField label="Reference">{(f) => <Input {...f} placeholder="UPI / card ref" {...register('payReference')} />}</FormField></div>
                 </div>
               )}
+              </div>
               {overridable && (
                 <Controller control={control} name="allowOverride" render={({ field }) => (
                   <Checkbox id="allowOverride" checked={field.value} onChange={(e) => field.onChange(e.target.checked)} label="Book anyway (staff override)" description="Only for notice and booking-window rules." />
                 )} />
               )}
               {submitErrors.length > 0 && (
-                <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{submitErrors.map((m) => <p key={m}>{m}</p>)}</div>
+                <div role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">{submitErrors.map((m) => <p key={m}>{m}</p>)}</div>
               )}
-              <Button type="submit" fullWidth size="lg" loading={isSubmitting} disabled={!canSubmit || isSubmitting}>
+              <Button type="submit" fullWidth size="lg" className="!h-12 !rounded-full !bg-[linear-gradient(135deg,#7c3aed,#4f46e5)] !text-[15px] !font-bold !shadow-[0_14px_28px_-12px_rgba(79,70,229,0.8)] hover:brightness-110 disabled:!opacity-60 dark:!shadow-none" loading={isSubmitting} disabled={!canSubmit || isSubmitting}>
                 {mode === 'confirm' ? 'Confirm booking' : 'Hold slot'}{q ? ` · ${formatPaise(q.totalPaise)}` : ''}
               </Button>
               {q && blocking.length > 0 && !overridable && <p className="text-xs text-red-600">Fix the problems in the price panel to continue.</p>}
-            </CardBody>
-          </Card>
+            </div>
+</Panel>
         </div>
       </form>
     </>

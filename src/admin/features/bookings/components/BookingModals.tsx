@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, CalendarClock, UserRound } from 'lucide-react'
 import {
-  Button, Checkbox, FormField, Input, Modal, MoneyInput, Select, Switch, Textarea, useToast,
+  Button, Checkbox, DatePicker, FormField, Input, Modal, MoneyInput, Select, Switch, Textarea, useToast,
 } from '@/admin/components/ui'
 import { OCCASIONS } from '@/admin/constants/catalog'
 import { useSettings } from '@/admin/features/settings/api'
@@ -256,10 +256,11 @@ export function EditDetailsModal({ booking, open, onOpenChange }: ModalProps) {
   const occasionOptions = [...OCCASIONS.map((o) => ({ value: o.slug, label: o.label })), ...(booking.occasion && !OCCASIONS.some((o) => o.slug === booking.occasion) ? [{ value: booking.occasion, label: booking.occasion }] : [])]
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} size="lg" title="Edit details" description="Customer and notes. Price, guests and extras are changed separately."
+    <Modal open={open} onOpenChange={onOpenChange} size="lg" icon={<UserRound />} tone="amber" title="Edit details" description="Customer and notes. Price, guests and extras are changed separately."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>Save details</Button></>}>
       <form onSubmit={submit} noValidate className="space-y-4">
         <ErrorList messages={errorsTop} />
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Customer</p>
         <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Customer name" required error={errors.name?.message}>{(f) => <Input {...f} {...register('name')} />}</FormField>
           <FormField label="Mobile" required error={errors.mobile?.message}>{(f) => <Input {...f} inputMode="numeric" maxLength={10} {...register('mobile')} />}</FormField>
@@ -281,6 +282,7 @@ export function EditDetailsModal({ booking, open, onOpenChange }: ModalProps) {
             ))}
           </div>
         )}
+        <p className="pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Notes &amp; requests</p>
         <FormField label="Special instructions" error={errors.specialInstructions?.message}>{(f) => <Textarea {...f} rows={2} {...register('specialInstructions')} />}</FormField>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Cake request" error={errors.cakeRequest?.message}>{(f) => <Textarea {...f} rows={2} {...register('cakeRequest')} />}</FormField>
@@ -323,14 +325,14 @@ export function RescheduleModal({ booking, open, onOpenChange }: ModalProps) {
   }
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} size="lg" title="Reschedule" description={`${booking.theatre.name} · the price stays as booked`}
+    <Modal open={open} onOpenChange={onOpenChange} size="lg" icon={<CalendarClock />} tone="sky" title="Reschedule" description={`${booking.theatre.name} · the price stays as booked`}
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={reschedule.isPending}>Move booking</Button></>}>
       <div className="space-y-4">
         <ErrorList messages={errorsTop} />
         {offerOverride && <Checkbox id="override" checked={override} onChange={(e) => setOverride(e.target.checked)} label="Book anyway (staff override)" description="Only for notice / booking-window rules; taken or blocked slots can never be overridden." />}
-        <FormField label="New date">{(f) => <Input {...f} type="date" value={date} onChange={(e) => { if (e.target.value) { setDate(e.target.value); setSlotId('') } }} className="w-44" />}</FormField>
+        <FormField label="New date">{(f) => <DatePicker id={f.id} value={date} clearable={false} onChange={(v) => { if (v) { setDate(v); setSlotId('') } }} className="w-56" />}</FormField>
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-slate-700">Slot</legend>
+          <legend className="mb-2 text-[13px] font-semibold text-slate-600 dark:text-slate-300">Slot</legend>
           <SlotPicker
             theatreId={booking.theatre.id}
             date={date}

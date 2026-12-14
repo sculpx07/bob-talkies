@@ -6,6 +6,7 @@ import { EmptyState, LoadingBlock, Tabs } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
 import { todayISO } from '@/admin/lib/utils/date'
+import { CalendarView } from '../components/CalendarView'
 import { BlocksTab } from '../components/BlocksTab'
 import { DayPreviewTab } from '../components/DayPreviewTab'
 import { SlotsTab } from '../components/SlotsTab'
@@ -15,7 +16,7 @@ import { SpecialDatesTab } from '../components/SpecialDatesTab'
 export default function SlotsPage() {
   const [params, setParams] = useSearchParams()
   const theatres = useTheatreOptions()
-  const tab = params.get('tab') ?? 'slots'
+  const tab = params.get('tab') ?? 'calendar'
   const date = params.get('date') ?? todayISO()
   const theatreId = params.get('theatre') ?? ''
 
@@ -38,7 +39,7 @@ export default function SlotsPage() {
       <PageHeader
         title="Slots & calendar"
         description="Daily slots, blocked dates and special dates for each theatre."
-        actions={<div className="w-56"><TheatreSelect value={theatreId} onChange={(id) => set({ theatre: id })} /></div>}
+        actions={tab === 'calendar' ? undefined : <div className="w-56"><TheatreSelect className="!rounded-full !border !border-zinc-200/80 !bg-white !px-5 !text-[13px] !font-medium !shadow-none dark:!border-white/10 dark:!bg-[#12172a]" value={theatreId} onChange={(id) => set({ theatre: id })} /></div>}
       />
 
       {theatres.isLoading ? (
@@ -50,8 +51,9 @@ export default function SlotsPage() {
       ) : (
         <Tabs
           value={tab}
-          onValueChange={(value) => set({ tab: value === 'slots' ? '' : value })}
+          onValueChange={(value) => set({ tab: value === 'calendar' ? '' : value })}
           items={[
+            { value: 'calendar', label: 'Calendar', content: <CalendarView /> },
             { value: 'slots', label: 'Daily slots', content: <SlotsTab theatre={theatre} /> },
             { value: 'preview', label: 'Day preview', content: <DayPreviewTab theatre={theatre} date={date} onDateChange={(d) => set({ date: d })} /> },
             { value: 'blocks', label: 'Blocked dates', content: <BlocksTab theatre={theatre} /> },

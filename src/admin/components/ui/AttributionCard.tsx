@@ -1,5 +1,6 @@
 import { Badge } from './Badge'
-import { Card, CardBody, CardHeader } from './Card'
+import { Link2Off, Megaphone } from 'lucide-react'
+import { SoftCard, SoftHeader } from './SoftCard'
 import { formatDateTime } from '@/admin/lib/utils/date'
 
 /** One visit's source, as the website captured it (bob-admin models/schemas/attribution.schema.js). */
@@ -106,12 +107,14 @@ export function AttributionCard({ attribution, landing, emptyText }: {
   const single = first && last && sameTouch(first, last)
 
   return (
-    <Card>
-      <CardHeader
+    <SoftCard>
+      <SoftHeader
+        icon={<Megaphone />}
+        tone="orange"
         title="Source & campaign"
         description={attribution?.via === 'lead' ? 'Taken from the enquiry this booking came from.' : undefined}
       />
-      <CardBody className="space-y-4 text-sm">
+      <div className="space-y-4 text-sm">
         {landing?.slug && (
           <div className="flex items-center justify-between gap-4">
             <span className="shrink-0 text-slate-500">Campaign page</span>
@@ -121,11 +124,16 @@ export function AttributionCard({ attribution, landing, emptyText }: {
             </span>
           </div>
         )}
-        {!first && !last && <p className="text-slate-500">{emptyText ?? 'Unattributed: no source was captured.'}</p>}
+        {!first && !last && (
+          <div className="flex items-start gap-3 rounded-2xl bg-orange-50 px-4 py-4 text-orange-900 dark:bg-orange-500/10 dark:text-orange-100">
+            <Link2Off className="mt-0.5 h-5 w-5 shrink-0 text-orange-500" />
+            <p className="text-sm leading-relaxed">{emptyText ?? 'Unattributed: no source was captured.'}</p>
+          </div>
+        )}
         {single && first && <TouchRows title="First and latest visit" touch={first} />}
         {!single && first && <TouchRows title="First visit" touch={first} />}
         {!single && last && <TouchRows title="Latest visit" touch={last} />}
-      </CardBody>
-    </Card>
+      </div>
+    </SoftCard>
   )
 }

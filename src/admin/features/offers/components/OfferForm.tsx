@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
-  Button, ChipGroup, FormField, FormSection, FullWidth, Input, MoneyInput, SegmentedControl, Switch, Textarea,
-} from '@/admin/components/ui'
+  Button, ChipGroup, FormField, FormSection, FullWidth, Input, MoneyInput, SegmentedControl, Switch, Textarea, FloatingActions } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { DAY_OPTIONS } from '@/admin/features/slots/utils'
 import { OCCASIONS } from '@/admin/constants/catalog'
@@ -205,10 +204,10 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
         </FullWidth>
       </FormSection>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <FloatingActions>
         {onCancel && <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>}
         <Button type="submit" loading={isSubmitting} disabled={!isDirty && !isSubmitting}>{submitLabel}</Button>
-      </div>
+      </FloatingActions>
     </form>
   )
 }

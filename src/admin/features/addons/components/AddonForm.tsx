@@ -4,8 +4,7 @@ import { Controller, useFieldArray, useForm, type Control, type FieldErrors, typ
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import {
-  Button, ChipGroup, FormField, FormSection, FullWidth, IconButton, Input, MoneyInput, SegmentedControl, Select, Switch, Textarea,
-} from '@/admin/components/ui'
+  Button, ChipGroup, FormField, FormSection, FullWidth, IconButton, Input, MoneyInput, SegmentedControl, Select, Switch, Textarea, FloatingActions } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { useAddonCategories } from '../api'
@@ -200,10 +199,10 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
         </FullWidth>
       </FormSection>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <FloatingActions>
         {onCancel && <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>}
         <Button type="submit" loading={isSubmitting} disabled={!isDirty && !isSubmitting}>{submitLabel}</Button>
-      </div>
+      </FloatingActions>
     </form>
   )
 }

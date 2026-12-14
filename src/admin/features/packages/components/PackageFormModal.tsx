@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, ChipGroup, FormField, Input, Modal, MoneyInput, Select, Switch, TagInput, Textarea, useToast } from '@/admin/components/ui'
+import { Package } from 'lucide-react'
+import { Button, ChipGroup, FormField, Input, Modal, MoneyInput, Select, SoftLabel, Switch, TagInput, Textarea, useToast } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { useCreatePackage, useUpdatePackage } from '../api'
@@ -49,12 +50,16 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
       open={open}
       onOpenChange={onOpenChange}
       size="lg"
+      icon={<Package />}
+      tone="fuchsia"
       title={pkg ? `Edit ${pkg.name}` : 'Add package'}
       description="Shown on the website's Packages page."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{pkg ? 'Save' : 'Add package'}</Button></>}
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
-        {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
+      <form onSubmit={submit} noValidate className="space-y-6">
+        {formError && <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-200">{formError}</p>}
+        <div>
+        <SoftLabel>Package</SoftLabel>
         <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Name" required error={errors.name?.message}>{(f) => <Input {...f} placeholder="Gold" {...register('name')} />}</FormField>
           <FormField label="Tier" required hint="Sets the colour on the website" error={errors.tier?.message}>
@@ -62,20 +67,28 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
           </FormField>
           <FormField label="Badge" hint="Optional, e.g. Most Popular" error={errors.badge?.message}>{(f) => <Input {...f} maxLength={30} {...register('badge')} />}</FormField>
         </div>
-        <FormField label="Description" error={errors.description?.message}>{(f) => <Textarea {...f} rows={2} maxLength={500} {...register('description')} />}</FormField>
-        <FormField label="What's included" required hint="Type one item and press Enter" error={errors.inclusions?.message}>
+        <div className="mt-4"><FormField label="Description" error={errors.description?.message}>{(f) => <Textarea {...f} rows={2} maxLength={500} {...register('description')} />}</FormField></div>
+        </div>
+        <div>
+        <SoftLabel>What's included</SoftLabel>
+        <FormField label="Items" required hint="Type one item and press Enter" error={errors.inclusions?.message}>
           {(f) => (
             <Controller control={control} name="inclusions" render={({ field }) => (
               <TagInput id={f.id} invalid={f.invalid} describedBy={f.describedBy} value={field.value} onChange={field.onChange} max={30} placeholder="e.g. 1 bouquet" />
             )} />
           )}
         </FormField>
+        </div>
+        <div>
+        <SoftLabel>Pricing</SoftLabel>
         <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Weekday price" required error={errors.price?.message}>{(f) => <MoneyInput {...f} {...register('price', num)} />}</FormField>
           <FormField label="Weekend price" required hint="Saturday and Sunday" error={errors.weekendPrice?.message}>{(f) => <MoneyInput {...f} {...register('weekendPrice', num)} />}</FormField>
           <FormField label="Guests included" required error={errors.includedGuests?.message}>{(f) => <Input {...f} type="number" min={1} {...register('includedGuests', num)} />}</FormField>
         </div>
-        <div className="space-y-2">
+        </div>
+        <div className="space-y-3 rounded-[24px] bg-zinc-50 p-5 dark:bg-white/[0.04]">
+          <SoftLabel className="!mb-0">Where it is offered</SoftLabel>
           <Controller control={control} name="allTheatres" render={({ field }) => (
             <Switch checked={field.value} onChange={field.onChange} label="Available in every theatre" />
           )} />
@@ -90,7 +103,7 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
             </FormField>
           )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid items-end gap-4 sm:grid-cols-3">
           <FormField label="Display order" hint="Lower shows first" error={errors.sortOrder?.message}>{(f) => <Input {...f} type="number" min={0} {...register('sortOrder', num)} />}</FormField>
           <div className="flex items-end pb-2 sm:col-span-2">
             <Controller control={control} name="isAvailable" render={({ field }) => (

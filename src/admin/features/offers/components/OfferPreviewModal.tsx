@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Info, XCircle } from 'lucide-react'
-import { Button, FormField, Input, Modal, MoneyInput, Select } from '@/admin/components/ui'
+import { CheckCircle2, FlaskConical, Info, XCircle } from 'lucide-react'
+import { Button, DatePicker, FormField, Modal, MoneyInput, Select } from '@/admin/components/ui'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDate, todayISO } from '@/admin/lib/utils/date'
@@ -30,6 +30,8 @@ export function OfferPreviewModal({ open, onOpenChange, initialCode = '' }: { op
       open={open}
       onOpenChange={onOpenChange}
       title="Try a code"
+      icon={<FlaskConical />}
+      tone="violet"
       description="Check whether a code applies to a booking, and how much it takes off."
       footer={
         <>
@@ -52,33 +54,35 @@ export function OfferPreviewModal({ open, onOpenChange, initialCode = '' }: { op
             {(f) => <TheatreSelect id={f.id} value={theatre} onChange={setTheatre} allLabel="Not chosen" />}
           </FormField>
           <FormField label="Slot date">
-            {(f) => <Input {...f} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}
+            {(f) => <DatePicker id={f.id} clearable={false} value={date} onChange={(d) => d && setDate(d)} className="w-full" />}
           </FormField>
         </div>
         <button type="submit" hidden />
       </form>
 
-      {preview.error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorMessage(preview.error)}</p>}
+      {preview.error && <p role="alert" className="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-200">{errorMessage(preview.error)}</p>}
 
       {result && (
-        <div className={`mt-4 rounded-xl border p-4 ${result.applicable ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`} role="status">
-          <p className="flex items-center gap-2 font-medium text-slate-900">
-            {result.applicable ? <CheckCircle2 className="h-5 w-5 text-emerald-600" /> : <XCircle className="h-5 w-5 text-amber-600" />}
+        <div className={`mt-5 rounded-[24px] p-5 ${result.applicable ? 'bg-emerald-50 dark:bg-emerald-500/10' : 'bg-amber-50 dark:bg-amber-500/10'}`} role="status">
+          <p className="flex items-center gap-3 font-bold text-slate-900 dark:text-white">
+            <span className={`grid h-9 w-9 place-items-center rounded-full ${result.applicable ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300'}`}>
+              {result.applicable ? <CheckCircle2 className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
+            </span>
             {result.applicable ? `${result.offer.code} applies` : `${result.offer.code} does not apply`}
           </p>
-          {result.offer.appliesToLabel && <p className="mt-1 text-xs text-slate-600">Taken off {result.offer.appliesToLabel} only.</p>}
+          {result.offer.appliesToLabel && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">Taken off {result.offer.appliesToLabel} only.</p>}
           {result.applicable ? (
-            <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-              <div><dt className="text-slate-500">Amount</dt><dd className="font-medium tabular-nums">{formatPaise(result.input.subtotalPaise)}</dd></div>
-              <div><dt className="text-slate-500">Discount</dt><dd className="font-medium tabular-nums text-emerald-700">−{formatPaise(result.discountPaise)}</dd></div>
-              <div><dt className="text-slate-500">After discount</dt><dd className="font-semibold tabular-nums">{formatPaise(result.totalAfterDiscountPaise)}</dd></div>
+            <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
+              <div className="rounded-2xl bg-white/80 px-3 py-2.5 dark:bg-white/[0.06]"><dt className="text-xs text-slate-500">Amount</dt><dd className="mt-0.5 font-bold tabular-nums text-slate-900 dark:text-white">{formatPaise(result.input.subtotalPaise)}</dd></div>
+              <div className="rounded-2xl bg-white/80 px-3 py-2.5 dark:bg-white/[0.06]"><dt className="text-xs text-slate-500">Discount</dt><dd className="mt-0.5 font-bold tabular-nums text-emerald-600 dark:text-emerald-300">−{formatPaise(result.discountPaise)}</dd></div>
+              <div className="rounded-2xl bg-white/80 px-3 py-2.5 dark:bg-white/[0.06]"><dt className="text-xs text-slate-500">After discount</dt><dd className="mt-0.5 font-bold tabular-nums text-slate-900 dark:text-white">{formatPaise(result.totalAfterDiscountPaise)}</dd></div>
             </dl>
           ) : (
-            <p className="mt-1 text-sm text-slate-700">{result.reason}</p>
+            <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">{result.reason}</p>
           )}
-          <p className="mt-2 text-xs text-slate-500">For a booking on {formatDate(result.input.date)}. GST is added after the discount.</p>
+          <p className="mt-3 text-xs text-slate-500">For a booking on {formatDate(result.input.date)}. GST is added after the discount.</p>
           {result.checkedAtCheckout.length > 0 && (
-            <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-600">
+            <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Also checked when booking: {result.checkedAtCheckout.join(', ')}.
             </p>
           )}

@@ -47,7 +47,7 @@ export function TagInput({
 
   return (
     <div className="space-y-2">
-      <div className={cn('field flex min-h-9 flex-wrap items-center gap-1.5 py-1.5 focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/20', invalid && 'field-invalid')}>
+      <div className={cn('field flex min-h-11 flex-wrap items-center gap-1.5 py-1.5 focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/20', invalid && 'field-invalid')}>
         {value.map((tag) => (
           <span key={tag} className="inline-flex items-center gap-1 rounded-md bg-slate-100 py-0.5 pl-2 pr-1 text-xs font-medium text-slate-700">
             {formatTag(tag)}

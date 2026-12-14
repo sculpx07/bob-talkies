@@ -1,4 +1,4 @@
-﻿import { occasionPath, useMenuOccasions, useTheatres, type OccasionKind } from '@/features/catalog/api'
+﻿import { occasionPath, useMenuOccasions, useOffers, useTheatres, type OccasionKind } from '@/features/catalog/api'
 import { useState, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -36,35 +36,60 @@ function TopContactBar() {
   // every message comes from the admin panel; one with no data behind it is left out
   const { data: site } = useSiteConfig()
   const { data: theatres } = useTheatres()
-  const occasions = useMenuOccasions('celebration')
+  const { data: offers } = useOffers()
   const rating = site?.reviews
   // "…, Kukatpally, Hyderabad 500085" → "Kukatpally, Hyderabad"
   const area = site?.contact.address.replace(/\s*\d{6}\s*$/, '').split(',').map((part) => part.trim()).filter(Boolean).slice(-2).join(', ')
   const hours = site?.contact.openingHours
+  // live coupons from Admin → Offers: active and inside their dates
+  const now = Date.now()
+  const couponItems = (offers ?? [])
+    .filter((o) => o.isActive && o.code && Date.parse(o.validFrom) <= now && now <= Date.parse(o.validUntil) + 86_400_000)
+    .map((o) => {
+      const off = o.discountType === 'percent' ? `${o.discountValue}% OFF` : `₹${Math.round(o.discountValue / 100).toLocaleString('en-IN')} OFF`
+      return { off, code: o.code }
+    })
   const tickerItems = [
     site?.seo?.homeTitle && `✦ ${site.seo.homeTitle}`,
     theatres?.length && `🎬 ${theatres.length} Exclusive Private Theatres`,
     area && `📍 ${area}`,
     rating?.googleRating && `⭐ ${rating.googleRating.toFixed(1)} Google Rating${rating.googleReviewCount ? ` · ${rating.googleReviewCount.toLocaleString('en-IN')} Reviews` : ''}`,
-    occasions.length && `🎂 ${occasions.slice(0, 3).map((o) => o.label).join(' · ')}`,
+    ...couponItems,
     hours && `🕐 Open ${hours}`,
-  ].filter((item): item is string => Boolean(item))
+  ].filter((item): item is string | { off: string; code: string } => Boolean(item))
   return (
     <div className="hidden md:block overflow-hidden" style={{ background: 'linear-gradient(90deg,#1a0025 0%,#3a0845 50%,#1a0025 100%)' }}>
       <style>{`
         @keyframes ticker { 0% { transform: translateX(0) } 100% { transform: translateX(-50%) } }
         .top-ticker { animation: ticker 28s linear infinite; }
         .top-ticker:hover { animation-play-state: paused; }
+        @keyframes coupon-shine { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+        @keyframes coupon-wiggle { 0%, 70%, 100% { transform: rotate(0) scale(1) } 75% { transform: rotate(-14deg) scale(1.2) } 85% { transform: rotate(12deg) scale(1.2) } 95% { transform: rotate(-6deg) } }
+        @keyframes coupon-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,199,106,0) } 50% { box-shadow: 0 0 14px 2px rgba(245,199,106,0.45) } }
+        .coupon-off { background: linear-gradient(100deg,#f5c76a 20%,#fff6d8 45%,#f5c76a 70%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: coupon-shine 2.6s linear infinite; }
+        .coupon-icon { display: inline-block; animation: coupon-wiggle 2.6s ease-in-out infinite; }
+        .coupon-code { animation: coupon-glow 2s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .coupon-off, .coupon-icon, .coupon-code { animation: none } .coupon-off { color: #f5c76a } }
       `}</style>
       <div className="flex items-center h-12">
         {/* Scrolling ticker */}
         <div className="flex-1 overflow-hidden" style={{ maskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)' }}>
-          <div className="top-ticker flex items-center whitespace-nowrap">
+          {/* two identical halves, each wide enough to fill the bar, so sliding by exactly half loops with no gap or jump */}
+          <div className="top-ticker flex w-max items-center whitespace-nowrap" style={{ animationDuration: `${Math.max(60, tickerItems.length * 3 * 9)}s` }}>
             {[...Array(2)].map((_, ri) => (
-              <span key={ri} className="flex items-center">
-                {tickerItems.map((item, i) => (
+              <span key={ri} className="flex shrink-0 items-center">
+                {[...Array(3)].flatMap(() => tickerItems).map((item, i) => (
                   <span key={i} className="flex items-center">
-                    <span className="px-10 text-xs font-semibold tracking-widest text-[#e8d5a3]">{item}</span>
+                    {typeof item === 'string' ? (
+                      <span className="px-10 text-xs font-semibold tracking-widest text-[#e8d5a3]">{item}</span>
+                    ) : (
+                      <span className="flex items-center gap-2.5 px-10 text-xs font-bold tracking-widest">
+                        <span className="coupon-icon">🎟️</span>
+                        <span className="coupon-off">{item.off}</span>
+                        <span className="text-[#e8d5a3]/80">· Use code</span>
+                        <span className="coupon-code rounded-full border border-dashed border-[#f5c76a]/70 bg-[#f5c76a]/10 px-3 py-0.5 text-[#f5c76a]">{item.code}</span>
+                      </span>
+                    )}
                     <span className="text-[#c9a84c] text-[8px]">◆</span>
                   </span>
                 ))}

@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { Button, Tabs } from '@/admin/components/ui'
 import { BookingsTable } from '../components/BookingsTable'
-import { BoardView } from '../components/BoardView'
+import { CalendarView } from '@/admin/features/slots/components/CalendarView'
 import { periodFromParams, periodToParams, type BoardPeriod } from '../boardPeriod'
 import { Can } from '@/admin/auth/guards'
 import { PERMISSIONS } from '@/admin/types/permissions'
@@ -29,7 +29,7 @@ export default function BookingsPage() {
         value={view}
         onValueChange={setView}
         items={[
-          { value: 'board', label: 'Board', content: <BoardView period={period} onPeriodChange={setPeriod} /> },
+          { value: 'board', label: 'Board', content: <CalendarView /> },
           { value: 'list', label: 'All bookings', content: <BookingsTable /> },
         ]}
       />

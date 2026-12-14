@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { cn } from '@/admin/lib/utils/cn'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { IconButton, Input, SegmentedControl } from '@/admin/components/ui'
+import { DatePicker, IconButton } from '@/admin/components/ui'
 import {
   dayPeriod, PERIOD_PRESETS, periodLabel, presetOf, rangeProblem, shiftPeriod, type BoardPeriod, type PresetValue,
 } from '../boardPeriod'
@@ -41,19 +42,19 @@ export function BoardPeriodPicker({ value, onChange }: { value: BoardPeriod; onC
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="flex items-center gap-1">
-        <IconButton label={`Previous ${STEP_NAME[value.kind]}`} variant="secondary" className="!rounded-full" onClick={() => step(-1)}><ChevronLeft className="h-4 w-4" /></IconButton>
-        <IconButton label={`Next ${STEP_NAME[value.kind]}`} variant="secondary" className="!rounded-full" onClick={() => step(1)}><ChevronRight className="h-4 w-4" /></IconButton>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+      <div className="flex items-center gap-2">
+        <IconButton label={`Previous ${STEP_NAME[value.kind]}`} variant="secondary" className="!rounded-full !border-0 !bg-zinc-100 !text-slate-600 !shadow-none hover:!bg-zinc-200 dark:!bg-[#181e34] dark:!text-slate-300 dark:hover:!bg-[#222a46]" onClick={() => step(-1)}><ChevronLeft className="h-4 w-4" /></IconButton>
+        <IconButton label={`Next ${STEP_NAME[value.kind]}`} variant="secondary" className="!rounded-full !border-0 !bg-zinc-100 !text-slate-600 !shadow-none hover:!bg-zinc-200 dark:!bg-[#181e34] dark:!text-slate-300 dark:hover:!bg-[#222a46]" onClick={() => step(1)}><ChevronRight className="h-4 w-4" /></IconButton>
       </div>
 
       {value.kind === 'day' ? (
-        <Input aria-label="Board date" type="date" value={value.from} onChange={(e) => e.target.value && onChange(dayPeriod(e.target.value))} className="w-40" />
+        <DatePicker aria-label="Board date" value={value.from} onChange={(v) => v && onChange(dayPeriod(v))} clearable={false} />
       ) : value.kind === 'custom' && custom ? (
         <div className="flex items-center gap-2">
-          <Input aria-label="From" type="date" value={custom.from} max={custom.to || undefined} onChange={(e) => editRange({ from: e.target.value })} className="w-40" invalid={Boolean(problem)} />
+          <DatePicker aria-label="From" value={custom.from} max={custom.to || undefined} onChange={(v) => editRange({ from: v })} invalid={Boolean(problem)} />
           <span className="text-sm text-slate-400">to</span>
-          <Input aria-label="To" type="date" value={custom.to} min={custom.from || undefined} onChange={(e) => editRange({ to: e.target.value })} className="w-40" invalid={Boolean(problem)} />
+          <DatePicker aria-label="To" value={custom.to} min={custom.from || undefined} onChange={(v) => editRange({ to: v })} invalid={Boolean(problem)} />
         </div>
       ) : null}
 
@@ -61,7 +62,28 @@ export function BoardPeriodPicker({ value, onChange }: { value: BoardPeriod; onC
       {problem && <p role="alert" className="text-xs text-red-600">{problem}</p>}
 
       <div className="w-full lg:ml-auto lg:w-auto">
-        <SegmentedControl<PresetValue | ''> label="Period" value={presetOf(value)} onChange={(v) => v && pick(v)} options={OPTIONS} />
+        <div role="radiogroup" aria-label="Period" className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-zinc-100 p-1.5 dark:bg-[#181e34]">
+          {OPTIONS.map((o) => {
+            const active = presetOf(value) === o.value
+            return (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => pick(o.value)}
+                className={cn(
+                  'focus-ring shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold transition-all',
+                  active
+                    ? 'bg-white text-violet-700 shadow-[0_2px_8px_-2px_rgba(20,19,24,0.15)] dark:bg-[#2a3354] dark:text-white dark:shadow-none'
+                    : 'text-slate-600 hover:bg-white hover:text-violet-700 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white',
+                )}
+              >
+                {o.label}
+              </button>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock } from 'lucide-react'
-import { Button, ConfirmDialog, FormField, FormSection, FullWidth, Input, Textarea, useToast } from '@/admin/components/ui'
+import { Button, ConfirmDialog, FormField, FormSection, FullWidth, Input, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { InvoiceDocument } from '@/features/invoice/InvoiceDocument'
 import type { Invoice } from '@/features/invoice/types'
@@ -168,10 +168,10 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
         </fieldset>
 
         {canEdit && (
-          <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <FloatingActions>
             <Button variant="secondary" disabled={!isDirty} onClick={() => reset(invoiceToForm(settings))}>Discard changes</Button>
             <Button type="submit" disabled={!isDirty}>Review & save</Button>
-          </div>
+          </FloatingActions>
         )}
 
         <ConfirmDialog

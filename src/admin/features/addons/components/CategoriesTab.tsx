@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { FolderTree, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
+import { FolderTree, Layers, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import {
-  Button, Card, CardHeader, ConfirmDialog, DataTable, EmptyState, FormField, IconButton, Input, Menu, Modal, Switch, Textarea, useToast,
-  type Column, type MenuItem,
+  Button, ConfirmDialog, EmptyState, ErrorState, FormField, IconButton, Input, Menu, Modal, ROW_CARD, SOFT_TONES, Skeleton, SoftHeader, Switch, Textarea, useToast,
+  type MenuItem, type SoftTone,
 } from '@/admin/components/ui'
 import { useDisclosure, useDisclosureWith } from '@/admin/hooks/useDisclosure'
+import { cn } from '@/admin/lib/utils/cn'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { slugify } from '@/admin/lib/utils/slugify'
@@ -95,65 +96,64 @@ export function CategoriesTab() {
   const edit = useDisclosureWith<AddonCategory>()
   const confirmDelete = useDisclosureWith<AddonCategory>()
 
-  const columns: Column<AddonCategory>[] = [
-    {
-      key: 'name',
-      header: 'Category',
-      cell: (c) => (
-        <div>
-          <p className="font-medium text-slate-900">{c.name}</p>
-          <p className="text-xs text-slate-500">{c.slug}</p>
+  const tones = Object.keys(SOFT_TONES) as SoftTone[]
+
+  const renderCategory = (c: AddonCategory, i: number) => {
+    const items: MenuItem[] = [{ label: 'Edit', icon: <Pencil />, onSelect: () => edit.open(c) }]
+    if (can(PERMISSIONS.ADDONS_DELETE)) {
+      items.push({ label: c.addonCount ? `Delete (has ${c.addonCount} add-ons)` : 'Delete', icon: <Trash2 />, danger: true, disabled: c.addonCount > 0, onSelect: () => confirmDelete.open(c) })
+    }
+    return (
+      <div
+        key={c.id}
+        role="button"
+        tabIndex={0}
+        onClick={() => edit.open(c)}
+        onKeyDown={(e) => e.key === 'Enter' && edit.open(c)}
+        className={cn(ROW_CARD, 'focus-ring flex cursor-pointer flex-col gap-4 transition-transform hover:-translate-y-0.5', !c.isActive && 'opacity-70')}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl [&>svg]:h-5 [&>svg]:w-5', SOFT_TONES[tones[i % tones.length]])}><Layers /></span>
+          <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+            <Switch
+              checked={c.isActive}
+              disabled={save.isPending && save.variables?.id === c.id}
+              onChange={(isActive) => save.mutate({ id: c.id, isActive }, {
+                onSuccess: (r) => toast.success(`${r.name} ${r.isActive ? 'shown' : 'hidden'}`),
+                onError: (err) => toast.error('Could not change it', errorMessage(err)),
+              })}
+            />
+            <Menu trigger={<IconButton label={`Actions for ${c.name}`}><MoreHorizontal className="h-4 w-4" /></IconButton>} items={items} />
+          </div>
         </div>
-      ),
-    },
-    { key: 'count', header: 'Add-ons', align: 'right', cell: (c) => c.addonCount },
-    { key: 'order', header: 'Order', align: 'right', hideOnMobile: true, cell: (c) => c.sortOrder },
-    {
-      key: 'active',
-      header: 'Active',
-      cell: (c) => (
-        <Switch
-          checked={c.isActive}
-          disabled={save.isPending && save.variables?.id === c.id}
-          onChange={(isActive) => save.mutate({ id: c.id, isActive }, {
-            onSuccess: (s) => toast.success(`${s.name} ${s.isActive ? 'shown' : 'hidden'}`),
-            onError: (err) => toast.error('Could not change it', errorMessage(err)),
-          })}
-        />
-      ),
-    },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Actions</span>,
-      align: 'right',
-      className: 'w-12',
-      cell: (c) => {
-        const items: MenuItem[] = [{ label: 'Edit', icon: <Pencil />, onSelect: () => edit.open(c) }]
-        if (can(PERMISSIONS.ADDONS_DELETE)) {
-          items.push({ label: c.addonCount ? `Delete (has ${c.addonCount} add-ons)` : 'Delete', icon: <Trash2 />, danger: true, disabled: c.addonCount > 0, onSelect: () => confirmDelete.open(c) })
-        }
-        return <Menu trigger={<IconButton label={`Actions for ${c.name}`}><MoreHorizontal className="h-4 w-4" /></IconButton>} items={items} />
-      },
-    },
-  ]
+        <div className="min-w-0">
+          <p className="truncate text-lg font-bold text-slate-900 dark:text-white">{c.name}</p>
+          <p className="mt-0.5 truncate text-xs text-slate-400">/{c.slug}</p>
+        </div>
+        <div className="mt-auto flex items-end justify-between gap-2">
+          <p className="tabular-nums"><span className="text-3xl font-bold text-slate-900 dark:text-white">{c.addonCount}</span> <span className="text-xs font-medium text-slate-500">{c.addonCount === 1 ? 'add-on' : 'add-ons'}</span></p>
+          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-slate-500 dark:bg-white/[0.07] dark:text-slate-300">Order {c.sortOrder}</span>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader
+    <div>
+      <SoftHeader
+        icon={<FolderTree />}
+        tone="violet"
         title="Categories"
         description="Group add-ons on the website. Only empty categories can be deleted; deactivate the rest."
         actions={<Can permission={PERMISSIONS.ADDONS_EDIT}><Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Add category</Button></Can>}
       />
-      <DataTable
-        columns={columns}
-        rows={categories.data}
-        rowKey={(c) => c.id}
-        loading={categories.isLoading}
-        error={categories.error}
-        onRetry={() => categories.refetch()}
-        onRowClick={(c) => edit.open(c)}
-        empty={<EmptyState icon={<FolderTree className="h-5 w-5" />} title="No categories yet" action={<Can permission={PERMISSIONS.ADDONS_EDIT}><Button onClick={add.open}>Add category</Button></Can>} />}
-      />
+      {categories.error ? <ErrorState error={categories.error} retry={() => categories.refetch()} /> : categories.isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-44 !rounded-[28px]" />)}</div>
+      ) : !categories.data?.length ? (
+        <EmptyState icon={<FolderTree className="h-5 w-5" />} title="No categories yet" action={<Can permission={PERMISSIONS.ADDONS_EDIT}><Button onClick={add.open}>Add category</Button></Can>} />
+      ) : (
+        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{categories.data.map(renderCategory)}</div>
+      )}
       <CategoryModal open={add.isOpen} onOpenChange={add.setOpen} />
       <CategoryModal open={edit.isOpen} onOpenChange={(o) => !o && edit.close()} category={edit.item ?? undefined} />
       <ConfirmDialog
@@ -168,6 +168,6 @@ export function CategoriesTab() {
           onError: (err) => { confirmDelete.close(); toast.error('Could not delete', errorMessage(err)) },
         })}
       />
-    </Card>
+    </div>
   )
 }
