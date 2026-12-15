@@ -44,6 +44,15 @@ export interface ServerQuote {
   advancePaise: number
   balancePaise: number
   couponApplied?: string
+  /** a package booking: what the package brings at no charge */
+  package?: {
+    id: string
+    name: string
+    includedGuests: number
+    decorationIncluded: boolean
+    /** by website add-on id */
+    addons: Array<{ id: string; name: string; quantity: number }>
+  }
   /** why the entered coupon gives nothing yet, e.g. "This offer is only for Cakes: add one to your booking to use it" */
   couponNote?: string
   /** BOB Points (only for a signed-in customer) */

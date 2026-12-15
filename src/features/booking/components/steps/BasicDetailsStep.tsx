@@ -52,7 +52,12 @@ function Counter({ label, value, min, max, onChange }: { label: string; value: n
   )
 }
 
-export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
+export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false }: {
+  onBack: () => void
+  onDone: () => void
+  /** package booking: the package brings decoration, so it is not asked (the normal flow never sets this) */
+  decorationIncluded?: boolean
+}) {
   const { state, dispatch } = useBooking()
   const { toast } = useToast()
   const [otpSent, setOtpSent] = useState(false)
@@ -206,6 +211,12 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
         <Input label="WhatsApp Number" required placeholder="Type here" inputMode="numeric" maxLength={10} error={errors.mobile?.message} className={field} {...register('mobile')} />
         <Input label="Email ID" required type="email" placeholder="Type here" error={errors.email?.message} className={field} {...register('email')} />
 
+        {decorationIncluded ? (
+          <div className="rounded-xl border border-[#c9a84c]/40 px-3 py-2.5" style={{ background: 'rgba(201,168,76,0.08)' }}>
+            <p className="text-sm font-semibold text-[#3d0a24]">✦ Decoration is included in your package</p>
+            <p className="text-xs leading-relaxed text-[#c9a84c]">Our team will personalise it for your occasion, at no extra charge.</p>
+          </div>
+        ) : (
         <div>
           <label htmlFor="decoration" className="mb-1.5 block text-sm font-semibold text-[#3d0a24]">
             Do you want decoration (just {site ? formatINR(site.pricing.decorationPricePaise) : '…'})? <span className="text-[#c2255c]">*</span>
@@ -226,6 +237,7 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
             </p>
           </div>
         </div>
+        )}
 
         <PersonaliseSection names={nameInputs} />
 

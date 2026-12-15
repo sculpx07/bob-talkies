@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import { PackageAddonsField } from './PackageAddonsField'
+import { packageDurationText } from '../utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Package } from 'lucide-react'
 import { Button, ChipGroup, FormField, Input, Modal, MoneyInput, Select, SoftLabel, Switch, TagInput, Textarea, useToast } from '@/admin/components/ui'
@@ -31,6 +33,8 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
   })
   useEffect(() => { if (open) { reset(packageToForm(pkg)); setFormError('') } }, [open, pkg, reset])
   const allTheatres = watch('allTheatres')
+  const [durationHours, includedGuests] = watch(['durationHours', 'includedGuests'])
+  const durationText = Number.isNaN(durationHours) ? null : packageDurationText(durationHours, includedGuests || 0)
 
   const submit = handleSubmit(async (v) => {
     setFormError('')
@@ -71,13 +75,44 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
         </div>
         <div>
         <SoftLabel>What's included</SoftLabel>
-        <FormField label="Items" required hint="Type one item and press Enter" error={errors.inclusions?.message}>
+        <div className="mb-4 grid items-start gap-4 sm:grid-cols-2">
+          <FormField
+            label="Duration (hours)"
+            hint={durationText ? `Shown as “${durationText}”` : 'Optional. Shown with the guests included, e.g. “3 hours for 2 people”'}
+            error={errors.durationHours?.message}
+          >
+            {(f) => <Input {...f} type="number" min={0.5} max={24} step={0.5} placeholder="e.g. 3" {...register('durationHours', num)} />}
+          </FormField>
+          <Controller control={control} name="decorationIncluded" render={({ field }) => (
+            <div className="rounded-xl border border-zinc-200 px-4 py-3 dark:border-white/10">
+              <Switch checked={field.value} onChange={field.onChange} label="Decoration included" description="Bookings of this package get decoration at no extra charge" />
+            </div>
+          )} />
+        </div>
+        <FormField label="Other items" hint="Only what is not covered above or in the add-ons, e.g. Name board. Type one and press Enter" error={errors.inclusions?.message}>
           {(f) => (
             <Controller control={control} name="inclusions" render={({ field }) => (
-              <TagInput id={f.id} invalid={f.invalid} describedBy={f.describedBy} value={field.value} onChange={field.onChange} max={30} placeholder="e.g. 1 bouquet" />
+              <TagInput id={f.id} invalid={f.invalid} describedBy={f.describedBy} value={field.value} onChange={field.onChange} max={30} placeholder="e.g. Name board" />
             )} />
           )}
         </FormField>
+        <div className="mt-4">
+          <FormField
+            label="Add-ons included"
+            hint="From Cakes & add-ons: every booking of this package gets them at no extra charge, and the website lists them."
+            error={typeof errors.addons?.message === 'string' ? errors.addons.message : undefined}
+          >
+            {() => (
+              <Controller control={control} name="addons" render={({ field }) => (
+                <PackageAddonsField
+                  value={field.value}
+                  onChange={field.onChange}
+                  errors={Object.fromEntries((Array.isArray(errors.addons) ? errors.addons : []).map((e, i) => [i, e?.variant?.message]))}
+                />
+              )} />
+            )}
+          </FormField>
+        </div>
         </div>
         <div>
         <SoftLabel>Pricing</SoftLabel>
@@ -105,9 +140,12 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
         </div>
         <div className="grid items-end gap-4 sm:grid-cols-3">
           <FormField label="Display order" hint="Lower shows first" error={errors.sortOrder?.message}>{(f) => <Input {...f} type="number" min={0} {...register('sortOrder', num)} />}</FormField>
-          <div className="flex items-end pb-2 sm:col-span-2">
+          <div className="grid gap-3 pb-1 sm:col-span-2 sm:grid-cols-2">
             <Controller control={control} name="isAvailable" render={({ field }) => (
-              <Switch checked={field.value} onChange={field.onChange} label="Show on the website" />
+              <Switch checked={field.value} onChange={field.onChange} label="Active" description="Off: cannot be booked anywhere" />
+            )} />
+            <Controller control={control} name="showOnWebsite" render={({ field }) => (
+              <Switch checked={field.value} onChange={field.onChange} label="Show on website" description="Off: admin bookings only" />
             )} />
           </div>
         </div>

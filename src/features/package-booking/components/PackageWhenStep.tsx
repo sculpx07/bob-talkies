@@ -1,0 +1,167 @@
+import { useMemo } from 'react'
+import { Clapperboard, Minus, Plus } from 'lucide-react'
+import type { Package } from '@/schemas/package'
+import { useBooking } from '@/features/booking/state/booking.context'
+import { useSlots } from '@/features/booking/hooks/useAvailability'
+import { useOccasionOptions, useTheatres } from '@/features/catalog/api'
+import { formatTime } from '@/lib/utils/date'
+import { cn } from '@/lib/utils/cn'
+import { packageTheatreIds } from '../package'
+
+const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD, the visitor's day
+
+const SLOT_STATUS: Record<string, { label: string; free: boolean }> = {
+  available: { label: 'Available', free: true },
+  high_demand: { label: 'Filling fast', free: true },
+  held: { label: 'On hold', free: false },
+  booked: { label: 'Booked', free: false },
+}
+
+/**
+ * Package booking, step 1: occasion, date, guests, then one of the package's theatres and a free
+ * time. Slot prices are not shown: the package's price applies (see the package above).
+ */
+export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => void }) {
+  const { state, dispatch } = useBooking()
+  const occasions = useOccasionOptions()
+  const { data: allTheatres = [] } = useTheatres()
+  const theatres = useMemo(() => {
+    const allowed = packageTheatreIds(pkg)
+    return allTheatres.filter((t) => t.isActive && allowed.has(t.id))
+  }, [allTheatres, pkg])
+  const theatre = theatres.find((t) => t.id === state.theatreId) ?? null
+  const { data: slots = [], isLoading: slotsLoading } = useSlots(state.theatreId, state.date)
+
+  const maxGuests = theatre?.capacityMax ?? 30
+  const groups = useMemo(() => [...new Set(occasions.map((o) => o.group))], [occasions])
+  const ready = Boolean(state.occasion && state.date && state.theatreId && state.slotId)
+
+  const setGuests = (n: number) => dispatch({ type: 'SET_PEOPLE', guests: Math.min(Math.max(1, n), maxGuests) })
+  const pickTheatre = (id: string, slug: string) => dispatch({ type: 'SET_THEATRE_SLOT', theatreId: id, theatreSlug: slug, slotId: '' })
+
+  return (
+    <div className="space-y-7">
+      <div className="grid gap-5 md:grid-cols-3">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-semibold">Occasion <span className="text-[#c2255c]">*</span></span>
+          <select
+            value={state.occasion ?? ''}
+            onChange={(e) => dispatch({ type: 'SET_OCCASION', occasion: e.target.value })}
+            className="h-12 w-full rounded-2xl px-4 text-[15px] outline-none"
+          >
+            <option value="" disabled>Choose the occasion</option>
+            {groups.map((g) => (
+              <optgroup key={g} label={g}>
+                {occasions.filter((o) => o.group === g).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-semibold">Date <span className="text-[#c2255c]">*</span></span>
+          <input
+            type="date"
+            min={today()}
+            value={state.date ?? ''}
+            onChange={(e) => e.target.value && dispatch({ type: 'SET_DATE', date: e.target.value })}
+            className="h-12 w-full rounded-2xl px-4 text-[15px] outline-none"
+          />
+        </label>
+        <div>
+          <span className="mb-1.5 block text-sm font-semibold">Guests</span>
+          <div className="flex h-12 items-center justify-between rounded-2xl bg-[rgba(255,255,255,0.10)] px-2">
+            <button type="button" aria-label="Fewer guests" onClick={() => setGuests(state.guests - 1)} disabled={state.guests <= 1} className="grid h-9 w-9 place-items-center rounded-full bg-[rgba(255,255,255,0.15)] disabled:opacity-40"><Minus size={16} /></button>
+            <span className="text-lg font-bold" aria-live="polite">{state.guests}</span>
+            <button type="button" aria-label="More guests" onClick={() => setGuests(state.guests + 1)} disabled={state.guests >= maxGuests} className="grid h-9 w-9 place-items-center rounded-full bg-[rgba(255,255,255,0.15)] disabled:opacity-40"><Plus size={16} /></button>
+          </div>
+          <p className="mt-1 text-xs text-white/65">{pkg.includedGuests} included in the package{state.guests > pkg.includedGuests ? '; more are charged per guest' : ''}</p>
+        </div>
+      </div>
+
+      <section aria-label="Theatre">
+        <h3 className="mb-3 text-sm font-semibold">Theatre</h3>
+        {theatres.length === 0 ? (
+          <p className="rounded-2xl bg-[rgba(255,255,255,0.10)] px-4 py-6 text-center text-sm">This package is not offered in any theatre right now.</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {theatres.map((t) => {
+              const on = t.id === state.theatreId
+              const tooMany = state.guests > t.capacityMax
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={tooMany}
+                  onClick={() => pickTheatre(t.id, t.slug)}
+                  className={cn(
+                    'flex items-center gap-3 rounded-2xl p-3 text-left ring-1 transition',
+                    on ? 'bg-[#F5C76A]/20 ring-[#F5C76A]' : 'bg-[rgba(255,255,255,0.10)] ring-white/15 hover:ring-white/40',
+                    tooMany && 'cursor-not-allowed opacity-50',
+                  )}
+                >
+                  <span className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[rgba(255,255,255,0.10)]">
+                    {t.images[0] ? <img src={t.images[0]} alt="" loading="lazy" className="h-full w-full object-cover" /> : <Clapperboard className="m-4 h-6 w-6 opacity-60" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{t.name}</span>
+                    <span className="block text-xs text-white/65">{tooMany ? `Up to ${t.capacityMax} guests` : `${t.capacityMin}–${t.capacityMax} guests`}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      {theatre && (
+        <section aria-label="Time">
+          <h3 className="mb-3 text-sm font-semibold">Time at {theatre.name}</h3>
+          {!state.date ? (
+            <p className="text-sm text-white/70">Pick a date to see the free times.</p>
+          ) : slotsLoading ? (
+            <p className="text-sm text-white/70">Loading times…</p>
+          ) : slots.length === 0 ? (
+            <p className="rounded-2xl bg-[rgba(255,255,255,0.10)] px-4 py-6 text-center text-sm">No times on this day. Try another date.</p>
+          ) : (
+            <div role="radiogroup" aria-label="Time" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+              {slots.map((s) => {
+                const status = SLOT_STATUS[s.status] ?? { label: s.status, free: false }
+                const on = s.id === state.slotId
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    disabled={!status.free}
+                    onClick={() => dispatch({ type: 'SET_THEATRE_SLOT', theatreId: theatre.id, theatreSlug: theatre.slug, slotId: s.id })}
+                    className={cn(
+                      'rounded-2xl px-3 py-2.5 text-left ring-1 transition',
+                      on ? 'bg-[#F5C76A] text-[#3d0a24] ring-[#F5C76A]' : 'bg-[rgba(255,255,255,0.10)] ring-white/15 hover:ring-white/40',
+                      !status.free && 'cursor-not-allowed opacity-45',
+                    )}
+                  >
+                    <span className={cn('block text-sm font-bold', on && '!text-[#3d0a24]')}>{formatTime(s.start)} – {formatTime(s.end)}</span>
+                    <span className={cn('block text-xs', on ? '!text-[#3d0a24]/80' : 'text-white/65')}>{s.option ? `${s.option} · ` : ''}{status.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          disabled={!ready}
+          onClick={onDone}
+          className="rounded-full bg-[linear-gradient(135deg,#f5d7a1,#c9933a)] px-7 py-3 text-sm font-bold !text-[#3d0a24] shadow-lg transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {ready ? 'Continue' : !state.occasion ? 'Choose the occasion' : !state.date ? 'Pick a date' : !state.theatreId ? 'Pick a theatre' : 'Pick a time'}
+        </button>
+      </div>
+    </div>
+  )
+}

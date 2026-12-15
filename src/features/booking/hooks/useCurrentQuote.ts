@@ -20,6 +20,8 @@ export function useCurrentQuote() {
     couponCode: state.couponCode ?? undefined,
     occasion: state.occasion ?? undefined,
     ...(state.usePoints && { usePoints: true }),
+    // only the package booking flow sets one
+    ...(state.packageId && { packageId: state.packageId }),
   }, theatre && hasOverflow(theatre) ? { seating: OVERFLOW_SEATING, extraPaise: OVERFLOW_PER_GUEST_PAISE } : undefined)
   const quote = query.data
   useEffect(() => {

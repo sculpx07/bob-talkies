@@ -71,7 +71,7 @@ function BillCard({ b }: { b: BookingDetail }) {
             <li key={i} className="flex items-baseline justify-between gap-4">
               <span className={cn('text-slate-600 dark:text-slate-300', l.paise < 0 && 'text-emerald-600 dark:text-emerald-400')}>{l.label}</span>
               <span className={cn('font-medium tabular-nums text-[#0f172b] dark:text-white', l.paise < 0 && 'text-emerald-600 dark:text-emerald-400', l.included && 'text-slate-400 dark:text-slate-500')}>
-                {l.paise < 0 ? `−${formatPaise(-l.paise)}` : formatPaise(l.paise)}{l.included ? ' (incl.)' : ''}
+                {l.type === 'package_addon' ? 'Included' : <>{l.paise < 0 ? `−${formatPaise(-l.paise)}` : formatPaise(l.paise)}{l.included ? ' (incl.)' : ''}</>}
               </span>
             </li>
           ))}
@@ -450,11 +450,16 @@ export default function BookingDetailPage() {
             <CardBody>
               <dl className="grid gap-3 sm:grid-cols-2">
                 <Row label="Occasion" tone="fuchsia" icon={<PartyPopper />}>{b.occasion ? occasionLabel(b.occasion) : '—'}</Row>
-                <Row label="Decoration" tone="amber" icon={<Sparkles />}>{b.decoration ? 'Yes' : 'No'}</Row>
+                <Row label="Decoration" tone="amber" icon={<Sparkles />}>{b.package?.decorationIncluded ? 'Yes, included in the package' : b.decoration ? 'Yes' : 'No'}</Row>
                 {b.package && (
                   <Row label="Package" tone="sky" icon={<PackageIcon />}>
                     <span title={b.package.inclusions.join('\n')}>{b.package.name}</span>
                     <span className="text-slate-500"> · {formatPaise(b.package.pricePaise)}, {b.package.includedGuests} guests included</span>
+                    {(b.package.addons?.length ?? 0) > 0 && (
+                      <span className="mt-0.5 block text-xs text-slate-500">
+                        Add-ons included: {b.package.addons!.map((a) => (a.quantity > 1 ? `${a.quantity} × ${a.name}` : a.name)).join(', ')}
+                      </span>
+                    )}
                   </Row>
                 )}
                 {b.manualDiscount && (

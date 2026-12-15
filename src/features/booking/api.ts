@@ -19,6 +19,8 @@ export interface QuoteRequest {
   usePoints?: boolean
   /** the occasion, for coupons limited to some occasions */
   occasion?: string
+  /** package booking (/book/package/:id) */
+  packageId?: string
 }
 
 export interface BookingCreateRequest {
@@ -29,6 +31,8 @@ export interface BookingCreateRequest {
   guests: number
   decoration?: boolean
   addonIds: string[]
+  /** package booking (/book/package/:id) */
+  packageId?: string
   couponCode?: string
   customerName: string
   customerMobile: string

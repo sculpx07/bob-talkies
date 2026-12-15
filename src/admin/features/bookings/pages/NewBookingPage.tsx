@@ -29,7 +29,7 @@ import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
 import { PackagePicker } from '../components/PackagePicker'
 import { usePackageOptions } from '@/admin/features/packages/api'
-import { isPackageAtTheatre } from '@/admin/features/packages/utils'
+import { includedAddonsOf, isPackageAtTheatre } from '@/admin/features/packages/utils'
 import { InstantDiscountCard } from '../components/InstantDiscountCard'
 import { discountDraftSchema, discountForBooking, discountForQuote, EMPTY_DISCOUNT } from '../manualDiscount'
 
@@ -109,6 +109,10 @@ export default function NewBookingPage() {
   // regular-customer discount: once a full mobile number is typed
   const customerMobile = /^[6-9]\d{9}$/.test(mobile?.trim() ?? '') ? mobile.trim() : undefined
   const theatre = theatres.data?.find((t) => t.id === theatreId)
+  // the chosen package: brings decoration and its add-ons at no charge
+  const chosenPackage = packages.data?.find((p) => p.id === packageId)
+  const decorationInPackage = Boolean(chosenPackage?.decorationIncluded)
+  const packageAddons = useMemo(() => includedAddonsOf(chosenPackage), [chosenPackage])
   const [custName, occasion] = watch(['name', 'occasion'])
   const pkg = packages.data?.find((p) => p.id === packageId)
 
@@ -158,7 +162,7 @@ export default function NewBookingPage() {
     logForm(LOG, 'sending', { theatre: v.theatre, date: v.date, slot: v.slot, mode: v.mode, total: q?.totalPaise })
     try {
       const booking = await create.mutateAsync({
-        theatre: v.theatre, date: v.date, slot: v.slot, guests: v.guests, kids: v.kids, decoration: v.decoration, addons: v.addons,
+        theatre: v.theatre, date: v.date, slot: v.slot, guests: v.guests, kids: v.kids, decoration: v.decoration || decorationInPackage, addons: v.addons,
         ...(v.package && { package: v.package }),
         ...(mayDiscount && discountForBooking(v.discount) && { manualDiscount: discountForBooking(v.discount) }),
         ...(v.couponCode && { couponCode: v.couponCode }),
@@ -189,10 +193,12 @@ export default function NewBookingPage() {
     setSubmitErrors(['Not saved: fix these first.', ...issues])
   })
 
-  // packages bring their own decoration: switched off when one is picked (staff can still add it, charged)
+  // a package that includes decoration brings it at no charge (switch on, locked); one that does
+  // not starts with it off (staff can add it, charged); no package: on, charged
   const choosePackage = (id: string) => {
     setValue('package', id)
-    setValue('decoration', !id)
+    const chosen = packages.data?.find((p) => p.id === id)
+    setValue('decoration', chosen ? chosen.decorationIncluded : !id)
   }
 
   // a new theatre keeps the chosen package only if it is offered there
@@ -265,7 +271,7 @@ export default function NewBookingPage() {
               <FormField label="of which kids (3-10)" error={errors.kids?.message}>{(f) => <Input {...f} type="number" min={0} {...register('kids', num)} />}</FormField>
               <div className="flex items-end pb-1.5">
                 <Controller control={control} name="decoration" render={({ field }) => (
-                  <Switch id="decoration" checked={field.value} onChange={field.onChange} label="Decoration" description={packageId ? 'The package has its own; switch on only to charge extra' : undefined} />
+                  <Switch id="decoration" checked={decorationInPackage || field.value} disabled={decorationInPackage} onChange={field.onChange} label="Decoration" description={decorationInPackage ? 'Included in the package, no charge' : packageId ? 'Not in this package: switch on to add it, charged' : undefined} />
                 )} />
               </div>
             </div>
@@ -274,7 +280,7 @@ export default function NewBookingPage() {
           <Step n={4} title="Cakes & add-ons" description="Only what this theatre offers. Out-of-stock items cannot be added." done={addons.length > 0}>
             <div>
               {theatreId
-                ? <Controller control={control} name="addons" render={({ field }) => <AddonPicker theatreId={theatreId} value={field.value as AddonLine[]} onChange={field.onChange} />} />
+                ? <Controller control={control} name="addons" render={({ field }) => <AddonPicker theatreId={theatreId} value={field.value as AddonLine[]} onChange={field.onChange} included={packageAddons} />} />
                 : <p className="text-sm text-slate-500">Pick a theatre first.</p>}
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <FormField label="Cake request" hint="Message on the cake, flavour wishes…">{(f) => <Textarea {...f} rows={2} {...register('cakeRequest')} />}</FormField>

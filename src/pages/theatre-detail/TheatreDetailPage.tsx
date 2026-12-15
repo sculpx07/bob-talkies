@@ -18,6 +18,7 @@ import type { Review } from '@/schemas/review'
 import { useCalendar, useSlots } from '@/features/booking/hooks/useAvailability'
 import { PartySelect } from '@/components/ui/PartySelect'
 import { PartyCounter } from '@/components/ui/PartyCounter'
+import { packageBookingPath } from '@/features/package-booking/package'
 
 // ─── Per-theatre theme config ─────────────────────────────────────────────────
 const THEATRE_THEMES: Record<string, {
@@ -254,7 +255,7 @@ function PackagesSection({ theatreId, selectedDate }: { theatreId: string; selec
                     <Users size={12} /> {pkg.includedGuests} guests included
                   </span>
                   <Link
-                    to={`/book?package=${pkg.id}`}
+                    to={packageBookingPath(pkg.id, theatreId)}
                     className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all hover:opacity-90"
                     style={{ background: `linear-gradient(135deg, ${style.accent}44, ${style.accent}22)`, color: style.accent, border: `1px solid ${style.accent}50` }}
                   >

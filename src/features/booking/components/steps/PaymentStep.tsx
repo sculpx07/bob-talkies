@@ -23,7 +23,7 @@ import { getAttribution } from '@/features/tracking/attribution'
 import { getLanding } from '@/features/landing/landing'
 
 export function PaymentStep() {
-  const { state, dispatch } = useBooking()
+  const { state, dispatch, storageKey } = useBooking()
   const navigate = useNavigate()
   const [payFull, setPayFull] = useState(false)
   const payLock = useRef(false)
@@ -53,6 +53,8 @@ export function PaymentStep() {
         guests: state.guests + state.kids,
         decoration: state.decoration,
         addonIds: state.addonIds,
+        // only the package booking flow sets one
+        ...(state.packageId && { packageId: state.packageId }),
         couponCode: state.couponCode ?? undefined,
         customerName: state.customerName,
         customerMobile: state.customerMobile,
@@ -115,7 +117,7 @@ export function PaymentStep() {
   const { mutate: verifyPayment, isPending: confirming } = useMutation({
     mutationFn: (body: RazorpayVerifyRequest) => bookingApi.verifyRazorpayPayment(body),
     onSuccess: (booking) => {
-      clearBookingState()
+      clearBookingState(storageKey)
       navigate(`/book/success/${encodeURIComponent(booking.id)}`)
     },
     onError: (e: Error) => failed(e),
