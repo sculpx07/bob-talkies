@@ -32,6 +32,8 @@ import { usePackageOptions } from '@/admin/features/packages/api'
 import { includedAddonsOf, isPackageAtTheatre } from '@/admin/features/packages/utils'
 import { packageLimits, packagePeopleText } from '@/lib/packagePeople'
 import { countedGuests, KIDS_RULE, kidsRuleText } from '@/lib/guestCount'
+import { packageMoreGuests, theatreMoreGuests, useMoreGuests } from '@/lib/moreGuests'
+import { MoreGuestsConfirm } from '../components/MoreGuestsConfirm'
 import { InstantDiscountCard } from '../components/InstantDiscountCard'
 import { discountDraftSchema, discountForBooking, discountForQuote, EMPTY_DISCOUNT } from '../manualDiscount'
 
@@ -111,9 +113,6 @@ export default function NewBookingPage() {
   // regular-customer discount: once a full mobile number is typed
   const customerMobile = /^[6-9]\d{9}$/.test(mobile?.trim() ?? '') ? mobile.trim() : undefined
   const theatre = theatres.data?.find((t) => t.id === theatreId)
-  // a theatre can take more guests than its maximum (Theatres → More guests than the maximum), not with a package
-  const overflow = theatre?.overflow?.enabled && theatre.overflow.maxGuests && theatre.overflow.maxGuests > theatre.capacityMax ? theatre.overflow : null
-  const guestLimit = theatre ? (overflow && !packageId ? overflow.maxGuests! : theatre.capacityMax) : undefined
   // the chosen package: brings decoration and its add-ons at no charge
   const chosenPackage = packages.data?.find((p) => p.id === packageId)
   const decorationInPackage = Boolean(chosenPackage?.decorationIncluded)
@@ -121,10 +120,19 @@ export default function NewBookingPage() {
   const kids = watch('kids')
   const kidsCount = Number.isFinite(kids) ? Math.max(0, kids) : 0
   const counted = guests >= 1 ? countedGuests(guests, kidsCount) : 0
-  // the package's limits: its included guests, or more when it takes extra people (each charged)
+  // the most guests: the theatre's maximum, or the people the package includes. Above it (each charged,
+  // where the theatre or package allows) only once staff say yes (src/lib/moreGuests.ts)
   const limits = chosenPackage ? packageLimits(chosenPackage) : null
+  const baseMax = limits ? limits.included : theatre?.capacityMax ?? 0
+  const theatreOverflow = theatre?.overflow?.enabled && theatre.overflow.maxGuests ? { maxGuests: theatre.overflow.maxGuests, perGuestPaise: theatre.overflow.perGuestPaise } : null
+  const moreOffer = limits ? packageMoreGuests(limits) : theatre ? theatreMoreGuests({ overflow: theatreOverflow }, baseMax) : null
+  const more = useMoreGuests(moreOffer, baseMax, counted)
+  const { decline: resetMore } = more
+  useEffect(() => { resetMore() }, [theatreId, packageId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const guestLimit = theatre ? more.limit : undefined
+  const tooManyGuests = Boolean(guestLimit && counted > guestLimit)
   const packageCount = chosenPackage && limits && guests >= 1
-    ? { counted, max: limits.max, text: packagePeopleText(Math.max(0, guests - kidsCount), Math.min(kidsCount, guests), limits) }
+    ? { counted, max: more.limit, text: packagePeopleText(Math.max(0, guests - kidsCount), Math.min(kidsCount, guests), { ...limits, max: more.limit }) }
     : null
   const packageAddons = useMemo(() => includedAddonsOf(chosenPackage), [chosenPackage])
   const [custName, occasion] = watch(['name', 'occasion'])
@@ -169,7 +177,7 @@ export default function NewBookingPage() {
   const blocking = q ? blockingIssues(q) : []
   const overridable = q ? blocking.length > 0 && onlyOverridable(q) : false
   const couponProblem = q?.coupon && !q.coupon.applied ? `Coupon ${q.coupon.code} cannot be used: ${q.coupon.reason}` : null
-  const canSubmit = Boolean(q) && !quote.isFetching && !couponProblem && (blocking.length === 0 || (overridable && allowOverride))
+  const canSubmit = Boolean(q) && !quote.isFetching && !couponProblem && !tooManyGuests && (blocking.length === 0 || (overridable && allowOverride))
 
   const LOG = 'new-booking'
   const submit = handleSubmit(async (v) => {
@@ -280,7 +288,7 @@ export default function NewBookingPage() {
           </Step>
 
           <Step n={3} title="Guests & decoration"
-              description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests${overflow && !packageId ? ` (up to ${overflow.maxGuests}, ${formatPaise(overflow.perGuestPaise)} each above ${theatre.capacityMax})` : ''}, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined} done={guests >= 1}>
+              description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined} done={guests >= 1}>
             <div className="grid gap-4 sm:grid-cols-3">
               <FormField label="Guests (total)" required error={errors.guests?.message}>{(f) => <Input {...f} type="number" min={1} {...register('guests', num)} />}</FormField>
               <FormField
@@ -290,7 +298,7 @@ export default function NewBookingPage() {
                   : guestLimit && kidsCount > 0 && guests >= 1 ? `${kidsRuleText()}: ${counted} of ${guestLimit}` : kidsRuleText()}
                 error={errors.kids?.message ?? (packageCount && chosenPackage
                   ? packageCount.counted > packageCount.max ? `Too many for the ${chosenPackage.name}: ${packageCount.text}` : undefined
-                  : guestLimit && theatre && counted > guestLimit ? `${theatre.name} holds up to ${guestLimit} guests: ${counted} counted` : undefined)}
+                  : tooManyGuests && theatre ? `${theatre.name} holds up to ${guestLimit} guests: ${counted} counted` : undefined)}
               >
                 {(f) => <Input {...f} type="number" min={0} {...register('kids', num)} />}
               </FormField>
@@ -300,6 +308,12 @@ export default function NewBookingPage() {
                 )} />
               </div>
             </div>
+            {theatre && (
+              <div className="mt-4">
+                <MoreGuestsConfirm offer={moreOffer} on={more.on} ask={more.ask} onAccept={more.accept} onDecline={more.decline}
+                  place={chosenPackage ? `The ${chosenPackage.name}` : theatre.name} unit={chosenPackage ? 'person' : 'guest'} />
+              </div>
+            )}
           </Step>
 
           <Step n={4} title="Cakes & add-ons" description="Only what this theatre offers. Out-of-stock items cannot be added." done={addons.length > 0}>

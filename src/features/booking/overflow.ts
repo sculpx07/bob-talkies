@@ -21,8 +21,12 @@ export const hasOverflow = (t: Pick<CapacityLike, 'capacityMax' | 'overflow'>) =
 /** the most guests that can be booked here: the seats, or the theatre's overflow limit */
 export const bookableMax = (t: Pick<CapacityLike, 'capacityMax' | 'overflow'>) => (hasOverflow(t) ? t.overflow!.maxGuests : t.capacityMax)
 
-/** can this theatre take a group of `guests`? */
-export const fitsGuests = (t: CapacityLike, guests: number) => t.capacityMin <= guests && bookableMax(t) >= guests
+/**
+ * can this theatre take a group of `guests`, within its maximum? The steps before the details
+ * (home, guests, date, theatre) go by the maximum only; more than that is offered inside the
+ * booking, priced, once the customer reaches it (moreGuests.tsx).
+ */
+export const fitsGuests = (t: CapacityLike, guests: number) => t.capacityMin <= guests && t.capacityMax >= guests
 
 /** guests above the seats */
 export const overflowGuests = (t: Pick<CapacityLike, 'capacityMax' | 'overflow'>, guests: number) =>

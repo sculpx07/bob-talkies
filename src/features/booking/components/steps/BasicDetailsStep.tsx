@@ -1,4 +1,5 @@
-import { bookableMax, hasOverflow } from '@/features/booking/overflow'
+import { MoreGuestsPrompt } from '@/features/booking/moreGuests'
+import { theatreMoreGuests, useMoreGuests } from '@/lib/moreGuests'
 import { countedFromCounters, KIDS_RULE, kidsRuleText, maxKidsFor, maxPeopleFor } from '@/lib/guestCount'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -72,8 +73,12 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
   const theatre = theatres.find((t) => t.id === state.theatreId)
   const { data: slots = [] } = useSlots(state.theatreId, state.date)
   const slot = slots.find((s) => s.id === state.slotId)
-  // the picked slot's maximum (a Vibe Hall option can differ from the theatre's)
-  const capacity = theatre && hasOverflow(theatre) ? bookableMax(theatre) : (slot?.maxGuests ?? theatre?.capacityMax ?? 100)
+  // the picked slot's maximum (a Vibe Hall option can differ from the theatre's); above it only once
+  // the customer says yes to the theatre's "more guests than the maximum" price (moreGuests.tsx)
+  const baseMax = slot?.maxGuests ?? theatre?.capacityMax ?? 100
+  const moreOffer = theatre && askGuests ? theatreMoreGuests(theatre, baseMax) : null
+  const more = useMoreGuests(moreOffer, baseMax, countedFromCounters(state.guests, state.kids))
+  const capacity = more.limit
 
   // guests counted: people aged 5+, and kids under 5 as one guest per 5 (src/lib/guestCount.ts)
   const counted = countedFromCounters(state.guests, state.kids)
@@ -219,6 +224,10 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
             {theatre.name}{slot?.option ? ` (${slot.option})` : ''} holds up to {capacity} guests. {kidsRuleText()}
             {state.kids > 0 ? `: ${counted} of ${capacity}.` : '.'}
           </p>
+        )}
+        {theatre && (
+          <MoreGuestsPrompt offer={moreOffer} on={more.on} ask={more.ask} onAccept={more.accept} onDecline={more.decline}
+            place={`${theatre.name}${slot?.option ? ` (${slot.option})` : ''}`} className="-mt-1" />
         )}
         </>)}
 

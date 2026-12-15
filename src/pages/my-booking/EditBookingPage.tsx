@@ -1,3 +1,4 @@
+import { theatreMoreGuests } from '@/lib/moreGuests'
 import { KIDS_RULE, kidsRuleText } from '@/lib/guestCount'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -124,7 +125,9 @@ export default function EditBookingPage() {
   const kids = booking?.kidsUnder5 ?? 0
   const notCounted = kids - Math.floor(kids / KIDS_RULE.PER_GUEST)
   const min = Math.max(1, kids, (rules?.minGuests ?? theatre?.capacityMin ?? 1) + notCounted)
-  const max = (rules?.maxGuests ?? theatre?.capacityMax ?? 100) + notCounted
+  // a booking may already have more guests than the maximum (the theatre's priced "more guests"): up to that limit
+  const baseMax = rules?.maxGuests ?? theatre?.capacityMax ?? 100
+  const max = (theatre ? theatreMoreGuests(theatre, baseMax)?.upTo ?? baseMax : baseMax) + notCounted
   const decorationPrice = site?.pricing.decorationPricePaise ?? 0
 
   return (

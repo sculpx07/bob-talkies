@@ -133,7 +133,7 @@ function TheatreListingCard({
   const renderSlot = (slot: Slot) => {
     const booked = slot.status === 'booked' || slot.status === 'held'
     // this slot's option holds fewer people than the group
-    const tooSmall = slot.maxGuests != null && guests > (hasOverflow(theatre) ? bookableMax(theatre) : slot.maxGuests)
+    const tooSmall = slot.maxGuests != null && guests > slot.maxGuests
     const hot = slot.status === 'high_demand'
     const active = selectedSlotId === slot.id
     const onOffer = !booked && slot.originalPricePaise != null && slot.originalPricePaise > slot.pricePaise

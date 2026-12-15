@@ -1,4 +1,3 @@
-import { bookableMax, hasOverflow } from './overflow'
 import type { Slot } from './hooks/useAvailability'
 import type { Theatre } from '@/schemas/theatre'
 import { formatINR } from '@/lib/utils/currency'
@@ -21,8 +20,8 @@ export interface GuestRules {
 export function guestRules(slot: Slot | undefined, theatre: Theatre): GuestRules {
   return {
     minGuests: slot?.minGuests ?? theatre.capacityMin,
-    // a theatre that takes more guests than its seats goes up to its own limit (charged per head; see overflow.ts)
-    maxGuests: hasOverflow(theatre) ? bookableMax(theatre) : (slot?.maxGuests ?? theatre.capacityMax),
+    // the maximum; more guests, where the theatre takes them, are offered in the booking (moreGuests.tsx)
+    maxGuests: slot?.maxGuests ?? theatre.capacityMax,
     includedGuests: slot?.includedGuests ?? theatre.includedGuests,
     extraGuestPricePaise: slot?.extraGuestPricePaise ?? theatre.extraGuestPricePaise,
   }
