@@ -125,7 +125,7 @@ export default function BookPage() {
   const chosenOccasionLabel = occasionData ? `${occasionData.emoji} ${occasionData.label}` : '—'
   const reviewRows: Array<{ label: string; value: string; step: number }> = [
     { label: 'Occasion', value: chosenOccasionLabel, step: 0 },
-    { label: 'Guests', value: state.kids > 0 ? `${state.guests} + ${state.kids} kids` : String(state.guests), step: 1 },
+    { label: 'Guests', value: state.kids > 0 ? `${state.guests} + ${state.kids} ${state.kids === 1 ? 'kid' : 'kids'} under 5` : String(state.guests), step: 1 },
     { label: 'Date', value: prettyDate ?? '—', step: 2 },
     { label: 'Theatre & time', value: chosenTheatre ? `${chosenTheatre.name}${chosenSlot ? ` · ${formatTime(chosenSlot.start)}` : ''}` : '—', step: 3 },
     { label: 'Booked by', value: state.customerName || '—', step: 4 },
@@ -363,7 +363,7 @@ export default function BookPage() {
               <ul className="space-y-3.5 p-5 text-sm">
                 <li className="flex items-center gap-3 text-[#3d0a24]">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f6e6ef] text-[#8b1a3a]"><Users size={16} /></span>
-                  <span><span className="block text-[11px] font-bold uppercase tracking-wider text-[#7d4555]">Guests</span>{guests}</span>
+                  <span><span className="block text-[11px] font-bold uppercase tracking-wider text-[#7d4555]">Guests</span>{guests}{state.kids > 0 && ` + ${state.kids} ${state.kids === 1 ? 'kid' : 'kids'} under 5`}</span>
                 </li>
                 <li className="flex items-center gap-3 text-[#3d0a24]">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f6e6ef] text-[#8b1a3a]"><CalendarDays size={16} /></span>

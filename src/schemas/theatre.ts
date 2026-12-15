@@ -28,6 +28,8 @@ export const TheatreSchema = z.object({
   weekdayPricePaise: z.number().int(),
   weekendPricePaise: z.number().int(),
   extraGuestPricePaise: z.number().int(),
+  /** more guests than capacityMax (Admin → Theatres): up to maxGuests, each above the seats charged perGuestPaise */
+  overflow: z.object({ maxGuests: z.number().int(), perGuestPaise: z.number().int() }).nullable().optional(),
   /** e.g. "3 hr package" */
   durationNote: z.string().optional(),
   advance: TheatreAdvanceSchema.optional(),

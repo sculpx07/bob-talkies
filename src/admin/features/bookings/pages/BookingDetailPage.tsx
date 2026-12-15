@@ -1,3 +1,4 @@
+import { countsKids } from '@/lib/guestCount'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -350,7 +351,7 @@ export default function BookingDetailPage() {
               <p className="mt-7 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Theatre</p>
               <p className="font-display text-2xl font-bold text-[#0f172b] dark:text-white">{b.theatre.name}</p>
               <dl className="mt-5 grid grid-cols-3 gap-4">
-                {([['Date', formatDate(b.date)], ['Time', `${formatTime(b.slotStart)} – ${formatTime(b.slotEnd)}`], ['Guests', `${b.guests}${b.kids ? ` (incl. ${b.kids} kids)` : ''}`]] as const).map(([k, v]) => (
+                {([['Date', formatDate(b.date)], ['Time', `${formatTime(b.slotStart)} – ${formatTime(b.slotEnd)}`], ['Guests', `${b.guests}${b.kids ? ` (incl. ${b.kids} ${b.kids === 1 ? 'kid' : 'kids'}${countsKids(b) ? ' under 5' : ''})` : ''}`]] as const).map(([k, v]) => (
                   <div key={k}>
                     <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{k}</dt>
                     <dd className="mt-0.5 text-sm font-semibold text-[#0f172b] dark:text-white">{v}</dd>

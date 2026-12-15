@@ -1,4 +1,5 @@
-import { hasOverflow, OVERFLOW_MAX_GUESTS } from '@/features/booking/overflow'
+import { bookableMax, hasOverflow } from '@/features/booking/overflow'
+import { countedFromCounters, KIDS_RULE, kidsRuleText, maxKidsFor, maxPeopleFor } from '@/lib/guestCount'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -52,11 +53,13 @@ function Counter({ label, value, min, max, onChange }: { label: string; value: n
   )
 }
 
-export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false }: {
+export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, askGuests = true }: {
   onBack: () => void
   onDone: () => void
   /** package booking: the package brings decoration, so it is not asked (the normal flow never sets this) */
   decorationIncluded?: boolean
+  /** package booking: people and kids were chosen on its first step, under the package's rule */
+  askGuests?: boolean
 }) {
   const { state, dispatch } = useBooking()
   const { toast } = useToast()
@@ -70,16 +73,20 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false }:
   const { data: slots = [] } = useSlots(state.theatreId, state.date)
   const slot = slots.find((s) => s.id === state.slotId)
   // the picked slot's maximum (a Vibe Hall option can differ from the theatre's)
-  const capacity = theatre && hasOverflow(theatre) ? OVERFLOW_MAX_GUESTS : (slot?.maxGuests ?? theatre?.capacityMax ?? 100)
+  const capacity = theatre && hasOverflow(theatre) ? bookableMax(theatre) : (slot?.maxGuests ?? theatre?.capacityMax ?? 100)
+
+  // guests counted: people aged 5+, and kids under 5 as one guest per 5 (src/lib/guestCount.ts)
+  const counted = countedFromCounters(state.guests, state.kids)
 
   // every theatre is listed on the previous page, so a larger group may have picked a smaller room: trim to fit
+  // (not for a package booking: its people and kids were set under the package's own rule)
   useEffect(() => {
-    if (!theatre) return
+    if (!theatre || !askGuests) return
     if (state.guests > capacity) {
       dispatch({ type: 'SET_PEOPLE', guests: capacity })
       if (state.kids > 0) dispatch({ type: 'SET_KIDS', kids: 0 })
-    } else if (state.guests + state.kids > capacity) {
-      dispatch({ type: 'SET_KIDS', kids: Math.max(0, capacity - state.guests) })
+    } else if (counted > capacity) {
+      dispatch({ type: 'SET_KIDS', kids: maxKidsFor(state.guests, capacity) })
     }
   }, [theatre?.id, capacity]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -202,11 +209,18 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false }:
       <form onSubmit={handleSubmit(onNext, onFormInvalid)} className="space-y-5" noValidate>
         <Input label="Booking Name" required placeholder="Type here" error={errors.name?.message} className={field} {...register('name')} />
 
+        {askGuests && (<>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Counter label="People (Above 10 yrs)" value={state.guests} min={1} max={Math.max(1, capacity - state.kids)} onChange={(n) => dispatch({ type: 'SET_PEOPLE', guests: n })} />
-          <Counter label="Kids (3-10 yrs)" value={state.kids} min={0} max={Math.max(0, capacity - state.guests)} onChange={(n) => dispatch({ type: 'SET_KIDS', kids: n })} />
+          <Counter label={`People (${KIDS_RULE.UNDER_AGE} yrs & above)`} value={state.guests} min={1} max={maxPeopleFor(state.kids, capacity)} onChange={(n) => dispatch({ type: 'SET_PEOPLE', guests: n })} />
+          <Counter label={`Kids (under ${KIDS_RULE.UNDER_AGE} yrs)`} value={state.kids} min={0} max={maxKidsFor(state.guests, capacity)} onChange={(n) => dispatch({ type: 'SET_KIDS', kids: n })} />
         </div>
-        {theatre && <p className="-mt-2 text-xs text-[#7d4555]">{theatre.name}{slot?.option ? ` (${slot.option})` : ''} holds up to {capacity} guests.</p>}
+        {theatre && (
+          <p className="-mt-2 text-xs text-[#7d4555]">
+            {theatre.name}{slot?.option ? ` (${slot.option})` : ''} holds up to {capacity} guests. {kidsRuleText()}
+            {state.kids > 0 ? `: ${counted} of ${capacity}.` : '.'}
+          </p>
+        )}
+        </>)}
 
         <Input label="WhatsApp Number" required placeholder="Type here" inputMode="numeric" maxLength={10} error={errors.mobile?.message} className={field} {...register('mobile')} />
         <Input label="Email ID" required type="email" placeholder="Type here" error={errors.email?.message} className={field} {...register('email')} />

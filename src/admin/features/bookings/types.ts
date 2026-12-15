@@ -27,8 +27,11 @@ export interface BookingListItem {
   slotEnd: string
   date: string
   occasion: string
+  /** everyone attending */
   guests: number
+  /** kids among the guests: under 5 when `kidsUnder5` (every 5 count as one guest), else aged 3-10 (older bookings) */
   kids: number
+  kidsUnder5?: boolean
   customer: { name: string; mobile: string; email: string }
   totalPaise: number
   amountPaidPaise: number

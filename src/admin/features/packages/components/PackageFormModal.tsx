@@ -33,7 +33,7 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
   })
   useEffect(() => { if (open) { reset(packageToForm(pkg)); setFormError('') } }, [open, pkg, reset])
   const allTheatres = watch('allTheatres')
-  const [durationHours, includedGuests] = watch(['durationHours', 'includedGuests'])
+  const [durationHours, includedGuests, overflowEnabled] = watch(['durationHours', 'includedGuests', 'overflowEnabled'])
   const durationText = Number.isNaN(durationHours) ? null : packageDurationText(durationHours, includedGuests || 0)
 
   const submit = handleSubmit(async (v) => {
@@ -119,7 +119,27 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
         <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Weekday price" required error={errors.price?.message}>{(f) => <MoneyInput {...f} {...register('price', num)} />}</FormField>
           <FormField label="Weekend price" required hint="Saturday and Sunday" error={errors.weekendPrice?.message}>{(f) => <MoneyInput {...f} {...register('weekendPrice', num)} />}</FormField>
-          <FormField label="Guests included" required error={errors.includedGuests?.message}>{(f) => <Input {...f} type="number" min={1} {...register('includedGuests', num)} />}</FormField>
+          <FormField label="Guests included" required error={errors.includedGuests?.message}>{(f) => <Input {...f} type="number" min={1} {...register('includedGuests', { ...num, deps: ['overflowMaxGuests'] })} />}</FormField>
+        </div>
+        <div className="mt-4 space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-white/10">
+          <Controller control={control} name="overflowEnabled" render={({ field }) => (
+            <Switch
+              checked={field.value}
+              onChange={field.onChange}
+              label="More people than the guests included"
+              description="Let a group book more people than included, paying a set price for each extra person (website and admin). Kids under 5: every 5 count as one."
+            />
+          )} />
+          {overflowEnabled && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Up to how many people" required hint={`More than the guests included (${includedGuests || '…'})`} error={errors.overflowMaxGuests?.message}>
+                {(f) => <Input {...f} type="number" min={1} {...register('overflowMaxGuests', { ...num, deps: ['includedGuests'] })} />}
+              </FormField>
+              <FormField label="Price per extra person" required hint="Charged for each person above the guests included" error={errors.overflowPrice?.message}>
+                {(f) => <MoneyInput {...f} placeholder="300" {...register('overflowPrice', num)} />}
+              </FormField>
+            </div>
+          )}
         </div>
         </div>
         <div className="space-y-3 rounded-[24px] bg-zinc-50 p-5 dark:bg-white/[0.04]">

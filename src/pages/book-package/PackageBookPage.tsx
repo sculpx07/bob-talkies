@@ -88,7 +88,7 @@ function PackageBooking({ packageId }: { packageId: string }) {
                       <motion.div key={step} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
                         {step === PACKAGE_STEP.WHEN && <PackageWhenStep pkg={pkg} onDone={() => go(PACKAGE_STEP.DETAILS)} />}
                         {step === PACKAGE_STEP.DETAILS && (
-                          <BasicDetailsStep decorationIncluded={Boolean(pkg.decorationIncluded)} onBack={() => go(PACKAGE_STEP.WHEN)} onDone={() => go(PACKAGE_STEP.EXTRAS)} />
+                          <BasicDetailsStep decorationIncluded={Boolean(pkg.decorationIncluded)} askGuests={false} onBack={() => go(PACKAGE_STEP.WHEN)} onDone={() => go(PACKAGE_STEP.EXTRAS)} />
                         )}
                         {step === PACKAGE_STEP.EXTRAS && <PackageExtrasStep pkg={pkg} onBack={() => go(PACKAGE_STEP.DETAILS)} onDone={() => go(PACKAGE_STEP.PAY)} />}
                         {step === PACKAGE_STEP.PAY && (
@@ -128,7 +128,7 @@ function PackageSummary({ pkg }: { pkg: Package }) {
   const rows = [
     { icon: <PartyPopper size={16} />, label: 'Occasion', value: occasion ? `${occasion.emoji} ${occasion.label}` : null },
     { icon: <CalendarDays size={16} />, label: 'Date', value: state.date ? new Date(`${state.date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) : null },
-    { icon: <Users size={16} />, label: 'Guests', value: String(state.guests) },
+    { icon: <Users size={16} />, label: 'Guests', value: state.kids ? `${state.guests} + ${state.kids} ${state.kids === 1 ? 'kid' : 'kids'} under 5` : `${state.guests} ${state.guests === 1 ? 'person' : 'people'}` },
     { icon: <Clapperboard size={16} />, label: 'Theatre', value: theatre?.name ?? null },
     { icon: <Clock size={16} />, label: 'Time', value: slot ? `${formatTime(slot.start)} – ${formatTime(slot.end)}` : null },
   ]

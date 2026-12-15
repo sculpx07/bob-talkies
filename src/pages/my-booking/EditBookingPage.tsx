@@ -1,3 +1,4 @@
+import { KIDS_RULE, kidsRuleText } from '@/lib/guestCount'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -119,8 +120,11 @@ export default function EditBookingPage() {
     return next
   })
 
-  const min = rules?.minGuests ?? theatre?.capacityMin ?? 1
-  const max = rules?.maxGuests ?? theatre?.capacityMax ?? 100
+  // kids under 5 on the booking stay as booked; every 5 of them count as one guest (src/lib/guestCount.ts)
+  const kids = booking?.kidsUnder5 ?? 0
+  const notCounted = kids - Math.floor(kids / KIDS_RULE.PER_GUEST)
+  const min = Math.max(1, kids, (rules?.minGuests ?? theatre?.capacityMin ?? 1) + notCounted)
+  const max = (rules?.maxGuests ?? theatre?.capacityMax ?? 100) + notCounted
   const decorationPrice = site?.pricing.decorationPricePaise ?? 0
 
   return (
@@ -162,7 +166,7 @@ export default function EditBookingPage() {
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
                           <p className="flex items-center gap-2 font-bold text-[#3d0a24]"><Users size={16} /> Guests</p>
-                          <p className="mt-0.5 text-xs text-[#7d4555]">{theatre && rules ? `${theatre.name} fits ${min}–${max} guests. ${rules.includedGuests} included${rules.extraGuestPricePaise > 0 && max > rules.includedGuests ? `, ${formatINR(rules.extraGuestPricePaise)} per extra guest` : ''}.` : 'Everyone attending, kids included.'}</p>
+                          <p className="mt-0.5 text-xs text-[#7d4555]">{theatre && rules ? `${theatre.name} fits ${min}–${max} guests. ${rules.includedGuests} included${rules.extraGuestPricePaise > 0 && max > rules.includedGuests ? `, ${formatINR(rules.extraGuestPricePaise)} per extra guest` : ''}.` : 'Everyone attending, kids included.'}{kids > 0 ? ` Includes ${kids} ${kids === 1 ? 'kid' : 'kids'} under ${KIDS_RULE.UNDER_AGE}: ${kidsRuleText().toLowerCase()}.` : ''}</p>
                         </div>
                         <Stepper value={guests ?? 1} min={1} max={max} onChange={setGuests} label="guests" />
                       </div>

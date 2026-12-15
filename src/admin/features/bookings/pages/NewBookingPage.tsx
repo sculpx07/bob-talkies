@@ -30,6 +30,8 @@ import { PERMISSIONS } from '@/admin/types/permissions'
 import { PackagePicker } from '../components/PackagePicker'
 import { usePackageOptions } from '@/admin/features/packages/api'
 import { includedAddonsOf, isPackageAtTheatre } from '@/admin/features/packages/utils'
+import { packageLimits, packagePeopleText } from '@/lib/packagePeople'
+import { countedGuests, KIDS_RULE, kidsRuleText } from '@/lib/guestCount'
 import { InstantDiscountCard } from '../components/InstantDiscountCard'
 import { discountDraftSchema, discountForBooking, discountForQuote, EMPTY_DISCOUNT } from '../manualDiscount'
 
@@ -109,9 +111,21 @@ export default function NewBookingPage() {
   // regular-customer discount: once a full mobile number is typed
   const customerMobile = /^[6-9]\d{9}$/.test(mobile?.trim() ?? '') ? mobile.trim() : undefined
   const theatre = theatres.data?.find((t) => t.id === theatreId)
+  // a theatre can take more guests than its maximum (Theatres → More guests than the maximum), not with a package
+  const overflow = theatre?.overflow?.enabled && theatre.overflow.maxGuests && theatre.overflow.maxGuests > theatre.capacityMax ? theatre.overflow : null
+  const guestLimit = theatre ? (overflow && !packageId ? overflow.maxGuests! : theatre.capacityMax) : undefined
   // the chosen package: brings decoration and its add-ons at no charge
   const chosenPackage = packages.data?.find((p) => p.id === packageId)
   const decorationInPackage = Boolean(chosenPackage?.decorationIncluded)
+  // every booking counts kids under 5 as one guest per 5 (src/lib/guestCount.ts)
+  const kids = watch('kids')
+  const kidsCount = Number.isFinite(kids) ? Math.max(0, kids) : 0
+  const counted = guests >= 1 ? countedGuests(guests, kidsCount) : 0
+  // the package's limits: its included guests, or more when it takes extra people (each charged)
+  const limits = chosenPackage ? packageLimits(chosenPackage) : null
+  const packageCount = chosenPackage && limits && guests >= 1
+    ? { counted, max: limits.max, text: packagePeopleText(Math.max(0, guests - kidsCount), Math.min(kidsCount, guests), limits) }
+    : null
   const packageAddons = useMemo(() => includedAddonsOf(chosenPackage), [chosenPackage])
   const [custName, occasion] = watch(['name', 'occasion'])
   const pkg = packages.data?.find((p) => p.id === packageId)
@@ -121,13 +135,14 @@ export default function NewBookingPage() {
     theatreId && date && slot && guests >= 1
       ? {
           theatre: theatreId, date, slot, guests, decoration, addons,
+          kids: kidsCount,
           ...(packageId && { package: packageId }),
           ...(manualDiscount && { manualDiscount }),
           ...(couponCode && { couponCode }),
           ...(customerMobile && { customerMobile, ...(usePoints && { usePoints: true }) }),
         }
       : null
-  ), [theatreId, date, slot, guests, decoration, addons, packageId, manualDiscount?.type, manualDiscount?.value, couponCode, customerMobile, usePoints]) // eslint-disable-line react-hooks/exhaustive-deps
+  ), [theatreId, date, slot, guests, kidsCount, decoration, addons, packageId, manualDiscount?.type, manualDiscount?.value, couponCode, customerMobile, usePoints]) // eslint-disable-line react-hooks/exhaustive-deps
   const quote = useQuote(quoteInput)
   const q = quoteInput ? quote.data : undefined
 
@@ -265,10 +280,20 @@ export default function NewBookingPage() {
           </Step>
 
           <Step n={3} title="Guests & decoration"
-              description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined} done={guests >= 1}>
+              description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests${overflow && !packageId ? ` (up to ${overflow.maxGuests}, ${formatPaise(overflow.perGuestPaise)} each above ${theatre.capacityMax})` : ''}, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined} done={guests >= 1}>
             <div className="grid gap-4 sm:grid-cols-3">
-              <FormField label="Guests (total)" required error={errors.guests?.message}>{(f) => <Input {...f} type="number" min={1} max={theatre?.capacityMax} {...register('guests', num)} />}</FormField>
-              <FormField label="of which kids (3-10)" error={errors.kids?.message}>{(f) => <Input {...f} type="number" min={0} {...register('kids', num)} />}</FormField>
+              <FormField label="Guests (total)" required error={errors.guests?.message}>{(f) => <Input {...f} type="number" min={1} {...register('guests', num)} />}</FormField>
+              <FormField
+                label={`of which kids (under ${KIDS_RULE.UNDER_AGE})`}
+                hint={packageCount
+                  ? `${kidsRuleText('person')}: ${packageCount.text}`
+                  : guestLimit && kidsCount > 0 && guests >= 1 ? `${kidsRuleText()}: ${counted} of ${guestLimit}` : kidsRuleText()}
+                error={errors.kids?.message ?? (packageCount && chosenPackage
+                  ? packageCount.counted > packageCount.max ? `Too many for the ${chosenPackage.name}: ${packageCount.text}` : undefined
+                  : guestLimit && theatre && counted > guestLimit ? `${theatre.name} holds up to ${guestLimit} guests: ${counted} counted` : undefined)}
+              >
+                {(f) => <Input {...f} type="number" min={0} {...register('kids', num)} />}
+              </FormField>
               <div className="flex items-end pb-1.5">
                 <Controller control={control} name="decoration" render={({ field }) => (
                   <Switch id="decoration" checked={decorationInPackage || field.value} disabled={decorationInPackage} onChange={field.onChange} label="Decoration" description={decorationInPackage ? 'Included in the package, no charge' : packageId ? 'Not in this package: switch on to add it, charged' : undefined} />

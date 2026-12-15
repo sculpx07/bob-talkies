@@ -1,4 +1,4 @@
-import { fitsGuests, hasOverflow, overflowGuests, OVERFLOW_MAX_GUESTS, OVERFLOW_SEATING, OVERFLOW_PER_GUEST_PAISE } from '@/features/booking/overflow'
+import { bookableMax, fitsGuests, hasOverflow, overflowGuests, overflowPerGuestPaise } from '@/features/booking/overflow'
 import { OverflowNote } from '@/features/booking/components/OverflowNote'
 import { noTheatreFitMessage } from '@/features/catalog/theatre'
 import { useState } from 'react'
@@ -133,7 +133,7 @@ function TheatreListingCard({
   const renderSlot = (slot: Slot) => {
     const booked = slot.status === 'booked' || slot.status === 'held'
     // this slot's option holds fewer people than the group
-    const tooSmall = slot.maxGuests != null && guests > (hasOverflow(theatre) ? OVERFLOW_MAX_GUESTS : slot.maxGuests)
+    const tooSmall = slot.maxGuests != null && guests > (hasOverflow(theatre) ? bookableMax(theatre) : slot.maxGuests)
     const hot = slot.status === 'high_demand'
     const active = selectedSlotId === slot.id
     const onOffer = !booked && slot.originalPricePaise != null && slot.originalPricePaise > slot.pricePaise
@@ -243,7 +243,7 @@ function TheatreListingCard({
 
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] leading-snug text-[#5b2535]">
           <li className="flex items-center gap-2"><Users size={15} className="shrink-0 text-[#a81a3a]" />
-            {rules.minGuests > 1 ? `${rules.minGuests}–${rules.maxGuests} People` : `Max ${rules.maxGuests} People`}{hasOverflow(theatre) && ` (${OVERFLOW_SEATING} seats, up to ${OVERFLOW_MAX_GUESTS} guests · ${formatINR(OVERFLOW_PER_GUEST_PAISE)} each above ${OVERFLOW_SEATING})`}
+            {rules.minGuests > 1 ? `${rules.minGuests}–${rules.maxGuests} People` : `Max ${rules.maxGuests} People`}{hasOverflow(theatre) && ` (${theatre.capacityMax} seats, up to ${bookableMax(theatre)} guests · ${formatINR(overflowPerGuestPaise(theatre))} each above ${theatre.capacityMax})`}
             {guests > rules.maxGuests && <strong className="text-[#c2255c]"> (your group is larger)</strong>}
           </li>
           <li className="flex items-center gap-2"><Palette size={15} className="shrink-0 text-[#a81a3a]" />Decor {site ? formatINR(site.pricing.decorationPricePaise) : '…'} extra</li>

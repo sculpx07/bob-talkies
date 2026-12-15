@@ -46,6 +46,7 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
 
   const name = watch('name')
   const advanceMode = watch('advanceMode')
+  const [overflowEnabled, capacityMax] = watch(['overflowEnabled', 'capacityMax'])
   const [slug, tagline, description, seoTitle, seoDescription] = watch(['slug', 'tagline', 'description', 'seoTitle', 'seoDescription'])
   const path = `/theatres/${slug || slugify(name || '') || '…'}`
   const isEdit = Boolean(defaultValues.slug)
@@ -97,6 +98,28 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
         <FormField label="Guests included in price" required error={errors.includedGuests?.message}>
           {(f) => <Input {...f} type="number" min={1} {...register('includedGuests', { ...num, deps: ['capacityMin', 'capacityMax'] })} />}
         </FormField>
+        <FullWidth>
+          <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-white/10">
+            <Controller control={control} name="overflowEnabled" render={({ field }) => (
+              <Switch
+                checked={field.value}
+                onChange={field.onChange}
+                label="More guests than the maximum"
+                description="Let a group book more guests than the maximum above, paying a set price for each guest above it (website and admin)"
+              />
+            )} />
+            {overflowEnabled && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Up to how many guests" required hint={`More than the maximum (${capacityMax || '…'})`} error={errors.overflowMaxGuests?.message}>
+                  {(f) => <Input {...f} type="number" min={1} {...register('overflowMaxGuests', { ...num, deps: ['capacityMax'] })} />}
+                </FormField>
+                <FormField label="Price per guest above the maximum" required hint="Charged for each guest above the maximum, instead of the extra guest price" error={errors.overflowPrice?.message}>
+                  {(f) => <MoneyInput {...f} placeholder="200" {...register('overflowPrice', num)} />}
+                </FormField>
+              </div>
+            )}
+          </div>
+        </FullWidth>
       </FormSection>
 
       <FormSection title="Pricing" description="Per slot. Saturday and Sunday use the weekend price. A slot can override these.">

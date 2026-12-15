@@ -21,6 +21,8 @@ export interface QuoteRequest {
   occasion?: string
   /** package booking (/book/package/:id) */
   packageId?: string
+  /** package booking: kids under 5 among the guests */
+  kids?: number
 }
 
 export interface BookingCreateRequest {
@@ -33,6 +35,8 @@ export interface BookingCreateRequest {
   addonIds: string[]
   /** package booking (/book/package/:id) */
   packageId?: string
+  /** package booking: kids under 5 among the guests */
+  kids?: number
   couponCode?: string
   customerName: string
   customerMobile: string

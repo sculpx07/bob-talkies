@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Clapperboard, Minus, Plus } from 'lucide-react'
 import type { Package } from '@/schemas/package'
 import { useBooking } from '@/features/booking/state/booking.context'
@@ -7,6 +7,9 @@ import { useOccasionOptions, useTheatres } from '@/features/catalog/api'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import { packageTheatreIds } from '../package'
+import { packageLimits, packagePeopleText } from '@/lib/packagePeople'
+import { countedGuests, KIDS_RULE, maxKidsFor, maxPeopleFor } from '@/lib/guestCount'
+import { formatINR } from '@/lib/utils/currency'
 
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD, the visitor's day
 
@@ -32,16 +35,29 @@ export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => v
   const theatre = theatres.find((t) => t.id === state.theatreId) ?? null
   const { data: slots = [], isLoading: slotsLoading } = useSlots(state.theatreId, state.date)
 
-  const maxGuests = theatre?.capacityMax ?? 30
+  // people (5 and above) and kids under 5: every 5 kids count as one person, up to the package's most
+  // (its included guests, or more when it takes extra people, each charged)
+  const limits = packageLimits(pkg)
+  const limit = limits.max
+  const counted = countedGuests(state.guests + state.kids, state.kids)
+  const maxPeople = maxPeopleFor(state.kids, limit)
+  const maxKids = maxKidsFor(state.guests, limit)
   const groups = useMemo(() => [...new Set(occasions.map((o) => o.group))], [occasions])
-  const ready = Boolean(state.occasion && state.date && state.theatreId && state.slotId)
+  const ready = Boolean(state.occasion && state.date && state.theatreId && state.slotId && counted <= limit)
 
-  const setGuests = (n: number) => dispatch({ type: 'SET_PEOPLE', guests: Math.min(Math.max(1, n), maxGuests) })
+  // a fresh booking starts at 2 people: never more than the package allows
+  useEffect(() => {
+    if (state.guests > maxPeople) dispatch({ type: 'SET_PEOPLE', guests: maxPeople })
+    if (state.kids > maxKids) dispatch({ type: 'SET_KIDS', kids: maxKids })
+  }, [state.guests, state.kids, maxPeople, maxKids, dispatch])
+
+  const setPeople = (n: number) => dispatch({ type: 'SET_PEOPLE', guests: Math.min(Math.max(1, n), maxPeople) })
+  const setKids = (n: number) => dispatch({ type: 'SET_KIDS', kids: Math.min(Math.max(0, n), maxKids) })
   const pickTheatre = (id: string, slug: string) => dispatch({ type: 'SET_THEATRE_SLOT', theatreId: id, theatreSlug: slug, slotId: '' })
 
   return (
     <div className="space-y-7">
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2">
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold">Occasion <span className="text-[#c2255c]">*</span></span>
           <select
@@ -67,16 +83,22 @@ export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => v
             className="h-12 w-full rounded-2xl px-4 text-[15px] outline-none"
           />
         </label>
-        <div>
-          <span className="mb-1.5 block text-sm font-semibold">Guests</span>
-          <div className="flex h-12 items-center justify-between rounded-2xl bg-[rgba(255,255,255,0.10)] px-2">
-            <button type="button" aria-label="Fewer guests" onClick={() => setGuests(state.guests - 1)} disabled={state.guests <= 1} className="grid h-9 w-9 place-items-center rounded-full bg-[rgba(255,255,255,0.15)] disabled:opacity-40"><Minus size={16} /></button>
-            <span className="text-lg font-bold" aria-live="polite">{state.guests}</span>
-            <button type="button" aria-label="More guests" onClick={() => setGuests(state.guests + 1)} disabled={state.guests >= maxGuests} className="grid h-9 w-9 place-items-center rounded-full bg-[rgba(255,255,255,0.15)] disabled:opacity-40"><Plus size={16} /></button>
-          </div>
-          <p className="mt-1 text-xs text-white/65">{pkg.includedGuests} included in the package{state.guests > pkg.includedGuests ? '; more are charged per guest' : ''}</p>
-        </div>
       </div>
+
+      <section aria-label="Guests" className="rounded-3xl p-4 ring-1 ring-white/15" style={{ background: 'rgba(255,255,255,0.06)' }}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Counter label="People" note={`${KIDS_RULE.UNDER_AGE} years and above`} value={state.guests} min={1} max={maxPeople} onChange={setPeople} />
+          <Counter label="Kids" note={`under ${KIDS_RULE.UNDER_AGE} years`} value={state.kids} min={0} max={maxKids} onChange={setKids} />
+        </div>
+        <p className="mt-3 text-xs text-white/70">
+          {limits.max > limits.included ? (
+            <>The {pkg.name} includes {limits.included} {limits.included === 1 ? 'person' : 'people'}, and takes up to <strong className="text-[#F5C76A]">{limits.max}</strong> at {formatINR(limits.perExtraPaise)} for each extra person.</>
+          ) : (
+            <>The {pkg.name} is for up to <strong className="text-[#F5C76A]">{limit} {limit === 1 ? 'person' : 'people'}</strong>.</>
+          )}
+          {' '}Every {KIDS_RULE.PER_GUEST} kids under {KIDS_RULE.UNDER_AGE} count as 1 person: {packagePeopleText(state.guests, state.kids, limits)}.
+        </p>
+      </section>
 
       <section aria-label="Theatre">
         <h3 className="mb-3 text-sm font-semibold">Theatre</h3>
@@ -86,7 +108,7 @@ export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => v
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {theatres.map((t) => {
               const on = t.id === state.theatreId
-              const tooMany = state.guests > t.capacityMax
+              const tooMany = counted > t.capacityMax
               return (
                 <button
                   key={t.id}
@@ -161,6 +183,20 @@ export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => v
         >
           {ready ? 'Continue' : !state.occasion ? 'Choose the occasion' : !state.date ? 'Pick a date' : !state.theatreId ? 'Pick a theatre' : 'Pick a time'}
         </button>
+      </div>
+    </div>
+  )
+}
+
+/** − n + for a count, with what it counts under the label. */
+function Counter({ label, note, value, min, max, onChange }: { label: string; note: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
+  return (
+    <div>
+      <span className="mb-1.5 block text-sm font-semibold">{label} <span className="text-xs font-normal text-white/60">({note})</span></span>
+      <div className="flex h-12 items-center justify-between rounded-2xl bg-[rgba(255,255,255,0.10)] px-2">
+        <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} onClick={() => onChange(value - 1)} disabled={value <= min} className="grid h-9 w-9 place-items-center rounded-full bg-[rgba(255,255,255,0.15)] disabled:opacity-40"><Minus size={16} /></button>
+        <span className="text-lg font-bold" aria-live="polite">{value}</span>
+        <button type="button" aria-label={`More ${label.toLowerCase()}`} onClick={() => onChange(value + 1)} disabled={value >= max} className="grid h-9 w-9 place-items-center rounded-full bg-[rgba(255,255,255,0.15)] disabled:opacity-40"><Plus size={16} /></button>
       </div>
     </div>
   )

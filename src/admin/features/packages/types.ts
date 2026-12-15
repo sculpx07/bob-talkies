@@ -33,6 +33,8 @@ export interface CelebrationPackage {
   durationHours: number | null
   /** bookings of it get decoration at no extra charge */
   decorationIncluded: boolean
+  /** more people than includedGuests: up to maxGuests, each above the included charged perGuestPaise */
+  overflow?: { enabled: boolean; maxGuests: number | null; perGuestPaise: number } | null
   pricePaise: number
   weekendPricePaise: number
   /** empty = every theatre */

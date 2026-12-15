@@ -37,6 +37,7 @@ export function CouponStep({ embedded = false }: { embedded?: boolean }) {
         slotId: state.slotId ?? undefined,
         date: state.date ?? undefined,
         guests: state.guests + state.kids,
+        kids: state.kids,
         decoration: state.decoration,
         addonIds: state.addonIds,
         occasion: state.occasion ?? undefined,

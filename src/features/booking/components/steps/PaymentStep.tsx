@@ -53,7 +53,8 @@ export function PaymentStep() {
         guests: state.guests + state.kids,
         decoration: state.decoration,
         addonIds: state.addonIds,
-        // only the package booking flow sets one
+        // kids under 5 (every 5 count as one guest); only the package booking flow sets a package
+        kids: state.kids,
         ...(state.packageId && { packageId: state.packageId }),
         couponCode: state.couponCode ?? undefined,
         customerName: state.customerName,
@@ -62,7 +63,6 @@ export function PaymentStep() {
         // checked again by the backend against the occasion's name fields
         celebrationNames: state.celebrationNames.map(tidyName),
         specialInstructions: [
-          state.kids > 0 && `Kids (3-10 yrs): ${state.kids}`,
           state.customRequest && `Cake request: ${state.customRequest}`,
           state.addonRequest && `Add-on request: ${state.addonRequest}`,
           state.specialInstructions,

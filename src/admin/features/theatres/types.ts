@@ -19,6 +19,8 @@ export interface Theatre {
   weekdayPricePaise: number
   weekendPricePaise: number
   extraGuestPricePaise: number
+  /** more guests than capacityMax: up to maxGuests, each above the seats charged perGuestPaise */
+  overflow?: TheatreOverflow | null
   /** lower of weekday / weekend */
   startingPricePaise: number
   durationNote: string
@@ -71,3 +73,10 @@ export type AdvanceInput =
   | { mode: 'default' }
   | { mode: 'percent'; percent: number }
   | { mode: 'fixed'; amountPaise: number }
+
+/** Admin → Theatres → More guests than capacity (bob-admin theatre.overflow). */
+export interface TheatreOverflow {
+  enabled: boolean
+  maxGuests: number | null
+  perGuestPaise: number
+}

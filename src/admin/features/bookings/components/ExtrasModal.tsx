@@ -1,3 +1,4 @@
+import { countsKids, KIDS_RULE } from '@/lib/guestCount'
 import { useEffect, useMemo, useState } from 'react'
 import { Gift, Sparkles } from 'lucide-react'
 import { Button, Checkbox, Modal, QuantityStepper, Switch, useToast } from '@/admin/components/ui'
@@ -22,6 +23,8 @@ export function ExtrasModal({ booking, open, onOpenChange }: { booking: BookingD
   const [addons, setAddons] = useState<AddonLine[]>(linesOf(booking))
   const [override, setOverride] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
+  // kids under 5 count as one guest per 5 (older bookings: kids 3-10, each a full guest)
+  const kidsUnder5 = countsKids(booking)
 
   useEffect(() => {
     if (open) {
@@ -31,8 +34,8 @@ export function ExtrasModal({ booking, open, onOpenChange }: { booking: BookingD
   }, [open, booking])
 
   const input = useMemo(() => (open && guests >= 1
-    ? { theatre: booking.theatre.id, date: booking.date, slot: booking.slot.id, guests, decoration, addons, booking: booking.id }
-    : null), [open, guests, decoration, addons, booking])
+    ? { theatre: booking.theatre.id, date: booking.date, slot: booking.slot.id, guests, kids, decoration, addons, booking: booking.id }
+    : null), [open, guests, kids, decoration, addons, booking])
   const quote = useQuote(input)
   const q = input ? quote.data : undefined
   const blocking = q ? blockingIssues(q) : []
@@ -62,7 +65,7 @@ export function ExtrasModal({ booking, open, onOpenChange }: { booking: BookingD
               <span className="shrink-0"><QuantityStepper label="guests" min={1} max={200} value={Number.isNaN(guests) ? 1 : guests} onChange={setGuests} /></span>
             </div>
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-[#181e34]">
-              <div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kids</p><p className="text-xs text-slate-500 dark:text-slate-400">of the guests</p></div>
+              <div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{kidsUnder5 ? `Kids under ${KIDS_RULE.UNDER_AGE}` : 'Kids (3-10)'}</p><p className="text-xs text-slate-500 dark:text-slate-400">{kidsUnder5 ? `of the guests · every ${KIDS_RULE.PER_GUEST} count as 1` : 'of the guests'}</p></div>
               <span className="shrink-0"><QuantityStepper label="kids" min={0} max={200} value={kids} onChange={setKids} /></span>
             </div>
             <div className="flex items-center gap-3 px-1 sm:col-span-2">

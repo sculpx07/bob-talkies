@@ -50,6 +50,8 @@ export interface ServerQuote {
     name: string
     includedGuests: number
     decorationIncluded: boolean
+    /** more people than included (null: included is the limit) */
+    overflow?: { maxGuests: number; perGuestPaise: number } | null
     /** by website add-on id */
     addons: Array<{ id: string; name: string; quantity: number }>
   }

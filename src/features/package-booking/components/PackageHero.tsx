@@ -20,6 +20,9 @@ export function PackageHero({ pkg, date, compact = false }: { pkg: Package; date
           <p className="text-xs text-white/70">
             {samePrice ? 'every day' : date ? (isWeekendDate(date) ? 'weekend price' : 'weekday price') : `weekday · ${formatINR(pkg.weekendPricePaise)} weekend`}
             <span className="ml-1.5 inline-flex items-center gap-1"><Users size={12} aria-hidden="true" />{pkg.includedGuests} guests included</span>
+            {pkg.overflow && pkg.overflow.maxGuests > pkg.includedGuests && (
+              <span className="block">up to {pkg.overflow.maxGuests} · {formatINR(pkg.overflow.perGuestPaise)} per extra person</span>
+            )}
           </p>
         </div>
       </div>
