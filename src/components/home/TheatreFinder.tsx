@@ -1,3 +1,4 @@
+import { listedUpTo } from '@/features/booking/overflow'
 import { noTheatreFitMessage } from '@/features/catalog/theatre'
 import { TheatreCover } from '@/components/ui/TheatreCover'
 import { useMemo, useState, useRef } from 'react'
@@ -38,10 +39,10 @@ function toFinderTheatre(t: Theatre): FinderTheatre {
     slug: t.slug,
     name: t.name,
     label: look.label,
-    // the maximum only: more guests are offered inside the booking, priced (moreGuests.tsx)
     capacity: guestRangeText(t, 'guests'),
+    // matched up to the guests its price covers; extra guests are added inside the booking (overflow.ts listedUpTo)
     minGuests: t.capacityMin,
-    maxGuests: t.capacityMax,
+    maxGuests: listedUpTo(t),
     desc: t.tagline || t.description,
     images: t.images.length ? t.images.slice(0, 2) : [look.image].filter(Boolean),
     accent: look.accent,

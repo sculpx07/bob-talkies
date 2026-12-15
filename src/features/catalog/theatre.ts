@@ -35,9 +35,10 @@ export const reviewerInitial = (name: string) => name.trim().charAt(0).toUpperCa
  * Why no theatre fits `guests`: names the real limit instead of a generic "reduce your group".
  * Capacities come from Admin → Theatres; nothing here widens them.
  */
-export function noTheatreFitMessage(theatres: Pick<Theatre, 'capacityMin' | 'capacityMax'>[], guests: number): string {
+export function noTheatreFitMessage(theatres: Pick<Theatre, 'capacityMin' | 'includedGuests'>[], guests: number): string {
   if (theatres.length === 0) return `No theatres are available right now.`
-  const largest = Math.max(...theatres.map((t) => t.capacityMax))
+  // theatres are listed up to the guests their price covers (overflow.ts listedUpTo)
+  const largest = Math.max(...theatres.map((t) => Math.max(t.capacityMin, t.includedGuests)))
   if (guests > largest) {
     return `None of our theatres hold ${guests} guests. Our largest space fits up to ${largest}. For bigger groups, please contact us and we'll help you plan.`
   }

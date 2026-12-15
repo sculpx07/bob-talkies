@@ -131,6 +131,11 @@ export default function NewBookingPage() {
   useEffect(() => { resetMore() }, [theatreId, packageId]) // eslint-disable-line react-hooks/exhaustive-deps
   const guestLimit = theatre ? more.limit : undefined
   const tooManyGuests = Boolean(guestLimit && counted > guestLimit)
+  // guests above what the theatre's price covers (and up to its maximum): charged as extra guests.
+  // The website lists a theatre only up to its included guests; here staff see the charge instead.
+  const extraGuestsNote = !chosenPackage && theatre && counted > theatre.includedGuests && counted <= theatre.capacityMax
+    ? `${theatre.name} is set for ${theatre.includedGuests} ${theatre.includedGuests === 1 ? 'guest' : 'guests'}: guests ${theatre.includedGuests + 1}–${theatre.capacityMax} pay the extra guest price`
+    : null
   const packageCount = chosenPackage && limits && guests >= 1
     ? { counted, max: more.limit, text: packagePeopleText(Math.max(0, guests - kidsCount), Math.min(kidsCount, guests), { ...limits, max: more.limit }) }
     : null
@@ -257,7 +262,7 @@ export default function NewBookingPage() {
                 <FormField label="Theatre" required error={errors.theatre?.message}>
                   {(f) => (
                     <Controller control={control} name="theatre" render={({ field }) => (
-                      <TheatreSelect id={f.id} invalid={f.invalid} value={field.value} allLabel="Pick a theatre" onChange={(id) => { field.onChange(id); setValue('slot', ''); setValue('addons', []); keepPackageIfOffered(id) }} />
+                      <TheatreSelect id={f.id} invalid={f.invalid} value={field.value} allLabel="Pick a theatre" showGuests onChange={(id) => { field.onChange(id); setValue('slot', ''); setValue('addons', []); keepPackageIfOffered(id) }} />
                     )} />
                   )}
                 </FormField>
@@ -308,6 +313,11 @@ export default function NewBookingPage() {
                 )} />
               </div>
             </div>
+            {extraGuestsNote && (
+              <p className="mt-4 flex items-start gap-2 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900 ring-1 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-200 dark:ring-sky-500/30">
+                <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{extraGuestsNote}{theatre?.extraGuestPricePaise ? ` (${formatPaise(theatre.extraGuestPricePaise)} each).` : '.'}
+              </p>
+            )}
             {theatre && (
               <div className="mt-4">
                 <MoreGuestsConfirm offer={moreOffer} on={more.on} ask={more.ask} onAccept={more.accept} onDecline={more.decline}

@@ -1,3 +1,4 @@
+import { fitsGuests, guestRangeLabel } from '@/features/booking/overflow'
 import { useEffect, useMemo } from 'react'
 import { Clapperboard, Minus, Plus } from 'lucide-react'
 import type { Package } from '@/schemas/package'
@@ -109,7 +110,8 @@ export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => v
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {theatres.map((t) => {
               const on = t.id === state.theatreId
-              const tooMany = counted > t.capacityMax
+              // same rule as the normal flow: its minimum up to the guests its price covers (overflow.ts)
+              const tooMany = !fitsGuests(t, counted)
               return (
                 <button
                   key={t.id}
@@ -128,7 +130,7 @@ export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => v
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{t.name}</span>
-                    <span className="block text-xs text-white/65">{tooMany ? `Up to ${t.capacityMax} guests` : `${t.capacityMin}–${t.capacityMax} guests`}</span>
+                    <span className="block text-xs text-white/65">{guestRangeLabel(t)}</span>
                   </span>
                 </button>
               )

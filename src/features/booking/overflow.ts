@@ -11,6 +11,8 @@ import { formatINR } from '@/lib/utils/currency'
 type CapacityLike = {
   capacityMin: number
   capacityMax: number
+  /** guests the price covers */
+  includedGuests: number
   /** null / missing: the seats are the limit */
   overflow?: { maxGuests: number; perGuestPaise: number } | null
 }
@@ -22,11 +24,20 @@ export const hasOverflow = (t: Pick<CapacityLike, 'capacityMax' | 'overflow'>) =
 export const bookableMax = (t: Pick<CapacityLike, 'capacityMax' | 'overflow'>) => (hasOverflow(t) ? t.overflow!.maxGuests : t.capacityMax)
 
 /**
- * can this theatre take a group of `guests`, within its maximum? The steps before the details
- * (home, guests, date, theatre) go by the maximum only; more than that is offered inside the
- * booking, priced, once the customer reaches it (moreGuests.tsx).
+ * The biggest group a theatre is listed for before the booking (home, guests, date, theatre):
+ * the guests its price covers. Extra guests (charged, up to its maximum) and more than the
+ * maximum (moreGuests.tsx) are added inside the booking, on the details step.
  */
-export const fitsGuests = (t: CapacityLike, guests: number) => t.capacityMin <= guests && t.capacityMax >= guests
+export const listedUpTo = (t: Pick<CapacityLike, 'capacityMin' | 'includedGuests'>) => Math.max(t.capacityMin, t.includedGuests)
+
+/** "For 2 guests" / "For 4–6 guests": the groups a theatre is listed for */
+export function guestRangeLabel(t: Pick<CapacityLike, 'capacityMin' | 'includedGuests'>): string {
+  const top = listedUpTo(t)
+  return top === t.capacityMin ? `For ${top} ${top === 1 ? 'guest' : 'guests'}` : `For ${t.capacityMin}–${top} guests`
+}
+
+/** is this theatre listed for a group of `guests`? (its minimum up to the guests its price covers) */
+export const fitsGuests = (t: Pick<CapacityLike, 'capacityMin' | 'includedGuests'>, guests: number) => t.capacityMin <= guests && listedUpTo(t) >= guests
 
 /** guests above the seats */
 export const overflowGuests = (t: Pick<CapacityLike, 'capacityMax' | 'overflow'>, guests: number) =>
