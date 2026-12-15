@@ -100,7 +100,7 @@ export function UnpaidUpcomingCard({
                   <button
                     type="button"
                     onClick={() => navigate(`/bookings/${b.id}`)}
-                    className="focus-ring group flex h-full w-full flex-col rounded-3xl bg-white p-5 text-left ring-1 ring-zinc-200/80 transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-18px_rgba(234,88,12,0.5)] hover:ring-amber-300/70 dark:bg-[#181e34] dark:ring-white/[0.07] dark:hover:ring-amber-400/30"
+                    className="focus-ring group flex h-full w-full flex-col rounded-3xl bg-white p-5 text-left ring-1 ring-zinc-200/80 transition-transform hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-18px_rgba(234,88,12,0.5)] hover:ring-amber-300/70 dark:bg-[#181e34] dark:ring-white/[0.07] dark:hover:ring-amber-400/30"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">

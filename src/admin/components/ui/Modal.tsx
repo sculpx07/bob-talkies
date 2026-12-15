@@ -3,7 +3,8 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { cn } from '@/admin/lib/utils/cn'
 import { Button, type ButtonVariant } from './Button'
-import { SOFT_TONES, type SoftTone } from './SoftCard'
+import { CARD_FIELDS, SOFT_FIELDS } from './FormSection'
+import type { SoftTone } from './SoftCard'
 
 const widths = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' } as const
 
@@ -18,11 +19,13 @@ interface ModalProps {
   tone?: SoftTone
   /** buttons row at the bottom */
   footer?: ReactNode
+  /** 'plain' = quiet filled fields (default, same in every dialog); 'soft' = floating white fields */
+  fields?: 'soft' | 'plain'
   children?: ReactNode
 }
 
 /** Centered dialog with title, scrollable body and optional footer. */
-export function Modal({ open, onOpenChange, title, description, size = 'md', icon, tone = 'violet', footer, children }: ModalProps) {
+export function Modal({ open, onOpenChange, title, description, size = 'md', icon, footer, fields = 'plain', children }: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -30,17 +33,18 @@ export function Modal({ open, onOpenChange, title, description, size = 'md', ico
         <Dialog.Content
           className={cn(
             'fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden',
-            'rounded-[28px] bg-white shadow-[0_30px_80px_-20px_rgba(15,23,43,0.45)] focus:outline-none data-[state=open]:animate-fade-in dark:bg-[#12172a] dark:shadow-none dark:ring-1 dark:ring-white/10',
+            'rounded-[32px] bg-white shadow-[0_40px_90px_-24px_rgba(79,70,229,0.45)] focus:outline-none data-[state=open]:animate-fade-in dark:bg-[#12172a] dark:shadow-none dark:ring-1 dark:ring-white/10',
             widths[size],
           )}
         >
-          <div className="flex items-start justify-between gap-4 px-7 pb-2 pt-7">
-            <div className="flex min-w-0 items-center gap-4">
+          <div className="relative flex shrink-0 items-start justify-between gap-4 overflow-hidden bg-gradient-to-b from-violet-50 to-white px-7 pb-5 pt-7 dark:bg-none">
+            <span aria-hidden="true" className="pointer-events-none absolute -left-10 -top-14 h-40 w-40 rounded-full bg-violet-300/40 blur-3xl dark:bg-violet-500/15" />
+            <div className="relative flex min-w-0 items-center gap-4">
               {icon && (
-                <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl [&>svg]:h-6 [&>svg]:w-6', SOFT_TONES[tone])}>{icon}</span>
+                <span className="animate-grad-flow flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(120deg,#7c3aed,#4f46e5,#ec4899,#7c3aed)] bg-[length:250%_100%] text-white shadow-[0_0_0_6px_rgba(124,58,237,0.14)] [&>svg]:h-6 [&>svg]:w-6">{icon}</span>
               )}
               <div className="min-w-0">
-                <Dialog.Title className="font-display text-xl font-bold tracking-tight text-[#0f172b] dark:text-white">{title}</Dialog.Title>
+                <Dialog.Title className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white">{title}</Dialog.Title>
                 {description ? (
                   <Dialog.Description className="mt-1 text-sm text-[#62748e] dark:text-slate-400">{description}</Dialog.Description>
                 ) : (
@@ -48,24 +52,22 @@ export function Modal({ open, onOpenChange, title, description, size = 'md', ico
                 )}
               </div>
             </div>
-            <Dialog.Close className="focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-slate-500 transition-colors hover:bg-zinc-200 hover:text-slate-700 dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/[0.12]" aria-label="Close">
+            <Dialog.Close className="focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 shadow-[0_1px_2px_rgba(15,23,42,0.08),0_6px_14px_-8px_rgba(79,70,229,0.35)] transition-transform hover:rotate-90 hover:text-violet-700 dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/[0.12]" aria-label="Close">
               <X className="h-[18px] w-[18px]" />
             </Dialog.Close>
           </div>
           {children && (
             <div
               className={cn(
-                'no-scrollbar overflow-y-auto px-7 py-5',
-                '[&_.field]:rounded-xl [&_.field]:border-0 [&_.field]:bg-zinc-100 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_.field:focus]:ring-2',
-                'dark:[&_.field]:bg-[#181e34] dark:[&_.field:focus]:bg-[#1d2440] dark:[&_.field]:text-white',
-                '[&_label]:text-[13px] [&_label]:font-semibold [&_label]:text-slate-600 dark:[&_label]:text-slate-300',
+                'no-scrollbar min-h-0 overflow-y-auto px-7 py-5',
+                fields === 'plain' ? CARD_FIELDS : SOFT_FIELDS,
               )}
             >
               {children}
             </div>
           )}
           {footer && (
-            <div className="flex items-center justify-end gap-3 px-7 pb-6 pt-3 [&_button]:h-11 [&_button]:rounded-full [&_button]:px-6 [&_button]:font-semibold [&_button:not(.bg-violet-600):not(.bg-red-600)]:border-0 [&_button:not(.bg-violet-600):not(.bg-red-600)]:shadow-none dark:[&_button:not(.bg-violet-600):not(.bg-red-600)]:bg-white/[0.08] dark:[&_button:not(.bg-violet-600):not(.bg-red-600)]:text-slate-100">
+            <div className="flex items-center justify-end gap-3 border-t border-violet-100/70 px-7 pb-6 pt-4 dark:border-white/10 [&_button]:h-11 [&_button]:rounded-full [&_button]:px-6 [&_button]:font-semibold [&_button:not(.bg-violet-600):not(.bg-red-600)]:border-0 [&_button:not(.bg-violet-600):not(.bg-red-600)]:shadow-none dark:[&_button:not(.bg-violet-600):not(.bg-red-600)]:bg-white/[0.08] dark:[&_button:not(.bg-violet-600):not(.bg-red-600)]:text-slate-100">
               {footer}
             </div>
           )}
@@ -124,11 +126,11 @@ export function Drawer({ open, onOpenChange, title, side = 'right', className, c
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-900/40 data-[state=open]:animate-fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
         <Dialog.Content
           className={cn(
             'fixed inset-y-0 z-50 flex w-[min(100vw,22rem)] flex-col bg-white shadow-xl focus:outline-none',
-            side === 'right' ? 'right-0' : 'left-0',
+            side === 'right' ? 'right-0 data-[state=closed]:animate-drawer-out-right data-[state=open]:animate-drawer-in-right' : 'left-0 data-[state=closed]:animate-drawer-out-left data-[state=open]:animate-drawer-in-left',
             className,
           )}
         >
@@ -138,5 +140,16 @@ export function Drawer({ open, onOpenChange, title, side = 'right', className, c
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  )
+}
+
+/** a titled part of a dialog form: heading, one line of help, then its fields */
+export function ModalSection({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section>
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
+      {hint && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
+      <div className="mt-4 space-y-5">{children}</div>
+    </section>
   )
 }

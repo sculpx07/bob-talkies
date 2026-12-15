@@ -141,7 +141,7 @@ function CelebrationsTab({ query, kind }: { query: ReturnType<typeof celebration
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">
             {fun
@@ -169,9 +169,9 @@ function CelebrationsTab({ query, kind }: { query: ReturnType<typeof celebration
           : <EmptyState icon={<PartyPopper className="h-5 w-5" />} title="No celebrations yet" description="The website menu is empty until you add some, or run npm run seed:content in bob-admin." />}
         renderItem={(c) => (
           <>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pink-50 text-lg">{c.emoji || (fun ? '🎬' : '🎉')}</span>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-50 to-violet-50 text-2xl">{c.emoji || (fun ? '🎬' : '🎉')}</span>
             <span className="min-w-0">
-              <span className="block truncate font-medium text-slate-900">{c.label}</span>
+              <span className="block truncate font-medium text-slate-800 dark:text-white">{c.label}</span>
               <span className="block truncate text-xs text-slate-500">
                 /{section}/{c.slug}{c.showInMenu ? '' : ' · not in menu'}{c.experienceCategory ? ` · home card in ${c.experienceCategory.label}` : ''}
               </span>
@@ -210,7 +210,7 @@ function MomentPhotosTab({ query }: { query: ReturnType<typeof momentPhotoApi.us
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Photos in the home page's “Real Moments, Real Memories” strip, in this order. With none shown, the strip is hidden.</p>
           <p className="text-xs text-slate-500">Its headings are under Home section text.</p>
@@ -232,8 +232,8 @@ function MomentPhotosTab({ query }: { query: ReturnType<typeof momentPhotoApi.us
         empty={<EmptyState icon={<Camera className="h-5 w-5" />} title="No photos yet" description="Add photos from your celebrations, or run npm run setup:home-moments in bob-admin." />}
         renderItem={(p) => (
           <>
-            <img src={p.image} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-md border border-slate-200 object-cover" />
-            <span className="min-w-0 truncate font-medium text-slate-900">{p.caption}</span>
+            <img src={p.image} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-xl object-cover" />
+            <span className="min-w-0 truncate font-medium text-slate-800 dark:text-white">{p.caption}</span>
           </>
         )}
       />
@@ -267,7 +267,7 @@ function ReelsTab({ query }: { query: ReturnType<typeof reelApi.useList> }) {
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
         <p className="text-sm text-slate-600">Cards in the home page's “Watch Our Reels” strip, in this order. With none shown, the strip is hidden.</p>
         {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add reel</Button>}
       </div>
@@ -286,9 +286,9 @@ function ReelsTab({ query }: { query: ReturnType<typeof reelApi.useList> }) {
         empty={<EmptyState icon={<ImageIcon className="h-5 w-5" />} title="No reels yet" description="Add a cover picture and the reel's Instagram link, or run npm run seed:content in bob-admin." />}
         renderItem={(r) => (
           <>
-            <img src={r.image} alt="" className="h-14 w-11 shrink-0 rounded-md border border-slate-200 object-cover" />
+            <img src={r.image} alt="" className="h-14 w-11 shrink-0 rounded-xl object-cover" />
             <span className="min-w-0">
-              <span className="block truncate font-medium text-slate-900">{r.title}</span>
+              <span className="block truncate font-medium text-slate-800 dark:text-white">{r.title}</span>
               <span className="flex items-center gap-1 truncate text-xs text-slate-500">
                 <ExternalLink className="h-3 w-3 shrink-0" />{r.url || 'Reels page of @bob_talkies'}
               </span>
@@ -340,7 +340,7 @@ function GalleryPhotosTab({ query, tabs }: { query: ReturnType<typeof galleryApi
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Photos on the website's Gallery page, in this order within each tab. The first 9 of a tab make its mosaic; more are shown below it.</p>
           <p className="text-xs text-slate-500">Replace the stock photos with real ones: add your photos, then hide or delete the stock ones.</p>
@@ -371,9 +371,9 @@ function GalleryPhotosTab({ query, tabs }: { query: ReturnType<typeof galleryApi
         empty={<EmptyState icon={<Images className="h-5 w-5" />} title={tab ? `No photos in ${tabName(tab)} yet` : 'No photos yet'} description="Add photos from your celebrations, or run npm run seed:content in bob-admin." />}
         renderItem={(p) => (
           <>
-            <img src={p.image} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-md border border-slate-200 object-cover" />
+            <img src={p.image} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
             <span className="min-w-0">
-              <span className="block truncate font-medium text-slate-900">{p.alt}</span>
+              <span className="block truncate font-medium text-slate-800 dark:text-white">{p.alt}</span>
               <span className="block truncate text-xs text-slate-500">{tabName(p.tab)}{/pexels\.com|unsplash\.com/i.test(p.image) ? ' · stock photo' : ''}</span>
             </span>
           </>
@@ -410,7 +410,7 @@ function GalleryTabsTab({ query, photos }: { query: ReturnType<typeof galleryTab
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Tabs of the website's Gallery page, in this order. A tab with no shown photo is left out.</p>
           <p className="text-xs text-slate-500">Renaming a tab keeps its photos. To put a photo in a tab, open it under Photos.</p>
@@ -435,7 +435,7 @@ function GalleryTabsTab({ query, photos }: { query: ReturnType<typeof galleryTab
           const shown = all.filter((p) => p.isActive).length
           return (
             <span className="min-w-0">
-              <span className="block truncate font-medium text-slate-900">{t.label}</span>
+              <span className="block truncate font-medium text-slate-800 dark:text-white">{t.label}</span>
               <span className="block truncate text-xs text-slate-500">
                 {all.length ? `${all.length} photo${all.length > 1 ? 's' : ''}, ${shown} shown` : 'No photos yet: not shown on the website'}
               </span>
@@ -480,7 +480,7 @@ function ExperienceTabsTab({ query, celebrations }: { query: ReturnType<typeof e
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Tabs of the home page's “Every Experience” section, in this order. A tab with no shown item is left out.</p>
           <p className="text-xs text-slate-500">Cards are Entertainment items only: to put one in a tab, open it under Items and pick the tab under “Home page card”.</p>
@@ -505,9 +505,9 @@ function ExperienceTabsTab({ query, celebrations }: { query: ReturnType<typeof e
           const cards = cardsIn(c.id)
           return (
             <>
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white" style={{ background: c.color }}><Icon className="h-4 w-4" /></span>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white" style={{ background: c.color }}><Icon className="h-4 w-4" /></span>
               <span className="min-w-0">
-                <span className="block truncate font-medium text-slate-900">{c.label}</span>
+                <span className="block truncate font-medium text-slate-800 dark:text-white">{c.label}</span>
                 <span className="block truncate text-xs text-slate-500">
                   {cards.length ? `${cards.length} card${cards.length > 1 ? 's' : ''}: ${cards.map((x) => x.label).join(', ')}` : 'No cards yet: not shown on the website'}
                 </span>
@@ -548,7 +548,7 @@ function SurpriseIdeasTab({ query }: { query: ReturnType<typeof surpriseIdeaApi.
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
         <p className="text-sm text-slate-600">The home page's “Personalise Your Surprise” carousel and the /personalise page, in this order.</p>
         {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add idea</Button>}
       </div>
@@ -568,11 +568,10 @@ function SurpriseIdeasTab({ query }: { query: ReturnType<typeof surpriseIdeaApi.
         renderItem={(s) => (
           <>
             <span className="relative shrink-0">
-              <img src={s.image} alt="" className="h-14 w-11 rounded-md border border-slate-200 object-cover" />
-              <span className="absolute left-1 top-1 h-4 w-1 rounded-full" style={{ background: s.color }} />
+              <img src={s.image} alt="" className="h-14 w-11 rounded-xl object-cover" />
             </span>
             <span className="min-w-0">
-              <span className="flex items-center gap-1.5 truncate font-medium text-slate-900">{s.title}{s.video && <Film className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-label="has a video" />}</span>
+              <span className="flex items-center gap-1.5 truncate font-medium text-slate-800 dark:text-white">{s.title}{s.video && <Film className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-label="has a video" />}</span>
               <span className="block truncate text-xs text-slate-500">{where(s) || 'not shown anywhere'} · /personalise#{s.slug}</span>
             </span>
           </>

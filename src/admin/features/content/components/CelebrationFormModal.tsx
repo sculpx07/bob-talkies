@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
-import { Button, ChipGroup, FormField, IconButton, Input, Modal, SegmentedControl, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
+import { Button, ChipGroup, FormField, IconButton, Input, Modal, ModalSection, SegmentedControl, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { CharCount, SeoPreview } from '@/admin/components/ui/SeoPreview'
 import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
@@ -87,9 +87,10 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
         : <><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{celebration ? 'Save' : `Add ${noun.toLowerCase()}`}</Button></>}
     >
       <form onSubmit={submit} noValidate>
-        <fieldset disabled={readOnly} className="space-y-5">
+        <fieldset disabled={readOnly} className="space-y-9">
           {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
+          <ModalSection title="Basics" hint="What it is and where it appears on the website.">
           <Controller control={control} name="kind" render={({ field }) => (
             <div className="space-y-1.5">
               <SegmentedControl
@@ -107,8 +108,8 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
             </div>
           )} />
 
-          <div className="grid gap-4 sm:grid-cols-[6rem_1fr_1fr]">
-            <FormField label="Emoji" hint="Menu icon" error={errors.emoji?.message}>{(f) => <Input {...f} maxLength={16} placeholder="🎂" {...register('emoji')} />}</FormField>
+          <div className="grid gap-4 sm:grid-cols-[4.5rem_1fr_1fr]">
+            <FormField label="Emoji" hint="Menu icon" error={errors.emoji?.message}>{(f) => <Input {...f} maxLength={16} placeholder="🎂" className="px-0 text-center text-lg" {...register('emoji')} />}</FormField>
             <FormField label="Menu label" required hint="e.g. Birthday Parties" error={errors.label?.message}>{(f) => <Input {...f} maxLength={40} {...labelField} />}</FormField>
             <FormField
               label="Slug"
@@ -120,7 +121,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
             </FormField>
           </div>
 
-          <div className="flex flex-wrap gap-6 rounded-lg bg-slate-50 px-4 py-3">
+          <div className="grid gap-4 rounded-2xl bg-zinc-50 p-4 sm:grid-cols-2 dark:bg-white/[0.04]">
             <Controller control={control} name="isActive" render={({ field }) => (
               <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="On the website" description="Off hides it everywhere: menu, page and booking." />
             )} />
@@ -129,7 +130,9 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
             )} />
           </div>
 
-          <h3 className="border-b border-slate-100 pb-1 text-sm font-semibold text-slate-900">Page</h3>
+          </ModalSection>
+
+          <ModalSection title="Page" hint="The heading, text and pictures of its own page.">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Heading" required error={errors.heading?.message}>{(f) => <Input {...f} maxLength={100} {...register('heading')} />}</FormField>
             <FormField label="Sub-heading" error={errors.subheading?.message}>{(f) => <Input {...f} maxLength={200} {...register('subheading')} />}</FormField>
@@ -163,12 +166,10 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
             )}
           </FormField>
 
+          </ModalSection>
+
           {/* home page cards are Entertainment items only (the Celebrations menu never shares items with the home tabs) */}
-          {chosenKind === 'entertainment' && (<>
-          <div className="border-b border-slate-100 pb-1">
-            <h3 className="text-sm font-semibold text-slate-900">Home page card</h3>
-            <p className="text-xs text-slate-500">A card in the home page's “Every Experience” section, under the tab you pick. Its “Book” button books this item.</p>
-          </div>
+          {chosenKind === 'entertainment' && (<ModalSection title="Home page card" hint="A card in the home page's “Every Experience” section, under the tab you pick. Its “Book” button books this item.">
           <FormField label="Tab" hint="No tab = no card on the home page. Cards in a tab follow this list's order." error={errors.experienceCategory?.message}>
             {(f) => (
               <Select
@@ -217,12 +218,9 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
               )}
             </FormField>
           )}
-          </>)}
+          </ModalSection>)}
 
-          <div className="border-b border-slate-100 pb-1">
-            <h3 className="text-sm font-semibold text-slate-900">SEO</h3>
-            <p className="text-xs text-slate-500">How this page appears in Google. Leave empty to use the label and description.</p>
-          </div>
+          <ModalSection title="SEO" hint="How this page appears in Google. Leave empty to use the label and description.">
           <FormField label="Page title" hint={<CharCount value={seoTitle} max={SEO_TITLE_MAX} />} error={errors.seoTitle?.message}>
             {(f) => <Input {...f} maxLength={SEO_TITLE_MAX} placeholder={`Book for ${label || 'this celebration'} in Hyderabad | BOB Talkies`} {...register('seoTitle')} />}
           </FormField>
@@ -236,9 +234,11 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
             fallbackTitle={`Book for ${label || 'this celebration'} in Hyderabad | BOB Talkies`}
             fallbackDescription={(description ?? '').slice(0, SEO_DESCRIPTION_MAX)}
           />
+          </ModalSection>
 
-          <div className="flex items-center justify-between border-b border-slate-100 pb-1">
-            <h3 className="text-sm font-semibold text-slate-900">Questions &amp; answers</h3>
+          <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Questions &amp; answers</h3>
             {!readOnly && faqs.fields.length < 15 && (
               <Button variant="ghost" size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => faqs.append({ question: '', answer: '' })}>Add question</Button>
             )}
@@ -247,7 +247,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
           {faqs.fields.length === 0 && <p className="text-sm text-slate-500">No questions on this page.</p>}
           <div className="space-y-3">
             {faqs.fields.map((item, i) => (
-              <div key={item.id} className="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_auto]">
+              <div key={item.id} className="grid gap-3 rounded-2xl bg-zinc-50 p-4 sm:grid-cols-[1fr_auto] dark:bg-white/[0.04]">
                 <div className="space-y-3">
                   <FormField label={`Question ${i + 1}`} error={errors.faqs?.[i]?.question?.message}>{(f) => <Input {...f} maxLength={200} {...register(`faqs.${i}.question`)} />}</FormField>
                   <FormField label="Answer" error={errors.faqs?.[i]?.answer?.message}>{(f) => <Textarea {...f} rows={2} maxLength={1000} {...register(`faqs.${i}.answer`)} />}</FormField>
@@ -256,6 +256,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
               </div>
             ))}
           </div>
+          </section>
         </fieldset>
       </form>
     </Modal>

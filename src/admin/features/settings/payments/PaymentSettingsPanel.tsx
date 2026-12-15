@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronDown, Lock } from 'lucide-react'
+import { Check, ChevronDown, CreditCard, Landmark, Lock, Wallet } from 'lucide-react'
 import { Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, ErrorState, LoadingBlock, useToast } from '@/admin/components/ui'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime } from '@/admin/lib/utils/date'
@@ -42,28 +42,37 @@ function ProviderCard({ s, canEdit }: { s: PaymentSettings; canEdit: boolean }) 
 
   return (
     <Card>
-      <CardHeader title="Payment provider" description="Takes the advance (or full amount) when a customer books on the website. Until the chosen gateway's keys are saved, the website asks customers to call or WhatsApp." />
-      <CardBody className="space-y-4">
+      <CardHeader icon={<Wallet />} title="Payment provider" description="Takes the advance (or full amount) when a customer books on the website. Until the chosen gateway's keys are saved, the website asks customers to call or WhatsApp." />
+      <CardBody className="space-y-6">
         <div role="radiogroup" aria-label="Payment provider" className="grid gap-3 sm:grid-cols-2">
           {PROVIDERS.map((p) => {
             const reason = disabledReason(p.value)
             const active = choice === p.value
             const mode = modeOf(s, p.value)
+            const Icon = p.value === 'cashfree' ? Landmark : CreditCard
             return (
               <label key={p.value} className={cn(
-                'flex gap-3 rounded-xl border p-4 text-sm',
+                'group relative flex flex-col gap-4 rounded-3xl p-6 text-sm transition',
                 reason ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
-                active ? 'border-violet-500 bg-violet-50 ring-1 ring-violet-500' : 'border-slate-200 hover:border-slate-300',
+                active ? 'bg-violet-50 shadow-[0_12px_32px_-18px_rgba(124,58,237,0.5)] ring-2 ring-violet-500 dark:bg-violet-500/15' : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]',
               )}>
-                <input type="radio" name="provider" className="mt-0.5 accent-violet-600" value={p.value} checked={active}
+                <input type="radio" name="provider" className="peer sr-only" value={p.value} checked={active}
                   disabled={!canEdit || Boolean(reason)} onChange={() => setChoice(p.value)} />
+                <span className="flex items-start justify-between">
+                  <span className={cn('flex h-12 w-12 items-center justify-center rounded-2xl', active ? 'bg-violet-600 text-white' : 'bg-white text-violet-600 dark:bg-white/10')}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className={cn('flex h-6 w-6 items-center justify-center rounded-full transition', active ? 'bg-violet-600 text-white' : 'bg-white ring-1 ring-zinc-300 dark:bg-transparent dark:ring-white/20')}>
+                    {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                  </span>
+                </span>
                 <span>
-                  <span className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
+                  <span className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-800 dark:text-white">
                     {p.label}
                     {s.provider === p.value && <Badge tone="success" dot>In use</Badge>}
                     {mode && <Badge tone={mode === 'live' ? 'danger' : 'warning'}>{mode === 'live' ? 'Live' : 'Test'}</Badge>}
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500">{reason || p.description}</span>
+                  <span className="mt-1 block text-[13px] leading-relaxed text-slate-500">{reason || p.description}</span>
                 </span>
               </label>
             )
@@ -96,7 +105,7 @@ function RazorpaySection({ s, canEdit }: { s: PaymentSettings; canEdit: boolean 
   return (
     <div className="space-y-4">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className="focus-ring flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm">
+        className="focus-ring flex w-full items-center justify-between rounded-2xl bg-white px-5 py-4 text-left text-sm shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] dark:bg-[#12172a] dark:shadow-none">
         <span>
           <span className="font-medium text-slate-900">Razorpay</span>
           <span className="ml-2 text-slate-500">{s.provider === 'razorpay' ? 'in use' : 'kept for later'}</span>

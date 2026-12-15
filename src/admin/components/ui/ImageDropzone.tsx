@@ -55,17 +55,19 @@ export function ImageDropzone({ onFiles, accept, maxFileMb, remaining, multiple 
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
       className={cn(
-        'focus-ring flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors',
-        dragging ? 'border-violet-500 bg-violet-50' : 'border-slate-300 hover:border-violet-400 hover:bg-slate-50',
-        disabled && 'cursor-not-allowed opacity-60 hover:border-slate-300 hover:bg-transparent',
+        'focus-ring group flex w-full flex-col items-center justify-center gap-2 rounded-2xl px-4 py-8 text-center transition-colors',
+        dragging ? 'bg-violet-50 ring-2 ring-violet-400 dark:bg-violet-500/15' : 'bg-zinc-50 hover:bg-violet-50/70 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]',
+        disabled && 'cursor-not-allowed opacity-60 hover:bg-zinc-50',
         className,
       )}
     >
-      {uploading ? <Spinner className="h-6 w-6 text-violet-600" /> : <ImagePlus className="h-6 w-6 text-slate-400" />}
-      <span className="text-sm font-medium text-slate-700">
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-violet-600 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_18px_-10px_rgba(79,70,229,0.45)] transition-transform group-hover:scale-105 dark:bg-white/10 dark:text-violet-300">
+        {uploading ? <Spinner className="h-5 w-5" /> : <ImagePlus className="h-5 w-5" />}
+      </span>
+      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
         {uploading ? 'Uploading…' : remaining <= 0 ? 'Image limit reached' : 'Click or drop images here'}
       </span>
-      <span className="text-xs text-slate-500">JPG, PNG, WebP, AVIF or GIF · up to {maxFileMb} MB each</span>
+      <span className="text-xs text-slate-400">JPG, PNG, WebP, AVIF or GIF · up to {maxFileMb} MB each</span>
       <input
         ref={input}
         type="file"

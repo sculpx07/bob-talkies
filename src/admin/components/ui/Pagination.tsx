@@ -12,7 +12,7 @@ export function Pagination({ pagination, onPageChange }: { pagination?: Paginati
   const to = Math.min(page * limit, total)
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-[#62748e] dark:text-slate-400">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm text-[#62748e] dark:text-slate-400">
       <p>
         Showing <span className="font-semibold text-[#0f172b] dark:text-white">{from}–{to}</span> of{' '}
         <span className="font-semibold text-[#0f172b] dark:text-white">{total}</span>

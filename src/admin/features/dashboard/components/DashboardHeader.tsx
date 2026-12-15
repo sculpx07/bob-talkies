@@ -72,7 +72,7 @@ export function DashboardHeader({
           {seesBookings && (
             <Link
               to="/bookings"
-              className="focus-ring inline-flex items-center rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-violet-700 shadow-[0_2px_8px_-2px_rgba(15,23,43,0.12)] transition-all hover:text-violet-800 dark:bg-violet-600 dark:text-white dark:shadow-[0_4px_14px_-2px_rgba(124,58,237,0.55)] dark:hover:bg-violet-500 dark:hover:text-white"
+              className="focus-ring inline-flex items-center rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-violet-700 shadow-[0_2px_8px_-2px_rgba(15,23,43,0.12)] transition-transform hover:text-violet-800 dark:bg-violet-600 dark:text-white dark:shadow-[0_4px_14px_-2px_rgba(124,58,237,0.55)] dark:hover:bg-violet-500 dark:hover:text-white"
             >
               Bookings
             </Link>
@@ -83,7 +83,7 @@ export function DashboardHeader({
               className={
                 seesBookings
                   ? 'focus-ring inline-flex items-center rounded-full px-4 py-1.5 text-[13px] font-medium text-[#62748e] transition-all hover:bg-white/70 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white'
-                  : 'focus-ring inline-flex items-center rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-violet-700 shadow-[0_2px_8px_-2px_rgba(15,23,43,0.12)] transition-all hover:text-violet-800 dark:bg-violet-600 dark:text-white dark:shadow-[0_4px_14px_-2px_rgba(124,58,237,0.55)] dark:hover:bg-violet-500 dark:hover:text-white'
+                  : 'focus-ring inline-flex items-center rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-violet-700 shadow-[0_2px_8px_-2px_rgba(15,23,43,0.12)] transition-transform hover:text-violet-800 dark:bg-violet-600 dark:text-white dark:shadow-[0_4px_14px_-2px_rgba(124,58,237,0.55)] dark:hover:bg-violet-500 dark:hover:text-white'
               }
             >
               Reports

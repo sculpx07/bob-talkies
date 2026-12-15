@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ExternalLink, Eye, EyeOff, ImagePlus, MoreHorizontal, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Badge, Button, ConfirmDialog, ErrorState, FormField, FormSection, FullWidth, IconButton, Input, LoadingBlock, Menu, SegmentedControl, TagInput, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
+  Badge, Button, DateField, ConfirmDialog, ErrorState, FormField, FormSection, FullWidth, IconButton, Input, LoadingBlock, Menu, SegmentedControl, TagInput, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
 import { CharCount, SeoPreview } from '@/admin/components/ui/SeoPreview'
 import { Can } from '@/admin/auth/guards'
 import { useAuth } from '@/admin/auth/AuthProvider'
@@ -202,7 +202,7 @@ export default function BlogEditorPage() {
               {(f) => <Input {...f} maxLength={80} {...register('authorName')} />}
             </FormField>
             <FormField label="Date" hint="Shown on the post. Empty = the day it is published; a later date schedules it" error={errors.publishedOn?.message}>
-              {(f) => <Input {...f} type="date" {...register('publishedOn')} />}
+              {(f) => <DateField control={control} name="publishedOn" id={f.id} invalid={f.invalid} />}
             </FormField>
             <FullWidth>
               <FormField label="Tags" hint="Optional keywords; press Enter after each" error={errors.tags?.message}>

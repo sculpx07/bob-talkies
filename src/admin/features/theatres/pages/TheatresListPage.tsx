@@ -80,18 +80,17 @@ export default function TheatresListPage() {
       ) : (
         <ul className={cn('grid gap-5 sm:grid-cols-2 xl:grid-cols-3', query.isPlaceholderData && 'opacity-60')}>
           {query.data.theatres.map((t) => (
-            <li key={t.id}>
+            <li key={t.id} className="h-full">
               <article
                 onClick={() => navigate(`/theatres/${t.id}`)}
-                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[28px] bg-white p-2.5 shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] ring-1 ring-zinc-200/60 transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-18px_rgba(79,70,229,0.45)] dark:bg-[#12172a] dark:shadow-none dark:ring-white/[0.07]"
+                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] transition-transform hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-18px_rgba(79,70,229,0.45)] dark:bg-[#12172a] dark:shadow-none"
               >
-                <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-zinc-100 dark:bg-white/[0.06]">
+                <div className="relative aspect-[16/9] overflow-hidden bg-zinc-100 dark:bg-white/[0.06]">
                   {t.images[0] ? (
                     <img src={t.images[0]} alt="" loading="lazy" className={cn('h-full w-full object-cover transition-transform duration-500 group-hover:scale-105', !t.isActive && 'grayscale')} />
                   ) : (
                     <span className="flex h-full items-center justify-center text-slate-300"><ImageOff className="h-6 w-6" /></span>
                   )}
-                  <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/50 to-transparent" aria-hidden="true" />
                   <div className="absolute left-3 top-3" onClick={(e) => e.stopPropagation()}>
                     <span className="flex items-center gap-2 rounded-full bg-white/90 py-1 pl-3 pr-1.5 text-xs font-semibold text-slate-700 backdrop-blur dark:bg-[#12172a]/90 dark:text-slate-200">
                       {t.isActive ? 'Active' : 'Inactive'}
@@ -107,24 +106,24 @@ export default function TheatresListPage() {
                       ]}
                     />
                   </div>
-                  <div className="absolute bottom-3 left-4 right-4 text-white">
-                    <h3 className="truncate font-display text-xl font-bold drop-shadow">{t.name}</h3>
-                    <p className="truncate text-xs text-white/85">{t.tagline || `/${t.slug}`}</p>
-                  </div>
                 </div>
 
-                <div className="flex flex-1 flex-col gap-4 p-3.5 pt-4">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl bg-zinc-50 px-3.5 py-2.5 dark:bg-[#181e34]">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Weekday</p>
-                      <p className="font-display text-lg font-bold tabular-nums text-[#0f172b] dark:text-white">{formatPaise(t.weekdayPricePaise)}</p>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="truncate font-display text-xl font-bold text-[#0f172b] dark:text-white">{t.name}</h3>
+                  <p className="mt-0.5 truncate text-[13px] text-slate-500 dark:text-slate-400">{t.tagline || `/${t.slug}`}</p>
+
+                  <dl className="mt-5 grid grid-cols-2 divide-x divide-zinc-100 border-y border-zinc-100 dark:divide-white/[0.06] dark:border-white/[0.06]">
+                    <div className="py-3 pr-4">
+                      <dt className="text-xs text-slate-400">Weekday</dt>
+                      <dd className="mt-0.5 font-display text-lg font-bold tabular-nums text-[#0f172b] dark:text-white">{formatPaise(t.weekdayPricePaise)}</dd>
                     </div>
-                    <div className="rounded-2xl bg-zinc-50 px-3.5 py-2.5 dark:bg-[#181e34]">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Weekend</p>
-                      <p className="font-display text-lg font-bold tabular-nums text-[#0f172b] dark:text-white">{formatPaise(t.weekendPricePaise)}</p>
+                    <div className="py-3 pl-5">
+                      <dt className="text-xs text-slate-400">Weekend</dt>
+                      <dd className="mt-0.5 font-display text-lg font-bold tabular-nums text-[#0f172b] dark:text-white">{formatPaise(t.weekendPricePaise)}</dd>
                     </div>
-                  </div>
-                  <div className="mt-auto flex flex-wrap items-center gap-2 text-xs">
+                  </dl>
+
+                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1.5 font-semibold text-sky-700 dark:bg-sky-500/20 dark:text-sky-200">
                       <Users className="h-3.5 w-3.5" />{t.capacityMin}–{t.capacityMax} guests
                     </span>

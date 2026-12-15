@@ -1,4 +1,5 @@
 import { OCCASIONS } from '@/admin/constants/catalog'
+import type { ComponentProps } from 'react'
 import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -9,6 +10,9 @@ import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { useAddonCategories } from '../api'
 import { ADDON_FORM_FIELDS, addonFieldMap, addonFormSchema, emptyVariant, type AddonFormValues } from '../schema'
+
+/** every section of this form is its own card */
+const Section = (props: ComponentProps<typeof FormSection>) => <FormSection variant="card" {...props} />
 
 const num = { valueAsNumber: true } as const
 
@@ -97,7 +101,7 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
         </div>
       )}
 
-      <FormSection title="Basics" description="What customers see when picking extras.">
+      <Section title="Basics" description="What customers see when picking extras.">
         <FormField label="Name" required error={errors.name?.message}>
           {(f) => <Input {...f} placeholder="e.g. Chocolate Truffle Cake" {...register('name')} />}
         </FormField>
@@ -117,9 +121,9 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
             {(f) => <Textarea {...f} rows={3} {...register('description')} />}
           </FormField>
         </FullWidth>
-      </FormSection>
+      </Section>
 
-      <FormSection title="Pricing" description="One price, or sizes with their own prices (e.g. a cake in Half kg and 1 kg). A struck-through price shows it is on offer.">
+      <Section title="Pricing" description="One price, or sizes with their own prices (e.g. a cake in Half kg and 1 kg). A struck-through price shows it is on offer.">
         <FullWidth>
           <Controller control={control} name="mode" render={({ field }) => (
             <SegmentedControl
@@ -147,9 +151,9 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
             <SizesEditor control={control} register={register} errors={errors} />
           </FullWidth>
         )}
-      </FormSection>
+      </Section>
 
-      <FormSection title="Availability" description="Where and when it can be added to a booking.">
+      <Section title="Availability" description="Where and when it can be added to a booking.">
         <FullWidth>
           <Controller control={control} name="allTheatres" render={({ field }) => (
             <Switch id="allTheatres" checked={field.value} onChange={field.onChange} label="Offered at every theatre" description="Turn off to pick specific theatres." />
@@ -197,7 +201,7 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
             <Switch id="isOutOfStock" checked={field.value} onChange={field.onChange} label="Out of stock" description="Still listed, but cannot be picked. For one size only, use its switch above." />
           )} />
         </FullWidth>
-      </FormSection>
+      </Section>
 
       <FloatingActions>
         {onCancel && <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>}

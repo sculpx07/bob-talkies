@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { MoreHorizontal, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
 import {
-  Button, ConfirmDialog, EmptyState, ErrorState, FormField, IconButton, Input, Menu, Modal, ROW_CARD, Select, Skeleton, SoftHeader, useToast,
+  Button, DateField, ConfirmDialog, EmptyState, ErrorState, FormField, IconButton, Input, Menu, Modal, ROW_CARD, Select, Skeleton, SoftHeader, useToast,
 } from '@/admin/components/ui'
 import { useDisclosure, useDisclosureWith } from '@/admin/hooks/useDisclosure'
 import { format, parseISO } from 'date-fns'
@@ -51,7 +51,7 @@ function SpecialDateModal({ open, onOpenChange, theatre, entry }: { open: boolea
     type: entry?.type ?? 'high_demand',
     note: entry?.note ?? '',
   })
-  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: defaults() })
+  const { register, control, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: defaults() })
 
   useEffect(() => { if (open) { reset(defaults()); setFormError('') } }, [open, entry]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -74,6 +74,7 @@ function SpecialDateModal({ open, onOpenChange, theatre, entry }: { open: boolea
       onOpenChange={onOpenChange}
       title={entry ? 'Edit special date' : 'Mark a special date'}
       description="Shown on the customer calendar."
+      fields="plain"
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
@@ -81,14 +82,14 @@ function SpecialDateModal({ open, onOpenChange, theatre, entry }: { open: boolea
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className="space-y-6">
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
         <div className="grid grid-cols-2 gap-4">
           <FormField label="Applies to">
             {(f) => <Select {...f} disabled={Boolean(entry)} options={[{ value: 'theatre', label: theatre.name }, { value: 'all', label: 'All theatres' }]} {...register('scope')} />}
           </FormField>
           <FormField label="Date" required error={errors.date?.message}>
-            {(f) => <Input {...f} type="date" disabled={Boolean(entry)} {...register('date')} />}
+            {(f) => <DateField control={control} name="date" id={f.id} invalid={f.invalid} disabled={Boolean(entry)} />}
           </FormField>
         </div>
         <FormField label="Type" required error={errors.type?.message}>
@@ -132,7 +133,7 @@ export function SpecialDatesTab({ theatre }: { theatre: TheatreRef }) {
             <div className="w-40">
               <Select className="!rounded-full !border !border-zinc-200/80 !bg-white !px-5 !text-[13px] !font-medium !shadow-none dark:!border-white/10 dark:!bg-[#12172a]" aria-label="Which dates" value={range} onChange={(e) => setRange(e.target.value as 'upcoming' | 'all')} options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'all', label: 'All, incl. past' }]} />
             </div>
-            <Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Mark date</Button></Can>
+            <Can permission={PERMISSIONS.SLOTS_EDIT}><Button className="!h-11 !px-6 !text-sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Mark date</Button></Can>
           </>
         }
       />

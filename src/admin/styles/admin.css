@@ -52,11 +52,11 @@
 
   /* Base look shared by inputs, selects and textareas */
   .field {
-    @apply block w-full rounded-lg border border-zinc-300/90 bg-white px-3 text-sm text-[#0f172b] shadow-sm placeholder:text-zinc-400 focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-600/15 disabled:cursor-not-allowed disabled:bg-zinc-50 disabled:text-zinc-500;
+    @apply block w-full rounded-xl border-0 bg-zinc-50 px-4 text-sm text-slate-800 shadow-none ring-0 transition-colors placeholder:text-slate-400 hover:bg-zinc-100/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-slate-500;
   }
 
   .field-invalid {
-    @apply border-red-400 focus:border-red-500 focus:ring-red-500/20;
+    @apply ring-2 ring-red-400 focus:ring-red-500;
   }
 
   /* Hide visual scrollbar while keeping scrollability on smaller viewports */
@@ -124,6 +124,22 @@
   :where(html.dark) .text-slate-600,
   :where(html.dark) .text-slate-400 {
     color: #94a3b8;
+  }
+
+  /* divide-y draws its lines on the children: keep them faint in dark mode */
+  :where(html.dark) [class*='divide-'] > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  /* dark fields: filled panels, no frame */
+  :where(html.dark) .field {
+    background-color: #181e34;
+    color: #f1f5f9;
+    box-shadow: none;
+  }
+
+  :where(html.dark) .field:focus {
+    background-color: #1d2440;
   }
 
   :where(html.dark) tr:hover {

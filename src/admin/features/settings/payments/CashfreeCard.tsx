@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Lock, PlugZap } from 'lucide-react'
-import { Badge, Button, Card, CardBody, CardHeader, FormField, Input, SegmentedControl, useToast } from '@/admin/components/ui'
+import { CARD_FIELDS } from '@/admin/components/ui/FormSection'
+import { KeyRound, ListChecks, Lock, PlugZap } from 'lucide-react'
+import { Badge, Button, FormField, Input, SegmentedControl, useToast } from '@/admin/components/ui'
 import { ApiError, errorMessage } from '@/admin/lib/api/errors'
 import { useTestPaymentConnection, useUpdatePaymentSettings } from './api'
-import { CopyField, LastCheckLine, NoSecretsWarning, secretHint } from './shared'
+import { CopyField, LastCheckLine, NoSecretsWarning, secretHint, SplitCard, Step } from './shared'
 import type { CashfreeEnvironment, PaymentSettings } from './types'
 
 const APP_ID_RE = /^[A-Za-z0-9_.-]{6,80}$/
@@ -60,13 +61,14 @@ export function CashfreeKeysCard({ s, canEdit }: { s: PaymentSettings; canEdit: 
     })
 
   return (
-    <Card>
-      <CardHeader
-        title="Cashfree keys"
-        description={<>From the Cashfree Merchant Dashboard → Developers → API Keys. Use <strong>Sandbox</strong> keys until you are ready to take real payments; sandbox and production keys are different.</>}
-        actions={cf.mode && <Badge tone={cf.mode === 'live' ? 'danger' : 'warning'}>{cf.mode === 'live' ? 'Production' : 'Sandbox'}</Badge>}
-      />
-      <CardBody className="space-y-4">
+    <SplitCard
+      icon={<KeyRound />}
+      title="Cashfree keys"
+      description={<>From the Cashfree Merchant Dashboard → Developers → API Keys. Use <strong>Sandbox</strong> keys until you are ready to take real payments; sandbox and production keys are different.</>}
+      badge={cf.mode && <Badge tone={cf.mode === 'live' ? 'danger' : 'warning'}>{cf.mode === 'live' ? 'Production' : 'Sandbox'}</Badge>}
+      className={CARD_FIELDS}
+    >
+      <>
         {!s.canStoreSecrets && <NoSecretsWarning />}
         <fieldset disabled={!canEdit} className="space-y-4">
           <FormField label="Environment" hint="Must match the keys below.">
@@ -91,33 +93,29 @@ export function CashfreeKeysCard({ s, canEdit }: { s: PaymentSettings; canEdit: 
             <Button disabled={!dirty || !s.canStoreSecrets} loading={update.isPending} onClick={save}>Save keys</Button>
           </div>
         )}
-      </CardBody>
-    </Card>
+      </>
+    </SplitCard>
   )
 }
 
 /** What to set up in the Cashfree dashboard: webhook, and the website's domain. */
 export function CashfreeSetupCard({ s }: { s: PaymentSettings }) {
   return (
-    <Card>
-      <CardHeader title="Cashfree setup" description="Two things to do once in the Cashfree dashboard." />
-      <CardBody className="space-y-3 text-sm text-slate-600">
-        <p className="font-medium text-slate-800">1. Webhook (confirms a booking even if the customer closes the page right after paying)</p>
-        <ol className="list-decimal space-y-1 pl-5">
-          <li>Cashfree Dashboard → Developers → Webhooks → <strong>Add webhook endpoint</strong>, for Payment Gateway.</li>
-          <li>URL:</li>
-        </ol>
-        <CopyField value={s.cashfree.webhookUrl} label="webhook URL" />
-        <ol start={3} className="list-decimal space-y-1 pl-5">
-          <li>Events: <strong>Payment success</strong>, <strong>Payment failed</strong>, <strong>Payment user dropped</strong> and <strong>Refund status</strong>.</li>
-          <li>No separate secret: Cashfree signs webhooks with the Secret Key saved above.</li>
-        </ol>
-        <p className="text-xs text-slate-500">Cashfree only calls https addresses, so webhooks work once the server is online (not on localhost). Payments are still confirmed when the customer returns to the website.</p>
-
-        <p className="pt-2 font-medium text-slate-800">2. Website domain</p>
-        <p>For production, whitelist the website's domain in Cashfree (Developers → Whitelisting) so the checkout opens on it. Customers come back to:</p>
-        <CopyField value={s.cashfree.returnUrl} label="return URL" />
-      </CardBody>
-    </Card>
+    <SplitCard icon={<ListChecks />} title="Cashfree setup" description="Two things to do once in the Cashfree dashboard.">
+      <ol>
+        <Step n={1} title={<strong>Add the webhook endpoint</strong>}>
+          <p>Cashfree Dashboard → Developers → Webhooks → <strong>Add webhook endpoint</strong>, for Payment Gateway. It confirms a booking even if the customer closes the page right after paying.</p>
+          <CopyField value={s.cashfree.webhookUrl} label="webhook URL" />
+        </Step>
+        <Step n={2} title={<strong>Choose the events</strong>}>
+          <p><strong>Payment success</strong>, <strong>Payment failed</strong>, <strong>Payment user dropped</strong> and <strong>Refund status</strong>. No separate secret: Cashfree signs webhooks with the Secret Key saved above.</p>
+          <p className="text-xs text-slate-500">Cashfree only calls https addresses, so webhooks work once the server is online (not on localhost). Payments are still confirmed when the customer returns to the website.</p>
+        </Step>
+        <Step n={3} title={<strong>Whitelist the website domain</strong>}>
+          <p>For production, add the website's domain in Cashfree (Developers → Whitelisting) so the checkout opens on it. Customers come back to:</p>
+          <CopyField value={s.cashfree.returnUrl} label="return URL" />
+        </Step>
+      </ol>
+    </SplitCard>
   )
 }

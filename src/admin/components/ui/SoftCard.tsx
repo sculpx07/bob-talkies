@@ -54,5 +54,9 @@ export function SoftHeader({ title, description, icon, tone = 'violet', actions,
 
 /** small caps label used above a group inside a card */
 export function SoftLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn('mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400', className)}>{children}</p>
+  return (
+    <p className={cn('mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-violet-700 dark:text-violet-300', className)}>
+      <span aria-hidden="true" className="h-4 w-1 rounded-full bg-gradient-to-b from-violet-500 to-pink-500" />{children}
+    </p>
+  )
 }

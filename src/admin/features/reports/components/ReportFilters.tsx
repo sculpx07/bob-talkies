@@ -20,9 +20,9 @@ export function ReportFilters({ value, onChange, showTheatre = true }: { value: 
         <Select aria-label="Period" value={value.preset} onChange={(e) => pickPreset(e.target.value as RangePreset)} options={RANGE_PRESETS} />
       </div>
       <div className="flex items-center gap-2">
-        <DatePicker aria-label="From" clearable={false} value={value.from} max={value.to} onChange={(from) => from && onChange({ preset: 'custom', from })} />
+        <DatePicker aria-label="From" className="!border !border-zinc-200/80 !bg-white hover:!bg-white dark:!border-white/10 dark:!bg-[#12172a]" clearable={false} value={value.from} max={value.to} onChange={(from) => from && onChange({ preset: 'custom', from })} />
         <span className="text-sm text-slate-400">to</span>
-        <DatePicker aria-label="To" clearable={false} value={value.to} min={value.from} onChange={(to) => to && onChange({ preset: 'custom', to })} />
+        <DatePicker aria-label="To" className="!border !border-zinc-200/80 !bg-white hover:!bg-white dark:!border-white/10 dark:!bg-[#12172a]" clearable={false} value={value.to} min={value.from} onChange={(to) => to && onChange({ preset: 'custom', to })} />
       </div>
       {showTheatre && (
         <div className="w-48">

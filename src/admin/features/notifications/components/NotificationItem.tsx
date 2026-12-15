@@ -35,12 +35,14 @@ export function NotificationItem({ notification: n, compact = false, onOpen }: {
     <div
       className={cn(
         'group relative flex items-start gap-3 transition-colors',
-        compact ? 'rounded-lg px-3 py-2.5' : 'px-4 py-3.5 sm:px-5',
-        unread ? 'bg-violet-50/50 hover:bg-violet-50' : 'hover:bg-slate-50',
+        compact ? 'rounded-lg px-3 py-2.5' : 'rounded-3xl p-4 shadow-[0_1px_2px_rgba(20,19,24,0.04),0_10px_28px_-18px_rgba(20,19,24,0.2)] hover:shadow-[0_1px_2px_rgba(20,19,24,0.05),0_14px_32px_-16px_rgba(79,70,229,0.3)] dark:shadow-none sm:p-5',
+        compact
+          ? (unread ? 'bg-violet-50/50 hover:bg-violet-50' : 'hover:bg-slate-50')
+          : (unread ? 'bg-white ring-1 ring-violet-200 dark:bg-[#12172a] dark:ring-violet-400/30' : 'bg-white dark:bg-[#12172a]'),
       )}
     >
       <button type="button" onClick={open} className="focus-ring flex min-w-0 flex-1 items-start gap-3 rounded-md text-left">
-        <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full [&>svg]:h-4 [&>svg]:w-4', LEVEL_STYLE[n.level])}>
+        <span className={cn(compact ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full [&>svg]:h-4 [&>svg]:w-4' : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl [&>svg]:h-5 [&>svg]:w-5', LEVEL_STYLE[n.level])}>
           {meta?.icon ?? <Bell />}
         </span>
         <span className="min-w-0 flex-1">

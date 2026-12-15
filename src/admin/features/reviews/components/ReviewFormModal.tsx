@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, FormField, Input, Modal, Select, StarPicker, Switch, Textarea, useToast } from '@/admin/components/ui'
+import { Button, DateField, FormField, Input, Modal, Select, StarPicker, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { OCCASIONS } from '@/admin/constants/catalog'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
 import { ImageLinkField } from '@/admin/features/content/components/ImageLinkField'
@@ -78,7 +78,7 @@ export function ReviewFormModal({ open, onOpenChange, review }: {
               )} />
             )}
           </FormField>
-          <FormField label="Date" required error={errors.date?.message}>{(f) => <Input {...f} type="date" max={todayISO()} {...register('date')} />}</FormField>
+          <FormField label="Date" required error={errors.date?.message}>{(f) => <DateField control={control} name="date" id={f.id} invalid={f.invalid} max={todayISO()} />}</FormField>
         </div>
         <FormField label="Card photo" hint="Shown on this review's card on the theatre's pages. Leave empty to use the theatre's first photo." error={errors.photo?.message}>
           {(f) => (

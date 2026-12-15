@@ -34,7 +34,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
             </button>
           ) : undefined
         }
-        className="[&::-webkit-search-cancel-button]:hidden"
+        className="rounded-full bg-white hover:bg-white dark:bg-[#181e34] [&::-webkit-search-cancel-button]:hidden"
       />
     </div>
   )

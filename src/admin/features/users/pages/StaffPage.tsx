@@ -3,12 +3,13 @@ import { KeyRound, MoreHorizontal, Pencil, Plus, UserCheck, UserX, Users } from 
 import { useAuth, useCurrentUser } from '@/admin/auth/AuthProvider'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Badge, Button, Card, ConfirmDialog, DataTable, EmptyState, IconButton, Menu, Pagination, SearchInput, Select, useToast,
-  type Column, type MenuItem,
+  Badge, Button, ConfirmDialog, EmptyState, ErrorState, IconButton, Menu, Pagination, SearchInput, Select, Skeleton, useToast,
+  type MenuItem,
 } from '@/admin/components/ui'
 import { useDisclosure } from '@/admin/hooks/useDisclosure'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
+import { cn } from '@/admin/lib/utils/cn'
 import { formatDate, timeAgo } from '@/admin/lib/utils/date'
 import { PERMISSIONS } from '@/admin/types/permissions'
 import { useRoles } from '@/admin/features/roles/api'
@@ -81,39 +82,6 @@ export default function StaffPage() {
     ]),
   ]
 
-  const columns: Column<StaffMember>[] = [
-    {
-      key: 'name',
-      header: 'Name',
-      sortable: true,
-      cell: (m) => (
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 font-medium text-slate-900">{m.name}{isMe(m) && <Badge>You</Badge>}</p>
-          <p className="truncate text-xs text-slate-500">{m.email}{m.mobile ? ` · WhatsApp ${m.mobile}` : ''}</p>
-        </div>
-      ),
-    },
-    { key: 'role', header: 'Role', cell: (m) => <Badge tone={m.role?.isSystem ? 'brand' : 'neutral'}>{m.role?.displayName ?? '—'}</Badge> },
-    { key: 'status', header: 'Status', cell: (m) => (m.isActive ? <Badge tone="success" dot>Active</Badge> : <Badge tone="danger" dot>Deactivated</Badge>) },
-    {
-      key: 'lastLoginAt',
-      header: 'Last sign-in',
-      sortable: true,
-      hideOnMobile: true,
-      cell: (m) => <span className="whitespace-nowrap text-xs text-slate-600">{m.lastLoginAt ? timeAgo(m.lastLoginAt) : 'Never'}</span>,
-    },
-    { key: 'createdAt', header: 'Added', sortable: true, hideOnMobile: true, cell: (m) => <span className="whitespace-nowrap text-xs text-slate-500">{formatDate(m.createdAt)}</span> },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Actions</span>,
-      align: 'right',
-      className: 'w-12',
-      cell: (m) => manageable(m) && (
-        <Menu items={rowActions(m)} trigger={<IconButton label={`Actions for ${m.name}`}><MoreHorizontal className="h-4 w-4" /></IconButton>} />
-      ),
-    },
-  ]
-
   const confirmCopy: Record<PendingAction['kind'], { title: string; body: string; label: string; tone: 'primary' | 'danger' }> = {
     deactivate: { title: 'Deactivate account?', body: 'They are signed out everywhere and cannot sign in until reactivated. Their bookings and lead history stay as they are.', label: 'Deactivate', tone: 'danger' },
     reactivate: { title: 'Reactivate account?', body: 'They can sign in again with their existing password.', label: 'Reactivate', tone: 'primary' },
@@ -129,26 +97,64 @@ export default function StaffPage() {
         actions={canManage && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Add staff member</Button>}
       />
 
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center gap-3">
           <SearchInput value={f.search} onChange={(search) => setFilters({ search })} placeholder="Name or email" />
-          <div className="w-40"><Select aria-label="Role" value={f.role} onChange={(e) => setFilters({ role: e.target.value })} placeholder="Any role" options={(roles.data ?? []).map((r) => ({ value: r.id, label: r.displayName }))} /></div>
-          <div className="w-40"><Select aria-label="Status" value={f.status} onChange={(e) => setFilters({ status: e.target.value })} placeholder="Any status" options={STATUS_OPTIONS} /></div>
+          <div className="w-40"><Select className="rounded-full bg-white hover:bg-white dark:bg-[#181e34]" aria-label="Role" value={f.role} onChange={(e) => setFilters({ role: e.target.value })} placeholder="Any role" options={(roles.data ?? []).map((r) => ({ value: r.id, label: r.displayName }))} /></div>
+          <div className="w-40"><Select className="rounded-full bg-white hover:bg-white dark:bg-[#181e34]" aria-label="Status" value={f.status} onChange={(e) => setFilters({ status: e.target.value })} placeholder="Any status" options={STATUS_OPTIONS} /></div>
           {hasFilters && <Button variant="ghost" size="sm" onClick={reset}>Clear filters</Button>}
+          <div className="ml-auto w-44">
+            <Select className="rounded-full bg-white hover:bg-white dark:bg-[#181e34]" aria-label="Sort" value={f.sort} onChange={(e) => setFilters({ sort: e.target.value })} options={[
+              { value: 'name', label: 'Name A–Z' }, { value: '-lastLoginAt', label: 'Last sign-in' }, { value: '-createdAt', label: 'Newest first' }, { value: 'createdAt', label: 'Oldest first' },
+            ]} />
+          </div>
         </div>
-        <DataTable
-          columns={columns}
-          rows={query.data?.users}
-          rowKey={(m) => m.id}
-          loading={query.isLoading || query.isPlaceholderData}
-          error={query.error}
-          onRetry={() => query.refetch()}
-          sort={f.sort}
-          onSortChange={(sort) => setFilters({ sort })}
-          empty={<EmptyState icon={<Users className="h-5 w-5" />} title="No staff match" action={<Button variant="secondary" onClick={reset}>Clear filters</Button>} />}
-        />
+
+        {query.error ? <ErrorState error={query.error} retry={() => query.refetch()} /> : query.isLoading ? (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-60 rounded-[24px]" />)}</div>
+        ) : !query.data?.users.length ? (
+          <EmptyState icon={<Users className="h-5 w-5" />} title="No staff match" action={<Button variant="secondary" onClick={reset}>Clear filters</Button>} />
+        ) : (
+          <div className={cn('grid gap-5 xl:grid-cols-2', query.isPlaceholderData && 'opacity-60')}>
+            {query.data.users.map((m) => (
+              <article key={m.id} className="flex h-full flex-col gap-5 rounded-[24px] bg-white p-3 shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] transition-transform hover:-translate-y-0.5 dark:bg-[#12172a] dark:shadow-none sm:flex-row sm:items-stretch">
+                {/* avatar panel */}
+                <div className="relative flex shrink-0 flex-col items-center justify-center gap-3 overflow-hidden rounded-[18px] bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 p-5 dark:from-violet-500/10 dark:via-transparent dark:to-fuchsia-500/10 sm:w-40">
+                  <span className="relative">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-xl font-bold text-white shadow-[0_10px_24px_-10px_rgba(124,58,237,0.7)]">
+                      {m.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+                    </span>
+                    <span className={cn('absolute -bottom-1 -right-1 h-4 w-4 rounded-full ring-4 ring-violet-50 dark:ring-[#12172a]', m.isActive ? 'bg-emerald-500' : 'bg-rose-400')} title={m.isActive ? 'Active' : 'Deactivated'} />
+                  </span>
+                  <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold', m.isActive ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200')}>
+                    <span className={cn('h-1.5 w-1.5 rounded-full', m.isActive ? 'bg-emerald-500' : 'bg-rose-500')} />{m.isActive ? 'Active' : 'Deactivated'}
+                  </span>
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 py-2 pr-3 sm:pl-1">
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="flex min-w-0 items-center gap-2 font-display text-lg font-semibold text-slate-900 dark:text-white"><span className="truncate">{m.name}</span>{isMe(m) && <Badge>You</Badge>}</p>
+                      {manageable(m) && <Menu items={rowActions(m)} trigger={<IconButton label={`Actions for ${m.name}`}><MoreHorizontal className="h-4 w-4" /></IconButton>} />}
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', m.role?.isSystem ? 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-200' : 'bg-zinc-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300')}>{m.role?.displayName ?? '—'}</span>
+                    </div>
+                    <p className="mt-2 truncate text-[13px] text-slate-500">{m.email}</p>
+                    {m.mobile && <p className="truncate text-xs text-slate-400">WhatsApp {m.mobile}</p>}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-500">
+                    <span>Last sign-in {m.lastLoginAt ? timeAgo(m.lastLoginAt) : 'never'}</span>
+                    <span>Added {formatDate(m.createdAt)}</span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
         <Pagination pagination={query.data?.pagination} onPageChange={(page) => setFilters({ page })} />
-      </Card>
+      </div>
 
       <StaffFormModal
         open={add.isOpen}

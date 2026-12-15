@@ -47,11 +47,11 @@ export function TagInput({
 
   return (
     <div className="space-y-2">
-      <div className={cn('field flex min-h-11 flex-wrap items-center gap-1.5 py-1.5 focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/20', invalid && 'field-invalid')}>
+      <div className={cn('field flex min-h-11 flex-wrap items-center gap-1.5 py-1.5 focus-within:ring-2 focus-within:ring-violet-500', invalid && 'field-invalid')}>
         {value.map((tag) => (
-          <span key={tag} className="inline-flex items-center gap-1 rounded-md bg-slate-100 py-0.5 pl-2 pr-1 text-xs font-medium text-slate-700">
+          <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-violet-100 py-1 pl-3 pr-1.5 text-xs font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-200">
             {formatTag(tag)}
-            <button type="button" onClick={() => remove(tag)} className="focus-ring rounded text-slate-400 hover:text-slate-700" aria-label={`Remove ${formatTag(tag)}`}>
+            <button type="button" onClick={() => remove(tag)} className="focus-ring rounded-full text-violet-400 hover:text-violet-700 dark:hover:text-white" aria-label={`Remove ${formatTag(tag)}`}>
               <X className="h-3.5 w-3.5" />
             </button>
           </span>
@@ -73,9 +73,9 @@ export function TagInput({
         <>
           <datalist id={listId}>{unused.map((s) => <option key={s} value={s} />)}</datalist>
           {unused.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {unused.slice(0, 12).map((s) => (
-                <button key={s} type="button" onClick={() => add(s)} className="focus-ring rounded-md border border-dashed border-slate-300 px-2 py-0.5 text-xs text-slate-500 hover:border-violet-400 hover:text-violet-700">
+                <button key={s} type="button" onClick={() => add(s)} className="focus-ring rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_6px_14px_-8px_rgba(79,70,229,0.3)] transition-transform hover:text-violet-700 active:scale-95 dark:bg-white/10 dark:text-slate-300 dark:shadow-none dark:hover:bg-violet-500/20 dark:hover:text-violet-200">
                   + {formatTag(normalize(s))}
                 </button>
               ))}

@@ -150,7 +150,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
               aria-invalid={invalid || undefined}
               aria-describedby={describedBy}
               onBlur={(e) => selectRef.current?.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: e.relatedTarget }))}
-              className={cn('field flex h-11 items-center text-left pr-9', invalid && 'field-invalid', isPlaceholder && 'text-slate-400', className)}
+              className={cn('field flex h-11 items-center text-left pr-9', invalid ? 'field-invalid' : 'focus:!ring-0 focus-visible:!ring-0 focus-visible:!outline-none data-[state=open]:!ring-0', isPlaceholder && 'text-slate-400', className)}
             >
               <span className="min-w-0 flex-1 truncate">{label || '\u00a0'}</span>
             </button>

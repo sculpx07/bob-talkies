@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CARD_FIELDS } from '@/admin/components/ui/FormSection'
 import { Button, Card, ErrorState, FormField, Input, LoadingBlock, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { useHomeContent, useUpdateHomeContent } from '../api'
@@ -43,10 +44,10 @@ export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
       <fieldset disabled={readOnly} className="space-y-6">
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
-        <Card className="space-y-4 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <Card className={`space-y-6 rounded-[28px] border-0 p-6 sm:p-8 ${CARD_FIELDS}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-5 dark:border-white/[0.06]">
             <div>
-              <h3 className="font-semibold text-slate-900">“Every Experience” section</h3>
+              <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">“Every Experience” section</h3>
               <p className="text-sm text-slate-500">The tabs and cards come from the Experience tabs and Celebrations.</p>
             </div>
             <Controller control={control} name="experiences.enabled" render={({ field }) => (
@@ -60,10 +61,10 @@ export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
           </div>
           <FormField label="Text under the title" error={e?.subtitle?.message}>{(f) => <Textarea {...f} rows={2} maxLength={300} {...register('experiences.subtitle')} />}</FormField>
 
-          <div className="space-y-4 rounded-lg border border-amber-100 bg-amber-50/40 p-4">
+          <div className="space-y-5 rounded-2xl bg-amber-50/60 p-5 dark:bg-amber-400/[0.06] [&_.field]:!bg-white dark:[&_.field]:!bg-[#181e34]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h4 className="text-sm font-semibold text-slate-900">Gold banner under the cards</h4>
+                <h4 className="text-sm font-semibold text-slate-800 dark:text-white">Gold banner under the cards</h4>
                 <p className="text-xs text-slate-500">The gift-box pill, e.g. “Add-on experience · Personalise Your Surprise”.</p>
               </div>
               <Controller control={control} name="experiences.banner.enabled" render={({ field }) => (
@@ -82,10 +83,10 @@ export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
           </div>
         </Card>
 
-        <Card className="space-y-4 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <Card className={`space-y-6 rounded-[28px] border-0 p-6 sm:p-8 ${CARD_FIELDS}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-5 dark:border-white/[0.06]">
             <div>
-              <h3 className="font-semibold text-slate-900">“Personalise Your Surprise” section</h3>
+              <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">“Personalise Your Surprise” section</h3>
               <p className="text-sm text-slate-500">The cards come from Surprise ideas shown on the home page.</p>
             </div>
             <Controller control={control} name="personalise.enabled" render={({ field }) => (
@@ -108,10 +109,10 @@ export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
           </div>
         </Card>
 
-        <Card className="space-y-4 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <Card className={`space-y-6 rounded-[28px] border-0 p-6 sm:p-8 ${CARD_FIELDS}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-5 dark:border-white/[0.06]">
             <div>
-              <h3 className="font-semibold text-slate-900">“Real Moments, Real Memories” strip</h3>
+              <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">“Real Moments, Real Memories” strip</h3>
               <p className="text-sm text-slate-500">The photos come from Recent celebrations.</p>
             </div>
             <Controller control={control} name="moments.enabled" render={({ field }) => (
@@ -124,10 +125,10 @@ export function HomeTextForm({ readOnly }: { readOnly?: boolean }) {
           </div>
         </Card>
 
-        <Card className="space-y-4 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <Card className={`space-y-6 rounded-[28px] border-0 p-6 sm:p-8 ${CARD_FIELDS}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-5 dark:border-white/[0.06]">
             <div>
-              <h3 className="font-semibold text-slate-900">“Choose an experience” grid</h3>
+              <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">“Choose an experience” grid</h3>
               <p className="text-sm text-slate-500">Its cards are the Entertainment items switched on for the grid (up to 4, in list order).</p>
             </div>
             <Controller control={control} name="picker.enabled" render={({ field }) => (
