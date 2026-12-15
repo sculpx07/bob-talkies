@@ -85,19 +85,19 @@ const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdat
   'refund-policy': {
     title: 'Refund Policy',
     seoTitle: 'Refund & Cancellation Policy | BOB Talkies',
-    lastUpdated: '1 January 2025',
+    lastUpdated: '15 December 2026',
     sections: [
       {
         heading: 'Overview',
-        body: `An advance amount of ₹750/– (Delight / Heavens / Filmdom) to ₹1,250/– (Cosmos) & ₹1,750/– (Vibe Hall) is collected to confirm your booking. A partial advance of ₹500/– (Delight / Heavens / Filmdom), ₹1,000/– (Cosmos) & ₹1,250/– (Vibe Hall) is refundable if you cancel your slot 72 hours prior to the booking.\n\nPlease be aware that refunds are not provided for cancellations made after the 72-hour window. Additionally, no refunds are given for no-shows or late arrivals.`,
+        body: `Please note that our refund policy has been revised. Kindly refer to the updated terms below for the latest conditions.\n\nAn advance payment is collected to confirm your booking (amounts vary by hall — see Section 1). If you cancel at least 72 hours before your scheduled booking time, the refundable portion of the advance will be returned (see Section 2).\n\nRefunds are not provided for cancellations made within the 72-hour window, no-shows, or late arrivals.`,
       },
       {
         heading: '1. Advance Payment & Booking Confirmation',
-        body: `To confirm a booking, an advance payment is required based on the selected hall:\n\nDelight / Heavens / Filmdom – ₹750/–\nCosmos – ₹1,250/–\nVibe Hall – ₹1,750/–`,
+        body: `To confirm a booking, an advance payment is required based on the selected hall:\n\nDelight Hall – ₹1,000/–\nHeavens Hall – ₹1,000/–\nFilmdom Hall – ₹1,000/–\nCosmos Hall – ₹1,250/–\nVibe Hall – ₹2,000/–\n\nThe booking will be confirmed only after the required advance payment has been received.`,
       },
       {
         heading: '2. Cancellation & Refund Eligibility',
-        body: `If you need to cancel your booking, you may be eligible for a partial refund depending on when you make the cancellation.\n\nRefundable amounts (if cancelled at least 72 hours before booking time):\n\nDelight / Heavens / Filmdom – ₹500/– refunded\nCosmos – ₹1,000/– refunded\nVibe Hall – ₹1,250/– refunded`,
+        body: `If you need to cancel your booking, you may be eligible for a refund depending on when the cancellation request is made.\n\nRefund Eligibility: If the booking is cancelled at least 72 hours (3 days) before the scheduled booking time, the following advance amounts will be refunded:\n\nDelight Hall – ₹1,000/– refunded\nHeavens Hall – ₹1,000/– refunded\nFilmdom Hall – ₹1,000/– refunded\nCosmos Hall – ₹1,000/– refunded\nVibe Hall – ₹1,000/– refunded\n\nNote: For Vibe Hall, the advance payment is ₹2,000/–, but the refundable amount is ₹1,000/–. The remaining ₹1,000/– is non-refundable under this policy.\n\nRefunds will be processed according to the applicable refund procedure.`,
       },
       {
         heading: '3. Non-Refundable Scenarios',
