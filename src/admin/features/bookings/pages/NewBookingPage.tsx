@@ -46,7 +46,8 @@ const schema = z
     theatre: z.string().min(1, 'Pick a theatre'),
     date: z.string().min(1, 'Pick a date'),
     slot: z.string().min(1, 'Pick a slot'),
-    guests: z.number({ error: 'Enter guests' }).int().min(1, 'At least 1'),
+    /** people aged 5 and above (the kids rule's age, Settings); the booking's guests = people + kids */
+    people: z.number({ error: 'Enter people' }).int().min(1, 'At least 1'),
     kids: z.number({ error: 'Enter a number' }).int().min(0),
     decoration: z.boolean(),
     /** '' = theatre price, no package */
@@ -73,7 +74,6 @@ const schema = z
     discount: discountDraftSchema,
   })
   .superRefine((v, ctx) => {
-    if (v.kids > v.guests) ctx.addIssue({ code: 'custom', path: ['kids'], message: 'Cannot be more than the guests' })
     if (v.recordPayment && Number.isNaN(v.payAmount)) ctx.addIssue({ code: 'custom', path: ['payAmount'], message: 'Enter the amount received' })
   })
 type FormValues = z.infer<typeof schema>
@@ -102,7 +102,7 @@ export default function NewBookingPage() {
     resolver: zodResolver(schema),
     defaultValues: {
       theatre: params.get('theatre') ?? '', date: params.get('date') ?? todayISO(), slot: params.get('slot') ?? '',
-      guests: 2, kids: 0, decoration: !params.get('package'), package: params.get('package') ?? '', addons: [], couponCode: '', usePoints: false,
+      people: 2, kids: 0, decoration: !params.get('package'), package: params.get('package') ?? '', addons: [], couponCode: '', usePoints: false,
       name: '', mobile: '', email: '', occasion: '', consentWhatsapp: true,
       specialInstructions: '', cakeRequest: '', addonRequest: '', internalNotes: '',
       source: 'phone', mode: 'confirm', recordPayment: true, payAmount: NaN, payMethod: 'cash', payReference: '', allowOverride: false,
@@ -110,8 +110,8 @@ export default function NewBookingPage() {
     },
   })
 
-  const [theatreId, date, slot, guests, decoration, addons, couponCode, mode, recordPayment, allowOverride, mobile, usePoints, packageId, discount] =
-    watch(['theatre', 'date', 'slot', 'guests', 'decoration', 'addons', 'couponCode', 'mode', 'recordPayment', 'allowOverride', 'mobile', 'usePoints', 'package', 'discount'])
+  const [theatreId, date, slot, people, decoration, addons, couponCode, mode, recordPayment, allowOverride, mobile, usePoints, packageId, discount] =
+    watch(['theatre', 'date', 'slot', 'people', 'decoration', 'addons', 'couponCode', 'mode', 'recordPayment', 'allowOverride', 'mobile', 'usePoints', 'package', 'discount'])
   // regular-customer discount: once a full mobile number is typed
   const customerMobile = /^[6-9]\d{9}$/.test(mobile?.trim() ?? '') ? mobile.trim() : undefined
   const theatre = theatres.data?.find((t) => t.id === theatreId)
@@ -121,6 +121,9 @@ export default function NewBookingPage() {
   // every booking counts kids under 5 as one guest per 5 (src/lib/guestCount.ts)
   const kids = watch('kids')
   const kidsCount = Number.isFinite(kids) ? Math.max(0, kids) : 0
+  // asked like the website: people (the age and above) and kids; the booking's guests are both together
+  const peopleCount = Number.isFinite(people) ? Math.max(0, people) : 0
+  const guests = peopleCount >= 1 ? peopleCount + kidsCount : 0
   const kidsRule = useKidsRule() // Settings → Booking rules
   const counted = guests >= 1 ? countedGuests(guests, kidsCount, kidsRule) : 0
   // the price covers up to the maximum: the slot's (the theatre's unless the slot sets its own), or the
@@ -138,9 +141,8 @@ export default function NewBookingPage() {
   const tooManyGuests = Boolean(guestLimit && counted > guestLimit)
   // how the group counts, live (same line as the website's booking and package steps)
   const unit = chosenPackage ? 'person' : 'guest'
-  const kidsIn = Math.min(kidsCount, Math.max(0, guests))
-  const countSummary = guestLimit && guests >= 1 ? guestCountSummary(guests - kidsIn, kidsIn, guestLimit, kidsRule, unit) : null
-  const extraPeople = limits && guests >= 1 ? packageExtraPeople(guests - kidsIn, kidsIn, { ...limits, max: more.limit }, kidsRule) : 0
+  const countSummary = guestLimit && guests >= 1 ? guestCountSummary(peopleCount, kidsCount, guestLimit, kidsRule, unit) : null
+  const extraPeople = limits && guests >= 1 ? packageExtraPeople(peopleCount, kidsCount, { ...limits, max: more.limit }, kidsRule) : 0
   const packageAddons = useMemo(() => includedAddonsOf(chosenPackage), [chosenPackage])
   const [custName, occasion] = watch(['name', 'occasion'])
   const pkg = packages.data?.find((p) => p.id === packageId)
@@ -192,7 +194,7 @@ export default function NewBookingPage() {
     logForm(LOG, 'sending', { theatre: v.theatre, date: v.date, slot: v.slot, mode: v.mode, total: q?.totalPaise })
     try {
       const booking = await create.mutateAsync({
-        theatre: v.theatre, date: v.date, slot: v.slot, guests: v.guests, kids: v.kids, decoration: v.decoration || decorationInPackage, addons: v.addons,
+        theatre: v.theatre, date: v.date, slot: v.slot, guests: v.people + v.kids, kids: v.kids, decoration: v.decoration || decorationInPackage, addons: v.addons,
         ...(v.package && { package: v.package }),
         ...(mayDiscount && discountForBooking(v.discount) && { manualDiscount: discountForBooking(v.discount) }),
         ...(v.couponCode && { couponCode: v.couponCode }),
@@ -297,9 +299,9 @@ export default function NewBookingPage() {
           <Step n={3} title="Guests & decoration"
               description={theatre ? (chosenPackage ? `The ${chosenPackage.name} is for ${chosenPackage.includedGuests} ${chosenPackage.includedGuests === 1 ? 'person' : 'people'}` : `${theatre.name}: the price covers up to ${baseMax} guests`) : undefined} done={guests >= 1}>
             <div className="grid gap-4 sm:grid-cols-3">
-              <FormField label="Guests (total)" required error={errors.guests?.message}>{(f) => <Input {...f} type="number" min={1} {...register('guests', num)} />}</FormField>
+              <FormField label={`People (${kidsRule.underAge} yrs & above)`} required error={errors.people?.message}>{(f) => <Input {...f} type="number" min={1} {...register('people', num)} />}</FormField>
               <FormField
-                label={`of which kids (under ${kidsRule.underAge})`}
+                label={`Kids (under ${kidsRule.underAge} yrs)`}
                 hint={kidsRuleText(kidsRule, unit)}
                 error={errors.kids?.message ?? (tooManyGuests && theatre
                   ? `Too many for ${chosenPackage ? `the ${chosenPackage.name}` : theatre.name}: ${counted} counted, up to ${guestLimit}`
