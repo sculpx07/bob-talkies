@@ -1,4 +1,5 @@
 import type { Theatre } from '@/schemas/theatre'
+import { formatINR } from '@/lib/utils/currency'
 
 /*
  * How theatre facts read on the website, built from the theatre data managed in
@@ -18,11 +19,24 @@ export function theatreSpec(t: Pick<Theatre, 'screenSize' | 'resolution' | 'soun
 export const guestRangeText = (t: Pick<Theatre, 'capacityMin' | 'capacityMax'>, unit = 'Guests') =>
   t.capacityMin && t.capacityMax ? `${t.capacityMin}–${t.capacityMax}${unit ? ` ${unit}` : ''}` : ''
 
-/** Short facts for chips and lists: screen and sound, guests in the base price, package length, then the facilities list. */
+/** "Price covers up to 4 guests": the weekday / weekend price is for the min to max guests */
+export const priceCoversText = (t: Pick<Theatre, 'capacityMax'>) => `Price covers up to ${t.capacityMax} ${t.capacityMax === 1 ? 'guest' : 'guests'}`
+
+/**
+ * "2 extra guests: ₹200 each above the max" (Admin → Theatres → "More guests than the maximum"),
+ * or null when the max is the limit. A slot may take a different number (slot.extraGuests).
+ */
+export function moreGuestsText(t: Pick<Theatre, 'overflow'>): string | null {
+  const o = t.overflow
+  if (!o || !(o.extraGuests > 0)) return null
+  return `Up to ${o.extraGuests} extra ${o.extraGuests === 1 ? 'guest' : 'guests'}: ${formatINR(o.perGuestPaise)} each above the max`
+}
+
+/** Short facts for chips and lists: screen and sound, guests the price covers, package length, then the facilities list. */
 export function theatreFacts(t: Theatre): string[] {
   return [
     theatreSpec(t),
-    `Base price includes ${t.includedGuests} guests`,
+    priceCoversText(t),
     ...(t.durationNote ? [t.durationNote] : []),
     ...t.facilities,
   ].filter(Boolean)
@@ -35,10 +49,10 @@ export const reviewerInitial = (name: string) => name.trim().charAt(0).toUpperCa
  * Why no theatre fits `guests`: names the real limit instead of a generic "reduce your group".
  * Capacities come from Admin → Theatres; nothing here widens them.
  */
-export function noTheatreFitMessage(theatres: Pick<Theatre, 'capacityMin' | 'includedGuests'>[], guests: number): string {
+export function noTheatreFitMessage(theatres: Pick<Theatre, 'capacityMin' | 'capacityMax'>[], guests: number): string {
   if (theatres.length === 0) return `No theatres are available right now.`
-  // theatres are listed up to the guests their price covers (overflow.ts listedUpTo)
-  const largest = Math.max(...theatres.map((t) => Math.max(t.capacityMin, t.includedGuests)))
+  // theatres are listed for their min to max guests (features/booking/capacity.ts)
+  const largest = Math.max(...theatres.map((t) => t.capacityMax))
   if (guests > largest) {
     return `None of our theatres hold ${guests} guests. Our largest space fits up to ${largest}. For bigger groups, please contact us and we'll help you plan.`
   }

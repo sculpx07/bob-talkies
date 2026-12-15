@@ -1,5 +1,4 @@
 ﻿import { useState, useEffect, useRef } from 'react'
-import { listedUpTo } from '@/features/booking/overflow'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, MapPin, Phone, Sparkles, PartyPopper, CalendarDays, Users, Clapperboard, ArrowRight } from 'lucide-react'
@@ -168,9 +167,9 @@ export default function HomePage() {
   }, [])
 
   const { data: theatres, isLoading: theatresLoading } = useTheatres()
-  // the guests picker goes up to the biggest group a theatre is listed for (the guests its price covers);
-  // extra guests are added inside the booking (overflow.ts listedUpTo)
-  const activeMaxes = (theatres ?? []).filter((t) => t.isActive).map(listedUpTo)
+  // the guests picker goes up to the biggest theatre max; more than the max is asked inside the
+  // booking (lib/moreGuests.ts)
+  const activeMaxes = (theatres ?? []).filter((t) => t.isActive).map((t) => t.capacityMax)
   const maxGuests = activeMaxes.length ? Math.max(...activeMaxes) : 80
 
   const { data: offers, isLoading: offersLoading } = useOffers()

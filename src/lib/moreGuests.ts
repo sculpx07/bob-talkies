@@ -2,8 +2,9 @@ import { useState } from 'react'
 import type { PackageLimits } from '@/lib/packagePeople'
 
 /*
- * "More guests than the maximum", asked first (website and admin). The guest count stops at the
- * maximum (a theatre's or slot's maximum, or the people a package includes). Where more are
+ * "More guests than the maximum", asked first (website and admin). The price covers up to the
+ * maximum (a theatre's or slot's maximum, or the people a package includes), and the guest count
+ * stops there. Where more are
  * allowed, each charged (Admin → Theatres / Packages → "More guests than the maximum"), the
  * booker is asked when they reach the maximum; only after they say yes may the count go up to
  * the higher limit. The server prices it the same either way (bob-admin pricing.service.js).
@@ -18,14 +19,28 @@ export interface MoreGuestsOffer {
   perGuestPaise: number
 }
 
-/** A theatre's offer above its maximum (the slot's, when it sets one); null when it takes no more. */
+/**
+ * A theatre's offer above a maximum (the slot's, when it sets one): its number of extra guests, or
+ * the slot's own number (the website and admin send it with each slot; 0 = none). null when it
+ * takes no more.
+ */
 export function theatreMoreGuests(
-  theatre: { overflow?: { maxGuests: number; perGuestPaise: number } | null },
+  theatre: { overflow?: { extraGuests: number | null; perGuestPaise: number; enabled?: boolean } | null },
   baseMax: number,
+  slot?: { extraGuests?: number | null },
 ): MoreGuestsOffer | null {
   const o = theatre.overflow
-  return o && o.maxGuests > baseMax ? { baseMax, upTo: o.maxGuests, perGuestPaise: o.perGuestPaise } : null
+  if (!o || o.enabled === false) return null
+  const extra = slot?.extraGuests ?? o.extraGuests ?? 0
+  return extra > 0 ? { baseMax, upTo: baseMax + extra, perGuestPaise: o.perGuestPaise } : null
 }
+
+/** guests above the maximum, each charged (0 without an offer) */
+export const moreGuestsCount = (offer: MoreGuestsOffer | null, guests: number) =>
+  offer ? Math.max(0, Math.min(guests, offer.upTo) - offer.baseMax) : 0
+
+/** what those guests cost */
+export const moreGuestsPaise = (offer: MoreGuestsOffer | null, guests: number) => moreGuestsCount(offer, guests) * (offer?.perGuestPaise ?? 0)
 
 /**
  * The limit the counters use, and whether the customer said yes. It starts as yes when the

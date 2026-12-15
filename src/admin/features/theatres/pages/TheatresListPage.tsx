@@ -126,9 +126,9 @@ export default function TheatresListPage() {
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-2 text-xs">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1.5 font-semibold text-sky-700 dark:bg-sky-500/20 dark:text-sky-200">
-                      <Users className="h-3.5 w-3.5" />{t.capacityMin}–{t.capacityMax} guests · {t.includedGuests} incl.
+                      <Users className="h-3.5 w-3.5" />{t.capacityMin}–{t.capacityMax} guests
                     </span>
-                    <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1.5 font-semibold text-amber-700 dark:bg-amber-500/20 dark:text-amber-200">+{formatPaise(t.extraGuestPricePaise)} / extra guest</span>
+                    {t.overflow?.enabled && t.overflow.extraGuests ? <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1.5 font-semibold text-amber-700 dark:bg-amber-500/20 dark:text-amber-200">+{t.overflow.extraGuests} extra · {formatPaise(t.overflow.perGuestPaise)} each</span> : null}
                     {t.currentOffer && <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-3 py-1.5 font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-200"><Tag className="h-3.5 w-3.5" />{t.currentOffer}</span>}
                   </div>
                 </div>

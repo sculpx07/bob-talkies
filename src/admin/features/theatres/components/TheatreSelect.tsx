@@ -24,7 +24,7 @@ export function TheatreSelect({ value, onChange, allLabel, id, invalid, classNam
       disabled={theatres.isLoading}
       onChange={(e) => onChange(e.target.value)}
       placeholder={allLabel}
-      options={(theatres.data ?? []).map((t) => ({ value: t.id, label: `${t.name}${showGuests ? ` · ${t.includedGuests} included (${t.capacityMin}–${t.capacityMax})` : ''}${t.isActive ? '' : ' (inactive)'}` }))}
+      options={(theatres.data ?? []).map((t) => ({ value: t.id, label: `${t.name}${showGuests ? ` · ${t.capacityMin}–${t.capacityMax} guests` : ''}${t.isActive ? '' : ' (inactive)'}` }))}
     />
   )
 }

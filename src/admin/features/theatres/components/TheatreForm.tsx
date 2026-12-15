@@ -46,7 +46,8 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
 
   const name = watch('name')
   const advanceMode = watch('advanceMode')
-  const [overflowEnabled, capacityMax] = watch(['overflowEnabled', 'capacityMax'])
+  const [overflowEnabled, capacityMax, overflowExtraGuests] = watch(['overflowEnabled', 'capacityMax', 'overflowExtraGuests'])
+  const upTo = Number(capacityMax) + Number(overflowExtraGuests)
   const [slug, tagline, description, seoTitle, seoDescription] = watch(['slug', 'tagline', 'description', 'seoTitle', 'seoDescription'])
   const path = `/theatres/${slug || slugify(name || '') || '…'}`
   const isEdit = Boolean(defaultValues.slug)
@@ -87,16 +88,13 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
         </FullWidth>
       </FormSection>
 
-      <FormSection title="Capacity" description="Included guests are covered by the base price; each extra guest pays the extra guest price.">
-        {/* the three capacity fields are checked against each other, so changing one re-checks the others */}
+      <FormSection title="Capacity" description="The weekday / weekend price covers the minimum to maximum guests.">
+        {/* the capacity fields are checked against each other, so changing one re-checks the others */}
         <FormField label="Minimum guests" required error={errors.capacityMin?.message}>
-          {(f) => <Input {...f} type="number" min={1} {...register('capacityMin', { ...num, deps: ['capacityMax', 'includedGuests'] })} />}
+          {(f) => <Input {...f} type="number" min={1} {...register('capacityMin', { ...num, deps: ['capacityMax'] })} />}
         </FormField>
-        <FormField label="Maximum guests" required error={errors.capacityMax?.message}>
-          {(f) => <Input {...f} type="number" min={1} {...register('capacityMax', { ...num, deps: ['capacityMin', 'includedGuests'] })} />}
-        </FormField>
-        <FormField label="Guests included in price" required error={errors.includedGuests?.message}>
-          {(f) => <Input {...f} type="number" min={1} {...register('includedGuests', { ...num, deps: ['capacityMin', 'capacityMax'] })} />}
+        <FormField label="Maximum guests" required hint="The price covers up to this many" error={errors.capacityMax?.message}>
+          {(f) => <Input {...f} type="number" min={1} {...register('capacityMax', { ...num, deps: ['capacityMin'] })} />}
         </FormField>
         <FullWidth>
           <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-white/10">
@@ -110,10 +108,10 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
             )} />
             {overflowEnabled && (
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label="Up to how many guests" required hint={`More than the maximum (${capacityMax || '…'})`} error={errors.overflowMaxGuests?.message}>
-                  {(f) => <Input {...f} type="number" min={1} {...register('overflowMaxGuests', { ...num, deps: ['capacityMax'] })} />}
+                <FormField label="Extra guests allowed" required hint={Number.isFinite(upTo) && overflowExtraGuests > 0 ? `On top of the maximum: up to ${upTo} guests in all. A slot can set its own number (Slots → edit).` : 'How many guests can be added on top of the maximum'} error={errors.overflowExtraGuests?.message}>
+                  {(f) => <Input {...f} type="number" min={1} placeholder="2" {...register('overflowExtraGuests', num)} />}
                 </FormField>
-                <FormField label="Price per guest above the maximum" required hint="Charged for each guest above the maximum, instead of the extra guest price" error={errors.overflowPrice?.message}>
+                <FormField label="Price per extra guest" required hint="Charged for each guest above the maximum" error={errors.overflowPrice?.message}>
                   {(f) => <MoneyInput {...f} placeholder="200" {...register('overflowPrice', num)} />}
                 </FormField>
               </div>
@@ -128,9 +126,6 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
         </FormField>
         <FormField label="Weekend price" required error={errors.weekendPrice?.message}>
           {(f) => <MoneyInput {...f} placeholder="1499" {...register('weekendPrice', num)} />}
-        </FormField>
-        <FormField label="Extra guest price" required hint="Per guest above the included guests" error={errors.extraGuestPrice?.message}>
-          {(f) => <MoneyInput {...f} {...register('extraGuestPrice', num)} />}
         </FormField>
         <FormField label="Duration note" hint='Shown next to the price, e.g. "3 hr package"' error={errors.durationNote?.message}>
           {(f) => <Input {...f} {...register('durationNote')} />}

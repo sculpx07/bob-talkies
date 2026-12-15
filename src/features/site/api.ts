@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
 import type { LoyaltyProgram, RewardsProgram } from '@/features/rewards/api'
 import { getLastTouch, type Touch } from '@/features/tracking/attribution'
+import { DEFAULT_KIDS_RULE, type KidsRule } from '@/lib/guestCount'
 
 /** Business settings the website shows or calculates with (bob-admin GET /public/config, edited in Admin → Settings). */
 export interface SiteConfig {
@@ -17,6 +18,9 @@ export interface SiteConfig {
     minLeadHours: number
     maxAdvanceDays: number
     refundCutoffHours: number
+    /** kids rule (Admin → Settings → Booking rules; src/lib/guestCount.ts) */
+    kidsUnderAge?: number
+    kidsPerGuest?: number
   }
   contact: {
     /** digits with country code, e.g. 919876543210 */
@@ -150,5 +154,14 @@ export function useContact() {
     instagramUrl: c?.instagramUrl ?? '',
     facebookUrl: c?.facebookUrl ?? '',
     youtubeUrl: c?.youtubeUrl ?? '',
+  }
+}
+
+/** How kids count (Admin → Settings → Booking rules), or the default until the settings arrive. */
+export function useKidsRule(): KidsRule {
+  const { data } = useSiteConfig()
+  return {
+    underAge: data?.booking.kidsUnderAge ?? DEFAULT_KIDS_RULE.underAge,
+    perGuest: data?.booking.kidsPerGuest ?? DEFAULT_KIDS_RULE.perGuest,
   }
 }

@@ -1,4 +1,5 @@
-import { countsKids, KIDS_RULE } from '@/lib/guestCount'
+import { countsKids } from '@/lib/guestCount'
+import { useKidsRule } from '@/features/site/api'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -235,6 +236,7 @@ type DetailsValues = z.infer<typeof detailsSchema>
 
 export function EditDetailsModal({ booking, open, onOpenChange }: ModalProps) {
   const toast = useToast()
+  const kidsRule = useKidsRule()
   const update = useUpdateBookingDetails()
   const [errorsTop, setErrorsTop] = useState<string[]>([])
   const defaults = (): DetailsValues => ({
@@ -270,7 +272,7 @@ export function EditDetailsModal({ booking, open, onOpenChange }: ModalProps) {
           <FormField label="Email" error={errors.email?.message}>{(f) => <Input {...f} type="email" {...register('email')} />}</FormField>
           <FormField label="Occasion" error={errors.occasion?.message}>{(f) => <Select {...f} options={occasionOptions} {...register('occasion')} />}</FormField>
           {countsKids(booking)
-            ? <FormField label={`Kids (under ${KIDS_RULE.UNDER_AGE} yrs)`} hint="They change the price: use Change guests & extras">{(f) => <Input {...f} type="number" value={booking.kids} disabled readOnly />}</FormField>
+            ? <FormField label={`Kids (under ${kidsRule.underAge} yrs)`} hint="They change the price: use Change guests & extras">{(f) => <Input {...f} type="number" value={booking.kids} disabled readOnly />}</FormField>
             : <FormField label="Kids (3-10 yrs)" hint={`Of the ${booking.guests} guests`} error={errors.kids?.message}>{(f) => <Input {...f} type="number" min={0} {...register('kids', { valueAsNumber: true })} />}</FormField>}
           <div className="flex items-end pb-2">
             <Controller control={control} name="consentWhatsapp" render={({ field }) => (

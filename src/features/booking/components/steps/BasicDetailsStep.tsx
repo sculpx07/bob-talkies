@@ -1,6 +1,7 @@
 import { MoreGuestsPrompt } from '@/features/booking/moreGuests'
 import { theatreMoreGuests, useMoreGuests } from '@/lib/moreGuests'
-import { countedFromCounters, KIDS_RULE, kidsRuleText, maxKidsFor, maxPeopleFor } from '@/lib/guestCount'
+import { countedFromCounters, guestCountSummary, kidsRuleText, maxKidsFor, maxPeopleFor } from '@/lib/guestCount'
+import { GuestCountLine } from '@/features/booking/components/GuestCountLine'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -17,7 +18,7 @@ import { Input } from '@/components/ui/Input'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import { useTheatres } from '@/features/catalog/api'
-import { useSiteConfig } from '@/features/site/api'
+import { useKidsRule, useSiteConfig } from '@/features/site/api'
 import { formatINR } from '@/lib/utils/currency'
 import { config } from '@/lib/config'
 import { useRequestOtp, useVerifyOtp } from '@/features/auth/api'
@@ -70,18 +71,19 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
 
   const { data: theatres = [] } = useTheatres()
   const { data: site } = useSiteConfig()
+  const kidsRule = useKidsRule()
   const theatre = theatres.find((t) => t.id === state.theatreId)
   const { data: slots = [] } = useSlots(state.theatreId, state.date)
   const slot = slots.find((s) => s.id === state.slotId)
   // the picked slot's maximum (a Vibe Hall option can differ from the theatre's); above it only once
   // the customer says yes to the theatre's "more guests than the maximum" price (moreGuests.tsx)
   const baseMax = slot?.maxGuests ?? theatre?.capacityMax ?? 100
-  const moreOffer = theatre && askGuests ? theatreMoreGuests(theatre, baseMax) : null
-  const more = useMoreGuests(moreOffer, baseMax, countedFromCounters(state.guests, state.kids))
+  const moreOffer = theatre && askGuests ? theatreMoreGuests(theatre, baseMax, slot) : null
+  const more = useMoreGuests(moreOffer, baseMax, countedFromCounters(state.guests, state.kids, kidsRule))
   const capacity = more.limit
 
-  // guests counted: people aged 5+, and kids under 5 as one guest per 5 (src/lib/guestCount.ts)
-  const counted = countedFromCounters(state.guests, state.kids)
+  // guests counted: people, and kids as one guest per few of them (Settings; src/lib/guestCount.ts)
+  const counted = countedFromCounters(state.guests, state.kids, kidsRule)
 
   // every theatre is listed on the previous page, so a larger group may have picked a smaller room: trim to fit
   // (not for a package booking: its people and kids were set under the package's own rule)
@@ -91,7 +93,7 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
       dispatch({ type: 'SET_PEOPLE', guests: capacity })
       if (state.kids > 0) dispatch({ type: 'SET_KIDS', kids: 0 })
     } else if (counted > capacity) {
-      dispatch({ type: 'SET_KIDS', kids: maxKidsFor(state.guests, capacity) })
+      dispatch({ type: 'SET_KIDS', kids: maxKidsFor(state.guests, capacity, kidsRule) })
     }
   }, [theatre?.id, capacity]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -216,14 +218,17 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
 
         {askGuests && (<>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Counter label={`People (${KIDS_RULE.UNDER_AGE} yrs & above)`} value={state.guests} min={1} max={maxPeopleFor(state.kids, capacity)} onChange={(n) => dispatch({ type: 'SET_PEOPLE', guests: n })} />
-          <Counter label={`Kids (under ${KIDS_RULE.UNDER_AGE} yrs)`} value={state.kids} min={0} max={maxKidsFor(state.guests, capacity)} onChange={(n) => dispatch({ type: 'SET_KIDS', kids: n })} />
+          <Counter label={`People (${kidsRule.underAge} yrs & above)`} value={state.guests} min={1} max={maxPeopleFor(state.kids, capacity, kidsRule)} onChange={(n) => dispatch({ type: 'SET_PEOPLE', guests: n })} />
+          <Counter label={`Kids (under ${kidsRule.underAge} yrs)`} value={state.kids} min={0} max={maxKidsFor(state.guests, capacity, kidsRule)} onChange={(n) => dispatch({ type: 'SET_KIDS', kids: n })} />
         </div>
         {theatre && (
-          <p className="-mt-2 text-xs text-[#7d4555]">
-            {theatre.name}{slot?.option ? ` (${slot.option})` : ''} holds up to {capacity} guests. {kidsRuleText()}
-            {state.kids > 0 ? `: ${counted} of ${capacity}.` : '.'}
-          </p>
+          <div className="-mt-2 space-y-1">
+            {/* how the group counts, live: the People counter stays as picked, kids add a guest per full group */}
+            <GuestCountLine summary={guestCountSummary(state.guests, state.kids, capacity, kidsRule)} />
+            <p className="text-xs text-[#7d4555]">
+              {theatre.name}{slot?.option ? ` (${slot.option})` : ''} holds up to {capacity} guests. {kidsRuleText(kidsRule)}.
+            </p>
+          </div>
         )}
         {theatre && (
           <MoreGuestsPrompt offer={moreOffer} on={more.on} ask={more.ask} onAccept={more.accept} onDecline={more.decline}

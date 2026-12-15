@@ -22,11 +22,11 @@ export interface Slot {
   /** e.g. "Including screen" */
   note?: string
   durationMinutes?: number
-  /** the slot's guest rules (the theatre's unless the slot has its own) */
+  /** the slot's guest rules (the theatre's unless the slot has its own); its price covers them */
   minGuests?: number
   maxGuests?: number
-  includedGuests?: number
-  extraGuestPricePaise?: number
+  /** extra guests above maxGuests at the theatre's "more guests" price (0 = none) */
+  extraGuests?: number
 }
 
 export interface CalendarDay {

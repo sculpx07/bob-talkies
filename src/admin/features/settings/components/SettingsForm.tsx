@@ -130,6 +130,12 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
           <FormField label="Changes close" required hint="Before the slot starts" error={e.booking?.customerEditCutoffMinutes?.message}>
             {(f) => <Input {...f} type="number" min={0} max={10080} trailing="min before" {...register('booking.customerEditCutoffMinutes', num)} />}
           </FormField>
+          <FormField label="Kids under" required hint="Kids younger than this are counted as a group (website counters, admin bookings, prices)" error={e.booking?.kidsUnderAge?.message}>
+            {(f) => <Input {...f} type="number" min={1} max={18} trailing="years" {...register('booking.kidsUnderAge', num)} />}
+          </FormField>
+          <FormField label="Kids per guest" required hint="Every this many of those kids count as 1 guest; fewer are free. 5: 1–4 kids free, 5–9 kids = 1 guest, 10–14 = 2" error={e.booking?.kidsPerGuest?.message}>
+            {(f) => <Input {...f} type="number" min={1} max={20} trailing="kids = 1 guest" {...register('booking.kidsPerGuest', num)} />}
+          </FormField>
         </FormSection>
 
         <FormSection title="Contact" description="Shown to customers on the website and in messages.">

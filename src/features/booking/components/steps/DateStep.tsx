@@ -1,4 +1,4 @@
-import { fitsGuests } from '@/features/booking/overflow'
+import { fitsGuests } from '@/features/booking/capacity'
 import { noTheatreFitMessage } from '@/features/catalog/theatre'
 import { useState } from 'react'
 import { useQueries } from '@tanstack/react-query'

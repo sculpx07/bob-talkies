@@ -50,8 +50,7 @@ export function SlotsTab({ theatre }: { theatre: TheatreRef }) {
     const guests = [
       s.minGuests != null && `min ${s.minGuests}`,
       s.maxGuests != null && `max ${s.maxGuests}`,
-      s.includedGuests != null && `${s.includedGuests} included`,
-      s.extraGuestPricePaise != null && `${formatPaise(s.extraGuestPricePaise)}/extra`,
+      s.extraGuests != null && (s.extraGuests ? `+${s.extraGuests} extra` : 'no extra'),
     ].filter(Boolean).join(' · ')
     const ownPrice = s.weekdayPricePaise !== null || s.weekendPricePaise !== null
     const pill = 'inline-flex items-center rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-white/[0.07] dark:text-slate-300'

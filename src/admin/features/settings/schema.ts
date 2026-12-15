@@ -35,6 +35,8 @@ export const settingsFormSchema = z.object({
     refundCutoffHours: whole(0, 720, 'hours'),
     allowCustomerEdits: z.boolean(),
     customerEditCutoffMinutes: whole(0, 10_080, 'minutes'),
+    kidsUnderAge: whole(1, 18, 'years'),
+    kidsPerGuest: whole(1, 20, 'kids'),
   }),
   contact: z.object({
     whatsappNumber: z.string().trim().regex(/^\d{10,15}$/, 'Digits only with country code, e.g. 919876543210'),

@@ -20,6 +20,7 @@ import { MANUAL_PAYMENT_METHODS, SOURCE_LABELS, STAFF_BOOKING_SOURCES, STAFF_PAY
 import { AddonPicker } from '../components/AddonPicker'
 import { QuotePanel } from '../components/QuotePanel'
 import { SlotPicker } from '../components/SlotPicker'
+import { useDaySchedule } from '@/admin/features/slots/api'
 import { blockingIssues, onlyOverridable, useQuote, type AddonLine } from '../quote'
 import { bookingErrorMessages } from '../utils'
 import { formIssues, logForm } from '../formIssues'
@@ -30,8 +31,9 @@ import { PERMISSIONS } from '@/admin/types/permissions'
 import { PackagePicker } from '../components/PackagePicker'
 import { usePackageOptions } from '@/admin/features/packages/api'
 import { includedAddonsOf, isPackageAtTheatre } from '@/admin/features/packages/utils'
-import { packageLimits, packagePeopleText } from '@/lib/packagePeople'
-import { countedGuests, KIDS_RULE, kidsRuleText } from '@/lib/guestCount'
+import { packageExtraPeople, packageLimits } from '@/lib/packagePeople'
+import { countedGuests, guestCountSummary, kidsRuleText } from '@/lib/guestCount'
+import { useKidsRule } from '@/features/site/api'
 import { packageMoreGuests, theatreMoreGuests, useMoreGuests } from '@/lib/moreGuests'
 import { MoreGuestsConfirm } from '../components/MoreGuestsConfirm'
 import { InstantDiscountCard } from '../components/InstantDiscountCard'
@@ -119,26 +121,26 @@ export default function NewBookingPage() {
   // every booking counts kids under 5 as one guest per 5 (src/lib/guestCount.ts)
   const kids = watch('kids')
   const kidsCount = Number.isFinite(kids) ? Math.max(0, kids) : 0
-  const counted = guests >= 1 ? countedGuests(guests, kidsCount) : 0
-  // the most guests: the theatre's maximum, or the people the package includes. Above it (each charged,
-  // where the theatre or package allows) only once staff say yes (src/lib/moreGuests.ts)
+  const kidsRule = useKidsRule() // Settings → Booking rules
+  const counted = guests >= 1 ? countedGuests(guests, kidsCount, kidsRule) : 0
+  // the price covers up to the maximum: the slot's (the theatre's unless the slot sets its own), or the
+  // people the package includes. Above it (each charged, where the theatre or package allows) only once
+  // staff say yes (src/lib/moreGuests.ts)
+  const day = useDaySchedule(theatreId, date) // same data as the slot picker (cached)
+  const pickedSlot = day.data?.slots.find((s) => s.id === slot)
   const limits = chosenPackage ? packageLimits(chosenPackage) : null
-  const baseMax = limits ? limits.included : theatre?.capacityMax ?? 0
-  const theatreOverflow = theatre?.overflow?.enabled && theatre.overflow.maxGuests ? { maxGuests: theatre.overflow.maxGuests, perGuestPaise: theatre.overflow.perGuestPaise } : null
-  const moreOffer = limits ? packageMoreGuests(limits) : theatre ? theatreMoreGuests({ overflow: theatreOverflow }, baseMax) : null
+  const baseMax = limits ? limits.included : pickedSlot?.maxGuests ?? theatre?.capacityMax ?? 0
+  const moreOffer = limits ? packageMoreGuests(limits) : theatre ? theatreMoreGuests(theatre, baseMax, pickedSlot) : null
   const more = useMoreGuests(moreOffer, baseMax, counted)
   const { decline: resetMore } = more
-  useEffect(() => { resetMore() }, [theatreId, packageId]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { resetMore() }, [theatreId, slot, packageId]) // eslint-disable-line react-hooks/exhaustive-deps
   const guestLimit = theatre ? more.limit : undefined
   const tooManyGuests = Boolean(guestLimit && counted > guestLimit)
-  // guests above what the theatre's price covers (and up to its maximum): charged as extra guests.
-  // The website lists a theatre only up to its included guests; here staff see the charge instead.
-  const extraGuestsNote = !chosenPackage && theatre && counted > theatre.includedGuests && counted <= theatre.capacityMax
-    ? `${theatre.name} is set for ${theatre.includedGuests} ${theatre.includedGuests === 1 ? 'guest' : 'guests'}: guests ${theatre.includedGuests + 1}–${theatre.capacityMax} pay the extra guest price`
-    : null
-  const packageCount = chosenPackage && limits && guests >= 1
-    ? { counted, max: more.limit, text: packagePeopleText(Math.max(0, guests - kidsCount), Math.min(kidsCount, guests), { ...limits, max: more.limit }) }
-    : null
+  // how the group counts, live (same line as the website's booking and package steps)
+  const unit = chosenPackage ? 'person' : 'guest'
+  const kidsIn = Math.min(kidsCount, Math.max(0, guests))
+  const countSummary = guestLimit && guests >= 1 ? guestCountSummary(guests - kidsIn, kidsIn, guestLimit, kidsRule, unit) : null
+  const extraPeople = limits && guests >= 1 ? packageExtraPeople(guests - kidsIn, kidsIn, { ...limits, max: more.limit }, kidsRule) : 0
   const packageAddons = useMemo(() => includedAddonsOf(chosenPackage), [chosenPackage])
   const [custName, occasion] = watch(['name', 'occasion'])
   const pkg = packages.data?.find((p) => p.id === packageId)
@@ -293,17 +295,15 @@ export default function NewBookingPage() {
           </Step>
 
           <Step n={3} title="Guests & decoration"
-              description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined} done={guests >= 1}>
+              description={theatre ? (chosenPackage ? `The ${chosenPackage.name} is for ${chosenPackage.includedGuests} ${chosenPackage.includedGuests === 1 ? 'person' : 'people'}` : `${theatre.name}: the price covers up to ${baseMax} guests`) : undefined} done={guests >= 1}>
             <div className="grid gap-4 sm:grid-cols-3">
               <FormField label="Guests (total)" required error={errors.guests?.message}>{(f) => <Input {...f} type="number" min={1} {...register('guests', num)} />}</FormField>
               <FormField
-                label={`of which kids (under ${KIDS_RULE.UNDER_AGE})`}
-                hint={packageCount
-                  ? `${kidsRuleText('person')}: ${packageCount.text}`
-                  : guestLimit && kidsCount > 0 && guests >= 1 ? `${kidsRuleText()}: ${counted} of ${guestLimit}` : kidsRuleText()}
-                error={errors.kids?.message ?? (packageCount && chosenPackage
-                  ? packageCount.counted > packageCount.max ? `Too many for the ${chosenPackage.name}: ${packageCount.text}` : undefined
-                  : tooManyGuests && theatre ? `${theatre.name} holds up to ${guestLimit} guests: ${counted} counted` : undefined)}
+                label={`of which kids (under ${kidsRule.underAge})`}
+                hint={kidsRuleText(kidsRule, unit)}
+                error={errors.kids?.message ?? (tooManyGuests && theatre
+                  ? `Too many for ${chosenPackage ? `the ${chosenPackage.name}` : theatre.name}: ${counted} counted, up to ${guestLimit}`
+                  : undefined)}
               >
                 {(f) => <Input {...f} type="number" min={0} {...register('kids', num)} />}
               </FormField>
@@ -313,9 +313,15 @@ export default function NewBookingPage() {
                 )} />
               </div>
             </div>
-            {extraGuestsNote && (
-              <p className="mt-4 flex items-start gap-2 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900 ring-1 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-200 dark:ring-sky-500/30">
-                <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{extraGuestsNote}{theatre?.extraGuestPricePaise ? ` (${formatPaise(theatre.extraGuestPricePaise)} each).` : '.'}
+            {countSummary && (
+              <p role="status" aria-live="polite" className={cn('mt-4 rounded-2xl px-4 py-3 text-sm ring-1',
+                tooManyGuests
+                  ? 'bg-red-50 text-red-800 ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30'
+                  : 'bg-sky-50 text-sky-900 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-200 dark:ring-sky-500/30')}>
+                <strong>{countSummary.title}</strong>{' · '}{countSummary.detail}
+                {extraPeople > 0 && limits && (
+                  <span className="block text-xs">{extraPeople} extra {extraPeople === 1 ? 'person' : 'people'} above {limits.included} × {formatPaise(limits.perExtraPaise)} = {formatPaise(extraPeople * limits.perExtraPaise)}</span>
+                )}
               </p>
             )}
             {theatre && (
