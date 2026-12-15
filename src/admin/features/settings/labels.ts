@@ -13,6 +13,8 @@ const LABELS: Record<string, { label: string; format?: (v: unknown) => string }>
   'booking.refundCutoffHours': { label: 'Refund cut-off', format: (v) => `${v} h` },
   'booking.allowCustomerEdits': { label: 'Customers can change their booking', format: (v) => (v ? 'Yes' : 'No') },
   'booking.customerEditCutoffMinutes': { label: 'Changes close before the slot', format: (v) => `${v} min` },
+  'booking.kidsUnderAge': { label: 'Kids count from age', format: (v) => `under ${v} yrs` },
+  'booking.kidsPerGuest': { label: 'Kids per guest', format: (v) => `${v} kids = 1 guest` },
   'contact.whatsappNumber': { label: 'WhatsApp' },
   'contact.phones': {
     label: 'Phone numbers',

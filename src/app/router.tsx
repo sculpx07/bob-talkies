@@ -58,6 +58,7 @@ const Search = lazy_(() => import('@/pages/search/SearchPage'), SearchSkeleton)
 const Book = lazy_(() => import('@/pages/book/BookPage'), BookSkeleton)
 const BookSuccess = lazy_(() => import('@/pages/book-success/BookSuccessPage'), BookSuccessSkeleton)
 const BookFailed = lazy_(() => import('@/pages/book-failed/BookFailedPage'), BookSuccessSkeleton)
+const BookPackage = lazy_(() => import('@/pages/book-package/PackageBookPage'), BookSkeleton)
 const PaymentReturn = lazy_(() => import('@/pages/payment-return/PaymentReturnPage'), BookSuccessSkeleton)
 const MyBooking = lazy_(() => import('@/pages/my-booking/MyBookingPage'), MyBookingSkeleton)
 const MyBookingDetail = lazy_(() => import('@/pages/my-booking/MyBookingDetailPage'), MyBookingSkeleton)
@@ -117,6 +118,8 @@ export const router = createBrowserRouter([
       { path: 'locations/:slug', element: <LocationDetail /> },
       { path: 'search', element: <Search /> },
       { path: 'book', element: <Book /> },
+      // package booking: its own flow beside /book (features/package-booking)
+      { path: 'book/package/:packageId', element: <BookPackage /> },
       { path: 'book/success/:bookingId', element: <BookSuccess /> },
       { path: 'book/failed/:bookingId', element: <BookFailed /> },
       // after a Cashfree payment (popup closed, or Cashfree's redirect: ?order_id=...)

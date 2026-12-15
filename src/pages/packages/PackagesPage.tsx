@@ -7,6 +7,7 @@ import { formatINR } from '@/lib/utils/currency'
 import { Check, Users } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { usePackages } from '@/features/catalog/api'
+import { packageBookingPath } from '@/features/package-booking/package'
 
 // Visual tier styles — only colours, no text content
 const TIER: Record<string, {
@@ -169,7 +170,7 @@ function PackageCard({ pkg, t }: {
       </div>
 
       <Button asChild fullWidth>
-        <Link to={`/book?package=${pkg.id}`}>Book This Package</Link>
+        <Link to={packageBookingPath(pkg.id)}>Book This Package</Link>
       </Button>
     </div>
   )

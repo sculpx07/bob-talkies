@@ -1,6 +1,3 @@
-import { useBooking } from '../state/booking.context'
-import { useTheatres } from '@/features/catalog/api'
-import { OverflowNote } from './OverflowNote'
 import { motion } from 'framer-motion'
 import { useCurrentQuote } from '../hooks/useCurrentQuote'
 import { formatINR } from '@/lib/utils/currency'
@@ -14,9 +11,6 @@ interface PriceSummaryProps {
 
 export function PriceSummary({ compact }: PriceSummaryProps) {
   const { data: quote, isLoading } = useCurrentQuote()
-  const { state } = useBooking()
-  const { data: theatres = [] } = useTheatres()
-  const theatre = theatres.find((t) => t.id === state.theatreId)
   // the theatre's advance: "30%", or nothing for a fixed amount (its value is shown below)
   const advanceShare = advancePercentText(quote ? { type: quote.advanceType ?? 'percent', percent: quote.advancePercent } : null)
 
@@ -60,7 +54,6 @@ export function PriceSummary({ compact }: PriceSummaryProps) {
             </motion.div>
           ))}
         </dl>
-        <OverflowNote theatre={theatre} guests={state.guests + state.kids} className="mt-3" />
         {quote.couponNote && <p role="status" className="mt-3 rounded-xl bg-[#fff1d6] px-3 py-2 text-xs text-[#7a4a00]">Coupon not applied: {quote.couponNote}</p>}
         <div className="my-5 border-t border-dashed border-[#d9b8e0]" />
         <div className="flex items-end justify-between">

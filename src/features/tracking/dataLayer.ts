@@ -34,11 +34,11 @@ export function pushDataLayer(event: DataLayerEvent): void {
 let gtmLoaded = false
 
 /**
- * Loads Google Tag Manager once, after consent. Tags inside the container follow Google consent
- * mode, which tags.ts sets from the visitor's choice before this runs.
+ * Loads Google Tag Manager once. Tags inside the container follow Google consent mode, which
+ * tags.ts sets from the visitor's choice (denied until they accept) before this runs.
  */
 export function initGTM(gtmId: string): void {
-  if (!gtmId || gtmLoaded || !hasAnyConsent()) return
+  if (!gtmId || gtmLoaded) return
   gtmLoaded = true
   ensureDataLayer()
   window.dataLayer.push({ event: 'gtm.js', 'gtm.start': Date.now() })

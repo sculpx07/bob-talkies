@@ -1,14 +1,16 @@
-import { hasAnyConsent, hasConsent } from './consent'
+import { getChoice, hasAnyConsent, hasConsent } from './consent'
 import { initGTM } from './dataLayer'
 import type { TrackingIds } from '@/features/site/api'
 
 /*
- * Marketing tags set in Admin → Settings → Website, loaded only for the cookie groups the
- * visitor allowed:
- *   - Google Tag Manager: with analytics or marketing; Google consent mode tells the tags
- *     inside the container which groups were allowed
- *   - GA4 (gtag.js): analytics
- *   - Google Ads (gtag.js) and the Meta Pixel (fbevents.js): marketing
+ * Marketing tags set in Admin → Settings → Website. They load on the first page, before the
+ * visitor answers the cookie banner, in a "consent denied" state, so Google Tag Assistant, the
+ * Meta Pixel Helper and the ad platforms' own checks can find them:
+ *   - Google Tag Manager, GA4 and Google Ads: Google consent mode v2 starts every group as
+ *     denied (no cookies, no ad data) and is updated when the visitor chooses
+ *   - Meta Pixel: starts with fbq('consent', 'revoke'), so it sends nothing until the visitor
+ *     allows marketing cookies
+ * A visitor who already refused every group gets no tags at all.
  * If GA4, Google Ads or the Pixel are also set up inside GTM, every visit is counted twice:
  * the admin screen says so. GA4 counts page changes of this single-page site itself
  * (enhanced measurement, on by default); the Meta Pixel is told about each one here.
@@ -89,20 +91,29 @@ function loadMetaPixel(pixelId: string): void {
   window.fbq = fbq
   window._fbq = fbq
   addScript('https://connect.facebook.net/en_US/fbevents.js')
+  // held back until the visitor allows marketing cookies
+  fbq('consent', hasConsent('marketing') ? 'grant' : 'revoke')
   fbq('init', pixelId)
   fbq('track', 'PageView')
 }
 
-/** Loads every configured tag the visitor allowed, once. Does nothing without consent. */
-export function loadMarketingTags(ids: TrackingIds): void {
-  if (loaded || !hasAnyConsent()) return
-  loaded = ids
-  const analytics = hasConsent('analytics')
-  const marketing = hasConsent('marketing')
-  setGoogleConsent('default')
-  initGTM(ids.gtmId)
-  loadGtag([analytics && ids.ga4Id, marketing && ids.googleAdsId].filter((id): id is string => Boolean(id)))
-  if (marketing) loadMetaPixel(ids.metaPixelId)
+/**
+ * Loads every configured tag once (consent denied until the visitor accepts), and after that
+ * passes each new cookie choice on to Google and Meta. Skipped for a visitor who refused everything.
+ */
+export function syncMarketingTags(ids: TrackingIds): void {
+  if (!loaded) {
+    if (getChoice() !== null && !hasAnyConsent()) return
+    loaded = ids
+    setGoogleConsent('default')
+    initGTM(ids.gtmId)
+    loadGtag([ids.ga4Id, ids.googleAdsId].filter(Boolean))
+    loadMetaPixel(ids.metaPixelId)
+  } else {
+    setGoogleConsent('update')
+    window.fbq?.('consent', hasConsent('marketing') ? 'grant' : 'revoke')
+  }
+  if (!hasAnyConsent()) return
   const queued = pending
   pending = []
   queued.forEach(sendConversion)

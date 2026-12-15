@@ -43,7 +43,7 @@ export function QuotePanel({ quote, loading, error, refreshing, title = 'Price',
                 <li key={idx} className="flex justify-between gap-3 py-1.5">
                   <span className={cn('text-slate-600 dark:text-slate-300', l.paise < 0 && 'text-emerald-700 dark:text-emerald-400')}>{l.label}</span>
                   <span className={cn('font-medium tabular-nums text-[#0f172b] dark:text-white', l.paise < 0 && 'text-emerald-700 dark:text-emerald-400', l.included && 'text-slate-400 dark:text-slate-500')}>
-                    {l.paise < 0 ? `−${formatPaise(-l.paise)}` : formatPaise(l.paise)}{l.included ? ' (incl.)' : ''}
+                    {l.type === 'package_addon' ? 'Included' : <>{l.paise < 0 ? `−${formatPaise(-l.paise)}` : formatPaise(l.paise)}{l.included ? ' (incl.)' : ''}</>}
                   </span>
                 </li>
               ))}

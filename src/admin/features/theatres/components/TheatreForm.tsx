@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, FormField, FormSection, FullWidth, Input, MoneyInput, SegmentedControl, Select, Switch, TagInput, Textarea, FloatingActions } from '@/admin/components/ui'
@@ -11,9 +11,6 @@ import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { slugify } from '@/admin/lib/utils/slugify'
 import { THEATRE_FIELD_MAP, THEATRE_FORM_FIELDS, theatreFormSchema, type TheatreFormValues } from '../schema'
-
-/** every section of this form is its own card */
-const Section = (props: ComponentProps<typeof FormSection>) => <FormSection variant="card" {...props} />
 
 interface TheatreFormProps {
   defaultValues: TheatreFormValues
@@ -49,6 +46,8 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
 
   const name = watch('name')
   const advanceMode = watch('advanceMode')
+  const [overflowEnabled, capacityMax, overflowExtraGuests] = watch(['overflowEnabled', 'capacityMax', 'overflowExtraGuests'])
+  const upTo = Number(capacityMax) + Number(overflowExtraGuests)
   const [slug, tagline, description, seoTitle, seoDescription] = watch(['slug', 'tagline', 'description', 'seoTitle', 'seoDescription'])
   const path = `/theatres/${slug || slugify(name || '') || '…'}`
   const isEdit = Boolean(defaultValues.slug)
@@ -62,7 +61,7 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
         </div>
       )}
 
-      <Section title="Basics" description="How the theatre appears on the website.">
+      <FormSection title="Basics" description="How the theatre appears on the website.">
         <FormField label="Name" required error={errors.name?.message}>
           {(f) => <Input {...f} placeholder="e.g. Delight" {...register('name')} />}
         </FormField>
@@ -87,30 +86,46 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
             {(f) => <Textarea {...f} rows={4} {...register('description')} />}
           </FormField>
         </FullWidth>
-      </Section>
+      </FormSection>
 
-      <Section title="Capacity" description="Included guests are covered by the base price; each extra guest pays the extra guest price.">
-        {/* the three capacity fields are checked against each other, so changing one re-checks the others */}
+      <FormSection title="Capacity" description="The weekday / weekend price covers the minimum to maximum guests.">
+        {/* the capacity fields are checked against each other, so changing one re-checks the others */}
         <FormField label="Minimum guests" required error={errors.capacityMin?.message}>
-          {(f) => <Input {...f} type="number" min={1} {...register('capacityMin', { ...num, deps: ['capacityMax', 'includedGuests'] })} />}
+          {(f) => <Input {...f} type="number" min={1} {...register('capacityMin', { ...num, deps: ['capacityMax'] })} />}
         </FormField>
-        <FormField label="Maximum guests" required error={errors.capacityMax?.message}>
-          {(f) => <Input {...f} type="number" min={1} {...register('capacityMax', { ...num, deps: ['capacityMin', 'includedGuests'] })} />}
+        <FormField label="Maximum guests" required hint="The price covers up to this many" error={errors.capacityMax?.message}>
+          {(f) => <Input {...f} type="number" min={1} {...register('capacityMax', { ...num, deps: ['capacityMin'] })} />}
         </FormField>
-        <FormField label="Guests included in price" required error={errors.includedGuests?.message}>
-          {(f) => <Input {...f} type="number" min={1} {...register('includedGuests', { ...num, deps: ['capacityMin', 'capacityMax'] })} />}
-        </FormField>
-      </Section>
+        <FullWidth>
+          <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-white/10">
+            <Controller control={control} name="overflowEnabled" render={({ field }) => (
+              <Switch
+                checked={field.value}
+                onChange={field.onChange}
+                label="More guests than the maximum"
+                description="Let a group book more guests than the maximum above, paying a set price for each guest above it (website and admin)"
+              />
+            )} />
+            {overflowEnabled && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Extra guests allowed" required hint={Number.isFinite(upTo) && overflowExtraGuests > 0 ? `On top of the maximum: up to ${upTo} guests in all. A slot can set its own number (Slots → edit).` : 'How many guests can be added on top of the maximum'} error={errors.overflowExtraGuests?.message}>
+                  {(f) => <Input {...f} type="number" min={1} placeholder="2" {...register('overflowExtraGuests', num)} />}
+                </FormField>
+                <FormField label="Price per extra guest" required hint="Charged for each guest above the maximum" error={errors.overflowPrice?.message}>
+                  {(f) => <MoneyInput {...f} placeholder="200" {...register('overflowPrice', num)} />}
+                </FormField>
+              </div>
+            )}
+          </div>
+        </FullWidth>
+      </FormSection>
 
-      <Section title="Pricing" description="Per slot. Saturday and Sunday use the weekend price. A slot can override these.">
+      <FormSection title="Pricing" description="Per slot. Saturday and Sunday use the weekend price. A slot can override these.">
         <FormField label="Weekday price" required error={errors.weekdayPrice?.message}>
           {(f) => <MoneyInput {...f} placeholder="1199" {...register('weekdayPrice', num)} />}
         </FormField>
         <FormField label="Weekend price" required error={errors.weekendPrice?.message}>
           {(f) => <MoneyInput {...f} placeholder="1499" {...register('weekendPrice', num)} />}
-        </FormField>
-        <FormField label="Extra guest price" required hint="Per guest above the included guests" error={errors.extraGuestPrice?.message}>
-          {(f) => <MoneyInput {...f} {...register('extraGuestPrice', num)} />}
         </FormField>
         <FormField label="Duration note" hint='Shown next to the price, e.g. "3 hr package"' error={errors.durationNote?.message}>
           {(f) => <Input {...f} {...register('durationNote')} />}
@@ -126,9 +141,9 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
             />
           )}
         </FormField>
-      </Section>
+      </FormSection>
 
-      <Section title="Advance payment" description="What customers pay online to confirm a booking in this theatre. The rest is paid at the venue.">
+      <FormSection title="Advance payment" description="What customers pay online to confirm a booking in this theatre. The rest is paid at the venue.">
         <FullWidth>
           <Controller control={control} name="advanceMode" render={({ field }) => (
             <SegmentedControl<AdvanceMode>
@@ -160,9 +175,9 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
             {(f) => <MoneyInput {...f} placeholder="1000" {...register('advanceAmount', num)} />}
           </FormField>
         )}
-      </Section>
+      </FormSection>
 
-      <Section title="Screen & sound">
+      <FormSection title="Screen & sound">
         <FormField label="Screen size" error={errors.screenSize?.message}>
           {(f) => <Input {...f} placeholder="e.g. 133 inches" {...register('screenSize')} />}
         </FormField>
@@ -180,9 +195,9 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
             {(f) => <Input {...f} type="url" placeholder="https://" {...register('videoUrl')} />}
           </FormField>
         </FullWidth>
-      </Section>
+      </FormSection>
 
-      <Section title="Features" description="Facilities and the occasions this theatre suits.">
+      <FormSection title="Features" description="Facilities and the occasions this theatre suits.">
         <FullWidth>
           <FormField label="Facilities" error={errors.facilities?.message}>
             {(f) => (
@@ -209,9 +224,9 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
             )}
           </FormField>
         </FullWidth>
-      </Section>
+      </FormSection>
 
-      <Section title="SEO" description="How this theatre's page appears in Google and when shared. Leave empty to use the name, description and first picture.">
+      <FormSection title="SEO" description="How this theatre's page appears in Google and when shared. Leave empty to use the name, description and first picture.">
         <FullWidth>
           <FormField label="Page title" hint={<CharCount value={seoTitle} max={SEO_TITLE_MAX} />} error={errors.seoTitle?.message}>
             {(f) => <Input {...f} maxLength={SEO_TITLE_MAX} placeholder={`${name || 'Theatre'} | BOB Talkies - Private Theatre Hyderabad`} {...register('seoTitle')} />}
@@ -236,9 +251,9 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
             fallbackDescription={(description || tagline || '').slice(0, SEO_DESCRIPTION_MAX)}
           />
         </FullWidth>
-      </Section>
+      </FormSection>
 
-      <Section title="Display" description="Where and whether it is listed.">
+      <FormSection title="Display" description="Where and whether it is listed.">
         <FormField label="Branch" error={errors.locationId?.message}>
           {(f) => <Select {...f} options={LOCATIONS.map((l) => ({ value: l.id, label: l.name }))} {...register('locationId')} />}
         </FormField>
@@ -250,7 +265,7 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
             <Switch id="isActive" checked={field.value} onChange={field.onChange} label="Active" description="Inactive theatres are hidden from the website and cannot be booked." />
           )} />
         </FullWidth>
-      </Section>
+      </FormSection>
 
       <FloatingActions>
         {onCancel && <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>}

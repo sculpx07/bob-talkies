@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { countsKids } from '@/lib/guestCount'
 import { format, parseISO } from 'date-fns'
 import { Cake, Clapperboard, Gift, PartyPopper, Sparkles, Tag, Users } from 'lucide-react'
 import { occasionLabel } from '@/admin/constants/catalog'
@@ -86,9 +87,9 @@ export function BookingTimeline({ b }: { b: BookingDetail }) {
 
           <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-zinc-100 pt-5 dark:border-white/[0.06] sm:grid-cols-4">
             <Fact label="Theatre">{b.theatre.name}</Fact>
-            <Fact label="Guests"><span className="inline-flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />{b.guests}{b.kids ? ` (${b.kids} kids)` : ''}</span></Fact>
+            <Fact label="Guests"><span className="inline-flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />{b.guests}{b.kids ? ` (${b.kids} ${b.kids === 1 ? 'kid' : 'kids'}${countsKids(b) ? ' under 5' : ''})` : ''}</span></Fact>
             <Fact label="Package">{b.package ? b.package.name : 'Theatre price'}</Fact>
-            <Fact label="Decoration">{b.decoration ? 'Yes' : 'No'}</Fact>
+            <Fact label="Decoration">{b.package?.decorationIncluded ? 'Included' : b.decoration ? 'Yes' : 'No'}</Fact>
           </div>
 
           <div className="mt-5 border-t border-zinc-100 pt-5 dark:border-white/[0.06]">
@@ -97,11 +98,12 @@ export function BookingTimeline({ b }: { b: BookingDetail }) {
               {b.package && (
                 <Included icon={<Gift />} title={`${b.package.name} package · ${formatPaise(b.package.pricePaise)}`}>
                   <p>{b.package.includedGuests} guests included</p>
+                  {(b.package.addons ?? []).map((a) => <p key={a.name}>{a.quantity > 1 ? `${a.quantity} × ${a.name}` : a.name}</p>)}
                   {b.package.inclusions.map((i) => <p key={i}>{i}</p>)}
                 </Included>
               )}
               <Included icon={<Sparkles />} title="Decoration">
-                <p>{b.decoration ? 'Included in this booking' : 'Not added'}</p>
+                <p>{b.package?.decorationIncluded ? 'Included in the package' : b.decoration ? 'Included in this booking' : 'Not added'}</p>
               </Included>
               <Included icon={<Cake />} title="Add-ons" className="sm:col-span-2">
                 {addons.length ? <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">{addons.map((a) => <p key={a}>{a}</p>)}</div> : <p>None added</p>}

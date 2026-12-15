@@ -5,7 +5,7 @@ import { Clock3, Loader2, ShieldAlert } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
 import { Button } from '@/components/ui/Button'
 import { bookingApi } from '@/features/booking/api'
-import { clearBookingState } from '@/features/booking/state/booking.storage'
+import { clearAllBookingStates } from '@/features/booking/state/booking.storage'
 import { useWhatsappNumber } from '@/features/site/api'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
@@ -43,7 +43,7 @@ export default function PaymentReturnPage() {
   useEffect(() => {
     if (!bookingRef) return
     if (status === 'paid') {
-      clearBookingState()
+      clearAllBookingStates()
       navigate(`/book/success/${encodeURIComponent(bookingRef)}`, { replace: true })
     } else if (status === 'failed') {
       navigate(`/book/failed/${encodeURIComponent(bookingRef)}`, { replace: true })

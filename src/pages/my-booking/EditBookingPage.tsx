@@ -1,3 +1,5 @@
+import { theatreMoreGuests } from '@/lib/moreGuests'
+import { kidsAsGuests, kidsRuleText } from '@/lib/guestCount'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -13,7 +15,7 @@ import { bookingApi, type BookingEditRequest } from '@/features/booking/api'
 import { useAddons, useTheatres } from '@/features/catalog/api'
 import { useSlots } from '@/features/booking/hooks/useAvailability'
 import { guestRules } from '@/features/booking/slotOptions'
-import { useSiteConfig } from '@/features/site/api'
+import { useKidsRule, useSiteConfig } from '@/features/site/api'
 import { useCustomerSession } from '@/features/auth/session'
 import { bookingKeys } from '@/lib/api/queryKeys'
 import { ApiError } from '@/lib/api/client'
@@ -60,9 +62,11 @@ export default function EditBookingPage() {
   const theatre = theatres.find((t) => t.id === booking?.theatreId)
   // the booked slot's own guest rules (e.g. a Vibe Hall option), else the theatre's
   const { data: daySlots = [] } = useSlots(booking?.theatreId ?? null, booking?.date ?? null)
-  const rules = theatre ? guestRules(daySlots.find((s) => s.id === booking?.slotId), theatre) : null
+  const bookedSlot = daySlots.find((s) => s.id === booking?.slotId)
+  const rules = theatre ? guestRules(bookedSlot, theatre) : null
   const { data: addons = [] } = useAddons(booking?.theatreId)
   const { data: site } = useSiteConfig()
+  const kidsRule = useKidsRule()
 
   // the selection being edited, starting from the booking
   const [guests, setGuests] = useState<number | null>(null)
@@ -119,8 +123,13 @@ export default function EditBookingPage() {
     return next
   })
 
-  const min = rules?.minGuests ?? theatre?.capacityMin ?? 1
-  const max = rules?.maxGuests ?? theatre?.capacityMax ?? 100
+  // kids on the booking stay as booked; every few of them count as one guest (Settings; src/lib/guestCount.ts)
+  const kids = booking?.kidsUnder5 ?? 0
+  const notCounted = kids - kidsAsGuests(kids, kidsRule)
+  // a booking may already have more guests than the maximum (the theatre's priced "more guests"): up to that limit
+  const baseMax = rules?.maxGuests ?? theatre?.capacityMax ?? 100
+  const more = theatre ? theatreMoreGuests(theatre, baseMax, bookedSlot) : null
+  const max = (more?.upTo ?? baseMax) + notCounted
   const decorationPrice = site?.pricing.decorationPricePaise ?? 0
 
   return (
@@ -162,7 +171,7 @@ export default function EditBookingPage() {
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
                           <p className="flex items-center gap-2 font-bold text-[#3d0a24]"><Users size={16} /> Guests</p>
-                          <p className="mt-0.5 text-xs text-[#7d4555]">{theatre && rules ? `${theatre.name} fits ${min}–${max} guests. ${rules.includedGuests} included${rules.extraGuestPricePaise > 0 && max > rules.includedGuests ? `, ${formatINR(rules.extraGuestPricePaise)} per extra guest` : ''}.` : 'Everyone attending, kids included.'}</p>
+                          <p className="mt-0.5 text-xs text-[#7d4555]">{theatre && rules ? `${theatre.name}: the price covers up to ${baseMax} guests${more ? `; up to ${more.upTo} at ${formatINR(more.perGuestPaise)} for each guest above ${baseMax}` : ''}.` : 'Everyone attending, kids included.'}{kids > 0 ? ` Includes ${kids} ${kids === 1 ? 'kid' : 'kids'} under ${kidsRule.underAge}: ${kidsRuleText(kidsRule).toLowerCase()}.` : ''}</p>
                         </div>
                         <Stepper value={guests ?? 1} min={1} max={max} onChange={setGuests} label="guests" />
                       </div>

@@ -20,6 +20,7 @@ import { MANUAL_PAYMENT_METHODS, SOURCE_LABELS, STAFF_BOOKING_SOURCES, STAFF_PAY
 import { AddonPicker } from '../components/AddonPicker'
 import { QuotePanel } from '../components/QuotePanel'
 import { SlotPicker } from '../components/SlotPicker'
+import { useDaySchedule } from '@/admin/features/slots/api'
 import { blockingIssues, onlyOverridable, useQuote, type AddonLine } from '../quote'
 import { bookingErrorMessages } from '../utils'
 import { formIssues, logForm } from '../formIssues'
@@ -29,7 +30,12 @@ import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
 import { PackagePicker } from '../components/PackagePicker'
 import { usePackageOptions } from '@/admin/features/packages/api'
-import { isPackageAtTheatre } from '@/admin/features/packages/utils'
+import { includedAddonsOf, isPackageAtTheatre } from '@/admin/features/packages/utils'
+import { packageExtraPeople, packageLimits } from '@/lib/packagePeople'
+import { countedGuests, guestCountSummary, kidsRuleText } from '@/lib/guestCount'
+import { useKidsRule } from '@/features/site/api'
+import { packageMoreGuests, theatreMoreGuests, useMoreGuests } from '@/lib/moreGuests'
+import { MoreGuestsConfirm } from '../components/MoreGuestsConfirm'
 import { InstantDiscountCard } from '../components/InstantDiscountCard'
 import { discountDraftSchema, discountForBooking, discountForQuote, EMPTY_DISCOUNT } from '../manualDiscount'
 
@@ -40,7 +46,8 @@ const schema = z
     theatre: z.string().min(1, 'Pick a theatre'),
     date: z.string().min(1, 'Pick a date'),
     slot: z.string().min(1, 'Pick a slot'),
-    guests: z.number({ error: 'Enter guests' }).int().min(1, 'At least 1'),
+    /** people aged 5 and above (the kids rule's age, Settings); the booking's guests = people + kids */
+    people: z.number({ error: 'Enter people' }).int().min(1, 'At least 1'),
     kids: z.number({ error: 'Enter a number' }).int().min(0),
     decoration: z.boolean(),
     /** '' = theatre price, no package */
@@ -67,7 +74,6 @@ const schema = z
     discount: discountDraftSchema,
   })
   .superRefine((v, ctx) => {
-    if (v.kids > v.guests) ctx.addIssue({ code: 'custom', path: ['kids'], message: 'Cannot be more than the guests' })
     if (v.recordPayment && Number.isNaN(v.payAmount)) ctx.addIssue({ code: 'custom', path: ['payAmount'], message: 'Enter the amount received' })
   })
 type FormValues = z.infer<typeof schema>
@@ -96,7 +102,7 @@ export default function NewBookingPage() {
     resolver: zodResolver(schema),
     defaultValues: {
       theatre: params.get('theatre') ?? '', date: params.get('date') ?? todayISO(), slot: params.get('slot') ?? '',
-      guests: 2, kids: 0, decoration: !params.get('package'), package: params.get('package') ?? '', addons: [], couponCode: '', usePoints: false,
+      people: 2, kids: 0, decoration: !params.get('package'), package: params.get('package') ?? '', addons: [], couponCode: '', usePoints: false,
       name: '', mobile: '', email: '', occasion: '', consentWhatsapp: true,
       specialInstructions: '', cakeRequest: '', addonRequest: '', internalNotes: '',
       source: 'phone', mode: 'confirm', recordPayment: true, payAmount: NaN, payMethod: 'cash', payReference: '', allowOverride: false,
@@ -104,11 +110,40 @@ export default function NewBookingPage() {
     },
   })
 
-  const [theatreId, date, slot, guests, decoration, addons, couponCode, mode, recordPayment, allowOverride, mobile, usePoints, packageId, discount] =
-    watch(['theatre', 'date', 'slot', 'guests', 'decoration', 'addons', 'couponCode', 'mode', 'recordPayment', 'allowOverride', 'mobile', 'usePoints', 'package', 'discount'])
+  const [theatreId, date, slot, people, decoration, addons, couponCode, mode, recordPayment, allowOverride, mobile, usePoints, packageId, discount] =
+    watch(['theatre', 'date', 'slot', 'people', 'decoration', 'addons', 'couponCode', 'mode', 'recordPayment', 'allowOverride', 'mobile', 'usePoints', 'package', 'discount'])
   // regular-customer discount: once a full mobile number is typed
   const customerMobile = /^[6-9]\d{9}$/.test(mobile?.trim() ?? '') ? mobile.trim() : undefined
   const theatre = theatres.data?.find((t) => t.id === theatreId)
+  // the chosen package: brings decoration and its add-ons at no charge
+  const chosenPackage = packages.data?.find((p) => p.id === packageId)
+  const decorationInPackage = Boolean(chosenPackage?.decorationIncluded)
+  // every booking counts kids under 5 as one guest per 5 (src/lib/guestCount.ts)
+  const kids = watch('kids')
+  const kidsCount = Number.isFinite(kids) ? Math.max(0, kids) : 0
+  // asked like the website: people (the age and above) and kids; the booking's guests are both together
+  const peopleCount = Number.isFinite(people) ? Math.max(0, people) : 0
+  const guests = peopleCount >= 1 ? peopleCount + kidsCount : 0
+  const kidsRule = useKidsRule() // Settings → Booking rules
+  const counted = guests >= 1 ? countedGuests(guests, kidsCount, kidsRule) : 0
+  // the price covers up to the maximum: the slot's (the theatre's unless the slot sets its own), or the
+  // people the package includes. Above it (each charged, where the theatre or package allows) only once
+  // staff say yes (src/lib/moreGuests.ts)
+  const day = useDaySchedule(theatreId, date) // same data as the slot picker (cached)
+  const pickedSlot = day.data?.slots.find((s) => s.id === slot)
+  const limits = chosenPackage ? packageLimits(chosenPackage) : null
+  const baseMax = limits ? limits.included : pickedSlot?.maxGuests ?? theatre?.capacityMax ?? 0
+  const moreOffer = limits ? packageMoreGuests(limits) : theatre ? theatreMoreGuests(theatre, baseMax, pickedSlot) : null
+  const more = useMoreGuests(moreOffer, baseMax, counted)
+  const { decline: resetMore } = more
+  useEffect(() => { resetMore() }, [theatreId, slot, packageId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const guestLimit = theatre ? more.limit : undefined
+  const tooManyGuests = Boolean(guestLimit && counted > guestLimit)
+  // how the group counts, live (same line as the website's booking and package steps)
+  const unit = chosenPackage ? 'person' : 'guest'
+  const countSummary = guestLimit && guests >= 1 ? guestCountSummary(peopleCount, kidsCount, guestLimit, kidsRule, unit) : null
+  const extraPeople = limits && guests >= 1 ? packageExtraPeople(peopleCount, kidsCount, { ...limits, max: more.limit }, kidsRule) : 0
+  const packageAddons = useMemo(() => includedAddonsOf(chosenPackage), [chosenPackage])
   const [custName, occasion] = watch(['name', 'occasion'])
   const pkg = packages.data?.find((p) => p.id === packageId)
 
@@ -117,13 +152,14 @@ export default function NewBookingPage() {
     theatreId && date && slot && guests >= 1
       ? {
           theatre: theatreId, date, slot, guests, decoration, addons,
+          kids: kidsCount,
           ...(packageId && { package: packageId }),
           ...(manualDiscount && { manualDiscount }),
           ...(couponCode && { couponCode }),
           ...(customerMobile && { customerMobile, ...(usePoints && { usePoints: true }) }),
         }
       : null
-  ), [theatreId, date, slot, guests, decoration, addons, packageId, manualDiscount?.type, manualDiscount?.value, couponCode, customerMobile, usePoints]) // eslint-disable-line react-hooks/exhaustive-deps
+  ), [theatreId, date, slot, guests, kidsCount, decoration, addons, packageId, manualDiscount?.type, manualDiscount?.value, couponCode, customerMobile, usePoints]) // eslint-disable-line react-hooks/exhaustive-deps
   const quote = useQuote(quoteInput)
   const q = quoteInput ? quote.data : undefined
 
@@ -150,7 +186,7 @@ export default function NewBookingPage() {
   const blocking = q ? blockingIssues(q) : []
   const overridable = q ? blocking.length > 0 && onlyOverridable(q) : false
   const couponProblem = q?.coupon && !q.coupon.applied ? `Coupon ${q.coupon.code} cannot be used: ${q.coupon.reason}` : null
-  const canSubmit = Boolean(q) && !quote.isFetching && !couponProblem && (blocking.length === 0 || (overridable && allowOverride))
+  const canSubmit = Boolean(q) && !quote.isFetching && !couponProblem && !tooManyGuests && (blocking.length === 0 || (overridable && allowOverride))
 
   const LOG = 'new-booking'
   const submit = handleSubmit(async (v) => {
@@ -158,7 +194,7 @@ export default function NewBookingPage() {
     logForm(LOG, 'sending', { theatre: v.theatre, date: v.date, slot: v.slot, mode: v.mode, total: q?.totalPaise })
     try {
       const booking = await create.mutateAsync({
-        theatre: v.theatre, date: v.date, slot: v.slot, guests: v.guests, kids: v.kids, decoration: v.decoration, addons: v.addons,
+        theatre: v.theatre, date: v.date, slot: v.slot, guests: v.people + v.kids, kids: v.kids, decoration: v.decoration || decorationInPackage, addons: v.addons,
         ...(v.package && { package: v.package }),
         ...(mayDiscount && discountForBooking(v.discount) && { manualDiscount: discountForBooking(v.discount) }),
         ...(v.couponCode && { couponCode: v.couponCode }),
@@ -189,10 +225,12 @@ export default function NewBookingPage() {
     setSubmitErrors(['Not saved: fix these first.', ...issues])
   })
 
-  // packages bring their own decoration: switched off when one is picked (staff can still add it, charged)
+  // a package that includes decoration brings it at no charge (switch on, locked); one that does
+  // not starts with it off (staff can add it, charged); no package: on, charged
   const choosePackage = (id: string) => {
     setValue('package', id)
-    setValue('decoration', !id)
+    const chosen = packages.data?.find((p) => p.id === id)
+    setValue('decoration', chosen ? chosen.decorationIncluded : !id)
   }
 
   // a new theatre keeps the chosen package only if it is offered there
@@ -229,7 +267,7 @@ export default function NewBookingPage() {
                 <FormField label="Theatre" required error={errors.theatre?.message}>
                   {(f) => (
                     <Controller control={control} name="theatre" render={({ field }) => (
-                      <TheatreSelect id={f.id} invalid={f.invalid} value={field.value} allLabel="Pick a theatre" onChange={(id) => { field.onChange(id); setValue('slot', ''); setValue('addons', []); keepPackageIfOffered(id) }} />
+                      <TheatreSelect id={f.id} invalid={f.invalid} value={field.value} allLabel="Pick a theatre" showGuests onChange={(id) => { field.onChange(id); setValue('slot', ''); setValue('addons', []); keepPackageIfOffered(id) }} />
                     )} />
                   )}
                 </FormField>
@@ -260,22 +298,47 @@ export default function NewBookingPage() {
           </Step>
 
           <Step id="step-3" n={3} title="Guests & decoration"
-              description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined} done={guests >= 1}>
+              description={theatre ? (chosenPackage ? `The ${chosenPackage.name} is for ${chosenPackage.includedGuests} ${chosenPackage.includedGuests === 1 ? 'person' : 'people'}` : `${theatre.name}: the price covers up to ${baseMax} guests`) : undefined} done={guests >= 1}>
             <div className="grid gap-4 sm:grid-cols-3">
-              <FormField label="Guests (total)" required error={errors.guests?.message}>{(f) => <Input {...f} type="number" min={1} max={theatre?.capacityMax} {...register('guests', num)} />}</FormField>
-              <FormField label="of which kids (3-10)" error={errors.kids?.message}>{(f) => <Input {...f} type="number" min={0} {...register('kids', num)} />}</FormField>
+              <FormField label={`People (${kidsRule.underAge} yrs & above)`} required error={errors.people?.message}>{(f) => <Input {...f} type="number" min={1} {...register('people', num)} />}</FormField>
+              <FormField
+                label={`Kids (under ${kidsRule.underAge} yrs)`}
+                hint={kidsRuleText(kidsRule, unit)}
+                error={errors.kids?.message ?? (tooManyGuests && theatre
+                  ? `Too many for ${chosenPackage ? `the ${chosenPackage.name}` : theatre.name}: ${counted} counted, up to ${guestLimit}`
+                  : undefined)}
+              >
+                {(f) => <Input {...f} type="number" min={0} {...register('kids', num)} />}
+              </FormField>
               <div className="flex items-end pb-1.5">
                 <Controller control={control} name="decoration" render={({ field }) => (
-                  <Switch id="decoration" checked={field.value} onChange={field.onChange} label="Decoration" description={packageId ? 'The package has its own; switch on only to charge extra' : undefined} />
+                  <Switch id="decoration" checked={decorationInPackage || field.value} disabled={decorationInPackage} onChange={field.onChange} label="Decoration" description={decorationInPackage ? 'Included in the package, no charge' : packageId ? 'Not in this package: switch on to add it, charged' : undefined} />
                 )} />
               </div>
             </div>
+            {countSummary && (
+              <p role="status" aria-live="polite" className={cn('mt-4 rounded-2xl px-4 py-3 text-sm ring-1',
+                tooManyGuests
+                  ? 'bg-red-50 text-red-800 ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30'
+                  : 'bg-sky-50 text-sky-900 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-200 dark:ring-sky-500/30')}>
+                <strong>{countSummary.title}</strong>{' · '}{countSummary.detail}
+                {extraPeople > 0 && limits && (
+                  <span className="block text-xs">{extraPeople} extra {extraPeople === 1 ? 'person' : 'people'} above {limits.included} × {formatPaise(limits.perExtraPaise)} = {formatPaise(extraPeople * limits.perExtraPaise)}</span>
+                )}
+              </p>
+            )}
+            {theatre && (
+              <div className="mt-4">
+                <MoreGuestsConfirm offer={moreOffer} on={more.on} ask={more.ask} onAccept={more.accept} onDecline={more.decline}
+                  place={chosenPackage ? `The ${chosenPackage.name}` : theatre.name} unit={chosenPackage ? 'person' : 'guest'} />
+              </div>
+            )}
           </Step>
 
           <Step id="step-4" n={4} title="Cakes & add-ons" description="Only what this theatre offers. Out-of-stock items cannot be added." done={addons.length > 0}>
             <div>
               {theatreId
-                ? <Controller control={control} name="addons" render={({ field }) => <AddonPicker theatreId={theatreId} value={field.value as AddonLine[]} onChange={field.onChange} />} />
+                ? <Controller control={control} name="addons" render={({ field }) => <AddonPicker theatreId={theatreId} value={field.value as AddonLine[]} onChange={field.onChange} included={packageAddons} />} />
                 : <p className="text-sm italic text-slate-500 dark:text-slate-400">Pick a theatre first.</p>}
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <FormField label="Cake request" hint="Message on the cake, flavour wishes…">{(f) => <Textarea {...f} rows={2} {...register('cakeRequest')} />}</FormField>

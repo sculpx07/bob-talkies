@@ -23,7 +23,7 @@ import { getAttribution } from '@/features/tracking/attribution'
 import { getLanding } from '@/features/landing/landing'
 
 export function PaymentStep() {
-  const { state, dispatch } = useBooking()
+  const { state, dispatch, storageKey } = useBooking()
   const navigate = useNavigate()
   const [payFull, setPayFull] = useState(false)
   const payLock = useRef(false)
@@ -53,6 +53,9 @@ export function PaymentStep() {
         guests: state.guests + state.kids,
         decoration: state.decoration,
         addonIds: state.addonIds,
+        // kids under 5 (every 5 count as one guest); only the package booking flow sets a package
+        kids: state.kids,
+        ...(state.packageId && { packageId: state.packageId }),
         couponCode: state.couponCode ?? undefined,
         customerName: state.customerName,
         customerMobile: state.customerMobile,
@@ -60,7 +63,6 @@ export function PaymentStep() {
         // checked again by the backend against the occasion's name fields
         celebrationNames: state.celebrationNames.map(tidyName),
         specialInstructions: [
-          state.kids > 0 && `Kids (3-10 yrs): ${state.kids}`,
           state.customRequest && `Cake request: ${state.customRequest}`,
           state.addonRequest && `Add-on request: ${state.addonRequest}`,
           state.specialInstructions,
@@ -115,7 +117,7 @@ export function PaymentStep() {
   const { mutate: verifyPayment, isPending: confirming } = useMutation({
     mutationFn: (body: RazorpayVerifyRequest) => bookingApi.verifyRazorpayPayment(body),
     onSuccess: (booking) => {
-      clearBookingState()
+      clearBookingState(storageKey)
       navigate(`/book/success/${encodeURIComponent(booking.id)}`)
     },
     onError: (e: Error) => failed(e),

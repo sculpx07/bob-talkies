@@ -1,3 +1,4 @@
+import { countsKids } from '@/lib/guestCount'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -79,9 +80,9 @@ function BillCard({ b }: { b: BookingDetail }) {
         <ul className="mt-3 space-y-2.5 text-sm">
           {b.pricing.lineItems.map((l, i) => (
             <li key={i} className="flex items-baseline justify-between gap-4">
-              <span className={cn('text-[#0f172b] dark:text-slate-200', l.paise < 0 && 'text-emerald-600 dark:text-emerald-400')}>{l.label}</span>
-              <span className={cn('whitespace-nowrap tabular-nums text-[#0f172b] dark:text-white', l.paise < 0 && 'text-emerald-600 dark:text-emerald-400', l.included && 'text-slate-400 dark:text-slate-500')}>
-                {l.paise < 0 ? `−${formatPaise(-l.paise)}` : formatPaise(l.paise)}{l.included ? ' (incl.)' : ''}
+              <span className={cn('text-slate-600 dark:text-slate-300', l.paise < 0 && 'text-emerald-600 dark:text-emerald-400')}>{l.label}</span>
+              <span className={cn('font-medium tabular-nums text-[#0f172b] dark:text-white', l.paise < 0 && 'text-emerald-600 dark:text-emerald-400', l.included && 'text-slate-400 dark:text-slate-500')}>
+                {l.type === 'package_addon' ? 'Included' : <>{l.paise < 0 ? `−${formatPaise(-l.paise)}` : formatPaise(l.paise)}{l.included ? ' (incl.)' : ''}</>}
               </span>
             </li>
           ))}
@@ -370,7 +371,7 @@ export default function BookingDetailPage() {
                 ['Theatre', b.theatre.name, ''],
                 ['Date', formatDate(b.date), ''],
                 ['Time', `${formatTime(b.slotStart)} – ${formatTime(b.slotEnd)}`, ''],
-                ['Guests', `${b.guests}${b.kids ? ` (incl. ${b.kids} kids)` : ''}`, ''],
+                ['Guests', `${b.guests}${b.kids ? ` (incl. ${b.kids} ${b.kids === 1 ? 'kid' : 'kids'}${countsKids(b) ? ' under 5' : ''})` : ''}`, ''],
               ] as const).map(([k, v, span]) => (
                 <div key={k} className={span}>
                   <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{k}</dt>

@@ -50,8 +50,7 @@ export function SlotsTab({ theatre }: { theatre: TheatreRef }) {
     const guests = [
       s.minGuests != null && `min ${s.minGuests}`,
       s.maxGuests != null && `max ${s.maxGuests}`,
-      s.includedGuests != null && `${s.includedGuests} included`,
-      s.extraGuestPricePaise != null && `${formatPaise(s.extraGuestPricePaise)}/extra`,
+      s.extraGuests != null && (s.extraGuests ? `+${s.extraGuests} extra` : 'no extra'),
     ].filter(Boolean).join(' · ')
     const ownPrice = s.weekdayPricePaise !== null || s.weekendPricePaise !== null
     const items: MenuItem[] = [{ label: 'Edit', icon: <Pencil />, onSelect: () => edit.open(s) }]

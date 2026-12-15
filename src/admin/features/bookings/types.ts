@@ -27,8 +27,11 @@ export interface BookingListItem {
   slotEnd: string
   date: string
   occasion: string
+  /** everyone attending */
   guests: number
+  /** kids among the guests: under 5 when `kidsUnder5` (every 5 count as one guest), else aged 3-10 (older bookings) */
   kids: number
+  kidsUnder5?: boolean
   customer: { name: string; mobile: string; email: string }
   totalPaise: number
   amountPaidPaise: number
@@ -60,7 +63,7 @@ export interface BookingPayment {
 }
 
 export interface BookingLineItem {
-  type: 'theatre' | 'extra_guests' | 'decoration' | 'addon' | 'slot_offer' | 'loyalty' | 'discount' | 'manual_discount' | 'points' | 'tax'
+  type: 'theatre' | 'extra_guests' | 'decoration' | 'addon' | 'package_addon' | 'slot_offer' | 'loyalty' | 'discount' | 'manual_discount' | 'points' | 'tax'
   label: string
   paise: number
   /** GST already inside the prices: shown, not added */
@@ -76,6 +79,11 @@ export interface BookedPackage {
   /** the package price charged (weekday or weekend) */
   pricePaise: number
   inclusions: string[]
+  durationHours?: number | null
+  /** decoration came with the package (not charged) */
+  decorationIncluded?: boolean
+  /** catalogue add-ons the package includes, as booked (no extra charge) */
+  addons?: { addon: string; variant: string | null; name: string; quantity: number }[]
 }
 
 /** Staff instant discount: a percentage, or a flat amount in paise. */

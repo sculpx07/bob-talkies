@@ -1,4 +1,7 @@
-import { hasOverflow, OVERFLOW_MAX_GUESTS } from '@/features/booking/overflow'
+import { MoreGuestsPrompt } from '@/features/booking/moreGuests'
+import { theatreMoreGuests, useMoreGuests } from '@/lib/moreGuests'
+import { countedFromCounters, guestCountSummary, kidsRuleText, maxKidsFor, maxPeopleFor } from '@/lib/guestCount'
+import { GuestCountLine } from '@/features/booking/components/GuestCountLine'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -15,7 +18,7 @@ import { Input } from '@/components/ui/Input'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import { useTheatres } from '@/features/catalog/api'
-import { useSiteConfig } from '@/features/site/api'
+import { useKidsRule, useSiteConfig } from '@/features/site/api'
 import { formatINR } from '@/lib/utils/currency'
 import { config } from '@/lib/config'
 import { useRequestOtp, useVerifyOtp } from '@/features/auth/api'
@@ -52,7 +55,14 @@ function Counter({ label, value, min, max, onChange }: { label: string; value: n
   )
 }
 
-export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
+export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, askGuests = true }: {
+  onBack: () => void
+  onDone: () => void
+  /** package booking: the package brings decoration, so it is not asked (the normal flow never sets this) */
+  decorationIncluded?: boolean
+  /** package booking: people and kids were chosen on its first step, under the package's rule */
+  askGuests?: boolean
+}) {
   const { state, dispatch } = useBooking()
   const { toast } = useToast()
   const [otpSent, setOtpSent] = useState(false)
@@ -61,20 +71,29 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
 
   const { data: theatres = [] } = useTheatres()
   const { data: site } = useSiteConfig()
+  const kidsRule = useKidsRule()
   const theatre = theatres.find((t) => t.id === state.theatreId)
   const { data: slots = [] } = useSlots(state.theatreId, state.date)
   const slot = slots.find((s) => s.id === state.slotId)
-  // the picked slot's maximum (a Vibe Hall option can differ from the theatre's)
-  const capacity = theatre && hasOverflow(theatre) ? OVERFLOW_MAX_GUESTS : (slot?.maxGuests ?? theatre?.capacityMax ?? 100)
+  // the picked slot's maximum (a Vibe Hall option can differ from the theatre's); above it only once
+  // the customer says yes to the theatre's "more guests than the maximum" price (moreGuests.tsx)
+  const baseMax = slot?.maxGuests ?? theatre?.capacityMax ?? 100
+  const moreOffer = theatre && askGuests ? theatreMoreGuests(theatre, baseMax, slot) : null
+  const more = useMoreGuests(moreOffer, baseMax, countedFromCounters(state.guests, state.kids, kidsRule))
+  const capacity = more.limit
+
+  // guests counted: people, and kids as one guest per few of them (Settings; src/lib/guestCount.ts)
+  const counted = countedFromCounters(state.guests, state.kids, kidsRule)
 
   // every theatre is listed on the previous page, so a larger group may have picked a smaller room: trim to fit
+  // (not for a package booking: its people and kids were set under the package's own rule)
   useEffect(() => {
-    if (!theatre) return
+    if (!theatre || !askGuests) return
     if (state.guests > capacity) {
       dispatch({ type: 'SET_PEOPLE', guests: capacity })
       if (state.kids > 0) dispatch({ type: 'SET_KIDS', kids: 0 })
-    } else if (state.guests + state.kids > capacity) {
-      dispatch({ type: 'SET_KIDS', kids: Math.max(0, capacity - state.guests) })
+    } else if (counted > capacity) {
+      dispatch({ type: 'SET_KIDS', kids: maxKidsFor(state.guests, capacity, kidsRule) })
     }
   }, [theatre?.id, capacity]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -197,15 +216,35 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
       <form onSubmit={handleSubmit(onNext, onFormInvalid)} className="space-y-5" noValidate>
         <Input label="Booking Name" required placeholder="Type here" error={errors.name?.message} className={field} {...register('name')} />
 
+        {askGuests && (<>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Counter label="People (Above 10 yrs)" value={state.guests} min={1} max={Math.max(1, capacity - state.kids)} onChange={(n) => dispatch({ type: 'SET_PEOPLE', guests: n })} />
-          <Counter label="Kids (3-10 yrs)" value={state.kids} min={0} max={Math.max(0, capacity - state.guests)} onChange={(n) => dispatch({ type: 'SET_KIDS', kids: n })} />
+          <Counter label={`People (${kidsRule.underAge} yrs & above)`} value={state.guests} min={1} max={maxPeopleFor(state.kids, capacity, kidsRule)} onChange={(n) => dispatch({ type: 'SET_PEOPLE', guests: n })} />
+          <Counter label={`Kids (under ${kidsRule.underAge} yrs)`} value={state.kids} min={0} max={maxKidsFor(state.guests, capacity, kidsRule)} onChange={(n) => dispatch({ type: 'SET_KIDS', kids: n })} />
         </div>
-        {theatre && <p className="-mt-2 text-xs text-[#7d4555]">{theatre.name}{slot?.option ? ` (${slot.option})` : ''} holds up to {capacity} guests.</p>}
+        {theatre && (
+          <div className="-mt-2 space-y-1">
+            {/* how the group counts, live: the People counter stays as picked, kids add a guest per full group */}
+            <GuestCountLine summary={guestCountSummary(state.guests, state.kids, capacity, kidsRule)} />
+            <p className="text-xs text-[#7d4555]">
+              {theatre.name}{slot?.option ? ` (${slot.option})` : ''} holds up to {capacity} guests. {kidsRuleText(kidsRule)}.
+            </p>
+          </div>
+        )}
+        {theatre && (
+          <MoreGuestsPrompt offer={moreOffer} on={more.on} ask={more.ask} onAccept={more.accept} onDecline={more.decline}
+            place={`${theatre.name}${slot?.option ? ` (${slot.option})` : ''}`} className="-mt-1" />
+        )}
+        </>)}
 
         <Input label="WhatsApp Number" required placeholder="Type here" inputMode="numeric" maxLength={10} error={errors.mobile?.message} className={field} {...register('mobile')} />
         <Input label="Email ID" required type="email" placeholder="Type here" error={errors.email?.message} className={field} {...register('email')} />
 
+        {decorationIncluded ? (
+          <div className="rounded-xl border border-[#c9a84c]/40 px-3 py-2.5" style={{ background: 'rgba(201,168,76,0.08)' }}>
+            <p className="text-sm font-semibold text-[#3d0a24]">✦ Decoration is included in your package</p>
+            <p className="text-xs leading-relaxed text-[#c9a84c]">Our team will personalise it for your occasion, at no extra charge.</p>
+          </div>
+        ) : (
         <div>
           <label htmlFor="decoration" className="mb-1.5 block text-sm font-semibold text-[#3d0a24]">
             Do you want decoration (just {site ? formatINR(site.pricing.decorationPricePaise) : '…'})? <span className="text-[#c2255c]">*</span>
@@ -226,6 +265,7 @@ export function BasicDetailsStep({ onBack, onDone }: { onBack: () => void; onDon
             </p>
           </div>
         </div>
+        )}
 
         <PersonaliseSection names={nameInputs} />
 

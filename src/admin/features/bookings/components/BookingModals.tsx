@@ -1,3 +1,5 @@
+import { countsKids } from '@/lib/guestCount'
+import { useKidsRule } from '@/features/site/api'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -234,6 +236,7 @@ type DetailsValues = z.infer<typeof detailsSchema>
 
 export function EditDetailsModal({ booking, open, onOpenChange }: ModalProps) {
   const toast = useToast()
+  const kidsRule = useKidsRule()
   const update = useUpdateBookingDetails()
   const [errorsTop, setErrorsTop] = useState<string[]>([])
   const defaults = (): DetailsValues => ({
@@ -247,7 +250,9 @@ export function EditDetailsModal({ booking, open, onOpenChange }: ModalProps) {
   const submit = handleSubmit(async ({ name, mobile, email, ...rest }) => {
     if (rest.kids > booking.guests) { setError('kids', { message: `At most the ${booking.guests} guests` }); return }
     try {
-      await update.mutateAsync({ id: booking.id, customer: { name, mobile, email }, ...rest })
+      // kids under 5 are changed with the guests (re-priced), not here
+      const { kids, ...notes } = rest
+      await update.mutateAsync({ id: booking.id, customer: { name, mobile, email }, ...notes, ...(!countsKids(booking) && { kids }) })
       toast.success('Details saved')
       onOpenChange(false)
     } catch (err) { setErrorsTop(bookingErrorMessages(err)) }
@@ -266,7 +271,9 @@ export function EditDetailsModal({ booking, open, onOpenChange }: ModalProps) {
           <FormField label="Mobile" required error={errors.mobile?.message}>{(f) => <Input {...f} inputMode="numeric" maxLength={10} {...register('mobile')} />}</FormField>
           <FormField label="Email" error={errors.email?.message}>{(f) => <Input {...f} type="email" {...register('email')} />}</FormField>
           <FormField label="Occasion" error={errors.occasion?.message}>{(f) => <Select {...f} options={occasionOptions} {...register('occasion')} />}</FormField>
-          <FormField label="Kids (3-10 yrs)" hint={`Of the ${booking.guests} guests`} error={errors.kids?.message}>{(f) => <Input {...f} type="number" min={0} {...register('kids', { valueAsNumber: true })} />}</FormField>
+          {countsKids(booking)
+            ? <FormField label={`Kids (under ${kidsRule.underAge} yrs)`} hint="They change the price: use Change guests & extras">{(f) => <Input {...f} type="number" value={booking.kids} disabled readOnly />}</FormField>
+            : <FormField label="Kids (3-10 yrs)" hint={`Of the ${booking.guests} guests`} error={errors.kids?.message}>{(f) => <Input {...f} type="number" min={0} {...register('kids', { valueAsNumber: true })} />}</FormField>}
           <div className="flex items-end pb-2">
             <Controller control={control} name="consentWhatsapp" render={({ field }) => (
               <Checkbox id="consentWhatsapp" checked={field.value} onChange={(e) => field.onChange(e.target.checked)} label="WhatsApp updates" />

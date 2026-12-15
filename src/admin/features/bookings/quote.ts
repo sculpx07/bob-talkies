@@ -36,7 +36,7 @@ export interface QuoteInput {
 export interface Quote {
   bookable: boolean
   issues: BookingIssue[]
-  theatre: { id: string; name: string; includedGuests: number }
+  theatre: { id: string; name: string }
   slot: { id: string; startTime: string; endTime: string }
   date: string
   isWeekend: boolean

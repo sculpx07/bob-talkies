@@ -24,6 +24,10 @@ export interface Settings {
     allowCustomerEdits: boolean
     /** ... until this many minutes before the slot */
     customerEditCutoffMinutes: number
+    /** kids rule: kids under this age ... */
+    kidsUnderAge: number
+    /** ... this many of them (or fewer) count as one guest */
+    kidsPerGuest: number
   }
   contact: {
     whatsappNumber: string

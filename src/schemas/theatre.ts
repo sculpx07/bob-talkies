@@ -14,10 +14,9 @@ export const TheatreSchema = z.object({
   name: z.string(),
   tagline: z.string(),
   description: z.string(),
+  /** the weekday / weekend price covers capacityMin to capacityMax guests */
   capacityMin: z.number().int(),
   capacityMax: z.number().int(),
-  /** guests covered by the base price */
-  includedGuests: z.number().int(),
   screenSize: z.string(),
   resolution: z.string(),
   soundSystem: z.string(),
@@ -27,7 +26,11 @@ export const TheatreSchema = z.object({
   startingPricePaise: z.number().int(),
   weekdayPricePaise: z.number().int(),
   weekendPricePaise: z.number().int(),
-  extraGuestPricePaise: z.number().int(),
+  /**
+   * more guests than the max (Admin → Theatres): extraGuests more, each charged perGuestPaise.
+   * Counted from each slot's max; a slot can send its own number (0 = none).
+   */
+  overflow: z.object({ extraGuests: z.number().int(), perGuestPaise: z.number().int() }).nullable().optional(),
   /** e.g. "3 hr package" */
   durationNote: z.string().optional(),
   advance: TheatreAdvanceSchema.optional(),

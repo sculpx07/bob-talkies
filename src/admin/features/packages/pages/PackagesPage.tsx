@@ -10,13 +10,26 @@ import { cn } from '@/admin/lib/utils/cn'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { PERMISSIONS } from '@/admin/types/permissions'
-import { useDeletePackage, usePackages, useSetPackageAvailable } from '../api'
+import { useDeletePackage, usePackages, useSetPackageStatus } from '../api'
 import { TIER_OPTIONS, tierOption } from '../constants'
 import { PackageFormModal } from '../components/PackageFormModal'
+import { packageItems } from '../utils'
 import type { CelebrationPackage, PackageTier } from '../types'
 import { Can } from '@/admin/auth/guards'
 
-const STATUS_OPTIONS = [{ value: 'true', label: 'On website' }, { value: 'false', label: 'Hidden' }]
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'website', label: 'On website' },
+  { value: 'admin_only', label: 'Admin bookings only' },
+]
+/** status filter -> list query */
+const STATUS_QUERY: Record<string, { isAvailable?: boolean; showOnWebsite?: boolean }> = {
+  active: { isAvailable: true },
+  inactive: { isAvailable: false },
+  website: { isAvailable: true, showOnWebsite: true },
+  admin_only: { isAvailable: true, showOnWebsite: false },
+}
 
 /** Each tier is a "royal pass": a metallic band in the tier's own colour, then the details on the pass below it. */
 const TIER_LOOK: Record<PackageTier, { icon: ReactNode; band: string; ink: string; pill: string; tick: string }> = {
@@ -29,14 +42,16 @@ const TIER_LOOK: Record<PackageTier, { icon: ReactNode; band: string; ink: strin
 
 function PackageCard({ pkg, canDelete, onEdit, onDelete }: { pkg: CelebrationPackage; canDelete: boolean; onEdit: () => void; onDelete: () => void }) {
   const toast = useToast()
-  const setAvailable = useSetPackageAvailable()
+  const setStatus = useSetPackageStatus()
   const tier = tierOption(pkg.tier)
   const look = TIER_LOOK[pkg.tier] ?? TIER_LOOK.custom
-  const toggle = (isAvailable: boolean) =>
-    setAvailable.mutate({ id: pkg.id, isAvailable }, {
-      onSuccess: () => toast.success(isAvailable ? `${pkg.name} is on the website` : `${pkg.name} is hidden`),
+  const change = (status: { isAvailable?: boolean; showOnWebsite?: boolean }, done: string) =>
+    setStatus.mutate({ id: pkg.id, ...status }, {
+      onSuccess: () => toast.success(done),
       onError: (err) => toast.error(errorMessage(err)),
     })
+  const setActive = (on: boolean) => change({ isAvailable: on }, on ? `${pkg.name} is active` : `${pkg.name} is inactive: hidden everywhere`)
+  const setOnWebsite = (on: boolean) => change({ showOnWebsite: on }, on ? `${pkg.name} is shown on the website` : `${pkg.name} is hidden from the website (admin bookings only)`)
   const same = pkg.pricePaise === pkg.weekendPricePaise
 
   return (
@@ -82,13 +97,13 @@ function PackageCard({ pkg, canDelete, onEdit, onDelete }: { pkg: CelebrationPac
 
       <div className="flex flex-1 flex-col p-7 pt-8">
         <ul className="grid flex-1 content-start gap-x-6 gap-y-2.5 text-sm text-slate-700 dark:text-slate-200 sm:grid-cols-2">
-          {pkg.inclusions.slice(0, 6).map((inc) => (
+          {packageItems(pkg).slice(0, 6).map((inc) => (
             <li key={inc} className="flex items-start gap-2.5">
               <span className={cn('mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full', look.tick)}><Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" /></span>
               {inc}
             </li>
           ))}
-          {pkg.inclusions.length > 6 && <li className="pl-7 text-xs font-medium text-violet-600 dark:text-violet-300">+{pkg.inclusions.length - 6} more</li>}
+          {packageItems(pkg).length > 6 && <li className="pl-7 text-xs font-medium text-violet-600 dark:text-violet-300">+{packageItems(pkg).length - 6} more</li>}
         </ul>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
@@ -96,7 +111,10 @@ function PackageCard({ pkg, canDelete, onEdit, onDelete }: { pkg: CelebrationPac
             <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-white/[0.07] dark:text-slate-300"><Users className="h-3.5 w-3.5" aria-hidden="true" />{pkg.includedGuests} guests</span>
             <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">{pkg.theatres.length ? pkg.theatres.map((t) => t.name).join(', ') : 'Every theatre'}</span>
           </div>
-          <Switch checked={pkg.isAvailable} disabled={setAvailable.isPending} onChange={toggle} label="On the website" />
+          <div className="flex flex-wrap items-center gap-4">
+            <Switch checked={pkg.isAvailable} disabled={setStatus.isPending} onChange={setActive} label="Active" />
+            <Switch checked={pkg.isAvailable && pkg.showOnWebsite} disabled={setStatus.isPending || !pkg.isAvailable} onChange={setOnWebsite} label="On website" />
+          </div>
         </div>
       </div>
     </section>
@@ -113,7 +131,7 @@ export default function PackagesPage() {
     sort: 'sortOrder',
     search: f.search || undefined,
     tier: (f.tier || undefined) as PackageTier | undefined,
-    isAvailable: f.status ? f.status === 'true' : undefined,
+    ...(STATUS_QUERY[f.status] ?? {}),
   })
   const [editing, setEditing] = useState<CelebrationPackage | 'new' | null>(null)
   const [deleting, setDeleting] = useState<CelebrationPackage | null>(null)

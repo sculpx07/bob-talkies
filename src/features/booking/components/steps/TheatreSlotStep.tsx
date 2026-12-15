@@ -1,5 +1,5 @@
-import { fitsGuests, hasOverflow, overflowGuests, OVERFLOW_MAX_GUESTS, OVERFLOW_SEATING, OVERFLOW_PER_GUEST_PAISE } from '@/features/booking/overflow'
-import { OverflowNote } from '@/features/booking/components/OverflowNote'
+import { fitsGuests } from '@/features/booking/capacity'
+import { moreGuestsPaise, theatreMoreGuests } from '@/lib/moreGuests'
 import { noTheatreFitMessage } from '@/features/catalog/theatre'
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { BookingInclusions } from '../BookingInclusions'
 import { ADD_ONS_NOTE } from '@/content/bookingInclusions'
 import { useOccasion, useTheatres } from '@/features/catalog/api'
-import { theatreSpec, theatreTitle } from '@/features/catalog/theatre'
+import { moreGuestsText, theatreSpec, theatreTitle } from '@/features/catalog/theatre'
 import { useSiteConfig } from '@/features/site/api'
 import { THEATRE_THEMES } from '@/content/theatreThemes'
 import { groupByOption, guestRules, optionSummary } from '../../slotOptions'
@@ -120,11 +120,12 @@ function TheatreListingCard({
   const price = pickedSlot?.pricePaise ?? (isWeekend ? theatre.weekendPricePaise : theatre.weekdayPricePaise)
   // the picked slot's guest rules (e.g. the Vibe Hall's 3-hour party vs 4-hour full hall), else the theatre's
   const rules = guestRules(pickedSlot, theatre)
-  const extraGuests = Math.max(0, guests - rules.includedGuests)
+  // the price covers up to rules.maxGuests; more, where the theatre takes them, cost extra each
+  const more = theatreMoreGuests(theatre, rules.maxGuests, pickedSlot)
   const selected = selectedSlotId !== null
   // advance to reserve the slot: the theatre's rule (percentage or fixed amount) on theatre price + extra guests (before tax and add-ons)
   const advanceRule = advanceRuleOf(theatre.advance, site?.pricing.advancePercent)
-  const reservePaise = advanceOn(advanceRule, price + extraGuests * rules.extraGuestPricePaise)
+  const reservePaise = advanceOn(advanceRule, price + moreGuestsPaise(more, guests))
   const reserveShare = advancePercentText(advanceRule)
   const n = theatre.images.length
   const go = (d: number) => setImg((i) => (i + d + n) % n)
@@ -132,8 +133,9 @@ function TheatreListingCard({
   /** One slot button: time, price (struck through with a slot offer), the slot's note. */
   const renderSlot = (slot: Slot) => {
     const booked = slot.status === 'booked' || slot.status === 'held'
-    // this slot's option holds fewer people than the group
-    const tooSmall = slot.maxGuests != null && guests > (hasOverflow(theatre) ? OVERFLOW_MAX_GUESTS : slot.maxGuests)
+    // this slot's option holds fewer people than the group (counting more guests, where the theatre takes them)
+    const slotMax = slot.maxGuests ?? theatre.capacityMax
+    const tooSmall = guests > (theatreMoreGuests(theatre, slotMax, slot)?.upTo ?? slotMax)
     const hot = slot.status === 'high_demand'
     const active = selectedSlotId === slot.id
     const onOffer = !booked && slot.originalPricePaise != null && slot.originalPricePaise > slot.pricePaise
@@ -143,7 +145,7 @@ function TheatreListingCard({
         type="button"
         disabled={booked || tooSmall}
         aria-pressed={active}
-        title={tooSmall ? `For up to ${slot.maxGuests} guests` : slot.offerLabel && !booked ? slot.offerLabel : hot && !booked ? 'Filling fast' : slot.note || undefined}
+        title={tooSmall ? `For up to ${slotMax} guests` : slot.offerLabel && !booked ? slot.offerLabel : hot && !booked ? 'Filling fast' : slot.note || undefined}
         onClick={() => onPickSlot(slot.id)}
         className={cn(
           'relative w-[5.2rem] rounded-xl border px-1 py-1.5 text-center text-[10.5px] font-semibold leading-snug transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c0125a]',
@@ -236,21 +238,18 @@ function TheatreListingCard({
 
         <div className="mt-2.5">
           <p className="text-base text-[#3d0a24]">
-            <strong>{formatINR(price)} for {pickedSlot?.option ? 'up to ' : ''}{rules.includedGuests} people</strong> <span className="text-sm text-[#7d4555]">(including taxes)</span>
+            <strong>{formatINR(price)} for up to {rules.maxGuests} people</strong> <span className="text-sm text-[#7d4555]">(including taxes)</span>
             <span className="ml-2 rounded-full bg-[#e7f7ee] px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-emerald-700">Your date</span>
           </p>
         </div>
 
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] leading-snug text-[#5b2535]">
           <li className="flex items-center gap-2"><Users size={15} className="shrink-0 text-[#a81a3a]" />
-            {rules.minGuests > 1 ? `${rules.minGuests}–${rules.maxGuests} People` : `Max ${rules.maxGuests} People`}{hasOverflow(theatre) && ` (${OVERFLOW_SEATING} seats, up to ${OVERFLOW_MAX_GUESTS} guests · ${formatINR(OVERFLOW_PER_GUEST_PAISE)} each above ${OVERFLOW_SEATING})`}
-            {guests > rules.maxGuests && <strong className="text-[#c2255c]"> (your group is larger)</strong>}
+            {rules.minGuests > 1 ? `${rules.minGuests}–${rules.maxGuests} People` : `Max ${rules.maxGuests} People`}
+            {guests > (more?.upTo ?? rules.maxGuests) && <strong className="text-[#c2255c]"> (your group is larger)</strong>}
           </li>
           <li className="flex items-center gap-2"><Palette size={15} className="shrink-0 text-[#a81a3a]" />Decor {site ? formatINR(site.pricing.decorationPricePaise) : '…'} extra</li>
-          {overflowGuests(theatre, guests) > 0 && (
-            <li className="basis-full"><OverflowNote theatre={theatre} guests={guests} /></li>
-          )}
-          <li className="flex items-center gap-2"><UserPlus size={15} className="shrink-0 text-[#a81a3a]" />{rules.extraGuestPricePaise > 0 && rules.maxGuests > rules.includedGuests ? `Extra guests: ${formatINR(rules.extraGuestPricePaise)} each` : 'No extra guest charge'}</li>
+          <li className="flex items-center gap-2"><UserPlus size={15} className="shrink-0 text-[#a81a3a]" />{more ? `More guests: up to ${more.upTo}, ${formatINR(more.perGuestPaise)} each above ${more.baseMax}` : (pickedSlot ? null : moreGuestsText(theatre)) ?? 'No extra guest charge'}</li>
           <li className="flex items-center gap-2"><Monitor size={15} className="shrink-0 text-[#a81a3a]" />{theatreSpec(theatre)}</li>
           <li className="flex items-center gap-2"><Cake size={15} className="shrink-0 text-[#a81a3a]" />{ADD_ONS_NOTE}</li>
         </ul>
@@ -293,7 +292,7 @@ function TheatreListingCard({
                   {group.option && (
                     <p className="mb-1.5 text-xs leading-snug text-[#5b2535]">
                       <strong className="text-[#3d0a24] whitespace-nowrap">{group.option}</strong>
-                      {optionSummary(group.slots).split(' · ').map((part, i) => (
+                      {optionSummary(group.slots, theatre).split(' · ').map((part, i) => (
                         <span key={i} className="whitespace-nowrap"> · {part}</span>
                       ))}
                     </p>

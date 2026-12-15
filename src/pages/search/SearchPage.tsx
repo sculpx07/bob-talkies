@@ -1,4 +1,4 @@
-import { fitsGuests } from '@/features/booking/overflow'
+import { fitsGuests } from '@/features/booking/capacity'
 import { TheatreCover } from '@/components/ui/TheatreCover'
 import { useState } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'

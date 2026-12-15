@@ -167,6 +167,10 @@ export default function HomePage() {
   }, [])
 
   const { data: theatres, isLoading: theatresLoading } = useTheatres()
+  // the guests picker goes up to the biggest theatre max; more than the max is asked inside the
+  // booking (lib/moreGuests.ts)
+  const activeMaxes = (theatres ?? []).filter((t) => t.isActive).map((t) => t.capacityMax)
+  const maxGuests = activeMaxes.length ? Math.max(...activeMaxes) : 80
 
   const { data: offers, isLoading: offersLoading } = useOffers()
 
@@ -355,7 +359,7 @@ export default function HomePage() {
                     value={guests}
                     onValueChange={setGuests}
                     min={1}
-                    max={80}
+                    max={maxGuests}
                     label="Guests"
                     icon={<Users size={28} strokeWidth={1.6} className="text-[#5c1535]" />}
                     className="h-[80px] rounded-full border-0 bg-transparent pl-16 pr-4 text-[#5c1535] transition-colors hover:bg-white/50"
@@ -412,7 +416,7 @@ export default function HomePage() {
                     value={guests}
                     onValueChange={setGuests}
                     min={1}
-                    max={80}
+                    max={maxGuests}
                     icon={<Users size={18} />}
                   />
                   <PartyDatePicker

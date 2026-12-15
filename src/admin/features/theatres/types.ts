@@ -9,7 +9,6 @@ export interface Theatre {
   description: string
   capacityMin: number
   capacityMax: number
-  includedGuests: number
   screenSize: string
   resolution: string
   soundSystem: string
@@ -18,7 +17,8 @@ export interface Theatre {
   suitableFor: string[]
   weekdayPricePaise: number
   weekendPricePaise: number
-  extraGuestPricePaise: number
+  /** more guests than the max (capacityMax, or a slot's own smaller max): up to maxGuests, each above it charged perGuestPaise */
+  overflow?: TheatreOverflow | null
   /** lower of weekday / weekend */
   startingPricePaise: number
   durationNote: string
@@ -71,3 +71,11 @@ export type AdvanceInput =
   | { mode: 'default' }
   | { mode: 'percent'; percent: number }
   | { mode: 'fixed'; amountPaise: number }
+
+/** Admin → Theatres → More guests than the maximum (bob-admin theatre.overflow). */
+export interface TheatreOverflow {
+  enabled: boolean
+  /** how many guests above the max one booking may add (a slot can set its own number) */
+  extraGuests: number | null
+  perGuestPaise: number
+}

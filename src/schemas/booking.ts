@@ -39,7 +39,10 @@ export const BookingSchema = z.object({
   slotStart: z.string(),
   slotEnd: z.string(),
   occasion: z.string(),
+  /** everyone attending (kids included) */
   guests: z.number().int(),
+  /** of whom kids under 5: every 5 count as one guest (src/lib/guestCount.ts) */
+  kidsUnder5: z.number().int().optional(),
   /** theme decoration booked */
   decoration: z.boolean().optional(),
   addonIds: z.array(z.string()),

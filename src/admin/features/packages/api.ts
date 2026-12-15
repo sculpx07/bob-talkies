@@ -39,7 +39,8 @@ export const useCreatePackage = () =>
 export const useUpdatePackage = () =>
   usePackageMutation(({ id, ...input }: Partial<PackageInput> & { id: string }) => api.patch<Reply>(`/packages/${id}`, input).then((r) => r.package))
 
-export const useSetPackageAvailable = () =>
-  usePackageMutation(({ id, isAvailable }: { id: string; isAvailable: boolean }) => api.patch<Reply>(`/packages/${id}/status`, { isAvailable }))
+/** Active and / or "Show on website" (either one, or both). */
+export const useSetPackageStatus = () =>
+  usePackageMutation(({ id, ...status }: { id: string; isAvailable?: boolean; showOnWebsite?: boolean }) => api.patch<Reply>(`/packages/${id}/status`, status))
 
 export const useDeletePackage = () => usePackageMutation((id: string) => api.delete(`/packages/${id}`))
