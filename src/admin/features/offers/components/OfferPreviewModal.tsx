@@ -32,6 +32,8 @@ export function OfferPreviewModal({ open, onOpenChange, initialCode = '' }: { op
       title="Try a code"
       icon={<FlaskConical />}
       tone="violet"
+      size="lg"
+      fields="plain"
       description="Check whether a code applies to a booking, and how much it takes off."
       footer={
         <>
@@ -41,20 +43,20 @@ export function OfferPreviewModal({ open, onOpenChange, initialCode = '' }: { op
       }
     >
       <form onSubmit={(e) => { e.preventDefault(); run() }} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid items-start gap-x-5 gap-y-6 sm:grid-cols-2">
           <FormField label="Code">
             {(f) => (
               <Select {...f} value={code} onChange={(e) => setCode(e.target.value)} placeholder="Pick a code" options={(offers.data ?? []).map((o) => ({ value: o.code, label: o.code }))} />
             )}
           </FormField>
-          <FormField label="Amount" hint="Before discount and GST: the booking subtotal, or for a theatre-only / add-ons-only code the theatre price / add-ons it applies to">
+          <FormField label="Amount" hint="Before discount and GST. For a theatre-only or add-ons-only code, use the theatre price or the add-ons it applies to.">
             {(f) => <MoneyInput {...f} value={subtotal} onChange={(e) => setSubtotal(e.target.value)} placeholder="2500" />}
           </FormField>
           <FormField label="Theatre">
             {(f) => <TheatreSelect id={f.id} value={theatre} onChange={setTheatre} allLabel="Not chosen" />}
           </FormField>
           <FormField label="Slot date">
-            {(f) => <DatePicker id={f.id} clearable={false} value={date} onChange={(d) => d && setDate(d)} className="w-full" />}
+            {(f) => <DatePicker id={f.id} clearable={false} value={date} onChange={(d) => d && setDate(d)} className="!h-12 !w-full !rounded-xl !border-0 !bg-zinc-50 hover:!bg-zinc-100/80 dark:!bg-[#181e34] dark:hover:!bg-[#1d2440]" />}
           </FormField>
         </div>
         <button type="submit" hidden />

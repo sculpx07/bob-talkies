@@ -1,12 +1,34 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MessageSquare, RotateCcw } from 'lucide-react'
+import { MessageSquare, RotateCcw, Send } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Button, Card, CardBody, CardHeader, DataTable, SoftCard, SoftHeader, Pagination, StatusBadge, useToast, type Column } from '@/admin/components/ui'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime } from '@/admin/lib/utils/date'
 import { useNotificationLog, useRetryNotification } from './api'
 import { CHANNEL_ICONS, CHANNEL_LABELS, EVENT_LABELS, STATUS } from './labels'
 import type { NotificationLogEntry } from './types'
+
+/** Nothing sent yet: a paper plane that glides and fades, over a soft pulsing ring. */
+function NoMessages({ text }: { text: string }) {
+  const calm = useReducedMotion()
+  return (
+    <div className="flex flex-col items-center gap-4 py-10 text-center">
+      <div className="relative flex h-20 w-20 items-center justify-center">
+        {!calm && <motion.span className="absolute inset-0 rounded-full bg-violet-200/60 dark:bg-violet-400/20" animate={{ scale: [1, 1.35], opacity: [0.7, 0] }} transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }} />}
+        <span className="absolute inset-2 rounded-full bg-violet-50 dark:bg-violet-500/15" />
+        <motion.span
+          className="relative text-violet-600 dark:text-violet-300"
+          animate={calm ? undefined : { x: [-6, 8, -6], y: [4, -6, 4], rotate: [0, 6, 0] }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <Send className="h-8 w-8" />
+        </motion.span>
+      </div>
+      <p className="text-sm text-slate-500">{text}</p>
+    </div>
+  )
+}
 
 /**
  * Messages sent (or not) for bookings. With `booking`, only that booking's messages
@@ -87,7 +109,7 @@ export function NotificationLogTable({ booking, limit = 10 }: { booking?: string
         loading={query.isLoading}
         error={query.error}
         onRetry={() => query.refetch()}
-        empty={<p className="py-6 text-center text-sm text-slate-500">{booking ? 'No messages for this booking yet.' : 'No messages sent yet.'}</p>}
+        empty={<NoMessages text={booking ? 'No messages for this booking yet.' : 'No messages sent yet.'} />}
         skeletonRows={3}
       />
       {(query.data?.pagination.totalPages ?? 0) > 1 && <Pagination pagination={query.data?.pagination} onPageChange={setPage} />}

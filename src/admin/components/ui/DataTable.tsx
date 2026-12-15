@@ -48,9 +48,9 @@ export function DataTable<T>({
   if (error) return <ErrorState error={error} retry={onRetry} />
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-zinc-200/80 text-sm">
-        <thead className="bg-zinc-50/75">
+    <div className="no-scrollbar overflow-x-auto px-3 pb-2">
+      <table className="w-full border-separate border-spacing-x-0 border-spacing-y-3 text-sm">
+        <thead>
           <tr>
             {columns.map((col) => {
               const active = sortField === col.key
@@ -60,14 +60,14 @@ export function DataTable<T>({
                   scope="col"
                   aria-sort={active ? (sortDesc ? 'descending' : 'ascending') : undefined}
                   className={cn(
-                    'whitespace-nowrap px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-500',
+                    'whitespace-nowrap px-5 pb-0 pt-1 text-[13px] font-semibold text-slate-500 dark:text-slate-400',
                     alignClass[col.align ?? 'left'],
                     col.hideOnMobile && 'hidden md:table-cell',
                     col.className,
                   )}
                 >
                   {col.sortable && onSortChange ? (
-                    <button type="button" onClick={() => toggleSort(col.key)} className="focus-ring inline-flex items-center gap-1 rounded hover:text-[#0f172b]">
+                    <button type="button" onClick={() => toggleSort(col.key)} className="focus-ring inline-flex items-center gap-1 rounded hover:text-violet-900 dark:hover:text-white">
                       {col.header}
                       {active ? (sortDesc ? <ArrowDown className="h-3.5 w-3.5" /> : <ArrowUp className="h-3.5 w-3.5" />) : <ArrowUpDown className="h-3.5 w-3.5 opacity-40" />}
                     </button>
@@ -79,12 +79,12 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-100 bg-white">
+        <tbody>
           {loading && !rows?.length
             ? Array.from({ length: skeletonRows }, (_, i) => (
               <tr key={i}>
                 {columns.map((col) => (
-                  <td key={col.key} className={cn('px-4 py-3', col.hideOnMobile && 'hidden md:table-cell')}>
+                  <td key={col.key} className={cn('px-5 py-4 border-y border-violet-100/80 bg-white transition-colors first:rounded-l-3xl first:border-l last:rounded-r-3xl last:border-r group-hover:border-violet-200 group-hover:bg-violet-50 dark:border-white/[0.06] dark:group-hover:border-violet-400/30 dark:group-hover:bg-white/[0.04]', col.hideOnMobile && 'hidden md:table-cell')}>
                     <Skeleton className="h-4 w-full max-w-[10rem]" />
                   </td>
                 ))}
@@ -94,12 +94,12 @@ export function DataTable<T>({
               <tr
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={cn('transition-colors', onRowClick && 'cursor-pointer hover:bg-violet-50/40', loading && 'opacity-60')}
+                className={cn('group', onRowClick && 'cursor-pointer', loading && 'opacity-60')}
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={cn('px-4 py-3.5 text-zinc-700', alignClass[col.align ?? 'left'], col.hideOnMobile && 'hidden md:table-cell', col.className)}
+                    className={cn('px-5 py-4 text-zinc-700 border-y border-violet-100/80 bg-white transition-colors first:rounded-l-3xl first:border-l last:rounded-r-3xl last:border-r group-hover:border-violet-200 group-hover:bg-violet-50 dark:border-white/[0.06] dark:group-hover:border-violet-400/30 dark:group-hover:bg-white/[0.04]', alignClass[col.align ?? 'left'], col.hideOnMobile && 'hidden md:table-cell', col.className)}
                   >
                     {col.cell(row)}
                   </td>

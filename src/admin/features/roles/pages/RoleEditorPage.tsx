@@ -3,11 +3,13 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Info, Lock } from 'lucide-react'
+import { Info, Lock, ShieldCheck } from 'lucide-react'
+import { CARD_FIELDS } from '@/admin/components/ui/FormSection'
 import { useAuth, useCurrentUser } from '@/admin/auth/AuthProvider'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
-import { Button, Card, ErrorState, FormField, Input, LoadingBlock, Textarea, useToast } from '@/admin/components/ui'
+import { Button, Card, CardHeader, ErrorState, FormField, Input, LoadingBlock, Textarea, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
+import { cn } from '@/admin/lib/utils/cn'
 import { PERMISSIONS, type Permission } from '@/admin/types/permissions'
 import { useCreateRole, usePermissionGroups, useRole, useUpdateRole } from '../api'
 import { PermissionMatrix } from '../components/PermissionMatrix'
@@ -92,7 +94,7 @@ function RoleEditor({ role, groups }: { role?: RoleRecord; groups: NonNullable<R
       />
 
       {readOnly && (
-        <p className="mb-4 flex items-start gap-2 rounded-lg bg-slate-100 px-3 py-2.5 text-sm text-slate-700">
+        <p className="mb-4 flex items-start gap-2 rounded-2xl bg-violet-50 px-4 py-3 text-sm text-slate-700">
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
           {role?.isSystem
             ? 'Super Admin is built in: it always has every permission and cannot be changed.'
@@ -104,27 +106,35 @@ function RoleEditor({ role, groups }: { role?: RoleRecord; groups: NonNullable<R
       {formError && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
       <form onSubmit={submit} noValidate className="space-y-6">
-        <Card className="grid gap-4 p-5 md:grid-cols-2">
+        <Card className={`overflow-hidden ${CARD_FIELDS}`}>
+          <CardHeader icon={<ShieldCheck />} title="Role details" description="A short name staff will recognise, and who it is for." />
+          <div className="grid gap-x-6 gap-y-5 px-6 pb-6 pt-4 md:grid-cols-2">
           <FormField label="Role name" required error={errors.displayName?.message} hint='e.g. "Front desk", "Manager"'>
             {(f) => <Input {...f} maxLength={40} disabled={readOnly} {...register('displayName')} />}
           </FormField>
           <FormField label="Description" error={errors.description?.message} hint="Optional; who this role is for">
             {(f) => <Textarea {...f} rows={2} maxLength={200} disabled={readOnly} {...register('description')} />}
           </FormField>
+          </div>
         </Card>
 
         <section aria-labelledby="perm-heading">
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="perm-heading" className="text-base font-semibold text-slate-900">Permissions</h2>
-              <p className="flex items-center gap-1.5 text-xs text-slate-500">
+              <h2 id="perm-heading" className="font-display text-lg font-semibold text-slate-900 dark:text-white">Permissions</h2>
+              <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-slate-500">
                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
                 Any permission of a section also gives its View. Unticking View clears the section.
               </p>
             </div>
-            <p className="text-sm font-medium text-slate-700">
-              {role?.isSystem ? 'Every permission' : `${selected.length} of ${totalPermissions(groups)} selected`}
-            </p>
+            <div className="w-56">
+              <p className="mb-1.5 text-right text-sm font-semibold text-violet-700 dark:text-violet-300">
+                {role?.isSystem ? 'Every permission' : `${selected.length} of ${totalPermissions(groups)} selected`}
+              </p>
+              <div className="flex gap-1" aria-hidden="true">
+                {Array.from({ length: 8 }, (_, i) => <span key={i} className={cn('h-2 flex-1 rounded-full', i < Math.ceil(((role?.isSystem ? totalPermissions(groups) : selected.length) / Math.max(1, totalPermissions(groups))) * 8) ? 'bg-violet-600' : 'bg-zinc-200/80 dark:bg-white/10')} />)}
+              </div>
+            </div>
           </div>
           {errors.permissions?.message && <p role="alert" className="mb-2 text-sm text-red-600">{errors.permissions.message}</p>}
           <Controller control={control} name="permissions" render={({ field }) => (
@@ -140,7 +150,7 @@ function RoleEditor({ role, groups }: { role?: RoleRecord; groups: NonNullable<R
         </section>
 
         {!readOnly && (
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => navigate('/roles')} disabled={isSubmitting}>Cancel</Button>
             <Button type="submit" loading={isSubmitting} disabled={Boolean(role) && !isDirty}>{role ? 'Save role' : 'Create role'}</Button>
           </div>

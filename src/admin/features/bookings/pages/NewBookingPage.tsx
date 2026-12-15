@@ -3,12 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { ArrowLeft, Info, Star, Tag, Wallet, X } from 'lucide-react'
+import { ArrowLeft, Star, X } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
   Badge, Button, Checkbox, DatePicker, FormField, Input, MoneyInput, SegmentedControl, Select, Switch, Textarea, useToast,
 } from '@/admin/components/ui'
-import { FIELD_LOOK, Panel, Step } from '../components/FormCards'
+import { FIELD_LOOK, Panel, Step, TimelineFrame } from '../components/FormCards'
 import { cn } from '@/admin/lib/utils/cn'
 import { OCCASIONS } from '@/admin/constants/catalog'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
@@ -221,8 +221,9 @@ export default function NewBookingPage() {
         </div>
       )}
       <form onSubmit={submit} noValidate className={cn('grid gap-6 lg:grid-cols-3', FIELD_LOOK)}>
-        <div className="space-y-10 lg:col-span-2">
-          <Step n={1} title="When" done={Boolean(theatreId && date && slot)}>
+        <div className="lg:col-span-2">
+         <TimelineFrame>
+          <Step id="step-1" n={1} title="When" done={Boolean(theatreId && date && slot)}>
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField label="Theatre" required error={errors.theatre?.message}>
@@ -235,7 +236,7 @@ export default function NewBookingPage() {
                 <FormField label="Date" required error={errors.date?.message} hint={date ? formatDate(date) : undefined}>
                   {(f) => (
                     <Controller control={control} name="date" render={({ field }) => (
-                      <DatePicker id={f.id} aria-label="Date" value={field.value} invalid={f.invalid} clearable={false} className="!h-9 w-full !rounded-xl" onChange={(v) => { field.onChange(v); setValue('slot', '') }} />
+                      <DatePicker id={f.id} aria-label="Date" value={field.value} invalid={f.invalid} clearable={false} className="focus:!ring-2 focus:!ring-violet-500" onChange={(v) => { field.onChange(v); setValue('slot', '') }} />
                     )} />
                   )}
                 </FormField>
@@ -250,15 +251,15 @@ export default function NewBookingPage() {
             </div>
           </Step>
 
-          <Step n={2} title="Package" description="Optional. A package's price replaces the theatre price and covers its included guests." done={Boolean(packageId)}>
+          <Step id="step-2" n={2} title="Package" description="Optional. A package's price replaces the theatre price and covers its included guests." done={Boolean(packageId)}>
             <div>
               {theatreId
                 ? <PackagePicker theatreId={theatreId} date={date} value={packageId} onChange={choosePackage} />
-                : <p className="text-sm text-slate-500">Pick a theatre first.</p>}
+                : <p className="text-sm italic text-slate-500 dark:text-slate-400">Pick a theatre first.</p>}
             </div>
           </Step>
 
-          <Step n={3} title="Guests & decoration"
+          <Step id="step-3" n={3} title="Guests & decoration"
               description={theatre ? `${theatre.name}: ${theatre.capacityMin}–${theatre.capacityMax} guests, ${q?.package ? `${q.package.includedGuests} included in the ${q.package.name} package` : `${theatre.includedGuests} included in the price`}` : undefined} done={guests >= 1}>
             <div className="grid gap-4 sm:grid-cols-3">
               <FormField label="Guests (total)" required error={errors.guests?.message}>{(f) => <Input {...f} type="number" min={1} max={theatre?.capacityMax} {...register('guests', num)} />}</FormField>
@@ -271,11 +272,11 @@ export default function NewBookingPage() {
             </div>
           </Step>
 
-          <Step n={4} title="Cakes & add-ons" description="Only what this theatre offers. Out-of-stock items cannot be added." done={addons.length > 0}>
+          <Step id="step-4" n={4} title="Cakes & add-ons" description="Only what this theatre offers. Out-of-stock items cannot be added." done={addons.length > 0}>
             <div>
               {theatreId
                 ? <Controller control={control} name="addons" render={({ field }) => <AddonPicker theatreId={theatreId} value={field.value as AddonLine[]} onChange={field.onChange} />} />
-                : <p className="text-sm text-slate-500">Pick a theatre first.</p>}
+                : <p className="text-sm italic text-slate-500 dark:text-slate-400">Pick a theatre first.</p>}
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <FormField label="Cake request" hint="Message on the cake, flavour wishes…">{(f) => <Textarea {...f} rows={2} {...register('cakeRequest')} />}</FormField>
                 <FormField label="Add-on request">{(f) => <Textarea {...f} rows={2} {...register('addonRequest')} />}</FormField>
@@ -283,7 +284,7 @@ export default function NewBookingPage() {
             </div>
           </Step>
 
-          <Step n={5} title="Customer" done={Boolean(custName && customerMobile && occasion)} last>
+          <Step id="step-5" n={5} title="Customer" done={Boolean(custName && customerMobile && occasion)} last>
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <FormField label="Name" required error={errors.name?.message}>{(f) => <Input {...f} {...register('name')} />}</FormField>
@@ -301,19 +302,16 @@ export default function NewBookingPage() {
               <FormField label="Internal notes" hint="Staff only">{(f) => <Textarea {...f} rows={2} {...register('internalNotes')} />}</FormField>
             </div>
           </Step>
+         </TimelineFrame>
         </div>
 
-        <div className="space-y-6 lg:sticky lg:top-20 lg:self-start">
-          <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(155deg,#1b1340_0%,#2d1b69_100%)] p-6 text-white shadow-[0_24px_50px_-20px_rgba(76,29,149,0.6)] dark:shadow-none dark:ring-1 dark:ring-white/10">
-            <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-fuchsia-500/25 blur-3xl" />
-            <p className="relative text-[11px] font-semibold uppercase tracking-[0.22em] text-violet-200/80">Booking summary</p>
-            <p className="relative mt-1 font-display text-3xl font-bold tabular-nums">{q ? formatPaise(q.totalPaise) : '—'}</p>
-            <div className="relative mt-4 flex flex-wrap gap-1.5 text-xs font-medium">
-              <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">{theatre?.name ?? 'No theatre yet'}</span>
-              {date && <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">{formatDate(date)}</span>}
-              <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">{guests >= 1 ? guests : 0} guests</span>
-              {pkg && <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15">{pkg.name}</span>}
-            </div>
+        <aside className="space-y-7 rounded-[28px] bg-white p-6 shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] dark:bg-[#12172a] dark:shadow-none lg:self-start">
+          <div className="rounded-2xl bg-violet-50/80 p-5 dark:bg-violet-500/10">
+            <p className="text-xs text-violet-700/80 dark:text-violet-300/80">Booking summary</p>
+            <p className="mt-1.5 font-display text-2xl font-semibold leading-tight text-slate-900 dark:text-white">{theatre?.name ?? 'No theatre yet'}</p>
+            <p className="mt-1.5 text-[13px] text-slate-600 dark:text-slate-300">
+              {[date ? formatDate(date) : '', `${guests >= 1 ? guests : 0} guests`, pkg?.name].filter(Boolean).join(' · ')}
+            </p>
           </div>
 
           <Panel title="Coupon">
@@ -325,7 +323,7 @@ export default function NewBookingPage() {
                 </div>
               ) : (
                 <div className="flex gap-2">
-                  <Input aria-label="Coupon code" placeholder="Code" value={couponText} onChange={(e) => setCouponText(e.target.value)} className="font-mono uppercase" leading={<Tag className="h-4 w-4" />}
+                  <Input aria-label="Coupon code" placeholder="Code" value={couponText} onChange={(e) => setCouponText(e.target.value)} className="font-mono uppercase"
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon() } }} />
                   <Button onClick={applyCoupon} disabled={!couponText.trim()} className="!rounded-full !px-5">Apply</Button>
                 </div>
@@ -373,13 +371,11 @@ export default function NewBookingPage() {
               <Controller control={control} name="mode" render={({ field }) => (
                 <SegmentedControl label="Save as" fullWidth value={field.value} onChange={field.onChange} options={[{ value: 'confirm', label: 'Confirm now' }, { value: 'hold', label: 'Hold slot' }]} />
               )} />
-              <p className="flex items-start gap-2.5 rounded-2xl bg-violet-50 px-4 py-3 text-xs leading-relaxed text-violet-900 dark:bg-violet-500/10 dark:text-violet-200">
-                <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 {mode === 'confirm' ? 'Confirmed straight away; the customer gets their pass.' : 'The slot is held for a few minutes while payment is awaited; confirm it from the booking page.'}
               </p>
-              <div className="rounded-2xl bg-emerald-50/70 p-4 ring-1 ring-emerald-100 dark:bg-emerald-500/10 dark:ring-emerald-400/20">
+              <div>
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white"><Wallet className="h-[18px] w-[18px]" aria-hidden="true" /></span>
                 <div className="min-w-0 flex-1">
               <Controller control={control} name="recordPayment" render={({ field }) => (
                 <Switch id="recordPayment" checked={field.value} onChange={field.onChange} label="Payment received now" description="Record the money taken at the desk" />
@@ -387,7 +383,7 @@ export default function NewBookingPage() {
                 </div>
               </div>
               {recordPayment && (
-                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-emerald-100 pt-4 dark:border-white/10">
+                <div className="mt-4 grid grid-cols-2 gap-3">
                   <FormField label="Amount" error={errors.payAmount?.message}>{(f) => <MoneyInput {...f} {...register('payAmount', num)} />}</FormField>
                   <FormField label="Method">{(f) => <Select {...f} options={STAFF_PAYMENT_METHOD_OPTIONS} {...register('payMethod')} />}</FormField>
                   <div className="col-span-2"><FormField label="Reference">{(f) => <Input {...f} placeholder="UPI / card ref" {...register('payReference')} />}</FormField></div>
@@ -408,7 +404,7 @@ export default function NewBookingPage() {
               {q && blocking.length > 0 && !overridable && <p className="text-xs text-red-600">Fix the problems in the price panel to continue.</p>}
             </div>
 </Panel>
-        </div>
+        </aside>
       </form>
     </>
   )

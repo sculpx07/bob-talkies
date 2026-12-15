@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Button, ChipGroup, FormField, Input, Modal, MoneyInput, SegmentedControl, Switch, useToast } from '@/admin/components/ui'
+import { Button, DateField, ChipGroup, FormField, Input, Modal, MoneyInput, SegmentedControl, Switch, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { paiseToRupees, rupeesToPaise } from '@/admin/lib/utils/money'
 import { useCreateSlot, useUpdateSlot } from '../api'
@@ -16,6 +16,20 @@ const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
 const OFFER_MAX_PERCENT = 90
 /** a guest count, or empty (NaN) for the theatre's */
 const optionalGuests = z.number().int('Whole number').min(1, 'At least 1').max(500).or(z.nan())
+
+/** a titled part of the form: heading, one line of help, then its fields */
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
+      {hint && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
+      <div className="mt-4 space-y-4">{children}</div>
+    </section>
+  )
+}
+
+/** a quiet row for an on/off setting */
+const ROW = 'rounded-2xl bg-zinc-50 p-4 dark:bg-white/[0.04] [&_.field]:!bg-white dark:[&_.field]:!bg-[#222a46]'
 
 const schema = z
   .object({
@@ -193,6 +207,8 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
       onOpenChange={onOpenChange}
       title={slot ? 'Edit slot' : 'Add slot'}
       description={theatre.name}
+      size="lg"
+      fields="plain"
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
@@ -200,9 +216,10 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className="space-y-8">
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
+        <Group title="Time" hint="When the slot starts and ends. It repeats on the days you pick below.">
         <div className="grid grid-cols-2 gap-4">
           <FormField label="Starts" required error={errors.startTime?.message}>
             {(f) => <Input {...f} type="time" step={300} {...register('startTime')} />}
@@ -216,7 +233,9 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
             {(f) => <Input {...f} type="time" step={300} {...register('endTime')} />}
           </FormField>
         </div>
+        </Group>
 
+        <Group title="Details" hint="Optional text shown with the slot.">
         <FormField label="Label" hint='Optional, e.g. "Late night"' error={errors.label?.message}>
           {(f) => <Input {...f} {...register('label')} />}
         </FormField>
@@ -233,11 +252,10 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
             {(f) => <Input {...f} maxLength={60} {...register('note')} />}
           </FormField>
         </div>
+        </Group>
         <datalist id="slot-options">{options.map((o) => <option key={o} value={o} />)}</datalist>
 
-        <div className="rounded-xl border border-slate-200 p-4">
-          <p className="text-sm font-medium text-slate-900">Guests</p>
-          <p className="mb-3 text-xs text-slate-500">Leave empty to use {theatre.name}'s own numbers.</p>
+        <Group title="Guests" hint={`Leave empty to use ${theatre.name}'s own numbers.`}>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <FormField label="Minimum" error={errors.minGuests?.message}>
               {(f) => <Input {...f} type="number" min={1} {...register('minGuests', { valueAsNumber: true })} />}
@@ -252,16 +270,20 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
               {(f) => <MoneyInput {...f} {...register('extraGuestPrice', { valueAsNumber: true })} />}
             </FormField>
           </div>
-        </div>
+        </Group>
 
-        <FormField label="Runs on" required error={errors.daysOfWeek?.message}>
+        <Group title="Runs on">
+        <FormField label="Days" required error={errors.daysOfWeek?.message}>
           {() => (
             <Controller control={control} name="daysOfWeek" render={({ field }) => (
               <ChipGroup label="Days" options={DAY_OPTIONS} value={field.value} onChange={field.onChange} invalid={Boolean(errors.daysOfWeek)} />
             )} />
           )}
         </FormField>
+        </Group>
 
+        <Group title="Price &amp; offer">
+        <div className={ROW}>
         <Controller control={control} name="customPrice" render={({ field }) => (
           <Switch
             id="customPrice"
@@ -272,7 +294,7 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
           />
         )} />
         {customPrice && (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="mt-4 grid grid-cols-2 gap-4">
             <FormField label="Weekday price" hint="Empty = theatre price" error={errors.weekdayPrice?.message}>
               {(f) => <MoneyInput {...f} {...register('weekdayPrice', { valueAsNumber: true })} />}
             </FormField>
@@ -281,8 +303,9 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
             </FormField>
           </div>
         )}
+        </div>
 
-        <div className="rounded-xl border border-slate-200 p-4">
+        <div className={ROW}>
           <Controller control={control} name="hasOffer" render={({ field }) => (
             <Switch
               id="slotHasOffer"
@@ -319,10 +342,10 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
               </FormField>
               <div className="grid grid-cols-2 gap-4">
                 <FormField label="From" hint="Optional" error={errors.offerFrom?.message}>
-                  {(f) => <Input {...f} type="date" {...register('offerFrom')} />}
+                  {(f) => <DateField control={control} name="offerFrom" id={f.id} invalid={f.invalid} />}
                 </FormField>
                 <FormField label="Until" hint="Optional" error={errors.offerUntil?.message}>
-                  {(f) => <Input {...f} type="date" {...register('offerUntil')} />}
+                  {(f) => <DateField control={control} name="offerUntil" id={f.id} invalid={f.invalid} />}
                 </FormField>
               </div>
               <Controller control={control} name="offerActive" render={({ field }) => (
@@ -331,10 +354,13 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
             </div>
           )}
         </div>
+        </Group>
 
-        <Controller control={control} name="isActive" render={({ field }) => (
-          <Switch id="slotActive" checked={field.value} onChange={field.onChange} label="Active" description="Inactive slots cannot be booked." />
-        )} />
+        <div className={ROW}>
+          <Controller control={control} name="isActive" render={({ field }) => (
+            <Switch id="slotActive" checked={field.value} onChange={field.onChange} label="Active" description="Inactive slots cannot be booked." />
+          )} />
+        </div>
       </form>
     </Modal>
   )

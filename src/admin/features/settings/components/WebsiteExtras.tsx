@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { RefreshCw, Send } from 'lucide-react'
+import { Cookie, Globe, RefreshCw, Send } from 'lucide-react'
+import { format } from 'date-fns'
 import { Badge, Button, Card, CardBody, CardHeader, DataTable, ErrorState, FormField, Input, LoadingBlock, Pagination, Select, Switch, useToast, type Column } from '@/admin/components/ui'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
@@ -189,13 +190,27 @@ const ACTIONS: Record<ConsentRecord['action'], { label: string; tone: 'success' 
   custom: { label: 'Chose', tone: 'info' },
 }
 
-const COLUMNS: Column<ConsentRecord>[] = [
-  { key: 'createdAt', header: 'When', cell: (r) => formatDateTime(r.createdAt) },
-  { key: 'action', header: 'Choice', cell: (r) => <Badge tone={ACTIONS[r.action].tone}>{ACTIONS[r.action].label}</Badge> },
-  { key: 'groups', header: 'Allowed', cell: (r) => [r.analytics && 'Analytics', r.marketing && 'Marketing'].filter(Boolean).join(', ') || 'Essential only' },
-  { key: 'version', header: 'Banner', cell: (r) => `v${r.version}`, hideOnMobile: true },
-  { key: 'visitor', header: 'Visitor', cell: (r) => <span className="font-mono text-xs text-slate-500" title={r.userAgent}>{r.anonymousId.slice(0, 10) || '—'} · {r.ipPrefix || '—'}</span>, hideOnMobile: true },
-]
+const GROUPS = (r: ConsentRecord) => [r.analytics && 'Analytics', r.marketing && 'Marketing'].filter(Boolean).join(', ') || 'Essential only'
+
+function ConsentRow({ r }: { r: ConsentRecord }) {
+  const at = new Date(r.createdAt)
+  return (
+    <li className="grid items-center gap-x-4 gap-y-2 rounded-3xl bg-white p-4 shadow-[0_1px_2px_rgba(20,19,24,0.05),0_10px_28px_-16px_rgba(79,70,229,0.3)] dark:bg-white/[0.04] dark:shadow-none sm:grid-cols-[3.5rem_minmax(0,1.3fr)_9rem_minmax(0,1.2fr)_4rem_minmax(0,1.4fr)] sm:px-5">
+      <span className="flex h-14 w-14 flex-col items-center justify-center rounded-2xl bg-zinc-50 dark:bg-white/10">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-violet-600">{format(at, 'MMM')}</span>
+        <span className="text-lg font-bold leading-none text-slate-800 dark:text-white">{format(at, 'd')}</span>
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold text-slate-800 dark:text-white">{format(at, 'h:mm a')}</span>
+        <span className="block text-xs text-slate-500">{format(at, 'EEE, d MMM yyyy')}</span>
+      </span>
+      <span><Badge tone={ACTIONS[r.action].tone}>{ACTIONS[r.action].label}</Badge></span>
+      <span className="min-w-0 truncate text-sm text-slate-600 dark:text-slate-300">{GROUPS(r)}</span>
+      <span className="hidden rounded-full bg-violet-50 px-2.5 py-1 text-center text-xs font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-200 sm:block">v{r.version}</span>
+      <span className="hidden min-w-0 truncate font-mono text-xs text-slate-500 sm:block" title={r.userAgent}>{r.anonymousId.slice(0, 10) || '—'} · {r.ipPrefix || '—'}</span>
+    </li>
+  )
+}
 
 /** Proof of consent: every choice made on the cookie banner (no names or numbers, shortened IP). */
 export function ConsentLogCard() {
@@ -203,21 +218,27 @@ export function ConsentLogCard() {
   const query = useConsentLog(page)
   const t = query.data?.last30Days
   return (
+    <>
     <Card>
       <CardHeader
+        icon={<Cookie />}
         title="Cookie consent records"
         description={t ? `Last 30 days: ${t.accept_all} accepted all · ${t.custom} chose · ${t.reject_all} rejected. Kept as proof of each visitor's choice.` : 'Every choice made on the cookie banner, kept as proof of consent.'}
       />
-      <DataTable
-        columns={COLUMNS}
-        rows={query.data?.records}
-        rowKey={(r) => r.id}
-        loading={query.isLoading}
-        error={query.error}
-        onRetry={() => query.refetch()}
-        empty="No cookie choices recorded yet"
-      />
-      <Pagination pagination={query.data?.pagination} onPageChange={setPage} />
+      <CardBody className="space-y-3">
+        {query.error ? <ErrorState error={query.error} retry={() => query.refetch()} /> : query.isLoading ? <LoadingBlock /> : !query.data?.records.length ? (
+          <p className="flex items-center gap-2 py-6 text-sm text-slate-500"><Globe className="h-4 w-4" /> No cookie choices recorded yet</p>
+        ) : (
+          <>
+            <div aria-hidden className="hidden grid-cols-[3.5rem_minmax(0,1.3fr)_9rem_minmax(0,1.2fr)_4rem_minmax(0,1.4fr)] gap-x-4 px-5 text-[13px] font-medium text-slate-400 sm:grid">
+              <span /><span>When</span><span>Choice</span><span>Allowed</span><span>Banner</span><span>Visitor</span>
+            </div>
+            <ul className="space-y-3">{query.data.records.map((r) => <ConsentRow key={r.id} r={r} />)}</ul>
+          </>
+        )}
+      </CardBody>
     </Card>
+    <div className="mt-4"><Pagination pagination={query.data?.pagination} onPageChange={setPage} /></div>
+    </>
   )
 }

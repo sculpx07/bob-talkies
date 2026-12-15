@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { format } from 'date-fns'
 import { AlertTriangle, Banknote, CheckCircle2, CreditCard, Globe, HandCoins, IndianRupee, Landmark, ReceiptIndianRupee, RefreshCw, RotateCcw, Smartphone, Undo2, Wallet } from 'lucide-react'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
@@ -107,24 +108,41 @@ function ReceivedTab() {
         empty={<EmptyState icon={<ReceiptIndianRupee className="h-5 w-5" />} title="No payments in this period" />}
         render={(p: ReceivedPayment) => {
           const look = METHOD_LOOK[p.method]
+          const day = new Date(p.receivedAt)
+          const name = p.booking.customerName || ''
+          const ini = name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase() || 'BT'
           return (
-            <div className={cn(ROW_CARD, 'grid items-center gap-x-6 gap-y-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto]')}>
+            <div className="group grid items-center gap-x-6 gap-y-4 rounded-[28px] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(20,19,24,0.04),0_14px_32px_-24px_rgba(79,70,229,0.35)] transition-transform hover:-translate-y-0.5 hover:shadow-[0_1px_2px_rgba(20,19,24,0.04),0_22px_44px_-22px_rgba(79,70,229,0.5)] dark:bg-[#12172a] dark:shadow-none dark:hover:bg-[#161c33] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.1fr)_auto_auto]">
+              {/* who */}
               <div className="flex min-w-0 items-center gap-4">
-                <Tile tone={look.tone}>{look.icon}</Tile>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8b5cf6,#4f46e5)] font-display text-sm font-bold text-white shadow-[0_0_0_4px_rgba(124,58,237,0.12)]">{ini}</span>
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2">
-                    <Link to={`/bookings/${p.booking.id}`} className="rounded-full bg-violet-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-violet-700 hover:bg-violet-100 dark:bg-violet-500/15 dark:text-violet-200">{p.booking.bookingNumber}</Link>
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{PAYMENT_METHOD_LABELS[p.method]}</span>
+                  <p className="truncate text-[15px] font-semibold text-slate-900 dark:text-white">{name || '—'}</p>
+                  <p className="truncate text-xs text-slate-500 dark:text-slate-400">{[p.booking.theatreName, formatDate(p.booking.date), formatTime(p.booking.slotStart)].join(' · ')}</p>
+                  <p className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
+                    <Link to={`/bookings/${p.booking.id}`} className="rounded-full bg-violet-50 px-2 py-0.5 font-mono font-semibold text-violet-700 hover:bg-violet-100 dark:bg-violet-500/15 dark:text-violet-300">{p.booking.bookingNumber}</Link>
+                    <StatusBadge status={p.booking.status} map={BOOKING_STATUS_BADGE} />
                   </p>
-                  <p className="mt-1 truncate font-display text-[15px] font-bold text-[#0f172b] dark:text-white">{p.booking.customerName}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{[p.booking.theatreName, formatDate(p.booking.date), formatTime(p.booking.slotStart)].join(' · ')}</p>
                 </div>
               </div>
-              <Meta label="Received">{formatDateTime(p.receivedAt)}<span className="block text-xs text-slate-400">by {p.recordedBy?.name ?? (p.method === 'online' ? 'Website' : '—')}</span></Meta>
-              <Meta label="Reference / booking"><span className="block truncate font-mono text-xs">{p.reference || '—'}</span><span className="mt-1 inline-block"><StatusBadge status={p.booking.status} map={BOOKING_STATUS_BADGE} /></span></Meta>
-              <div className="md:text-right">
-                <p className="font-display text-2xl font-bold tabular-nums text-[#0f172b] dark:text-white">{formatPaise(p.amountPaise)}</p>
-                {p.refundedPaise > 0 && <p className="text-xs font-semibold text-rose-600 dark:text-rose-300">−{formatPaise(p.refundedPaise)} refunded</p>}
+
+              {/* when: a small calendar tile, then the date, time and who took it */}
+              <div className="flex min-w-0 items-center gap-3.5">
+                <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-slate-50 leading-none dark:bg-white/[0.06]">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-300">{format(day, 'MMM')}</span>
+                  <span className="mt-0.5 font-display text-lg font-bold tabular-nums text-slate-900 dark:text-white">{format(day, 'd')}</span>
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{formatDateTime(p.receivedAt)}</p>
+                  <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">by {p.recordedBy?.name ?? (p.method === 'online' ? 'Website' : '—')}{p.reference ? <> · <span className="font-mono">{p.reference}</span></> : null}</p>
+                </div>
+              </div>
+
+              <span className={cn('inline-flex items-center gap-1.5 justify-self-start rounded-full px-3 py-1.5 text-[13px] font-semibold md:justify-self-end [&>svg]:h-3.5 [&>svg]:w-3.5', SOFT_TONES[look.tone])}>{look.icon}{PAYMENT_METHOD_LABELS[p.method]}</span>
+
+              <div className="flex flex-col items-start gap-1 tabular-nums md:items-end">
+                <span className="font-display text-lg font-bold leading-none text-slate-900 dark:text-white">{formatPaise(p.amountPaise)}</span>
+                {p.refundedPaise > 0 && <span className="text-xs font-semibold text-rose-600 dark:text-rose-300">−{formatPaise(p.refundedPaise)} refunded</span>}
               </div>
             </div>
           )

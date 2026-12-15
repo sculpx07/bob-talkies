@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Check, Clapperboard, Clock, Globe } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Button, FormField, Input, Modal, Select, Textarea, useToast } from '@/admin/components/ui'
+import { Button, DateField, FormField, Input, Modal, Select, Textarea, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { formatTime, todayISO } from '@/admin/lib/utils/date'
 import { cn } from '@/admin/lib/utils/cn'
@@ -39,7 +40,7 @@ export function BlockFormModal({ open, onOpenChange, theatre }: { open: boolean;
   const [formError, setFormError] = useState('')
   const today = todayISO()
 
-  const { register, handleSubmit, reset, setError, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormValues>({
+  const { register, control, handleSubmit, reset, setError, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { scope: 'theatre', slot: '', startDate: today, endDate: today, reason: '' },
   })
@@ -74,6 +75,7 @@ export function BlockFormModal({ open, onOpenChange, theatre }: { open: boolean;
       onOpenChange={onOpenChange}
       title="Block dates"
       description="Blocked slots cannot be booked. Existing bookings are not affected."
+      fields="plain"
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
@@ -81,25 +83,33 @@ export function BlockFormModal({ open, onOpenChange, theatre }: { open: boolean;
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className="space-y-6">
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-slate-700">Applies to</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {SCOPES.map((s) => (
-              <label
-                key={s.value}
-                className={cn(
-                  'flex cursor-pointer flex-col rounded-lg border px-3 py-2 text-sm transition-colors',
-                  scope === s.value ? 'border-violet-600 bg-violet-50 text-violet-800' : 'border-slate-300 hover:border-violet-400',
-                )}
-              >
-                <input type="radio" value={s.value} className="sr-only" {...register('scope')} />
-                <span className="font-medium">{s.label}</span>
-                <span className="text-xs text-slate-500">{s.value === 'all' ? s.hint : `${theatre.name}, ${s.hint}`}</span>
-              </label>
-            ))}
+          <legend className="mb-2 text-[13px] font-medium text-slate-600 dark:text-slate-300">Applies to</legend>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {SCOPES.map((s) => {
+              const on = scope === s.value
+              const Icon = s.value === 'all' ? Globe : s.value === 'theatre' ? Clapperboard : Clock
+              return (
+                <label
+                  key={s.value}
+                  className={cn(
+                    'group relative flex cursor-pointer flex-col gap-3 rounded-2xl p-4 text-sm transition-colors',
+                    on ? 'bg-violet-50 dark:bg-violet-500/15' : 'bg-zinc-50 hover:bg-zinc-100/80 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]',
+                  )}
+                >
+                  <input type="radio" value={s.value} className="peer sr-only" {...register('scope')} />
+                  <span className={cn('flex h-9 w-9 items-center justify-center rounded-xl transition-colors', on ? 'bg-violet-600 text-white' : 'bg-white text-slate-500 dark:bg-white/10 dark:text-slate-300')}><Icon className="h-4 w-4" /></span>
+                  <span>
+                    <span className={cn('block font-semibold', on ? 'text-violet-800 dark:text-violet-200' : 'text-slate-800 dark:text-slate-100')}>{s.label}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-500 dark:text-slate-400">{s.value === 'all' ? s.hint : `${theatre.name}, ${s.hint}`}</span>
+                  </span>
+                  <span aria-hidden="true" className={cn('absolute right-3.5 top-3.5 flex h-5 w-5 items-center justify-center rounded-full transition-all', on ? 'bg-violet-600 text-white' : 'scale-75 opacity-0')}><Check className="h-3 w-3" strokeWidth={3} /></span>
+                </label>
+              )
+            })}
           </div>
         </fieldset>
 
@@ -118,18 +128,10 @@ export function BlockFormModal({ open, onOpenChange, theatre }: { open: boolean;
 
         <div className="grid grid-cols-2 gap-4">
           <FormField label="From" required error={errors.startDate?.message}>
-            {(f) => (
-              <Input
-                {...f}
-                type="date"
-                {...register('startDate', {
-                  onChange: (e) => { if (watch('endDate') < e.target.value) setValue('endDate', e.target.value) },
-                })}
-              />
-            )}
+            {(f) => <DateField control={control} name="startDate" id={f.id} invalid={f.invalid} onValueChange={(v) => { if (watch('endDate') < v) setValue('endDate', v) }} />}
           </FormField>
           <FormField label="To" required error={errors.endDate?.message} hint="Same day for a single date">
-            {(f) => <Input {...f} type="date" min={startDate} {...register('endDate')} />}
+            {(f) => <DateField control={control} name="endDate" id={f.id} invalid={f.invalid} min={startDate} />}
           </FormField>
         </div>
 

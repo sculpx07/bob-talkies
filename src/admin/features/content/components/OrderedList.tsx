@@ -49,16 +49,16 @@ export function OrderedList<T extends OrderedRow>({
   ]
 
   return (
-    <ol className="divide-y divide-slate-100">
+    <ol className="grid gap-3 px-5 pb-5 pt-2 lg:grid-cols-2">
       {items.map((item, i) => (
-        <li key={item.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50/60">
-          <span className="w-6 shrink-0 text-right text-xs tabular-nums text-slate-400">{i + 1}</span>
+        <li key={item.id} className="flex items-center gap-3 rounded-3xl bg-zinc-50 p-3.5 transition hover:bg-white hover:shadow-[0_8px_24px_-12px_rgba(76,29,149,0.25)] dark:bg-white/[0.04] dark:hover:bg-white/[0.07]">
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-[11px] font-medium tabular-nums text-slate-400 dark:bg-white/10">{i + 1}</span>
           <button type="button" onClick={() => onEdit(item)} className="focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-md text-left">
             {renderItem(item)}
           </button>
           {!item.isActive && <Badge dot>Hidden</Badge>}
           {canEdit && (
-            <div className="flex shrink-0">
+            <div className="flex shrink-0 rounded-full bg-white p-0.5 dark:bg-white/10">
               <IconButton label="Move up" size="sm" disabled={busy || i === 0} onClick={() => move(i, i - 1)}><ArrowUp className="h-4 w-4" /></IconButton>
               <IconButton label="Move down" size="sm" disabled={busy || i === items.length - 1} onClick={() => move(i, i + 1)}><ArrowDown className="h-4 w-4" /></IconButton>
             </div>

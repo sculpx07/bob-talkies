@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { KeyRound, Lock, PlugZap, Sparkles } from 'lucide-react'
-import { Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, FormField, Input, useToast } from '@/admin/components/ui'
+import { CARD_FIELDS } from '@/admin/components/ui/FormSection'
+import { KeyRound, ListChecks, Lock, PlugZap, Sparkles } from 'lucide-react'
+import { Badge, Button, ConfirmDialog, FormField, Input, useToast } from '@/admin/components/ui'
 import { ApiError, errorMessage } from '@/admin/lib/api/errors'
 import { useTestPaymentConnection, useUpdatePaymentSettings } from './api'
-import { CopyField, LastCheckLine, NoSecretsWarning, secretHint } from './shared'
+import { CopyField, LastCheckLine, NoSecretsWarning, secretHint, SplitCard, Step } from './shared'
 import type { PaymentSettings } from './types'
 
 /*
@@ -79,13 +80,14 @@ export function RazorpayKeysCard({ s, canEdit }: { s: PaymentSettings; canEdit: 
     })
 
   return (
-    <Card>
-      <CardHeader
-        title="Razorpay keys"
-        description={<>From the Razorpay Dashboard → Account &amp; Settings → API Keys. Use <strong>test</strong> keys until you are ready to take real payments.</>}
-        actions={rp.mode && <Badge tone={rp.mode === 'live' ? 'danger' : 'warning'}>{rp.mode === 'live' ? 'Live mode' : 'Test mode'}</Badge>}
-      />
-      <CardBody className="space-y-4">
+    <SplitCard
+      icon={<KeyRound />}
+      title="Razorpay keys"
+      description={<>From the Razorpay Dashboard → Account &amp; Settings → API Keys. Use <strong>test</strong> keys until you are ready to take real payments.</>}
+      badge={rp.mode && <Badge tone={rp.mode === 'live' ? 'danger' : 'warning'}>{rp.mode === 'live' ? 'Live mode' : 'Test mode'}</Badge>}
+      className={CARD_FIELDS}
+    >
+      <>
         {!s.canStoreSecrets && <NoSecretsWarning />}
         <fieldset disabled={!canEdit} className="space-y-4">
           <FormField label="Key ID" hint="Public; safe to share. e.g. rzp_test_AbC123…" error={errors.keyId}>
@@ -130,7 +132,7 @@ export function RazorpayKeysCard({ s, canEdit }: { s: PaymentSettings; canEdit: 
             <Button disabled={!dirty || !s.canStoreSecrets} loading={update.isPending} onClick={save}>Save keys</Button>
           </div>
         )}
-      </CardBody>
+      </>
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
@@ -141,27 +143,27 @@ export function RazorpayKeysCard({ s, canEdit }: { s: PaymentSettings; canEdit: 
         loading={update.isPending}
         onConfirm={removeWebhookSecret}
       />
-    </Card>
+    </SplitCard>
   )
 }
 
 /** Where Razorpay should send payment events. */
 export function RazorpayWebhookCard({ s }: { s: PaymentSettings }) {
   return (
-    <Card>
-      <CardHeader title="Razorpay webhook" description="Confirms a booking even if the customer closes the page right after paying." />
-      <CardBody className="space-y-3 text-sm text-slate-600">
-        <ol className="list-decimal space-y-1 pl-5">
-          <li>Razorpay Dashboard → Account &amp; Settings → Webhooks → <strong>Add new webhook</strong>.</li>
-          <li>Webhook URL:</li>
-        </ol>
-        <CopyField value={s.razorpay.webhookUrl} label="webhook URL" />
-        <ol start={3} className="list-decimal space-y-1 pl-5">
-          <li>Secret: press <strong>Generate</strong> next to Webhook Secret above, copy it here, then <strong>Save keys</strong>. Both must be exactly the same.</li>
-          <li>Active events: <code className="text-xs">payment.captured</code>, <code className="text-xs">order.paid</code>, <code className="text-xs">payment.failed</code>.</li>
-        </ol>
-        <p className="text-xs text-slate-500">Razorpay must be able to reach this address, so it only works once the server is online (not on localhost).</p>
-      </CardBody>
-    </Card>
+    <SplitCard icon={<ListChecks />} title="Razorpay webhook" description="Confirms a booking even if the customer closes the page right after paying.">
+      <ol>
+        <Step n={1} title={<strong>Add the webhook</strong>}>
+          <p>Razorpay Dashboard → Account &amp; Settings → Webhooks → <strong>Add new webhook</strong>, with this URL:</p>
+          <CopyField value={s.razorpay.webhookUrl} label="webhook URL" />
+        </Step>
+        <Step n={2} title={<strong>Set the secret</strong>}>
+          <p>Press <strong>Generate</strong> next to Webhook Secret above, copy it here, then <strong>Save keys</strong>. Both must be exactly the same.</p>
+        </Step>
+        <Step n={3} title={<strong>Turn on the events</strong>}>
+          <p><code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs dark:bg-white/10">payment.captured</code> <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs dark:bg-white/10">order.paid</code> <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs dark:bg-white/10">payment.failed</code></p>
+          <p className="text-xs text-slate-500">Razorpay must be able to reach this address, so it only works once the server is online (not on localhost).</p>
+        </Step>
+      </ol>
+    </SplitCard>
   )
 }

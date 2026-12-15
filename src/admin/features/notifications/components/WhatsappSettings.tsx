@@ -32,9 +32,9 @@ export function WhatsappSettings() {
         : `Off: notifications stay in the bell only (your number: ${p.mobile}).`
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+    <div className="rounded-3xl bg-zinc-50 p-5 dark:bg-white/[0.04]">
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
           <MessageCircle className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1 space-y-2.5">

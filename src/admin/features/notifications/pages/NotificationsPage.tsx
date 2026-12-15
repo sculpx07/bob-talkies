@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BellOff, CheckCheck } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
-import { Button, Card, EmptyState, ErrorState, Pagination, SegmentedControl, Select, Skeleton, useToast } from '@/admin/components/ui'
+import { Button, EmptyState, ErrorState, Pagination, SegmentedControl, Select, Skeleton, useToast } from '@/admin/components/ui'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { cn } from '@/admin/lib/utils/cn'
@@ -60,8 +60,8 @@ export default function NotificationsPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="overflow-hidden lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
+        <div className="space-y-4 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <SegmentedControl
               label="Show"
               value={filters.view as 'all' | 'unread'}
@@ -70,7 +70,7 @@ export default function NotificationsPage() {
             />
             <Select
               aria-label="Type"
-              className="w-52"
+              className="w-52 rounded-full bg-white hover:bg-white dark:bg-[#181e34]"
               value={filters.event}
               onChange={(e) => setFilters({ event: e.target.value })}
               placeholder="All types"
@@ -79,7 +79,7 @@ export default function NotificationsPage() {
           </div>
 
           {list.isPending ? (
-            <div className="space-y-3 p-5">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-14" />)}</div>
+            <div className="space-y-3">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 rounded-3xl" />)}</div>
           ) : list.isError ? (
             <ErrorState error={list.error} retry={() => list.refetch()} />
           ) : items.length === 0 ? (
@@ -90,13 +90,13 @@ export default function NotificationsPage() {
               action={filtered ? <Button variant="secondary" size="sm" onClick={() => setFilters({ view: 'all', event: '' })}>Show all</Button> : undefined}
             />
           ) : (
-            <div className={cn('divide-y divide-slate-100', list.isPlaceholderData && 'opacity-70')}>
+            <div className={cn('space-y-3', list.isPlaceholderData && 'opacity-70')}>
               {items.map((n) => <NotificationItem key={n.id} notification={n} />)}
             </div>
           )}
 
           <Pagination pagination={list.data?.pagination} onPageChange={(page) => setFilters({ page })} />
-        </Card>
+        </div>
 
         <div className="lg:col-span-1">
           <NotificationPreferences id={SETTINGS_ID} />

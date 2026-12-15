@@ -100,7 +100,7 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
 
   return (
     <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_auto]">
-      <form onSubmit={review} noValidate className="space-y-6">
+      <form id="invoice-settings-form" onSubmit={review} noValidate className="space-y-6">
         {!canEdit && (
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
             <Lock className="h-4 w-4 shrink-0" /> Your role can view these settings but not change them.
@@ -167,13 +167,6 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
           </FormSection>
         </fieldset>
 
-        {canEdit && (
-          <FloatingActions>
-            <Button variant="secondary" disabled={!isDirty} onClick={() => reset(invoiceToForm(settings))}>Discard changes</Button>
-            <Button type="submit" disabled={!isDirty}>Review & save</Button>
-          </FloatingActions>
-        )}
-
         <ConfirmDialog
           open={Boolean(pending)}
           onOpenChange={(o) => !o && setPending(null)}
@@ -205,6 +198,13 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
           </div>
         </div>
       </aside>
+
+      {canEdit && (
+        <FloatingActions>
+          <Button variant="secondary" disabled={!isDirty} onClick={() => reset(invoiceToForm(settings))}>Discard changes</Button>
+          <Button type="submit" form="invoice-settings-form" disabled={!isDirty}>Review & save</Button>
+        </FloatingActions>
+      )}
     </div>
   )
 }

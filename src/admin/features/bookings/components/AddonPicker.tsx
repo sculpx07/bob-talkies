@@ -46,7 +46,7 @@ export function AddonPicker({ theatreId, value, onChange }: {
   const row = ({ a, label, price, original, outOfStock, variant }: { a: Addon; label: string; price: number; original: number | null; outOfStock: boolean; variant?: string }) => (
     <div key={keyOf(a.id, variant)} className="flex items-center justify-between gap-3 py-2">
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium text-[#0f172b] dark:text-white">{label}</p>
+        <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{label}</p>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           <span className="font-semibold text-violet-600 dark:text-violet-300">{formatPaise(price)}</span>{original !== null && <span className="ml-1 line-through">{formatPaise(original)}</span>}
           {a.leadTimeHours > 0 && ` · ${a.leadTimeHours}h notice`}
@@ -74,14 +74,14 @@ export function AddonPicker({ theatreId, value, onChange }: {
             </h3>
             <ul className="space-y-2">
               {g.items.map((a) => (
-                <li key={a.id} className="flex gap-3.5 rounded-2xl bg-zinc-50 p-3 dark:bg-[#181e34]">
-                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white dark:bg-white/[0.07]">
+                <li key={a.id} className="flex gap-3.5 rounded-2xl bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_20px_-12px_rgba(79,70,229,0.3)] dark:bg-[#181e34] dark:shadow-none">
+                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-white/[0.07]">
                     {a.image ? <img src={a.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-slate-300"><ImageOff className="h-4 w-4" /></span>}
                   </div>
                   <div className="min-w-0 flex-1">
                     {a.hasVariants ? (
                       <>
-                        <p className="text-sm font-bold text-[#0f172b] dark:text-white">{a.name}</p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">{a.name}</p>
                         <div className="mt-1 space-y-0.5">
                           {a.variants.map((v) => row({ a, variant: v.id, label: `${a.name} (${v.label})`, price: v.pricePaise, original: v.originalPricePaise, outOfStock: a.isOutOfStock || v.isOutOfStock }))}
                         </div>

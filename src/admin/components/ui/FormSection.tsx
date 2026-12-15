@@ -36,45 +36,72 @@ const LOOK: Record<string, { icon: ReactNode; tone: SoftTone }> = {
   'Homepage in search results': { icon: <Search />, tone: 'orange' },
 }
 
+/** floating white fields, soft violet shadow, violet ring on focus (dark: filled panels, no white frame) */
+export const SOFT_FIELDS = [
+  '[&_.field]:min-h-12 [&_.field]:rounded-2xl [&_.field]:border-0 [&_.field]:bg-white [&_.field]:text-slate-800 [&_.field]:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_20px_-10px_rgba(79,70,229,0.25)] [&_.field]:ring-0 [&_.field]:transition-shadow',
+  '[&_.field:hover]:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_10px_24px_-8px_rgba(79,70,229,0.4)] [&_.field:focus]:bg-white [&_.field:focus]:ring-2 [&_.field:focus]:ring-violet-500',
+  'dark:[&_.field]:bg-[#181e34] dark:[&_.field]:text-white dark:[&_.field]:shadow-none dark:[&_.field:focus]:bg-[#1d2440]',
+  '[&_label]:text-xs [&_label]:font-semibold [&_label]:text-violet-700 dark:[&_label]:text-violet-300',
+].join(' ')
+
 /**
- * A step of a long form, on a vertical rail like the New booking page: a numbered bubble (counted by CSS),
- * the title and description, then the fields on a soft panel. Soft borderless fields.
+ * A step of a long form, same look as New booking: an animated numbered circle (counted by CSS), the title and
+ * description, then the fields open on the page, no box. Floating white fields.
  */
-export function FormSection({ title, description, children, className }: {
+/** quiet filled fields for the card variant: soft grey well, no shadow, violet ring on focus */
+export const CARD_FIELDS = [
+  '[&_.field]:min-h-12 [&_.field]:rounded-xl [&_.field]:border-0 [&_.field]:bg-zinc-50 [&_.field]:text-slate-800 [&_.field]:shadow-none [&_.field]:ring-0 [&_.field]:transition-colors',
+  '[&_.field:hover]:bg-zinc-100/80 [&_.field:hover]:shadow-none [&_.field:focus]:bg-white [&_.field:focus]:ring-2 [&_.field:focus]:ring-violet-500',
+  'dark:[&_.field]:bg-[#181e34] dark:[&_.field]:text-white dark:[&_.field:hover]:bg-[#1d2440] dark:[&_.field:focus]:bg-[#1d2440]',
+  '[&_.date-trigger]:!h-12 [&_.date-trigger]:!w-full [&_.date-trigger]:!rounded-xl [&_.date-trigger]:!border-0 [&_.date-trigger]:!bg-zinc-50 [&_.date-trigger:hover]:!bg-zinc-100/80 dark:[&_.date-trigger]:!bg-[#181e34] dark:[&_.date-trigger:hover]:!bg-[#1d2440]',
+  '[&_label]:text-[13px] [&_label]:font-medium [&_label]:text-slate-600 dark:[&_label]:text-slate-300',
+].join(' ')
+
+export function FormSection({ title, description, children, className, variant = 'card' }: {
   title: ReactNode
   description?: ReactNode
   children: ReactNode
   className?: string
+  /** 'steps' = numbered steps on the page; 'card' = each section is its own white card */
+  variant?: 'steps' | 'card'
 }) {
   const look = (typeof title === 'string' && LOOK[title]) || { icon: <Settings2 />, tone: 'violet' as SoftTone }
+  if (variant === 'card') {
+    return (
+      <section className={cn('rounded-[28px] bg-white shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] dark:bg-[#12172a] dark:shadow-none', className)}>
+        <header className="flex items-center gap-4 border-b border-zinc-100 px-6 py-5 dark:border-white/[0.06] sm:px-8">
+          <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl [&>svg]:h-[18px] [&>svg]:w-[18px]', SOFT_TONES[look.tone])}>{look.icon}</span>
+          <div className="min-w-0">
+            <h2 className="font-display text-lg font-semibold leading-tight text-slate-900 dark:text-white">{title}</h2>
+            {description && <p className="mt-0.5 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>}
+          </div>
+        </header>
+        <div className={cn('grid content-start gap-x-6 gap-y-6 p-6 sm:grid-cols-2 sm:p-8', CARD_FIELDS, '[&_p.text-xs]:leading-relaxed')}>
+          {children}
+        </div>
+      </section>
+    )
+  }
   return (
-    <section className={cn('relative pl-14 [counter-increment:formstep] sm:pl-16', className)}>
-      <span aria-hidden="true" className="absolute bottom-[-1.5rem] left-[1.15rem] top-11 w-px border-l-2 border-dashed border-violet-200 dark:border-white/10 sm:left-5 [section:last-of-type_&]:hidden" />
-      <span
-        aria-hidden="true"
-        className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#7c3aed,#4f46e5)] font-display text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(79,70,229,0.7)] ring-4 ring-[#F6F7FB] after:content-[counter(formstep)] dark:ring-[#090b16]"
-      />
-      <div className="mb-3 flex min-h-10 items-center gap-3">
+    <section className={cn('[counter-increment:formstep]', className)}>
+      <header className="mb-5 flex items-center gap-4">
+        <span
+          aria-hidden="true"
+          className="animate-step-num flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(120deg,#7c3aed,#4f46e5,#ec4899,#7c3aed)] bg-[length:250%_100%] font-display text-base font-extrabold text-white shadow-[0_0_0_6px_rgba(124,58,237,0.14)] after:content-[counter(formstep)]"
+        />
         <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl [&>svg]:h-[18px] [&>svg]:w-[18px]', SOFT_TONES[look.tone])}>{look.icon}</span>
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-bold leading-tight tracking-tight text-[#0f172b] dark:text-white">{title}</h2>
-          {description && <p className="mt-0.5 text-xs leading-relaxed text-[#62748e] dark:text-slate-400">{description}</p>}
+          <h2 className="font-display text-xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white">{title}</h2>
+          {description && <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{description}</p>}
         </div>
-      </div>
+      </header>
       <div
         className={cn(
-          'relative isolate grid content-start gap-x-5 gap-y-6 overflow-hidden rounded-[32px] bg-white p-6 shadow-[0_1px_2px_rgba(20,19,24,0.04),0_18px_44px_-24px_rgba(20,19,24,0.22)] dark:bg-[#12172a] dark:shadow-none sm:grid-cols-2 sm:p-8',
-          // fields: a faint tint with a hairline, lighting up violet when focused
-          '[&_.field]:rounded-2xl [&_.field]:border-0 [&_.field]:bg-zinc-50 [&_.field]:shadow-none [&_.field]:ring-1 [&_.field]:ring-zinc-200/80 [&_.field]:transition-all',
-          '[&_.field:focus]:bg-white [&_.field:focus]:ring-2 [&_.field:focus]:ring-violet-400/70 [&_.field:focus]:shadow-[0_8px_22px_-10px_rgba(124,58,237,0.45)]',
-          'dark:[&_.field]:bg-[#181e34] dark:[&_.field]:ring-white/5 dark:[&_.field:focus]:bg-[#1d2440] dark:[&_.field:focus]:ring-violet-400/60 dark:[&_.field]:text-white',
-          '[&_label]:text-[13px] [&_label]:font-semibold [&_label]:text-slate-700 dark:[&_label]:text-slate-200',
+          'grid content-start gap-x-5 gap-y-6 sm:grid-cols-2 sm:pl-[3.75rem]',
+          SOFT_FIELDS,
           '[&_p.text-xs]:leading-relaxed',
         )}
       >
-        {/* a soft wash of the section colour in the corner */}
-        <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 -z-10 h-44 w-44 rounded-full bg-violet-200/50 blur-3xl dark:bg-violet-500/10" />
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-violet-300/70 to-transparent dark:via-violet-400/30" />
         {children}
       </div>
     </section>

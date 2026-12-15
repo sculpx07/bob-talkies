@@ -22,8 +22,8 @@ export function EventPicker({ events, value, onChange }: { events: RuleOptions['
   const selected = events.find((e) => e.key === value)
 
   return (
-    <div className="overflow-hidden rounded-lg ring-1 ring-slate-200">
-      <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-3 py-2">
+    <div className="space-y-5">
+      <div className="flex items-center gap-2 rounded-2xl bg-zinc-50 px-4 py-3 focus-within:bg-white focus-within:ring-2 focus-within:ring-violet-500 dark:bg-[#181e34]">
         <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
         <input
           value={query}
@@ -32,32 +32,34 @@ export function EventPicker({ events, value, onChange }: { events: RuleOptions['
           aria-label="Search events"
           className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
         />
-        {selected && !query && <span className="hidden shrink-0 text-xs text-slate-500 sm:inline">Selected: <strong className="text-slate-700">{selected.label}</strong></span>}
+        {selected && !query && <span className="hidden shrink-0 text-xs text-slate-500 sm:inline">Selected: <strong className="text-violet-700 dark:text-violet-300">{selected.label}</strong></span>}
       </div>
-      <div role="radiogroup" aria-label="Event" className="max-h-64 overflow-y-auto py-1">
-        {groups.length === 0 && <p className="px-3 py-4 text-center text-sm text-slate-500">No event matches “{query}”.</p>}
+      <div role="radiogroup" aria-label="Event" className="space-y-5">
+        {groups.length === 0 && <p className="py-4 text-center text-sm text-slate-500">No event matches “{query}”.</p>}
         {groups.map(([subject, list]) => (
           <div key={subject}>
-            <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{SUBJECT_LABELS[subject]}</p>
-            {list.map((e) => {
-              const on = e.key === value
-              return (
-                <button
-                  key={e.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => onChange(e.key)}
-                  className={cn(
-                    'flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition-colors',
-                    on ? 'bg-violet-50 font-medium text-violet-800' : 'text-slate-700 hover:bg-slate-50'
-                  )}
-                >
-                  <span>{e.label}</span>
-                  {on && <Check className="h-4 w-4 shrink-0 text-violet-600" aria-hidden="true" />}
-                </button>
-              )
-            })}
+            <p className="mb-2 text-[13px] font-semibold text-slate-500">{SUBJECT_LABELS[subject]}</p>
+            <div className="flex flex-wrap gap-2">
+              {list.map((e) => {
+                const on = e.key === value
+                return (
+                  <button
+                    key={e.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => onChange(e.key)}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-left text-sm transition-colors',
+                      on ? 'bg-violet-600 font-medium text-white shadow-[0_8px_18px_-8px_rgba(124,58,237,0.7)]' : 'bg-zinc-100 text-slate-700 hover:bg-violet-50 hover:text-violet-700 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/10'
+                    )}
+                  >
+                    {on && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                    {e.label}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         ))}
       </div>

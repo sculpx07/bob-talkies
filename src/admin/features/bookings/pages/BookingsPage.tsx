@@ -29,7 +29,7 @@ export default function BookingsPage() {
         value={view}
         onValueChange={setView}
         items={[
-          { value: 'board', label: 'Board', content: <CalendarView /> },
+          { value: 'board', label: 'Day board', content: <CalendarView /> },
           { value: 'list', label: 'All bookings', content: <BookingsTable /> },
         ]}
       />

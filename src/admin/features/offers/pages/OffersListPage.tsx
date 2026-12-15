@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { CalendarDays, FlaskConical, MoreHorizontal, Pencil, Plus, TicketPercent } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Button, EmptyState, ErrorState, FILTER_LOOK, IconButton, Menu, Pagination, ROW_CARD, SearchInput, Skeleton, SortPills, Switch, useToast,
+  Button, EmptyState, ErrorState, FILTER_LOOK, IconButton, Menu, Pagination, SearchInput, Skeleton, SortPills, Switch, useToast,
 } from '@/admin/components/ui'
 import { useDisclosureWith } from '@/admin/hooks/useDisclosure'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
@@ -51,7 +51,7 @@ export default function OffersListPage() {
         tabIndex={0}
         onClick={() => navigate(`/offers/${o.id}`)}
         onKeyDown={(e) => e.key === 'Enter' && navigate(`/offers/${o.id}`)}
-        className={cn(ROW_CARD, 'focus-ring group flex cursor-pointer overflow-hidden !p-0 transition-transform hover:-translate-y-0.5', (o.status === 'expired' || o.status === 'inactive') && 'opacity-80')}
+        className={cn('focus-ring group relative flex h-full min-h-[11.5rem] cursor-pointer overflow-hidden rounded-[24px] bg-white shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] transition-transform hover:-translate-y-0.5 dark:bg-[#12172a] dark:shadow-none', (o.status === 'expired' || o.status === 'inactive') && 'opacity-80')}
       >
         <div className={cn('flex w-36 shrink-0 flex-col items-center justify-center bg-gradient-to-br px-3 py-6 text-center', look.stub)}>
           <p className={cn('text-4xl font-extrabold leading-none tracking-tight tabular-nums', look.amount)}>
@@ -60,8 +60,11 @@ export default function OffersListPage() {
           <p className={cn('mt-1.5 text-xs font-bold uppercase tracking-[0.25em]', look.amount)}>off</p>
           {!flat && o.maxDiscountPaise !== null && <p className="mt-2 text-[11px] text-slate-500">up to {formatPaise(o.maxDiscountPaise)}</p>}
         </div>
-        <span aria-hidden className="my-4 border-l-2 border-dashed border-zinc-200 dark:border-white/10" />
-        <div className="min-w-0 flex-1 p-5">
+        {/* the tear line between the amount and the details, with its two notches */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-4 left-36 border-l-2 border-dashed border-zinc-200 dark:border-white/10" />
+        <span aria-hidden="true" className="pointer-events-none absolute -top-2.5 left-36 h-5 w-5 -translate-x-[calc(50%-1px)] rounded-full bg-[#F6F7FB] dark:bg-[#090b16]" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-2.5 left-36 h-5 w-5 -translate-x-[calc(50%-1px)] rounded-full bg-[#F6F7FB] dark:bg-[#090b16]" />
+        <div className="flex min-w-0 flex-1 flex-col p-5 pl-6">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <span className="inline-block rounded-full border border-dashed border-violet-300 bg-violet-50 px-3 py-0.5 font-mono text-sm font-bold tracking-wider text-violet-700 dark:border-violet-400/40 dark:bg-violet-500/15 dark:text-violet-200">{o.code}</span>
@@ -92,7 +95,7 @@ export default function OffersListPage() {
             </div>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" />{formatDate(o.validFrom)} – {formatDate(o.validUntil)}</span>
             <span className="flex items-center gap-2">
               <span>{formatUsage(o)}</span>
@@ -147,7 +150,6 @@ export default function OffersListPage() {
             )
           })}
         </div>
-        <div className="flex-1" />
         <div className={FILTER_LOOK}><SearchInput value={filters.search} onChange={(search) => setFilters({ search })} placeholder="Search code or title" /></div>
       </div>
       <SortPills
@@ -164,7 +166,7 @@ export default function OffersListPage() {
             ? <EmptyState title="No offers match" action={<Button variant="secondary" onClick={resetFilters}>Show all</Button>} />
             : <EmptyState icon={<TicketPercent className="h-5 w-5" />} title="No offers yet" action={<Can permission={PERMISSIONS.OFFERS_CREATE}><Link to="/offers/new"><Button>Add offer</Button></Link></Can>} />
         ) : (
-          <div className={cn('grid items-start gap-4 lg:grid-cols-2', query.isPlaceholderData && 'opacity-60')}>{query.data.offers.map(renderOffer)}</div>
+          <div className={cn('grid gap-5 lg:grid-cols-2', query.isPlaceholderData && 'opacity-60')}>{query.data.offers.map(renderOffer)}</div>
         )}
       </div>
       <Pagination pagination={query.data?.pagination} onPageChange={(page) => setFilters({ page })} />

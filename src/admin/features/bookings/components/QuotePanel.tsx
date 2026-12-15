@@ -38,7 +38,7 @@ export function QuotePanel({ quote, loading, error, refreshing, title = 'Price',
                 ))}
               </ul>
             )}
-            <ul className="divide-y divide-dashed divide-zinc-200 text-sm dark:divide-white/10">
+            <ul className="divide-y divide-slate-100 text-sm dark:divide-white/10">
               {quote.lineItems.map((l, idx) => (
                 <li key={idx} className="flex justify-between gap-3 py-1.5">
                   <span className={cn('text-slate-600 dark:text-slate-300', l.paise < 0 && 'text-emerald-700 dark:text-emerald-400')}>{l.label}</span>
@@ -48,18 +48,18 @@ export function QuotePanel({ quote, loading, error, refreshing, title = 'Price',
                 </li>
               ))}
             </ul>
-            <div className="flex items-center justify-between rounded-2xl bg-[linear-gradient(135deg,#6d28d9,#4f46e5)] px-4 py-3.5 text-white shadow-[0_14px_28px_-14px_rgba(79,70,229,0.7)] dark:shadow-none">
-              <span className="text-xs font-semibold uppercase tracking-wider text-violet-100">Total</span>
-              <span className="font-display text-2xl font-bold tabular-nums">{formatPaise(quote.totalPaise)}</span>
+            <div className="flex items-baseline justify-between border-t border-slate-100 pt-3 dark:border-white/10">
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">Total</span>
+              <span className="font-display text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{formatPaise(quote.totalPaise)}</span>
             </div>
             {compareTotalPaise !== undefined && compareTotalPaise !== quote.totalPaise && (
               <p className="text-right text-xs text-slate-500">
                 was {formatPaise(compareTotalPaise)} · {quote.totalPaise > compareTotalPaise ? '+' : '−'}{formatPaise(Math.abs(quote.totalPaise - compareTotalPaise))}
               </p>
             )}
-            <div className="rounded-2xl bg-violet-50 px-4 py-3 text-xs text-slate-600 dark:bg-violet-500/10 dark:text-slate-300">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Advance ({advanceRuleText(quote)}) <strong className="text-[#0f172b] dark:text-white">{formatPaise(quote.advancePaise)}</strong> · balance at venue {formatPaise(quote.balancePaise)}
-            </div>
+            </p>
           </>
         )}
       </div>

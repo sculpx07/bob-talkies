@@ -5,8 +5,9 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Copy, CopyPlus, ExternalLink, Eye, EyeOff, MoreHorizontal, Plus, Trash2, Upload } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Badge, Button, Card, ConfirmDialog, ErrorState, FormField, FormSection, FullWidth, IconButton, Input, LoadingBlock, Menu, Select, Switch, TagInput, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
+  Badge, Button, Card, ConfirmDialog, ErrorState, CARD_FIELDS, FormField, FormSection, FullWidth, IconButton, Input, LoadingBlock, Menu, Select, Switch, TagInput, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
 import { Can } from '@/admin/auth/guards'
+import { cn } from '@/admin/lib/utils/cn'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
 import { IMAGE_UPLOAD, OCCASIONS } from '@/admin/constants/catalog'
@@ -20,6 +21,9 @@ import {
   LANDING_FORM_FIELDS, campaignLink, emptyLandingForm, emptyVariant, formToLandingInput, landingFieldMap, landingFormSchema, landingToForm, nextVariantKey, suggestSlug,
   type LandingFormValues,
 } from '../schema'
+
+/** every section of this page is its own card */
+const Section = (props: React.ComponentProps<typeof FormSection>) => <FormSection variant="card" {...props} />
 
 const num = { valueAsNumber: true } as const
 const CTA_OPTIONS = [
@@ -69,7 +73,7 @@ function VariantCard({ index, control, register, errors, setValue, readOnly, sha
   }
 
   return (
-    <Card className="p-5 md:p-6">
+    <div className={cn("rounded-[28px] bg-white p-6 shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] dark:bg-[#12172a] dark:shadow-none sm:p-8", CARD_FIELDS)}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Badge tone="brand">Version {versionKey}</Badge>
@@ -154,7 +158,7 @@ function VariantCard({ index, control, register, errors, setValue, readOnly, sha
           {(f) => <Select {...f} options={CTA_OPTIONS} {...register(`${path}.ctaType`)} />}
         </FormField>
       </fieldset>
-    </Card>
+    </div>
   )
 }
 
@@ -287,7 +291,7 @@ export default function LandingPageEditorPage() {
             </div>
           )}
 
-          <FormSection title="Page" description="The name is for the team. The address is where the page lives on the website.">
+          <Section title="Page" description="The name is for the team. The address is where the page lives on the website.">
             <FormField label="Name" required error={errors.name?.message}>
               {(f) => <Input {...f} disabled={readOnly} placeholder="e.g. Birthday offer, December" {...register('name')} />}
             </FormField>
@@ -302,13 +306,13 @@ export default function LandingPageEditorPage() {
                 <Switch checked={field.value} disabled={readOnly} onChange={field.onChange} label="Show an enquiry form" description="Name and mobile number; it arrives as a lead." />
               )} />
             </div>
-          </FormSection>
+          </Section>
 
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-3 px-1">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">Versions</h2>
-                <p className="mt-0.5 text-sm text-slate-500">One version is a normal page. Add a second to test a headline, picture, offer or button against the first (A/B test).</p>
+                <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">Versions</h2>
+                <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">One version is a normal page. Add a second to test a headline, picture, offer or button against the first (A/B test).</p>
               </div>
               {!readOnly && freeKey && (
                 <Button variant="secondary" leftIcon={<Plus className="h-4 w-4" />} onClick={() => versions.append(emptyVariant(freeKey))}>Add version {freeKey}</Button>
@@ -334,7 +338,7 @@ export default function LandingPageEditorPage() {
             ))}
           </div>
 
-          <FormSection title="Campaign link" description="Use this link in the ad, so visits, enquiries and bookings are counted under this campaign. Lowercase, no spaces.">
+          <Section title="Campaign link" description="Use this link in the ad, so visits, enquiries and bookings are counted under this campaign. Lowercase, no spaces.">
             <FormField label="Source" hint="Where the ad runs, e.g. google, meta, instagram" error={errors.utmSource?.message}>
               {(f) => <Input {...f} disabled={readOnly} placeholder="google" {...register('utmSource')} />}
             </FormField>
@@ -357,16 +361,16 @@ export default function LandingPageEditorPage() {
                 {!utmSource && <p className="mt-2 text-xs text-amber-700">Add at least a source, or visits from this link are counted as direct.</p>}
               </div>
             </FullWidth>
-          </FormSection>
+          </Section>
 
-          <FormSection title="Search and sharing" description="Optional. The title and description shown when the link is shared. Campaign pages are kept out of search engines.">
+          <Section title="Search and sharing" description="Optional. The title and description shown when the link is shared. Campaign pages are kept out of search engines.">
             <FullWidth>
               <FormField label="Title" error={errors.seoTitle?.message}>{(f) => <Input {...f} disabled={readOnly} maxLength={120} {...register('seoTitle')} />}</FormField>
             </FullWidth>
             <FullWidth>
               <FormField label="Description" error={errors.seoDescription?.message}>{(f) => <Textarea {...f} disabled={readOnly} rows={2} maxLength={300} {...register('seoDescription')} />}</FormField>
             </FullWidth>
-          </FormSection>
+          </Section>
 
           {!readOnly && (
             <FloatingActions>

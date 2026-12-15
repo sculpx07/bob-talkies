@@ -11,9 +11,10 @@ const variants = {
 } as const
 
 const sizes = {
-  sm: 'h-8 px-3 text-xs gap-1.5',
-  md: 'h-9 px-4 text-sm gap-2',
-  lg: 'h-11 px-5 text-sm gap-2',
+  // one button size everywhere; the prop is kept so existing calls still compile
+  sm: 'h-11 px-6 text-sm gap-2',
+  md: 'h-11 px-6 text-sm gap-2',
+  lg: 'h-11 px-6 text-sm gap-2',
 } as const
 
 export type ButtonVariant = keyof typeof variants
@@ -40,7 +41,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'focus-ring inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg font-medium transition-colors',
+        'focus-ring inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-medium transition-colors',
         'disabled:pointer-events-none disabled:opacity-50',
         variants[variant],
         sizes[size],
@@ -59,7 +60,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 /** Square icon-only button. `label` is required for screen readers. */
 export const IconButton = forwardRef<HTMLButtonElement, Omit<ButtonProps, 'leftIcon' | 'rightIcon'> & { label: string }>(
   function IconButton({ label, size = 'md', variant = 'ghost', className, children, ...rest }, ref) {
-    const square = { sm: 'h-8 w-8', md: 'h-9 w-9', lg: 'h-11 w-11' }[size]
+    // icon buttons stay compact; text buttons share one size
+    const square = { sm: 'h-9 w-9', md: 'h-9 w-9', lg: 'h-9 w-9' }[size]
     return (
       <Button ref={ref} aria-label={label} title={label} variant={variant} size={size} className={cn(square, 'px-0', className)} {...rest}>
         {children}

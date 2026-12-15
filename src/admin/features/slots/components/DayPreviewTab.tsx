@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CalendarDays, CalendarOff, Lock, Tag } from 'lucide-react'
-import { Badge, DatePicker, EmptyState, ErrorState, ROW_CARD, Skeleton, SoftHeader, StatusBadge } from '@/admin/components/ui'
+import { Badge, DatePicker, EmptyState, ErrorState, Skeleton, SoftHeader, StatusBadge } from '@/admin/components/ui'
 import { BOOKING_STATUS_BADGE } from '@/admin/features/bookings/constants'
 import { formatDate, formatTime } from '@/admin/lib/utils/date'
 import { formatPaise } from '@/admin/lib/utils/money'
@@ -21,7 +21,7 @@ export function DayPreviewTab({ theatre, date, onDateChange }: { theatre: Theatr
         tone="sky"
         title={`${theatre.name} on ${formatDate(date)}`}
         description={data ? `${data.isWeekend ? 'Weekend' : 'Weekday'} prices apply.` : undefined}
-        actions={<DatePicker aria-label="Date" clearable={false} value={date} onChange={(d) => d && onDateChange(d)} />}
+        actions={<DatePicker aria-label="Date" className="!w-auto !border !border-zinc-200/80 !bg-white !pr-5 hover:!bg-white dark:!border-white/10 dark:!bg-[#12172a]" clearable={false} value={date} onChange={(d) => d && onDateChange(d)} />}
       />
       <div className="space-y-4">
         {data?.dayBlocked && (
@@ -44,15 +44,14 @@ export function DayPreviewTab({ theatre, date, onDateChange }: { theatre: Theatr
         ) : !data?.slots.length ? (
           <EmptyState icon={<CalendarOff className="h-5 w-5" />} title="No slots run on this day" description="Add slots, or check which days they run on." />
         ) : (
-          <ul className={cn('grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3', day.isPlaceholderData && 'opacity-60')}>
+          <ul className={cn('grid gap-5 sm:grid-cols-2 lg:grid-cols-3', day.isPlaceholderData && 'opacity-60')}>
             {data.slots.map((s) => {
               const look = LOOK[s.status] ?? LOOK.blocked
               return (
-                <li key={s.id} className={cn(ROW_CARD, 'relative overflow-hidden !p-5')}>
-                  <span aria-hidden className={cn('absolute -right-10 -top-10 h-28 w-28 rounded-full opacity-60 blur-2xl', look.glow)} />
-                  <div className="relative flex items-start justify-between gap-2">
+                <li key={s.id} className="flex flex-col rounded-[24px] bg-white p-6 shadow-[0_1px_2px_rgba(20,19,24,0.04),0_12px_32px_-20px_rgba(20,19,24,0.18)] dark:bg-[#12172a] dark:shadow-none">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">{formatTime(s.startTime)} – {formatTime(s.endTime)}</p>
+                      <p className="whitespace-nowrap font-display text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">{formatTime(s.startTime)} – {formatTime(s.endTime)}</p>
                       <p className="mt-1 text-xs text-slate-500">{formatDuration(s.durationMinutes)}{s.option ? ` · ${s.option}` : ''}{s.note ? ` (${s.note})` : ''}{s.label ? ` · ${s.label}` : ''}</p>
                     </div>
                     <span className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold', look.pill)}>
@@ -60,11 +59,11 @@ export function DayPreviewTab({ theatre, date, onDateChange }: { theatre: Theatr
                     </span>
                   </div>
 
-                  <div className="relative mt-4">
+                  <div className="mt-auto pt-5">
                     {s.offer ? (
                       <>
                         <p className="flex items-baseline gap-2 tabular-nums">
-                          <span className="text-2xl font-bold text-slate-900 dark:text-white">{formatPaise(s.offer.pricePaise)}</span>
+                          <span className="font-display text-2xl font-bold text-slate-900 dark:text-white">{formatPaise(s.offer.pricePaise)}</span>
                           <s className="text-sm text-slate-400">{formatPaise(s.pricePaise)}</s>
                         </p>
                         <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200">
@@ -73,15 +72,15 @@ export function DayPreviewTab({ theatre, date, onDateChange }: { theatre: Theatr
                       </>
                     ) : (
                       <>
-                        <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{formatPaise(s.pricePaise)}</p>
+                        <p className="font-display text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{formatPaise(s.pricePaise)}</p>
                         <p className="mt-0.5 text-xs text-slate-500">{s.priceSource === 'slot' ? 'Custom slot price' : 'Theatre price'}</p>
                       </>
                     )}
                   </div>
 
-                  {s.blockReason && !s.booking && <p className="relative mt-3 flex items-center gap-1.5 text-xs text-slate-500"><Lock className="h-3.5 w-3.5" />Blocked: {s.blockReason}</p>}
+                  {s.blockReason && !s.booking && <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500"><Lock className="h-3.5 w-3.5" />Blocked: {s.blockReason}</p>}
                   {s.booking && (
-                    <Link to={`/bookings/${s.booking.id}`} className="focus-ring relative mt-4 flex items-center justify-between gap-3 rounded-2xl bg-zinc-50 px-3.5 py-3 text-xs transition-colors hover:bg-violet-50 dark:bg-white/[0.05] dark:hover:bg-white/[0.09]">
+                    <Link to={`/bookings/${s.booking.id}`} className="focus-ring mt-4 flex items-center justify-between gap-3 rounded-2xl bg-zinc-50 px-3.5 py-3 text-xs transition-colors hover:bg-violet-50 dark:bg-white/[0.05] dark:hover:bg-white/[0.09]">
                       <span className="flex min-w-0 items-center gap-2.5">
                         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-zinc-200 text-[11px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-200">{s.booking.customerName.trim().charAt(0).toUpperCase()}</span>
                         <span className="min-w-0">
