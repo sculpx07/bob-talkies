@@ -12,6 +12,8 @@ interface PartyCounterProps {
   icon: ReactNode
   className?: string
   dark?: boolean
+  /** Called when the user taps + while already at the max, so the caller can show a snackbar */
+  onAtMax?: () => void
 }
 
 export function PartyCounter({
@@ -24,6 +26,7 @@ export function PartyCounter({
   icon,
   className,
   dark,
+  onAtMax,
 }: PartyCounterProps) {
   const count = value ? parseInt(value, 10) : min
 
@@ -32,7 +35,8 @@ export function PartyCounter({
   }
 
   function increment() {
-    if (count < max) onValueChange(String(count + 1))
+    if (count >= max) { onAtMax?.(); return }
+    onValueChange(String(count + 1))
   }
 
   // the number can be typed (65 guests needs no 65 taps); it is applied on Enter / leaving the field
@@ -60,7 +64,8 @@ export function PartyCounter({
     />
   )
 
-  const displayLabel = count === 1 ? 'Guest' : count >= max ? 'Guests+' : 'Guests'
+  const atMax = count >= max
+  const displayLabel = count === 1 ? 'Guest' : 'Guests'
 
   return (
     <div
@@ -102,9 +107,8 @@ export function PartyCounter({
               <button
                 type="button"
                 onClick={increment}
-                disabled={count >= max}
                 aria-label="More guests"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ede8f8] text-[#5c1535] transition-colors hover:bg-[#ddd4f5] disabled:cursor-not-allowed disabled:opacity-30"
+                className={cn('flex h-7 w-7 items-center justify-center rounded-full bg-[#ede8f8] text-[#5c1535] transition-colors hover:bg-[#ddd4f5]', atMax && 'cursor-not-allowed opacity-30')}
               >
                 <Plus size={13} strokeWidth={2.5} />
               </button>
@@ -136,9 +140,9 @@ export function PartyCounter({
             <button
               type="button"
               onClick={increment}
-              disabled={count >= max}
               aria-label="More guests"
-              className={cn('flex h-7 w-7 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30',
+              className={cn('flex h-7 w-7 items-center justify-center rounded-full transition-colors',
+                atMax ? 'cursor-not-allowed opacity-30' : '',
                 dark ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-[#ede8f8] text-[#5c1535] hover:bg-[#ddd4f5]'
               )}
             >

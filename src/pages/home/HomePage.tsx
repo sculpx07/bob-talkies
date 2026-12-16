@@ -363,6 +363,7 @@ export default function HomePage() {
                     label="Guests"
                     icon={<Users size={28} strokeWidth={1.6} className="text-[#5c1535]" />}
                     className="h-[80px] rounded-full border-0 bg-transparent pl-16 pr-4 text-[#5c1535] transition-colors hover:bg-white/50"
+                    onAtMax={() => toast('info', `Maximum ${maxGuests} guests`, 'Extra guests can be added inside the booking flow.')}
                   />
                 </div>
 
@@ -418,6 +419,7 @@ export default function HomePage() {
                     min={1}
                     max={maxGuests}
                     icon={<Users size={18} />}
+                    onAtMax={() => toast('info', `Maximum ${maxGuests} guests`, 'Extra guests can be added inside the booking flow.')}
                   />
                   <PartyDatePicker
                     id="plan-date-m"
