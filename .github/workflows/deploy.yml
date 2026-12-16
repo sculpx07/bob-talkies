@@ -16,7 +16,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v4
@@ -59,13 +59,26 @@ jobs:
           FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || './' }}
         run: |
           sudo apt-get install -y -qq lftp > /dev/null
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
+          # Hostinger caps connections per account and may briefly refuse a runner that opens
+          # too many, so use 4 at a time, retry longer, and rerun the whole upload up to 3 times
+          # (mirror skips what already went up, so a rerun only sends what is left).
+          for attempt in 1 2 3; do
+            echo "FTP upload, attempt $attempt"
+            if lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
           set ftp:ssl-allow no
+          set ftp:passive-mode on
           set net:timeout 30
-          set net:max-retries 5
-          set net:reconnect-interval-base 5
+          set net:max-retries 10
+          set net:reconnect-interval-base 10
+          set net:reconnect-interval-multiplier 1.5
+          set net:reconnect-interval-max 60
           set cmd:fail-exit yes
-          mirror --reverse --ignore-time --parallel=8 --verbose=1 dist/ "$FTP_SERVER_DIR"
-          mirror --reverse --parallel=8 --verbose=1 --include-glob '*.html' --include-glob '*.xml' --include-glob '*.txt' --include-glob '.htaccess' dist/ "$FTP_SERVER_DIR"
+          mirror --reverse --ignore-time --parallel=4 --verbose=1 dist/ "$FTP_SERVER_DIR"
+          mirror --reverse --parallel=4 --verbose=1 --include-glob '*.html' --include-glob '*.xml' --include-glob '*.txt' --include-glob '.htaccess' dist/ "$FTP_SERVER_DIR"
           bye
           EOF
+            then exit 0; fi
+            [ "$attempt" -lt 3 ] && { echo "Upload failed, waiting 60s before retrying"; sleep 60; }
+          done
+          echo "FTP upload failed 3 times: check that Hostinger FTP is up and the FTP_SERVER / FTP_USER / FTP_PASSWORD secrets are current"
+          exit 1
