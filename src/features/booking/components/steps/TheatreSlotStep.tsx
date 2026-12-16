@@ -253,7 +253,7 @@ function TheatreListingCard({
             {guests > rules.maxGuests && <strong className="text-[#c2255c]"> (your group is larger)</strong>}
           </li>
           <li className="flex items-center gap-2"><Palette size={15} className="shrink-0 text-[#a81a3a]" />Decor {site ? formatINR(site.pricing.decorationPricePaise) : '…'} extra</li>
-          <li className="flex items-center gap-2"><UserPlus size={15} className="shrink-0 text-[#a81a3a]" />{hasExtra ? `Extra guests: ${formatINR(rules.extraGuestPricePaise)} each above ${rules.minGuests}, up to ${rules.maxGuests}` : 'No extra guest charge'}</li>
+          <li className="flex items-center gap-2"><UserPlus size={15} className="shrink-0 text-[#a81a3a]" />{hasExtra ? `Extra guests: ${formatINR(rules.extraGuestPricePaise)} each above ${rules.minGuests} people, max of ${rules.maxGuests}` : 'No extra guest charge'}</li>
           <li className="flex items-center gap-2"><Monitor size={15} className="shrink-0 text-[#a81a3a]" />{theatreSpec(theatre)}</li>
           <li className="flex items-center gap-2"><Cake size={15} className="shrink-0 text-[#a81a3a]" />{ADD_ONS_NOTE}</li>
         </ul>
