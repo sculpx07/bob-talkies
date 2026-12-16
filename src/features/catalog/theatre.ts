@@ -29,7 +29,7 @@ export const priceCoversText = (t: GuestPricing) =>
 /** "₹200 per extra guest, up to 4 guests" (each guest above the minimum), or null when there is no charge */
 export function extraGuestsText(t: GuestPricing): string | null {
   if (!(t.extraGuestPricePaise > 0) || t.capacityMax <= t.capacityMin) return null
-  return `${formatINR(t.extraGuestPricePaise)} per extra guest above ${t.capacityMin}, up to ${guestsWord(t.capacityMax)}`
+  return `${formatINR(t.extraGuestPricePaise)} per extra guest above ${t.capacityMin} people, up to ${guestsWord(t.capacityMax)}`
 }
 
 /** Short facts for chips and lists: screen and sound, guests the price covers, package length, then the facilities list. */

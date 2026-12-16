@@ -243,7 +243,6 @@ function TheatreListingCard({
         <div className="mt-2.5">
           <p className="text-base text-[#3d0a24]">
             <strong>{formatINR(price)} for {hasExtra ? rules.minGuests : `up to ${rules.maxGuests}`} people</strong> <span className="text-sm text-[#7d4555]">(including taxes)</span>
-            <span className="ml-2 rounded-full bg-[#e7f7ee] px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-emerald-700">Your date</span>
           </p>
         </div>
 
