@@ -1,34 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MessageSquare, RotateCcw, Send } from 'lucide-react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { Button, Card, CardBody, CardHeader, DataTable, SoftCard, SoftHeader, Pagination, StatusBadge, useToast, type Column } from '@/admin/components/ui'
+import { RotateCcw } from 'lucide-react'
+import { Button, Card, CardBody, CardHeader, DataTable, Pagination, StatusBadge, useToast, type Column } from '@/admin/components/ui'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime } from '@/admin/lib/utils/date'
 import { useNotificationLog, useRetryNotification } from './api'
 import { CHANNEL_ICONS, CHANNEL_LABELS, EVENT_LABELS, STATUS } from './labels'
 import type { NotificationLogEntry } from './types'
-
-/** Nothing sent yet: a paper plane that glides and fades, over a soft pulsing ring. */
-function NoMessages({ text }: { text: string }) {
-  const calm = useReducedMotion()
-  return (
-    <div className="flex flex-col items-center gap-4 py-10 text-center">
-      <div className="relative flex h-20 w-20 items-center justify-center">
-        {!calm && <motion.span className="absolute inset-0 rounded-full bg-violet-200/60 dark:bg-violet-400/20" animate={{ scale: [1, 1.35], opacity: [0.7, 0] }} transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }} />}
-        <span className="absolute inset-2 rounded-full bg-violet-50 dark:bg-violet-500/15" />
-        <motion.span
-          className="relative text-violet-600 dark:text-violet-300"
-          animate={calm ? undefined : { x: [-6, 8, -6], y: [4, -6, 4], rotate: [0, 6, 0] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <Send className="h-8 w-8" />
-        </motion.span>
-      </div>
-      <p className="text-sm text-slate-500">{text}</p>
-    </div>
-  )
-}
 
 /**
  * Messages sent (or not) for bookings. With `booking`, only that booking's messages
@@ -109,7 +87,7 @@ export function NotificationLogTable({ booking, limit = 10 }: { booking?: string
         loading={query.isLoading}
         error={query.error}
         onRetry={() => query.refetch()}
-        empty={<NoMessages text={booking ? 'No messages for this booking yet.' : 'No messages sent yet.'} />}
+        empty={<p className="py-6 text-center text-sm text-slate-500">{booking ? 'No messages for this booking yet.' : 'No messages sent yet.'}</p>}
         skeletonRows={3}
       />
       {(query.data?.pagination.totalPages ?? 0) > 1 && <Pagination pagination={query.data?.pagination} onPageChange={setPage} />}
@@ -124,14 +102,14 @@ export function BookingMessagesCard({ bookingId }: { bookingId: string }) {
   const entries = query.data?.entries ?? []
   if (query.isLoading || query.error || !entries.length) return null // nothing worth a card
   return (
-    <SoftCard>
-      <SoftHeader icon={<MessageSquare />} tone="sky" title="Messages to the customer" description="Confirmation, payment, reminder and cancellation messages." />
-      <div>
-        <ul className="space-y-2 text-sm">
+    <Card>
+      <CardHeader title="Messages to the customer" description="Confirmation, payment, reminder and cancellation messages." />
+      <CardBody>
+        <ul className="divide-y divide-slate-100 text-sm">
           {entries.map((e) => {
             const Icon = CHANNEL_ICONS[e.channel]
             return (
-              <li key={e.id} className="flex items-start justify-between gap-3 rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-[#181e34]">
+              <li key={e.id} className="flex items-start justify-between gap-3 py-2">
                 <span className="flex min-w-0 items-start gap-2">
                   <Icon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                   <span className="min-w-0">
@@ -145,7 +123,7 @@ export function BookingMessagesCard({ bookingId }: { bookingId: string }) {
             )
           })}
         </ul>
-      </div>
-    </SoftCard>
+      </CardBody>
+    </Card>
   )
 }

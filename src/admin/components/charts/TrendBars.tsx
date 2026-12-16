@@ -24,22 +24,21 @@ export function TrendBars({ points, format, height = 180, ariaLabel }: {
   const tickIdx = new Set([0, Math.floor((points.length - 1) / 2), points.length - 1])
   const hovered = active !== null ? points[active] : null
 
-  const peak = max > 0 ? points.findIndex((p) => p.value === max) : -1
-
   return (
     <div className="relative" onMouseLeave={() => setActive(null)}>
+      {/* top gridline with the scale */}
+      <div className="flex items-end justify-between pb-1 text-[11px] text-slate-400">
+        <span className="tabular-nums">{max > 0 ? format(max) : ''}</span>
+      </div>
       <div
         role="img"
         aria-label={ariaLabel}
-        className="relative flex items-end gap-[5px] px-1 pb-0 pt-9"
-        style={{ height: height + 36 }}
+        className="relative flex items-end gap-[2px] border-b border-slate-300"
+        style={{ height }}
       >
-        <span className="pointer-events-none absolute left-1 top-3 text-[11px] font-semibold tabular-nums text-slate-400">{max > 0 ? `Peak ${format(max)}` : 'No data yet'}</span>
-        <div className="pointer-events-none absolute inset-x-0 top-9 border-t border-dashed border-zinc-200 dark:border-white/10" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(50%+14px)] border-t border-dashed border-zinc-200/70 dark:border-white/[0.06]" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-slate-200" aria-hidden="true" />
         {points.map((p, i) => {
           const pct = max ? (p.value / max) * 100 : 0
-          const isDimmed = active !== null && active !== i
           return (
             <button
               key={p.label + i}
@@ -48,35 +47,31 @@ export function TrendBars({ points, format, height = 180, ariaLabel }: {
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
               onBlur={() => setActive(null)}
-              className="group relative flex h-full min-w-0 flex-1 items-end justify-center focus:outline-none"
+              className="group flex h-full min-w-0 flex-1 items-end focus:outline-none"
             >
               <span
                 className={cn(
-                  'relative block w-full max-w-[22px] rounded-full transition-all duration-200',
-                  p.value > 0
-                    ? 'bg-[linear-gradient(180deg,#8b5cf6,#6366f1_70%,#a5b4fc)]'
-                    : 'bg-zinc-200/80 dark:bg-white/10',
-                  p.value > 0 && i === peak && 'shadow-[0_8px_20px_-6px_rgba(99,102,241,0.7)]',
-                  active === i && p.value > 0 && 'shadow-[0_10px_24px_-6px_rgba(99,102,241,0.85)] brightness-110',
-                  isDimmed && p.value > 0 && 'opacity-40',
+                  'block w-full rounded-t-[4px] transition-colors',
+                  p.value > 0 ? 'bg-violet-500 group-hover:bg-violet-700 group-focus-visible:bg-violet-700' : 'bg-transparent',
+                  active === i && p.value > 0 && 'bg-violet-700',
                 )}
-                style={{ height: p.value > 0 ? `max(calc(${pct}% - 0px), 8px)` : 6, maxHeight: '100%' }}
+                style={{ height: p.value > 0 ? `max(${pct}%, 3px)` : 0 }}
               />
             </button>
           )
         })}
         {hovered && active !== null && (
           <div
-            className="pointer-events-none absolute bottom-full z-10 mb-2 w-max max-w-[15rem] -translate-x-1/2 rounded-2xl bg-[#0f172b] px-3.5 py-2.5 text-xs text-white shadow-elevated"
+            className="pointer-events-none absolute bottom-full z-10 mb-2 w-max max-w-[14rem] -translate-x-1/2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg"
             style={{ left: `clamp(4.5rem, ${((active + 0.5) / points.length) * 100}%, calc(100% - 4.5rem))` }}
           >
-            <p className="text-[11px] font-medium text-zinc-400">{hovered.label}</p>
-            <p className="mt-0.5 font-display text-base font-bold tabular-nums text-white">{format(hovered.value)}</p>
-            {hovered.details && <div className="mt-0.5 text-[11px] text-zinc-300">{hovered.details}</div>}
+            <p className="font-medium text-slate-900">{hovered.label}</p>
+            <p className="tabular-nums text-slate-700">{format(hovered.value)}</p>
+            {hovered.details && <div className="mt-0.5 text-slate-500">{hovered.details}</div>}
           </div>
         )}
       </div>
-      <div className="relative mx-1 mt-3 h-4 text-[11px] font-medium text-zinc-400">
+      <div className="relative mt-1.5 h-4 text-[11px] text-slate-500">
         {points.map((p, i) =>
           tickIdx.has(i) ? (
             <span

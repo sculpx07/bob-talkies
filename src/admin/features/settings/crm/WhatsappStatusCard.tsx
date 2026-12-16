@@ -8,14 +8,14 @@ import type { CrmSettings } from './types'
 
 function Row({ icon: Icon, title, status, tone, children }: { icon: typeof KeyRound; title: string; status: string; tone: 'success' | 'warning' | 'danger' | 'neutral'; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 rounded-3xl bg-zinc-50 p-6 dark:bg-white/[0.04]">
-      <div className="flex items-center justify-between gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-violet-600 shadow-sm dark:bg-white/10"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-        <Badge tone={tone} dot>{status}</Badge>
-      </div>
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <p className="text-base font-semibold text-slate-800 dark:text-white">{title}</p>
-        <div className="space-y-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">{children}</div>
+    <div className="flex items-start gap-3 py-3">
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-medium text-slate-900">{title}</p>
+          <Badge tone={tone} dot>{status}</Badge>
+        </div>
+        <div className="mt-0.5 text-sm text-slate-600">{children}</div>
       </div>
     </div>
   )
@@ -34,11 +34,10 @@ export function WhatsappStatusCard({ s, canEdit }: { s: CrmSettings; canEdit: bo
   return (
     <Card>
       <CardHeader
-        icon={<MessageSquare />}
         title="WhatsApp & OTP"
         description="Every WhatsApp message from this website is a WhatsApp automation (the login OTP too), sent by Sculpx CRM through this connection."
       />
-      <CardBody className="grid gap-4 lg:grid-cols-3">
+      <CardBody className="divide-y divide-slate-100 py-0">
         <Row icon={KeyRound} title="Connection" status={connected ? (s.lastCheck?.ok === false ? 'Test failed' : 'Connected') : 'Not connected'} tone={connected ? (s.lastCheck?.ok === false ? 'danger' : 'success') : 'warning'}>
           {connected ? 'Uses the Events URL and secret above (works even while lead sending is off).' : 'Save the Events URL and secret above; WhatsApp and OTP switch on by themselves.'}
         </Row>
@@ -65,7 +64,7 @@ export function WhatsappStatusCard({ s, canEdit }: { s: CrmSettings; canEdit: bo
           </p>
           {canEdit && (
             <Button
-              className="mt-3"
+              className="mt-2"
               size="sm"
               variant="secondary"
               leftIcon={<RefreshCw className="h-4 w-4" />}

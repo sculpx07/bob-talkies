@@ -1,4 +1,4 @@
-import { DatePicker, FILTER_LOOK, Select } from '@/admin/components/ui'
+import { Input, Select } from '@/admin/components/ui'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
 import { RANGE_PRESETS, presetRange, type RangePreset } from '../utils'
 
@@ -15,15 +15,27 @@ export function ReportFilters({ value, onChange, showTheatre = true }: { value: 
     onChange(preset === 'custom' ? { preset } : { preset, ...presetRange(preset) })
 
   return (
-    <div className={`flex flex-wrap items-center gap-3 ${FILTER_LOOK}`}>
+    <div className="flex flex-wrap items-end gap-3">
       <div className="w-44">
         <Select aria-label="Period" value={value.preset} onChange={(e) => pickPreset(e.target.value as RangePreset)} options={RANGE_PRESETS} />
       </div>
-      <div className="flex items-center gap-2">
-        <DatePicker aria-label="From" className="!border !border-zinc-200/80 !bg-white hover:!bg-white dark:!border-white/10 dark:!bg-[#12172a]" clearable={false} value={value.from} max={value.to} onChange={(from) => from && onChange({ preset: 'custom', from })} />
-        <span className="text-sm text-slate-400">to</span>
-        <DatePicker aria-label="To" className="!border !border-zinc-200/80 !bg-white hover:!bg-white dark:!border-white/10 dark:!bg-[#12172a]" clearable={false} value={value.to} min={value.from} onChange={(to) => to && onChange({ preset: 'custom', to })} />
-      </div>
+      <Input
+        aria-label="From"
+        type="date"
+        className="w-40"
+        value={value.from}
+        max={value.to}
+        onChange={(e) => e.target.value && onChange({ preset: 'custom', from: e.target.value })}
+      />
+      <span className="pb-2 text-sm text-slate-400">to</span>
+      <Input
+        aria-label="To"
+        type="date"
+        className="w-40"
+        value={value.to}
+        min={value.from}
+        onChange={(e) => e.target.value && onChange({ preset: 'custom', to: e.target.value })}
+      />
       {showTheatre && (
         <div className="w-48">
           <TheatreSelect value={value.theatre} onChange={(theatre) => onChange({ theatre })} allLabel="All theatres" />

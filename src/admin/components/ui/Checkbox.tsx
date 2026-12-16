@@ -57,14 +57,14 @@ export function Switch({ checked, onChange, label, description, disabled, id, cl
         checked ? 'bg-violet-600' : 'bg-slate-300',
       )}
     >
-      <span style={{ backgroundColor: '#fff' }} className={cn('inline-block h-4 w-4 rounded-full shadow transition-transform', checked ? 'translate-x-4' : 'translate-x-0.5')} />
+      <span className={cn('inline-block h-4 w-4 rounded-full bg-white shadow transition-transform', checked ? 'translate-x-4' : 'translate-x-0.5')} />
     </button>
   )
   if (!label && !description) return toggle
   return (
     <div className={cn('flex items-start justify-between gap-4', className)}>
       <div className="text-sm">
-        {label && <label htmlFor={controlId} className="font-medium text-slate-700 dark:text-slate-200">{label}</label>}
+        {label && <label htmlFor={controlId} className="font-medium text-slate-700">{label}</label>}
         {description && <p className="text-xs text-slate-500">{description}</p>}
       </div>
       {toggle}

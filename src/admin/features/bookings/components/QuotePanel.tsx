@@ -1,6 +1,5 @@
 import { AlertCircle, AlertTriangle } from 'lucide-react'
-import { ErrorState, Skeleton } from '@/admin/components/ui'
-import { Panel } from './FormCards'
+import { Card, CardBody, CardHeader, ErrorState, Skeleton } from '@/admin/components/ui'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { cn } from '@/admin/lib/utils/cn'
 import { OVERRIDABLE_ISSUES, type Quote } from '../quote'
@@ -18,8 +17,9 @@ export function QuotePanel({ quote, loading, error, refreshing, title = 'Price',
   emptyText?: string
 }) {
   return (
-    <Panel title={title} description={quote ? `${quote.isWeekend ? 'Weekend' : 'Weekday'} prices · GST ${quote.breakdown.gstPercent}%${quote.breakdown.pricesIncludeGst ? ' included' : ''}` : undefined}>
-<div className={cn('space-y-3', refreshing && 'opacity-60 transition-opacity')}>
+    <Card>
+      <CardHeader title={title} description={quote ? `${quote.isWeekend ? 'Weekend' : 'Weekday'} prices · GST ${quote.breakdown.gstPercent}%${quote.breakdown.pricesIncludeGst ? ' included' : ''}` : undefined} />
+      <CardBody className={cn('space-y-3', refreshing && 'opacity-60 transition-opacity')}>
         {error ? (
           <ErrorState error={error} title="Could not price this" className="py-4" />
         ) : loading && !quote ? (
@@ -31,38 +31,38 @@ export function QuotePanel({ quote, loading, error, refreshing, title = 'Price',
             {quote.issues.length > 0 && (
               <ul className="space-y-1.5">
                 {quote.issues.map((i) => (
-                  <li key={i.code + i.message} className={cn('flex gap-2 rounded-xl px-3 py-2 text-xs', i.severity === 'error' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800')}>
+                  <li key={i.code + i.message} className={cn('flex gap-2 rounded-lg px-2.5 py-1.5 text-xs', i.severity === 'error' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800')}>
                     {i.severity === 'error' ? <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> : <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
                     <span>{i.message}{i.severity === 'error' && OVERRIDABLE_ISSUES.includes(i.code) && ' (staff can override)'}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <ul className="divide-y divide-slate-100 text-sm dark:divide-white/10">
+            <ul className="divide-y divide-slate-100 text-sm">
               {quote.lineItems.map((l, idx) => (
                 <li key={idx} className="flex justify-between gap-3 py-1.5">
-                  <span className={cn('text-slate-600 dark:text-slate-300', l.paise < 0 && 'text-emerald-700 dark:text-emerald-400')}>{l.label}</span>
-                  <span className={cn('font-medium tabular-nums text-[#0f172b] dark:text-white', l.paise < 0 && 'text-emerald-700 dark:text-emerald-400', l.included && 'text-slate-400 dark:text-slate-500')}>
+                  <span className={cn('text-slate-600', l.paise < 0 && 'text-emerald-700')}>{l.label}</span>
+                  <span className={cn('tabular-nums', l.paise < 0 && 'text-emerald-700', l.included && 'text-slate-400')}>
                     {l.type === 'package_addon' ? 'Included' : <>{l.paise < 0 ? `−${formatPaise(-l.paise)}` : formatPaise(l.paise)}{l.included ? ' (incl.)' : ''}</>}
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="flex items-baseline justify-between border-t border-slate-100 pt-3 dark:border-white/10">
-              <span className="text-sm font-semibold text-slate-900 dark:text-white">Total</span>
-              <span className="font-display text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{formatPaise(quote.totalPaise)}</span>
+            <div className="flex items-baseline justify-between border-t border-slate-200 pt-2">
+              <span className="font-semibold text-slate-900">Total</span>
+              <span className="text-lg font-semibold tabular-nums text-slate-900">{formatPaise(quote.totalPaise)}</span>
             </div>
             {compareTotalPaise !== undefined && compareTotalPaise !== quote.totalPaise && (
               <p className="text-right text-xs text-slate-500">
                 was {formatPaise(compareTotalPaise)} · {quote.totalPaise > compareTotalPaise ? '+' : '−'}{formatPaise(Math.abs(quote.totalPaise - compareTotalPaise))}
               </p>
             )}
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Advance ({advanceRuleText(quote)}) <strong className="text-[#0f172b] dark:text-white">{formatPaise(quote.advancePaise)}</strong> · balance at venue {formatPaise(quote.balancePaise)}
-            </p>
+            <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              Advance ({advanceRuleText(quote)}) <strong className="text-slate-900">{formatPaise(quote.advancePaise)}</strong> · balance at venue {formatPaise(quote.balancePaise)}
+            </div>
           </>
         )}
-      </div>
-</Panel>
+      </CardBody>
+    </Card>
   )
 }

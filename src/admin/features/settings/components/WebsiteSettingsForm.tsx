@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock } from 'lucide-react'
-import { Button, ConfirmDialog, FormField, FormSection, FullWidth, Input, Select, Switch, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
+import { Button, ConfirmDialog, FormField, FormSection, FullWidth, Input, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { useUpdateSettings } from '../api'
 import { formatSettingValue, settingLabel } from '../labels'
@@ -55,7 +55,7 @@ export function WebsiteSettingsForm({ settings, canEdit }: { settings: Settings;
 
   return (
     <div className="space-y-6">
-    <form id="website-settings-form" onSubmit={review} noValidate className="space-y-6">
+    <form onSubmit={review} noValidate className="space-y-6">
       {!canEdit && (
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
           <Lock className="h-4 w-4 shrink-0" /> Your role can view these settings but not change them.
@@ -177,6 +177,13 @@ export function WebsiteSettingsForm({ settings, canEdit }: { settings: Settings;
         </FormSection>
       </fieldset>
 
+      {canEdit && (
+        <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <Button variant="secondary" disabled={!isDirty} onClick={() => reset(websiteToForm(settings))}>Discard changes</Button>
+          <Button type="submit" disabled={!isDirty}>Review & save</Button>
+        </div>
+      )}
+
       <ConfirmDialog
         open={Boolean(pending)}
         onOpenChange={(o) => !o && setPending(null)}
@@ -202,12 +209,6 @@ export function WebsiteSettingsForm({ settings, canEdit }: { settings: Settings;
     <MetaCapiCard />
     <GoogleReviewsCard />
     <ConsentLogCard />
-        {canEdit && (
-          <FloatingActions>
-            <Button variant="secondary" disabled={!isDirty} onClick={() => reset(websiteToForm(settings))}>Discard changes</Button>
-            <Button type="submit" form="website-settings-form" disabled={!isDirty}>Review & save</Button>
-          </FloatingActions>
-        )}
     </div>
   )
 }

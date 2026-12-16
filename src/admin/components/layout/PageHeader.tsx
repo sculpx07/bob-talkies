@@ -16,23 +16,17 @@ export function PageHeader({ title, description, actions, back }: {
 
   return (
     <div className="mb-6">
-      <div>
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#0f172b] sm:text-[1.75rem] dark:text-white">{title}</h1>
-            {description && <p className="mt-1 max-w-3xl text-sm text-[#62748e] dark:text-slate-400">{description}</p>}
-          </div>
-          {(actions || back) && (
-            <div className="flex flex-wrap items-center gap-2 [&_button:not([aria-haspopup=listbox])]:h-11 [&_button:not([aria-haspopup=listbox])]:rounded-full [&_button:not([aria-label]):not([aria-haspopup=listbox])]:px-5 [&_button:not([aria-haspopup=listbox])]:font-semibold [&_button:not([aria-haspopup=listbox])]:shadow-[0_10px_22px_-10px_rgba(109,40,217,0.6)] dark:[&_button:not([aria-haspopup=listbox])]:shadow-none [&_button[aria-label]:not([aria-haspopup=listbox])]:w-11 [&_a]:rounded-full [&_a]:outline-none">
-              {back && (
-                <Link to={back.to} title={back.label} aria-label={`Back to ${back.label}`} className="focus-ring inline-flex h-11 items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-slate-700 shadow-[0_2px_8px_-2px_rgba(20,19,24,0.12)] transition-colors hover:bg-zinc-50 dark:bg-[#181e34] dark:text-slate-200 dark:shadow-none dark:hover:bg-[#222a46]">
-                  <ChevronLeft className="h-4 w-4" /> Back
-                </Link>
-              )}
-              {actions}
-            </div>
-          )}
+      {back && (
+        <Link to={back.to} className="focus-ring mb-2 inline-flex items-center gap-1 rounded text-sm text-slate-500 hover:text-slate-800">
+          <ChevronLeft className="h-4 w-4" /> {back.label}
+        </Link>
+      )}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">{title}</h1>
+          {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
         </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </div>
   )

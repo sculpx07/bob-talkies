@@ -1,18 +1,15 @@
-import type { ComponentProps } from 'react'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
-  Button, DateField, ChipGroup, FormField, FormSection, FullWidth, Input, MoneyInput, SegmentedControl, Switch, Textarea, FloatingActions } from '@/admin/components/ui'
+  Button, ChipGroup, FormField, FormSection, FullWidth, Input, MoneyInput, SegmentedControl, Switch, Textarea,
+} from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { DAY_OPTIONS } from '@/admin/features/slots/utils'
 import { OCCASIONS } from '@/admin/constants/catalog'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { useAddonCategories } from '@/admin/features/addons/api'
 import { COUPON_SCOPE_OPTIONS, OFFER_FORM_FIELDS, offerFieldMap, offerFormSchema, type OfferFormValues } from '../schema'
-
-/** every section of this form is its own card */
-const Section = (props: ComponentProps<typeof FormSection>) => <FormSection variant="card" {...props} />
 
 const num = { valueAsNumber: true } as const
 
@@ -55,7 +52,7 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
         </div>
       )}
 
-      <Section title="Code & text" description="What customers type and see on the offers page.">
+      <FormSection title="Code & text" description="What customers type and see on the offers page.">
         <FormField label="Code" required hint={codeLocked ? 'Already used by bookings, so it cannot be renamed' : 'Customers type this at checkout'} error={errors.code?.message}>
           {(f) => <Input {...f} placeholder="e.g. DIWALI300" className="font-mono uppercase" disabled={codeLocked} {...register('code')} />}
         </FormField>
@@ -72,9 +69,9 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
             {(f) => <Textarea {...f} rows={2} {...register('description')} />}
           </FormField>
         </FullWidth>
-      </Section>
+      </FormSection>
 
-      <Section title="Discount" description="Taken off before GST, from the part of the booking picked below. Never more than that part.">
+      <FormSection title="Discount" description="Taken off before GST, from the part of the booking picked below. Never more than that part.">
         <FullWidth>
           <Controller control={control} name="appliesTo" render={({ field }) => (
             <div className="space-y-1.5">
@@ -125,9 +122,9 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
         >
           {(f) => <MoneyInput {...f} {...register('minOrder', num)} />}
         </FormField>
-      </Section>
+      </FormSection>
 
-      <Section title="Who and when it applies" description="Days are the days of the booked slot.">
+      <FormSection title="Who and when it applies" description="Days are the days of the booked slot.">
         <FullWidth>
           <Controller control={control} name="allTheatres" render={({ field }) => (
             <Switch id="offerAllTheatres" checked={field.value} onChange={field.onChange} label="Works at every theatre" description="Turn off to pick specific theatres." />
@@ -174,14 +171,14 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
             <Switch id="firstBookingOnly" checked={field.value} onChange={field.onChange} label="First booking only" description="Only customers (by mobile number) with no earlier booking." />
           )} />
         </FullWidth>
-      </Section>
+      </FormSection>
 
-      <Section title="Validity & limits" description="Dates are when the code can be used (venue time, both days included). Empty limits mean unlimited.">
+      <FormSection title="Validity & limits" description="Dates are when the code can be used (venue time, both days included). Empty limits mean unlimited.">
         <FormField label="Valid from" required error={errors.validFrom?.message}>
-          {(f) => <DateField control={control} name="validFrom" id={f.id} invalid={f.invalid} />}
+          {(f) => <Input {...f} type="date" {...register('validFrom')} />}
         </FormField>
         <FormField label="Valid until" required error={errors.validUntil?.message}>
-          {(f) => <DateField control={control} name="validUntil" id={f.id} invalid={f.invalid} min={validFrom} />}
+          {(f) => <Input {...f} type="date" min={validFrom} {...register('validUntil')} />}
         </FormField>
         <FormField label="Total uses" hint="Across all customers" error={errors.usageLimit?.message}>
           {(f) => <Input {...f} type="number" min={1} placeholder="Unlimited" {...register('usageLimit', num)} />}
@@ -189,9 +186,9 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
         <FormField label="Uses per customer" error={errors.perCustomerLimit?.message}>
           {(f) => <Input {...f} type="number" min={1} placeholder="Unlimited" {...register('perCustomerLimit', num)} />}
         </FormField>
-      </Section>
+      </FormSection>
 
-      <Section title="Display">
+      <FormSection title="Display">
         <FormField label="Display order" hint="Lower numbers are listed first" error={errors.sortOrder?.message}>
           {(f) => <Input {...f} type="number" min={0} {...register('sortOrder', num)} />}
         </FormField>
@@ -206,12 +203,12 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
             <Switch id="offerActive" checked={field.value} onChange={field.onChange} label="Active" description="Off switches the code off everywhere." />
           )} />
         </FullWidth>
-      </Section>
+      </FormSection>
 
-      <FloatingActions>
+      <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         {onCancel && <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>}
         <Button type="submit" loading={isSubmitting} disabled={!isDirty && !isSubmitting}>{submitLabel}</Button>
-      </FloatingActions>
+      </div>
     </form>
   )
 }

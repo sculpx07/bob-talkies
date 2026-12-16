@@ -3,8 +3,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { PackageAddonsField } from './PackageAddonsField'
 import { packageDurationText } from '../utils'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Package } from 'lucide-react'
-import { Button, ChipGroup, FormField, Input, Modal, ModalSection, MoneyInput, Select, Switch, TagInput, Textarea, useToast } from '@/admin/components/ui'
+import { Button, ChipGroup, FormField, Input, Modal, MoneyInput, Select, Switch, TagInput, Textarea, useToast } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { useCreatePackage, useUpdatePackage } from '../api'
@@ -55,27 +54,21 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
       open={open}
       onOpenChange={onOpenChange}
       size="lg"
-      icon={<Package />}
-      tone="fuchsia"
-      fields="plain"
       title={pkg ? `Edit ${pkg.name}` : 'Add package'}
       description="Shown on the website's Packages page."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{pkg ? 'Save' : 'Add package'}</Button></>}
     >
-      <form onSubmit={submit} noValidate className="space-y-8">
-        {formError && <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-200">{formError}</p>}
-        <ModalSection title="Package" hint="How it is named and shown.">
-        <div className="grid gap-5 sm:grid-cols-3">
+      <form onSubmit={submit} noValidate className="space-y-4">
+        {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
+        <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Name" required error={errors.name?.message}>{(f) => <Input {...f} placeholder="Gold" {...register('name')} />}</FormField>
           <FormField label="Tier" required hint="Sets the colour on the website" error={errors.tier?.message}>
             {(f) => <Select {...f} options={TIER_OPTIONS.map(({ value, label }) => ({ value, label }))} {...register('tier')} />}
           </FormField>
           <FormField label="Badge" hint="Optional, e.g. Most Popular" error={errors.badge?.message}>{(f) => <Input {...f} maxLength={30} {...register('badge')} />}</FormField>
         </div>
-        <div className="mt-4"><FormField label="Description" error={errors.description?.message}>{(f) => <Textarea {...f} rows={2} maxLength={500} {...register('description')} />}</FormField></div>
-        </ModalSection>
-        <ModalSection title="What's included">
-        <div className="mb-4 grid items-start gap-4 sm:grid-cols-2">
+        <FormField label="Description" error={errors.description?.message}>{(f) => <Textarea {...f} rows={2} maxLength={500} {...register('description')} />}</FormField>
+        <div className="grid items-start gap-4 sm:grid-cols-2">
           <FormField
             label="Duration (hours)"
             hint={durationText ? `Shown as “${durationText}”` : 'Optional. Shown with the guests included, e.g. “3 hours for 2 people”'}
@@ -84,9 +77,7 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
             {(f) => <Input {...f} type="number" min={0.5} max={24} step={0.5} placeholder="e.g. 3" {...register('durationHours', num)} />}
           </FormField>
           <Controller control={control} name="decorationIncluded" render={({ field }) => (
-            <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[0.04]">
-              <Switch checked={field.value} onChange={field.onChange} label="Decoration included" description="Bookings of this package get decoration at no extra charge" />
-            </div>
+            <Switch checked={field.value} onChange={field.onChange} label="Decoration included" description="Bookings of this package get decoration at no extra charge" />
           )} />
         </div>
         <FormField label="Other items" hint="Only what is not covered above or in the add-ons, e.g. Name board. Type one and press Enter" error={errors.inclusions?.message}>
@@ -96,7 +87,6 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
             )} />
           )}
         </FormField>
-        <div className="mt-4">
           <FormField
             label="Add-ons included"
             hint="From Cakes & add-ons: every booking of this package gets them at no extra charge, and the website lists them."
@@ -112,15 +102,12 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
               )} />
             )}
           </FormField>
-        </div>
-        </ModalSection>
-        <ModalSection title="Pricing" hint="Per booking, before add-ons and GST.">
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Weekday price" required error={errors.price?.message}>{(f) => <MoneyInput {...f} {...register('price', num)} />}</FormField>
           <FormField label="Weekend price" required hint="Saturday and Sunday" error={errors.weekendPrice?.message}>{(f) => <MoneyInput {...f} {...register('weekendPrice', num)} />}</FormField>
           <FormField label="Guests included" required error={errors.includedGuests?.message}>{(f) => <Input {...f} type="number" min={1} {...register('includedGuests', { ...num, deps: ['overflowExtraPeople'] })} />}</FormField>
         </div>
-        <div className="mt-4 space-y-3 rounded-2xl bg-zinc-50 p-4 dark:bg-white/[0.04]">
+        <div className="space-y-3 rounded-lg border border-slate-200 p-4">
           <Controller control={control} name="overflowEnabled" render={({ field }) => (
             <Switch
               checked={field.value}
@@ -140,9 +127,7 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
             </div>
           )}
         </div>
-        </ModalSection>
-        <ModalSection title="Where it is offered">
-        <div className="space-y-4 rounded-2xl bg-zinc-50 p-4 dark:bg-white/[0.04]">
+        <div className="space-y-2">
           <Controller control={control} name="allTheatres" render={({ field }) => (
             <Switch checked={field.value} onChange={field.onChange} label="Available in every theatre" />
           )} />
@@ -157,10 +142,9 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
             </FormField>
           )}
         </div>
-        </ModalSection>
-        <div className="grid items-end gap-5 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Display order" hint="Lower shows first" error={errors.sortOrder?.message}>{(f) => <Input {...f} type="number" min={0} {...register('sortOrder', num)} />}</FormField>
-          <div className="grid gap-3 rounded-2xl bg-zinc-50 p-4 dark:bg-white/[0.04] sm:col-span-2 sm:grid-cols-2">
+          <div className="grid gap-3 pb-1 sm:col-span-2 sm:grid-cols-2">
             <Controller control={control} name="isAvailable" render={({ field }) => (
               <Switch checked={field.value} onChange={field.onChange} label="Active" description="Off: cannot be booked anywhere" />
             )} />

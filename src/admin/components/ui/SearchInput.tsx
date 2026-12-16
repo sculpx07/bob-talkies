@@ -19,7 +19,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
   useEffect(() => { if (debounced !== value) onChange(debounced) }, [debounced]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={cn('w-full sm:w-80', className)}>
+    <div className={cn('w-full sm:w-72', className)}>
       <Input
         type="search"
         value={text}
@@ -34,7 +34,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
             </button>
           ) : undefined
         }
-        className="rounded-full bg-white hover:bg-white dark:bg-[#181e34] [&::-webkit-search-cancel-button]:hidden"
+        className="[&::-webkit-search-cancel-button]:hidden"
       />
     </div>
   )

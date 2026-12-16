@@ -1,7 +1,6 @@
 import type { ChangeEvent } from 'react'
 import { BadgePercent } from 'lucide-react'
-import { FormField, Input, MoneyInput, SegmentedControl, Switch } from '@/admin/components/ui'
-import { Panel } from './FormCards'
+import { Card, CardBody, CardHeader, FormField, Input, MoneyInput, SegmentedControl, Switch } from '@/admin/components/ui'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { MANUAL_DISCOUNT_TYPES, type DiscountDraft } from '../manualDiscount'
 
@@ -17,8 +16,9 @@ export function InstantDiscountCard({ value, onChange, errors, appliedPaise }: {
 }) {
   const set = (patch: Partial<DiscountDraft>) => onChange({ ...value, ...patch })
   return (
-    <Panel title="Instant discount" description="Taken after any coupon or regular-customer discount.">
-<div className="space-y-3">
+    <Card>
+      <CardHeader title="Instant discount" description="Taken after any coupon or regular-customer discount." />
+      <CardBody className="space-y-3">
         <Switch id="instantDiscount" checked={value.enabled} onChange={(enabled) => set({ enabled })} label="Give a discount" />
         {value.enabled && (
           <>
@@ -45,7 +45,7 @@ export function InstantDiscountCard({ value, onChange, errors, appliedPaise }: {
             )}
           </>
         )}
-      </div>
-</Panel>
+      </CardBody>
+    </Card>
   )
 }

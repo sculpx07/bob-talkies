@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Clock, Filter, MessageCircle, Pencil, Plus, Send, Trash2, Zap } from 'lucide-react'
-import { cn } from '@/admin/lib/utils/cn'
+import { Pencil, Plus, Send, Trash2, Zap } from 'lucide-react'
 import {
   Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, EmptyState, ErrorState, IconButton, Input, LoadingBlock, Modal, Switch, useToast,
 } from '@/admin/components/ui'
@@ -20,46 +19,31 @@ function RuleRow({ rule, options, canEdit, onEdit, onTest, onDelete }: {
   const update = useUpdateRule()
   const stats = rule.last30Days
   return (
-    <li className="flex flex-col gap-4 rounded-3xl bg-zinc-50 p-5 transition-colors hover:bg-zinc-100/70 dark:bg-white/[0.04] dark:hover:bg-white/[0.06]">
-      <div className="flex items-start gap-3">
-        <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl', rule.enabled ? 'bg-violet-100 text-violet-600 dark:bg-violet-500/25 dark:text-violet-200' : 'bg-white text-slate-400 dark:bg-white/10')}><MessageCircle className="h-5 w-5" /></span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-base font-semibold text-slate-800 dark:text-white">{rule.label}</p>
-          <p className="truncate font-mono text-[11px] text-slate-400">{rule.key}</p>
+    <li className="flex flex-wrap items-start gap-3 py-3">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium text-slate-900">{rule.label}</span>
+          <Badge tone="neutral">{SUBJECT_LABELS[rule.subject]}</Badge>
+          {rule.category === 'marketing' && <Badge tone="warning">Marketing</Badge>}
         </div>
+        <p className="text-sm text-slate-600">{triggerText(rule, options)}</p>
+        {rule.conditions.length > 0 && (
+          <p className="text-xs text-slate-500">Only when {rule.conditions.map((c) => conditionText(c, rule.subject, options)).join(' and ')}</p>
+        )}
+        <p className="mt-0.5 font-mono text-[11px] text-slate-400">{rule.key}</p>
+        <p className="mt-0.5 text-xs text-slate-500">Last 30 days: {stats.sent} sent{stats.failed ? ` · ${stats.failed} failed` : ''}{stats.skipped ? ` · ${stats.skipped} not sent` : ''}</p>
+      </div>
+      <div className="flex items-center gap-1">
         <Switch
           checked={rule.enabled}
           disabled={!canEdit || update.isPending}
           onChange={(enabled) => update.mutate({ id: rule.id, body: { enabled } }, { onError: (err) => toast.error('Could not change it', saveProblems(err)) })}
           label={<span className="sr-only">{rule.label} on or off</span>}
         />
+        <IconButton label="Send a test" onClick={onTest}><Send className="h-4 w-4" /></IconButton>
+        {canEdit && <IconButton label="Edit" onClick={onEdit}><Pencil className="h-4 w-4" /></IconButton>}
+        {canEdit && <IconButton label="Delete" onClick={onDelete}><Trash2 className="h-4 w-4" /></IconButton>}
       </div>
-
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone="neutral">{SUBJECT_LABELS[rule.subject]}</Badge>
-        {rule.category === 'marketing' && <Badge tone="warning">Marketing</Badge>}
-      </div>
-
-      <div className="flex-1 space-y-2 rounded-2xl bg-white p-4 dark:bg-white/[0.05]">
-        <p className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-200"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" />{triggerText(rule, options)}</p>
-        {rule.conditions.length > 0 && (
-          <p className="flex items-start gap-2.5 text-[13px] text-slate-500"><Filter className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />Only when {rule.conditions.map((c) => conditionText(c, rule.subject, options)).join(' and ')}</p>
-        )}
-      </div>
-
-      <div className="flex items-end justify-between gap-2">
-        <dl className="flex gap-5">
-          <div><dt className="text-[11px] text-slate-400">Sent</dt><dd className="text-lg font-semibold leading-tight text-slate-800 dark:text-white">{stats.sent}</dd></div>
-          <div><dt className="text-[11px] text-slate-400">Failed</dt><dd className={cn('text-lg font-semibold leading-tight', stats.failed ? 'text-rose-600' : 'text-slate-800 dark:text-white')}>{stats.failed}</dd></div>
-          <div><dt className="text-[11px] text-slate-400">Not sent</dt><dd className="text-lg font-semibold leading-tight text-slate-800 dark:text-white">{stats.skipped}</dd></div>
-        </dl>
-        <div className="flex shrink-0 items-center">
-          <IconButton label="Send a test" onClick={onTest}><Send className="h-4 w-4" /></IconButton>
-          {canEdit && <IconButton label="Edit" onClick={onEdit}><Pencil className="h-4 w-4" /></IconButton>}
-          {canEdit && <IconButton label="Delete" onClick={onDelete}><Trash2 className="h-4 w-4" /></IconButton>}
-        </div>
-      </div>
-      <p className="-mt-2 text-[11px] text-slate-400">Last 30 days</p>
     </li>
   )
 }
@@ -119,7 +103,6 @@ export function AutomationsPanel({ canEdit }: { canEdit: boolean }) {
       <WhatsappSetupGuide setup={setup} />
       <Card>
         <CardHeader
-          icon={<Zap />}
           title="WhatsApp automations"
           description="Every WhatsApp message this website sends: login OTP, booking updates, reminders, review requests … Each is sent by Sculpx CRM with the template chosen for it there (Lead Sources → Connected apps → WhatsApp messages)."
           actions={canEdit && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>New automation</Button>}
@@ -133,23 +116,22 @@ export function AutomationsPanel({ canEdit }: { canEdit: boolean }) {
               action={canEdit && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>New automation</Button>}
             />
           ) : (
-            <ul className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+            <ul className="divide-y divide-slate-100">
               {rules.map((r) => (
                 <RuleRow key={r.id} rule={r} options={options} canEdit={canEdit} onEdit={() => setEditing(r)} onTest={() => setTesting(r)} onDelete={() => setDeleting(r)} />
               ))}
             </ul>
           )}
-          <ol className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {['Add it here (it starts off)', 'Create its template in WhatsApp Manager and wait for approval', 'Choose the template in the CRM and send a test', 'Switch it on here'].map((t, i) => (
-              <li key={t} className="flex items-start gap-3 rounded-2xl bg-violet-50/70 p-4 text-[13px] leading-relaxed text-slate-600 dark:bg-violet-500/10 dark:text-slate-300">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-violet-700 shadow-sm dark:bg-white/10">{i + 1}</span>{t}
-              </li>
-            ))}
-          </ol>
+          <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200">
+            Steps for a new message: 1. add it here (it starts off) · 2. create its template in WhatsApp Manager and wait for approval · 3. choose the template in the CRM and send a test · 4. switch it on here.
+          </p>
         </CardBody>
       </Card>
 
-      <RuleLog rules={rules} />
+      <Card>
+        <CardHeader title="Sent by automations" description="Each automation sends once per booking / enquiry / refund. Failed ones are tried again 3 more times." />
+        <CardBody><RuleLog rules={rules} /></CardBody>
+      </Card>
 
       <RuleEditor open={creating || Boolean(editing)} onOpenChange={(o) => { if (!o) { setCreating(false); setEditing(null) } }} rule={editing} options={options} />
       <TestDialog rule={testing} onClose={() => setTesting(null)} />

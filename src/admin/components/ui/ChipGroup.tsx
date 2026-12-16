@@ -13,7 +13,7 @@ interface ChipGroupProps<T extends string | number> {
 export function ChipGroup<T extends string | number>({ options, value, onChange, label, invalid }: ChipGroupProps<T>) {
   const toggle = (v: T) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])
   return (
-    <div role="group" aria-label={label} className={cn('flex flex-wrap gap-2', invalid && 'rounded-2xl ring-2 ring-red-200 ring-offset-2')}>
+    <div role="group" aria-label={label} className={cn('flex flex-wrap gap-1.5', invalid && 'rounded-lg ring-2 ring-red-200 ring-offset-2')}>
       {options.map((o) => {
         const on = value.includes(o.value)
         return (
@@ -23,10 +23,8 @@ export function ChipGroup<T extends string | number>({ options, value, onChange,
             aria-pressed={on}
             onClick={() => toggle(o.value)}
             className={cn(
-              'focus-ring h-9 min-w-[2.75rem] rounded-full px-4 text-xs font-semibold transition-all active:scale-95',
-              on
-                ? 'bg-[linear-gradient(120deg,#7c3aed,#4f46e5)] text-white shadow-[0_8px_18px_-8px_rgba(79,70,229,0.8)]'
-                : 'bg-white text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_6px_14px_-8px_rgba(79,70,229,0.3)] hover:text-violet-700 hover:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_18px_-8px_rgba(79,70,229,0.5)] dark:bg-white/10 dark:text-slate-300 dark:shadow-none dark:hover:bg-white/15 dark:hover:text-white',
+              'focus-ring h-8 min-w-[2.75rem] rounded-lg border px-2.5 text-xs font-medium transition-colors',
+              on ? 'border-violet-600 bg-violet-600 text-white' : 'border-slate-300 bg-white text-slate-600 hover:border-violet-400',
             )}
           >
             {o.label}

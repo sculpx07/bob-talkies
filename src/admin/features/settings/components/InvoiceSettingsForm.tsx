@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock } from 'lucide-react'
-import { Button, ConfirmDialog, FormField, FormSection, FullWidth, Input, Textarea, useToast, FloatingActions } from '@/admin/components/ui'
+import { Button, ConfirmDialog, FormField, FormSection, FullWidth, Input, Textarea, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { InvoiceDocument } from '@/features/invoice/InvoiceDocument'
 import type { Invoice } from '@/features/invoice/types'
@@ -100,7 +100,7 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
 
   return (
     <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_auto]">
-      <form id="invoice-settings-form" onSubmit={review} noValidate className="space-y-6">
+      <form onSubmit={review} noValidate className="space-y-6">
         {!canEdit && (
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
             <Lock className="h-4 w-4 shrink-0" /> Your role can view these settings but not change them.
@@ -167,6 +167,13 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
           </FormSection>
         </fieldset>
 
+        {canEdit && (
+          <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+            <Button variant="secondary" disabled={!isDirty} onClick={() => reset(invoiceToForm(settings))}>Discard changes</Button>
+            <Button type="submit" disabled={!isDirty}>Review & save</Button>
+          </div>
+        )}
+
         <ConfirmDialog
           open={Boolean(pending)}
           onOpenChange={(o) => !o && setPending(null)}
@@ -198,13 +205,6 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
           </div>
         </div>
       </aside>
-
-      {canEdit && (
-        <FloatingActions>
-          <Button variant="secondary" disabled={!isDirty} onClick={() => reset(invoiceToForm(settings))}>Discard changes</Button>
-          <Button type="submit" form="invoice-settings-form" disabled={!isDirty}>Review & save</Button>
-        </FloatingActions>
-      )}
     </div>
   )
 }

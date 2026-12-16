@@ -1,4 +1,3 @@
-import { BellRing } from 'lucide-react'
 import { Card, CardBody, CardHeader, ErrorState, Skeleton, Switch, useToast } from '@/admin/components/ui'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { useNotificationPreferences, useUpdateNotificationPreferences } from '../api'
@@ -32,8 +31,8 @@ export function NotificationPreferences({ id }: { id?: string }) {
 
   return (
     <Card id={id}>
-      <CardHeader icon={<BellRing />} title="What to notify me about" description="Only what your role can see is listed. Changes save at once." />
-      <CardBody className="space-y-4">
+      <CardHeader title="What to notify me about" description="Only what your role can see is listed. Changes save at once." />
+      <CardBody className="space-y-5">
         <PushSettings />
         <WhatsappSettings />
         {prefs.isPending ? (
@@ -44,9 +43,9 @@ export function NotificationPreferences({ id }: { id?: string }) {
           <p className="text-sm text-slate-500">Your role does not receive any notifications.</p>
         ) : (
           byGroup(prefs.data).map(({ group, items }) => (
-            <section key={group} className="rounded-3xl bg-zinc-50 p-5 dark:bg-white/[0.04]">
-              <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-white">{group}</h3>
-              <div className="space-y-4">
+            <section key={group}>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{group}</h3>
+              <div className="space-y-3">
                 {items.map((p) => (
                   <Switch
                     key={p.key}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Check, CheckCircle2, CloudUpload, Copy, Inbox, Link2, Lock, PlugZap, RotateCcw, Send, XCircle } from 'lucide-react'
+import { AlertTriangle, Check, CheckCircle2, CloudUpload, Copy, Inbox, Lock, PlugZap, RotateCcw, Send, XCircle } from 'lucide-react'
 import {
   Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, ErrorState, FormField, Input, LoadingBlock, Select, StatCard, Switch, useToast,
 } from '@/admin/components/ui'
@@ -8,8 +8,6 @@ import { formatDateTime, timeAgo } from '@/admin/lib/utils/date'
 import { useBackfillCrmLeads, useCrmSettings, useCrmSyncStatus, useRetryFailedCrmEvents, useTestCrmConnection, useUpdateCrmSettings } from './api'
 import type { CrmSettings } from './types'
 import { WhatsappStatusCard } from './WhatsappStatusCard'
-import { SplitCard, Step } from '../payments/shared'
-import { CARD_FIELDS } from '@/admin/components/ui/FormSection'
 
 const BACKFILL_OPTIONS = [
   { value: '7', label: 'Last 7 days' },
@@ -26,7 +24,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false)
   return (
     <div className="flex items-center gap-2">
-      <code className="min-w-0 flex-1 truncate rounded-xl bg-zinc-50 px-4 py-3 font-mono text-xs text-slate-800 dark:bg-white/[0.05] dark:text-slate-200">{value}</code>
+      <code className="min-w-0 flex-1 truncate rounded-lg bg-slate-50 px-3 py-2 font-mono text-xs text-slate-800 ring-1 ring-slate-200">{value}</code>
       <Button size="sm" variant="secondary" aria-label={`Copy ${label}`} leftIcon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
         onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* selectable anyway */ } }}>
         {copied ? 'Copied' : 'Copy'}
@@ -71,22 +69,21 @@ function ConnectionCard({ s, canEdit }: { s: CrmSettings; canEdit: boolean }) {
     })
 
   return (
-    <SplitCard
-      icon={<Link2 />}
-      title="Sculpx CRM connection"
-      description="Enquiries, unfinished bookings, bookings and payments are sent to the CRM, where the team works on them."
-      badge={s.enabled ? <Badge tone="success" dot>Sending</Badge> : <Badge tone="neutral" dot>Off</Badge>}
-      className={CARD_FIELDS}
-    >
-      <>
-        <ol>
-          <Step n={1} title={<>In the CRM open <strong>Lead Forms → Lead Sources → Connected apps</strong> and click <strong>Connect app</strong>.</>} />
-          <Step n={2} title={<>Copy the <strong>Events URL</strong> and <strong>Secret</strong> it shows into the fields below and save.</>} />
-          <Step n={3} title={<>Click <strong>Test connection</strong>, then turn on <strong>Send leads to the CRM</strong>.</>} />
-          <Step n={4} title={<>Back in the CRM, set the app’s <strong>Callback URL</strong> to the address below, so status, owner and notes changed there come back here.</>} />
+    <Card>
+      <CardHeader
+        title="Sculpx CRM connection"
+        description="Enquiries, unfinished bookings, bookings and payments are sent to the CRM, where the team works on them."
+        actions={s.enabled ? <Badge tone="success" dot>Sending</Badge> : <Badge tone="neutral" dot>Off</Badge>}
+      />
+      <CardBody className="space-y-5">
+        <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600">
+          <li>In the CRM open <strong>Lead Forms → Lead Sources → Connected apps</strong> and click <strong>Connect app</strong>.</li>
+          <li>Copy the <strong>Events URL</strong> and <strong>Secret</strong> it shows into the fields below and save.</li>
+          <li>Click <strong>Test connection</strong>, then turn on <strong>Send leads to the CRM</strong>.</li>
+          <li>Back in the CRM, set the app’s <strong>Callback URL</strong> to the address below, so status, owner and notes changed there come back here.</li>
         </ol>
         <div>
-          <p className="mb-2 text-[13px] font-medium text-slate-600 dark:text-slate-300">Callback URL for the CRM</p>
+          <p className="mb-1 text-xs font-medium text-slate-600">Callback URL for the CRM</p>
           <CopyValue value={s.callbackUrl} label="callback URL" />
           <p className="mt-1 text-xs text-slate-500">Must be reachable from the CRM server (set PUBLIC_BASE_URL on this server to its public address).</p>
         </div>
@@ -118,7 +115,7 @@ function ConnectionCard({ s, canEdit }: { s: CrmSettings; canEdit: boolean }) {
           )}
         </div>
 
-        <div className="rounded-2xl bg-violet-50/70 p-5 dark:bg-violet-500/10">
+        <div className="border-t border-slate-100 pt-4">
           <Switch
             id="crmEnabled"
             checked={s.enabled}
@@ -129,8 +126,8 @@ function ConnectionCard({ s, canEdit }: { s: CrmSettings; canEdit: boolean }) {
           />
         </div>
         {!canEdit && <p className="flex items-center gap-1.5 text-xs text-slate-500"><Lock className="h-3.5 w-3.5" /> Your role can view this but not change it.</p>}
-      </>
-    </SplitCard>
+      </CardBody>
+    </Card>
   )
 }
 
@@ -225,16 +222,19 @@ export function CrmSettingsPanel({ canEdit }: { canEdit: boolean }) {
       <ConnectionCard s={settings.data} canEdit={canEdit} />
       <WhatsappStatusCard s={settings.data} canEdit={canEdit} />
       <SyncCard canEdit={canEdit} />
-      <SplitCard icon={<Send />} title="What is sent" description="Everything this website shares with the CRM, and what comes back.">
-        <ul className="grid gap-3 xl:grid-cols-2">
-          <li className="flex gap-3 rounded-2xl bg-zinc-50 p-4 text-sm leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" /><span>Every enquiry (contact form, Vibe Hall form, leads logged by staff), and again when its details are edited here.</span></li>
-          <li className="flex gap-3 rounded-2xl bg-zinc-50 p-4 text-sm leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" /><span>Booking forms left for 2 minutes with a full mobile number (marked converted in the CRM if they book later), with the date, theatre and guests they picked.</span></li>
-          <li className="flex gap-3 rounded-2xl bg-zinc-50 p-4 text-sm leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" /><span>Bookings as deals in the CRM’s “BOB Talkies bookings” pipeline (held → payment pending → confirmed → completed, or lost when cancelled, no-show or not paid), with date, time, theatre, guests and money paid. Website checkouts appear once they are confirmed.</span></li>
-          <li className="flex gap-3 rounded-2xl bg-zinc-50 p-4 text-sm leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" /><span>Every payment, on the booking’s timeline in the CRM.</span></li>
-          <li className="flex gap-3 rounded-2xl bg-zinc-50 p-4 text-sm leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" /><span>Each record is linked in the CRM, so changes update the same lead or deal instead of creating a new one.</span></li>
-          <li className="flex gap-3 rounded-2xl bg-zinc-50 p-4 text-sm leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" /><span>Back from the CRM (with the Callback URL set): each lead’s status, owner, follow-up and comments. While sending is on, leads are worked on in the CRM; the Leads screen here shows the CRM status and is read-only for status, owner and notes.</span></li>
-        </ul>
-      </SplitCard>
+      <Card>
+        <CardHeader title="What is sent" />
+        <CardBody>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+            <li>Every enquiry (contact form, Vibe Hall form, leads logged by staff), and again when its details are edited here.</li>
+            <li>Booking forms left for 2 minutes with a full mobile number (marked converted in the CRM if they book later), with the date, theatre and guests they picked.</li>
+            <li>Bookings as deals in the CRM’s “BOB Talkies bookings” pipeline (held → payment pending → confirmed → completed, or lost when cancelled, no-show or not paid), with date, time, theatre, guests and money paid. Website checkouts appear once they are confirmed.</li>
+            <li>Every payment, on the booking’s timeline in the CRM.</li>
+            <li>Each record is linked in the CRM, so changes update the same lead or deal instead of creating a new one.</li>
+            <li>Back from the CRM (with the Callback URL set): each lead’s status, owner, follow-up and comments. While sending is on, leads are worked on in the CRM; the Leads screen here shows the CRM status and is read-only for status, owner and notes.</li>
+          </ul>
+        </CardBody>
+      </Card>
     </div>
   )
 }

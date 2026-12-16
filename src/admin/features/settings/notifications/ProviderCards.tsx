@@ -1,8 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { AlertTriangle, Mail, Send, Smartphone } from 'lucide-react'
-import { SplitCard } from '../payments/shared'
-import { CARD_FIELDS } from '@/admin/components/ui/FormSection'
-import { Badge, Button, FormField, Input, Switch, useToast } from '@/admin/components/ui'
+import { AlertTriangle, Send } from 'lucide-react'
+import { Badge, Button, Card, CardBody, CardHeader, FormField, Input, Switch, useToast } from '@/admin/components/ui'
 import { useSendTestNotification, useUpdateNotificationSettings } from './api'
 import { saveProblems } from './labels'
 import type { NotificationSettings, NotificationSettingsPatch, NotifyChannel } from './types'
@@ -31,18 +29,13 @@ function ProviderCard({
   const test = useSendTestNotification()
   const [to, setTo] = useState('')
   return (
-    <SplitCard
-      icon={channel === 'email' ? <Mail /> : <Smartphone />}
-      title={title}
-      description={description}
-      badge={ready ? <Badge tone="success" dot>Set up</Badge> : <Badge tone="neutral" dot>Not set up</Badge>}
-      className={CARD_FIELDS}
-    >
-      <>
-        <fieldset disabled={!canEdit} className="grid gap-x-6 gap-y-6 lg:grid-cols-2">{children}</fieldset>
-        <div className="flex flex-wrap items-end gap-3 rounded-2xl bg-zinc-50 p-4 dark:bg-white/[0.04] [&_.field]:!bg-white dark:[&_.field]:!bg-[#181e34]">
+    <Card>
+      <CardHeader title={title} description={description} actions={ready ? <Badge tone="success" dot>Set up</Badge> : <Badge tone="neutral" dot>Not set up</Badge>} />
+      <CardBody className="space-y-4">
+        <fieldset disabled={!canEdit} className="grid gap-4 lg:grid-cols-2">{children}</fieldset>
+        <div className="flex flex-wrap items-end gap-2 border-t border-slate-100 pt-4">
           {canEdit && <Button onClick={onSave} loading={saving} disabled={!dirty}>Save</Button>}
-          <div className="ml-auto flex flex-wrap items-end gap-2">
+          <div className="ml-auto flex items-end gap-2">
             <div className="w-56">
               <Input aria-label={`Send a test ${channel} to`} value={to} onChange={(e) => setTo(e.target.value)} placeholder={testPlaceholder} disabled={!ready || dirty} />
             </div>
@@ -60,8 +53,8 @@ function ProviderCard({
             </Button>
           </div>
         </div>
-      </>
-    </SplitCard>
+      </CardBody>
+    </Card>
   )
 }
 

@@ -84,7 +84,7 @@ export function SurpriseIdeaFormModal({ open, onOpenChange, idea, readOnly }: {
           </div>
           {errors.showOnHome?.message && <p role="alert" className="text-xs text-red-600">{errors.showOnHome.message}</p>}
 
-          <h3 className="pt-2 text-sm font-semibold text-slate-900">Home page card</h3>
+          <h3 className="border-b border-slate-100 pb-1 text-sm font-semibold text-slate-900">Home page card</h3>
           <FormField label="Picture" required hint="Upload one, or paste a link. Tall (portrait) pictures fit the card best." error={errors.image?.message}>
             {(f) => <Controller control={control} name="image" render={({ field }) => <ImageLinkField {...f} value={field.value} onChange={field.onChange} disabled={readOnly} previewClassName="h-20 w-16" />} />}
           </FormField>
@@ -92,7 +92,7 @@ export function SurpriseIdeaFormModal({ open, onOpenChange, idea, readOnly }: {
             {(f) => <Textarea {...f} rows={2} maxLength={200} {...register('description')} />}
           </FormField>
 
-          <h3 className="pt-2 text-sm font-semibold text-slate-900">/personalise page{!showOnPage && <span className="ml-2 font-normal text-slate-500">(not shown there now)</span>}</h3>
+          <h3 className="border-b border-slate-100 pb-1 text-sm font-semibold text-slate-900">/personalise page{!showOnPage && <span className="ml-2 font-normal text-slate-500">(not shown there now)</span>}</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Tagline" hint="e.g. Everyone. Even Those Far Away." error={errors.tagline?.message}>{(f) => <Input {...f} maxLength={80} {...register('tagline')} />}</FormField>
             <FormField label="Words on the screen" hint='e.g. "Surprise Messages Just for You"' error={errors.screenLabel?.message}>{(f) => <Input {...f} maxLength={100} {...register('screenLabel')} />}</FormField>

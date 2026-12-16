@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Check, CheckCircle2, Cloud, HardDrive, Lock, Send, ShieldCheck, XCircle } from 'lucide-react'
-import { SplitCard } from '../payments/shared'
-import { CARD_FIELDS } from '@/admin/components/ui/FormSection'
-import { cn } from '@/admin/lib/utils/cn'
-import { Badge, Button, Card, CardBody, CardHeader, ErrorState, FormField, Input, LoadingBlock, Switch, useToast } from '@/admin/components/ui'
+import { CheckCircle2, Lock, Send, XCircle } from 'lucide-react'
+import { Badge, Button, Card, CardBody, CardHeader, ErrorState, FormField, Input, LoadingBlock, SegmentedControl, Switch, useToast } from '@/admin/components/ui'
 import { ApiError, errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime } from '@/admin/lib/utils/date'
 import { useStorageSettings, useTestStorage, useUpdateStorageSettings } from './api'
@@ -80,75 +77,52 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
   }
 
   return (
-    <div className="space-y-7">
-      <SplitCard
-        icon={<Cloud />}
-        title="Storage"
-        description="Where uploaded images and videos are kept. Changing it affects new uploads only: files uploaded before keep working where they are."
-        badge={<Badge tone={s.driver === 's3' ? 'success' : 'neutral'}>{s.driver === 's3' ? 'Amazon S3' : 'This server'}{s.source === 'env' ? ' (from server settings)' : ''}</Badge>}
-        className={CARD_FIELDS}
-      >
-        <>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader
+          title="Storage"
+          description="Where uploaded images and videos are kept. Changing it affects new uploads only: files uploaded before keep working where they are."
+          actions={<Badge tone={s.driver === 's3' ? 'success' : 'neutral'}>{s.driver === 's3' ? 'Amazon S3' : 'This server'}{s.source === 'env' ? ' (from server settings)' : ''}</Badge>}
+        />
+        <CardBody className="space-y-5">
           {!canEdit && <p className="flex items-center gap-2 text-sm text-slate-600"><Lock className="h-4 w-4" /> Your role can view these settings but not change them.</p>}
-          {!s.canStoreSecrets && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">SETTINGS_ENCRYPTION_KEY is not set on the server, so the S3 secret key cannot be saved.</p>}
+          {!s.canStoreSecrets && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">SETTINGS_ENCRYPTION_KEY is not set on the server, so the S3 secret key cannot be saved.</p>}
 
-          <fieldset disabled={!canEdit} className="space-y-6">
-            <div role="radiogroup" aria-label="Keep new uploads" className="grid gap-3 sm:grid-cols-2">
-              {([
-                { value: 'local', label: 'On this server', hint: 'Simple: files stay with the website.', icon: HardDrive },
-                { value: 's3', label: 'In Amazon S3', hint: 'Scalable: a bucket, optionally behind a CDN.', icon: Cloud },
-              ] as const).map((o) => {
-                const on = form.driver === o.value
-                return (
-                  <label key={o.value} className={cn('relative flex cursor-pointer items-center gap-4 rounded-2xl p-4 transition', on ? 'bg-violet-50 ring-2 ring-violet-500 dark:bg-violet-500/15' : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-white/[0.04]')}>
-                    <input type="radio" name="driver" className="sr-only" checked={on} onChange={() => set('driver', o.value)} />
-                    <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', on ? 'bg-violet-600 text-white' : 'bg-white text-violet-600 dark:bg-white/10')}><o.icon className="h-5 w-5" /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-slate-800 dark:text-white">{o.label}</span>
-                      <span className="block text-xs text-slate-500">{o.hint}</span>
-                    </span>
-                    <span className={cn('flex h-5 w-5 items-center justify-center rounded-full', on ? 'bg-violet-600 text-white' : 'ring-1 ring-zinc-300 dark:ring-white/20')}>{on && <Check className="h-3 w-3" strokeWidth={3.5} />}</span>
-                  </label>
-                )
-              })}
-            </div>
+          <fieldset disabled={!canEdit} className="space-y-5">
+            <SegmentedControl
+              label="Keep new uploads"
+              value={form.driver}
+              onChange={(v) => set('driver', v as Form['driver'])}
+              options={[{ value: 'local', label: 'On this server' }, { value: 's3', label: 'In Amazon S3' }]}
+            />
 
             {s3 && (
               <>
-                <section className="space-y-4">
-                  <h3 className="text-sm font-semibold text-slate-800 dark:text-white">Bucket &amp; access</h3>
-                  <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                    <FormField label="Bucket" required hint="e.g. bob-talkies-media">
-                      {(f) => <Input {...f} value={form.bucket} onChange={(e) => set('bucket', e.target.value)} autoComplete="off" />}
-                    </FormField>
-                    <FormField label="Region" required hint="Where the bucket is, e.g. ap-south-1 (Mumbai)">
-                      {(f) => <Input {...f} list="s3-regions" value={form.region} onChange={(e) => set('region', e.target.value)} autoComplete="off" />}
-                    </FormField>
-                    <datalist id="s3-regions">{REGIONS.map((r) => <option key={r} value={r} />)}</datalist>
-                    <FormField label="Access key ID" required>
-                      {(f) => <Input {...f} value={form.accessKeyId} onChange={(e) => set('accessKeyId', e.target.value)} autoComplete="off" />}
-                    </FormField>
-                    <FormField label="Secret access key" required hint={s.s3.hasSecret ? `Saved${s.s3.secretLast4 ? `, ends in …${s.s3.secretLast4}` : ''}. Leave empty to keep it.` : 'Stored encrypted; never shown again'}>
-                      {(f) => <Input {...f} type="password" value={form.secretAccessKey} onChange={(e) => set('secretAccessKey', e.target.value)} placeholder={s.s3.hasSecret ? '••••••••' : ''} autoComplete="new-password" leading={<Lock className="h-4 w-4" />} />}
-                    </FormField>
-                  </div>
-                </section>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField label="Bucket" required hint="e.g. bob-talkies-media">
+                    {(f) => <Input {...f} value={form.bucket} onChange={(e) => set('bucket', e.target.value)} autoComplete="off" />}
+                  </FormField>
+                  <FormField label="Region" required hint="Where the bucket is, e.g. ap-south-1 (Mumbai)">
+                    {(f) => <Input {...f} list="s3-regions" value={form.region} onChange={(e) => set('region', e.target.value)} autoComplete="off" />}
+                  </FormField>
+                  <datalist id="s3-regions">{REGIONS.map((r) => <option key={r} value={r} />)}</datalist>
+                  <FormField label="Access key ID" required>
+                    {(f) => <Input {...f} value={form.accessKeyId} onChange={(e) => set('accessKeyId', e.target.value)} autoComplete="off" />}
+                  </FormField>
+                  <FormField label="Secret access key" required hint={s.s3.hasSecret ? `Saved${s.s3.secretLast4 ? `, ends in …${s.s3.secretLast4}` : ''}. Leave empty to keep it.` : 'Stored encrypted; never shown again'}>
+                    {(f) => <Input {...f} type="password" value={form.secretAccessKey} onChange={(e) => set('secretAccessKey', e.target.value)} placeholder={s.s3.hasSecret ? '••••••••' : ''} autoComplete="new-password" />}
+                  </FormField>
+                  <FormField label="Public URL" hint="Optional: CloudFront / CDN address, e.g. https://media.bobtalkies.com. Empty = the bucket's own address.">
+                    {(f) => <Input {...f} type="url" value={form.publicUrl} onChange={(e) => set('publicUrl', e.target.value)} placeholder="https://…" />}
+                  </FormField>
+                  <FormField label="Folder in the bucket" hint="Optional, e.g. bob-talkies">
+                    {(f) => <Input {...f} value={form.keyPrefix} onChange={(e) => set('keyPrefix', e.target.value)} />}
+                  </FormField>
+                </div>
 
-                <section className="space-y-4">
-                  <h3 className="text-sm font-semibold text-slate-800 dark:text-white">Where files are served from</h3>
-                  <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                    <FormField label="Public URL" hint="Optional: CloudFront / CDN address, e.g. https://media.bobtalkies.com. Empty = the bucket's own address.">
-                      {(f) => <Input {...f} type="url" value={form.publicUrl} onChange={(e) => set('publicUrl', e.target.value)} placeholder="https://…" />}
-                    </FormField>
-                    <FormField label="Folder in the bucket" hint="Optional, e.g. bob-talkies">
-                      {(f) => <Input {...f} value={form.keyPrefix} onChange={(e) => set('keyPrefix', e.target.value)} />}
-                    </FormField>
-                  </div>
-                </section>
-
-                <details className="group rounded-2xl bg-zinc-50 p-5 dark:bg-white/[0.04] [&_.field]:!bg-white dark:[&_.field]:!bg-[#181e34]">
-                  <summary className="cursor-pointer list-none text-sm font-medium text-slate-700 dark:text-slate-200">S3-compatible service (Cloudflare R2, DigitalOcean Spaces …)</summary>
-                  <div className="mt-5 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                <details className="rounded-xl border border-slate-200 p-4">
+                  <summary className="cursor-pointer text-sm font-medium text-slate-700">S3-compatible service (Cloudflare R2, DigitalOcean Spaces …)</summary>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <FormField label="Endpoint" hint="Only for a service other than Amazon S3">
                       {(f) => <Input {...f} type="url" value={form.endpoint} onChange={(e) => set('endpoint', e.target.value)} placeholder="https://…" />}
                     </FormField>
@@ -158,18 +132,15 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
                   </div>
                 </details>
 
-                <p className="flex gap-3 rounded-2xl bg-violet-50/70 p-4 text-[13px] leading-relaxed text-slate-600 dark:bg-violet-500/10 dark:text-slate-300">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" />
-                  <span>
-                    The bucket must let visitors open its files: add a public-read bucket policy, or put CloudFront in front and enter its address above.
-                    The access key needs permission to upload (s3:PutObject) and delete (s3:DeleteObject) in this bucket.
-                  </span>
+                <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                  The bucket must let visitors open its files: add a public-read bucket policy, or put CloudFront in front and enter its address above.
+                  The access key needs permission to upload (s3:PutObject) and delete (s3:DeleteObject) in this bucket.
                 </p>
               </>
             )}
           </fieldset>
 
-          {error && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           {canEdit && (
             <div className="flex flex-wrap items-center gap-2">
               <Button onClick={save} disabled={!dirty} loading={update.isPending}>Save</Button>
@@ -179,13 +150,12 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
               {dirty && <span className="text-xs text-slate-500">Save first, then test.</span>}
             </div>
           )}
-        </>
-      </SplitCard>
+        </CardBody>
+      </Card>
 
       {(result || s.lastCheck) && (
         <Card>
           <CardHeader
-            icon={<ShieldCheck />}
             title="Connection test"
             description={result ? 'Just now' : s.lastCheck ? `Last run ${formatDateTime(s.lastCheck.at)}` : undefined}
           />
@@ -193,7 +163,7 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
             {result ? (
               <ul className="space-y-2 text-sm">
                 {result.steps.map((st) => (
-                  <li key={st.step} className={cn('flex items-start gap-3 rounded-2xl p-4', st.ok ? 'bg-emerald-50/70 dark:bg-emerald-500/10' : 'bg-red-50 dark:bg-red-500/10')}>
+                  <li key={st.step} className="flex items-start gap-2">
                     {st.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />}
                     <span className={st.ok ? 'text-slate-700' : 'text-red-700'}>{st.message}</span>
                   </li>

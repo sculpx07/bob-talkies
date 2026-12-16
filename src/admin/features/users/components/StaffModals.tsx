@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, Copy, KeyRound, ShieldCheck } from 'lucide-react'
+import { Check, Copy, KeyRound } from 'lucide-react'
 import { useCurrentUser } from '@/admin/auth/AuthProvider'
-import { Button, FormField, Input, LoadingBlock, Modal, ModalSection, useToast } from '@/admin/components/ui'
+import { Button, FormField, Input, LoadingBlock, Modal, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { cn } from '@/admin/lib/utils/cn'
 import { useRoles } from '@/admin/features/roles/api'
@@ -70,61 +70,50 @@ export function StaffFormModal({ open, onOpenChange, member, isSelf, onCreated, 
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      size="lg"
       title={member ? 'Edit staff member' : 'Add staff member'}
       description={member ? undefined : 'A temporary password is created for them. You will see it once, after saving.'}
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{member ? 'Save' : 'Add staff member'}</Button></>}
     >
-      <form onSubmit={submit} noValidate className="space-y-8">
-        {formError && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{formError}</p>}
-        <ModalSection title="Details" hint="How they sign in and where their alerts go.">
-          <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
-            <FormField label="Name" required error={errors.name?.message}>{(f) => <Input {...f} autoComplete="off" {...register('name')} />}</FormField>
-            <FormField label="Email" required error={errors.email?.message} hint="They sign in with this.">
-              {(f) => <Input {...f} type="email" autoComplete="off" {...register('email')} />}
-            </FormField>
-          </div>
-          <FormField label="WhatsApp number" required error={errors.mobile?.message} hint="Staff WhatsApp alerts go to this number, for what their role can see. They can switch them off in their notification settings.">
-            {(f) => <Input {...f} type="tel" inputMode="tel" autoComplete="off" placeholder="10-digit mobile" {...register('mobile')} />}
-          </FormField>
-        </ModalSection>
-
+      <form onSubmit={submit} noValidate className="space-y-4">
+        {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
+        <FormField label="Name" required error={errors.name?.message}>{(f) => <Input {...f} autoComplete="off" {...register('name')} />}</FormField>
+        <FormField label="Email" required error={errors.email?.message} hint="They sign in with this.">
+          {(f) => <Input {...f} type="email" autoComplete="off" {...register('email')} />}
+        </FormField>
+        <FormField label="WhatsApp number" required error={errors.mobile?.message} hint="Staff WhatsApp alerts go to this number, for what their role can see. They can switch them off in their notification settings.">
+          {(f) => <Input {...f} type="tel" inputMode="tel" autoComplete="off" placeholder="10-digit mobile" {...register('mobile')} />}
+        </FormField>
         <fieldset>
-          <ModalSection title="Role" hint="What they can see and do in the admin.">
-            {isSelf ? (
-              <p className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm text-slate-600 dark:bg-white/[0.04]">You cannot change your own role. Another person who manages staff can.</p>
-            ) : roles.isLoading ? (
-              <LoadingBlock />
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {roles.data?.map((r) => {
-                  const allowed = canAssignRole(me, r)
-                  const on = role === r.id
-                  return (
-                    <label
-                      key={r.id}
-                      title={allowed ? undefined : 'This role has permissions you do not have'}
-                      className={cn(
-                        'flex items-start gap-3 rounded-2xl p-4 text-sm transition',
-                        allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-50',
-                        on ? 'bg-violet-50 ring-2 ring-violet-500 dark:bg-violet-500/15' : 'bg-zinc-50 hover:bg-zinc-100 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]',
-                      )}
-                    >
-                      <input type="radio" className="sr-only" value={r.id} checked={on} disabled={!allowed} onChange={() => setValue('role', r.id, { shouldDirty: true })} />
-                      <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', on ? 'bg-violet-600 text-white' : 'bg-white text-violet-600 dark:bg-white/10')}>
-                        {on ? <Check className="h-4 w-4" strokeWidth={3} /> : <ShieldCheck className="h-4 w-4" />}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block font-semibold text-slate-800 dark:text-white">{r.displayName}</span>
-                        <span className="mt-0.5 line-clamp-2 block text-xs text-slate-500">{r.description || (r.isSystem ? 'Every permission' : `${r.permissions.length} permissions`)}</span>
-                      </span>
-                    </label>
-                  )
-                })}
-              </div>
-            )}
-            {errors.role?.message && <p className="text-xs text-red-600">{errors.role.message}</p>}
-          </ModalSection>
+          <legend className="mb-1.5 text-sm font-medium text-slate-700">Role</legend>
+          {isSelf ? (
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">You cannot change your own role. Another person who manages staff can.</p>
+          ) : roles.isLoading ? (
+            <LoadingBlock />
+          ) : (
+            <div className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
+              {roles.data?.map((r) => {
+                const allowed = canAssignRole(me, r)
+                return (
+                  <label
+                    key={r.id}
+                    title={allowed ? undefined : 'This role has permissions you do not have'}
+                    className={cn(
+                      'flex gap-3 rounded-lg border p-3 text-sm',
+                      allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-50',
+                      role === r.id ? 'border-violet-500 bg-violet-50 ring-1 ring-violet-500' : 'border-slate-200 hover:border-slate-300',
+                    )}
+                  >
+                    <input type="radio" className="mt-0.5 accent-violet-600" value={r.id} checked={role === r.id} disabled={!allowed} onChange={() => setValue('role', r.id, { shouldDirty: true })} />
+                    <span className="min-w-0">
+                      <span className="block font-medium text-slate-900">{r.displayName}</span>
+                      <span className="line-clamp-2 block text-xs text-slate-500">{r.description || (r.isSystem ? 'Every permission' : `${r.permissions.length} permissions`)}</span>
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          )}
+          {errors.role?.message && <p className="mt-1 text-xs text-red-600">{errors.role.message}</p>}
         </fieldset>
       </form>
     </Modal>
@@ -161,11 +150,11 @@ export function TemporaryPasswordModal({ open, onOpenChange, member, password, r
       footer={<Button onClick={() => onOpenChange(false)}>Done</Button>}
     >
       <div className="space-y-3">
-        <div className="rounded-2xl bg-zinc-50 p-4 text-sm dark:bg-white/[0.04]">
+        <div className="rounded-lg bg-slate-50 p-3 text-sm">
           <p className="text-xs text-slate-500">Email</p>
           <p className="font-medium text-slate-900">{member?.email}</p>
         </div>
-        <div className="flex items-center gap-3 rounded-2xl bg-violet-50 p-4 dark:bg-violet-500/15">
+        <div className="flex items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3">
           <KeyRound className="h-4 w-4 shrink-0 text-violet-600" />
           <code data-testid="temporary-password" className="flex-1 select-all font-mono text-base tracking-wider text-slate-900">{password}</code>
           <Button size="sm" variant="secondary" leftIcon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} onClick={copy}>

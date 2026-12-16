@@ -30,10 +30,10 @@ export function Menu({ trigger, items, header, align = 'end' }: {
           <Popover.Content
             align={align}
             sideOffset={6}
-            className="z-50 min-w-[8.5rem] rounded-xl bg-white p-1 shadow-[0_0_0_1px_rgba(20,19,24,0.04),0_20px_44px_-14px_rgba(15,23,43,0.28)] data-[state=open]:animate-fade-in dark:bg-[#12172a] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_24px_56px_-16px_rgba(0,0,0,0.7)]"
+            className="z-50 min-w-[12rem] rounded-xl border border-slate-200 bg-white p-1 shadow-lg data-[state=open]:animate-fade-in"
           >
-            {header && <div className="mb-1.5 rounded-xl bg-[#f6f7fb] px-3 py-2.5 dark:bg-[#181e34]">{header}</div>}
-            <div role="menu">
+            {header && <div className="border-b border-slate-100 px-3 py-2">{header}</div>}
+            <div role="menu" className={cn(header && 'pt-1')}>
               {items.map((item, i) => (
                 <button
                   key={i}
@@ -42,17 +42,11 @@ export function Menu({ trigger, items, header, align = 'end' }: {
                   disabled={item.disabled}
                   onClick={() => { setOpen(false); item.onSelect() }}
                   className={cn(
-                    'focus-ring group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45',
-                    item.danger
-                      ? 'text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300'
-                      : 'text-violet-700 hover:text-violet-900 dark:text-violet-300 dark:hover:text-violet-200',
+                    'focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm disabled:opacity-50',
+                    item.danger ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-slate-100',
                   )}
                 >
-                  {item.icon && (
-                    <span className={cn('flex shrink-0 items-center justify-center [&>svg]:h-4 [&>svg]:w-4', item.danger ? 'text-red-500 dark:text-red-400' : 'text-violet-600 dark:text-violet-300')}>
-                      {item.icon}
-                    </span>
-                  )}
+                  {item.icon && <span className="h-4 w-4 shrink-0 [&>svg]:h-4 [&>svg]:w-4">{item.icon}</span>}
                   {item.label}
                 </button>
               ))}

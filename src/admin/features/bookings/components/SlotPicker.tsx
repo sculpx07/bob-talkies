@@ -24,13 +24,13 @@ export function SlotPicker({ theatreId, date, value, onChange, currentSlotId, in
     return () => window.clearInterval(id)
   }, [])
 
-  if (!theatreId || !date) return <p className="text-sm italic text-slate-500 dark:text-slate-400">Pick a theatre and date first.</p>
-  if (day.isLoading) return <p className="text-sm italic text-slate-500 dark:text-slate-400">Loading slots…</p>
-  if (!day.data?.slots.length) return <p className="text-sm italic text-slate-500 dark:text-slate-400">No slots run on this day.</p>
+  if (!theatreId || !date) return <p className="text-sm text-slate-500">Pick a theatre and date first.</p>
+  if (day.isLoading) return <p className="text-sm text-slate-500">Loading slots…</p>
+  if (!day.data?.slots.length) return <p className="text-sm text-slate-500">No slots run on this day.</p>
 
   return (
-    <div role="radiogroup" aria-label="Slot" className={cn('flex flex-wrap gap-2.5', invalid && 'rounded-2xl ring-2 ring-red-200 ring-offset-2')}>
-      {day.data.dayBlocked && <p className="w-full text-sm text-slate-600">Whole day blocked: {day.data.dayBlocked.reason}</p>}
+    <div role="radiogroup" aria-label="Slot" className={cn('grid grid-cols-2 gap-2 sm:grid-cols-3', invalid && 'rounded-lg ring-2 ring-red-200 ring-offset-2')}>
+      {day.data.dayBlocked && <p className="col-span-full text-sm text-slate-600">Whole day blocked: {day.data.dayBlocked.reason}</p>}
       {day.data.slots.map((s) => {
         const current = s.id === currentSlotId
         // the server refuses a slot that has begun; say so here instead of "Open"
@@ -47,16 +47,14 @@ export function SlotPicker({ theatreId, date, value, onChange, currentSlotId, in
             disabled={!free}
             onClick={() => onChange(s.id)}
             className={cn(
-              'focus-ring flex min-w-[9.5rem] flex-col rounded-full px-5 py-2.5 text-left text-sm ring-1 transition-all',
-              selected
-                ? 'bg-violet-600 text-white ring-violet-600 shadow-[0_10px_22px_-10px_rgba(109,40,217,0.7)] dark:shadow-none'
-                : 'bg-white text-slate-900 ring-slate-300 hover:bg-violet-50/60 hover:ring-violet-400 dark:bg-[#181e34] dark:text-white dark:ring-white/10 dark:hover:ring-violet-400/50',
-              !free && 'cursor-not-allowed opacity-50 hover:ring-zinc-200',
+              'focus-ring flex flex-col rounded-lg border px-3 py-2 text-left text-sm transition-colors',
+              selected ? 'border-violet-600 bg-violet-50' : 'border-slate-300 hover:border-violet-400',
+              !free && 'cursor-not-allowed opacity-50 hover:border-slate-300',
             )}
           >
-            <span className="font-semibold tabular-nums">{formatTime(s.startTime)} – {formatTime(s.endTime)}</span>
-            {s.option && <span className={cn('text-xs font-medium', selected ? 'text-violet-100' : 'text-violet-700 dark:text-violet-300')}>{s.option}{s.note ? ` · ${s.note}` : ''}</span>}
-            <span className={cn('mt-0.5 text-xs', selected ? 'text-white/80' : 'text-slate-500 dark:text-slate-400')}>
+            <span className="font-medium">{formatTime(s.startTime)} – {formatTime(s.endTime)}</span>
+            {s.option && <span className="text-xs font-medium text-violet-700">{s.option}{s.note ? ` · ${s.note}` : ''}</span>}
+            <span className="text-xs text-slate-500">
               {current ? 'Current slot'
                 : s.booking ? `${STATUS_TEXT[s.status]} · ${s.booking.customerName}`
                   : gone ? (timing === 'started' ? 'Started' : 'Finished')

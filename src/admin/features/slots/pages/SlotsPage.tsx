@@ -39,7 +39,7 @@ export default function SlotsPage() {
       <PageHeader
         title="Slots & calendar"
         description="Daily slots, blocked dates and special dates for each theatre."
-        actions={tab === 'calendar' ? undefined : <div className="w-56"><TheatreSelect className="!rounded-full !border !border-zinc-200/80 !bg-white !px-5 !text-[13px] !font-medium !shadow-none dark:!border-white/10 dark:!bg-[#12172a]" value={theatreId} onChange={(id) => set({ theatre: id })} /></div>}
+        actions={tab === 'calendar' ? undefined : <div className="w-56"><TheatreSelect value={theatreId} onChange={(id) => set({ theatre: id })} /></div>}
       />
 
       {theatres.isLoading ? (

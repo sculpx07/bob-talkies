@@ -1,6 +1,5 @@
 import { Badge } from './Badge'
-import { Link2Off, Megaphone } from 'lucide-react'
-import { SoftCard } from './SoftCard'
+import { Card, CardBody, CardHeader } from './Card'
 import { formatDateTime } from '@/admin/lib/utils/date'
 
 /** One visit's source, as the website captured it (bob-admin models/schemas/attribution.schema.js). */
@@ -68,22 +67,22 @@ function TouchRows({ title, touch }: { title: string; touch: Touch }) {
   const shown = rows.filter(([, value]) => value)
   return (
     <div>
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <p className="text-sm text-slate-500 dark:text-slate-400">{title}</p>
+      <div className="mb-1.5 flex flex-wrap items-center gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</p>
         {touch.channel && <Badge tone={touch.channel === 'campaign' ? 'brand' : 'neutral'}>{CHANNEL_LABELS[touch.channel]}</Badge>}
         {touch.capturedAt && <span className="text-xs text-slate-400">{formatDateTime(touch.capturedAt)}</span>}
       </div>
       {shown.length > 0 ? (
-        <dl className="divide-y divide-zinc-100 border-t border-zinc-100 dark:divide-white/[0.06] dark:border-white/[0.06]">
+        <dl className="space-y-1">
           {shown.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4 py-2.5">
-              <dt className="shrink-0 text-xs text-slate-400">{label}</dt>
-              <dd className="min-w-0 truncate text-right text-[13px] font-medium text-slate-800 dark:text-slate-100" title={value}>{value}</dd>
+            <div key={label} className="flex justify-between gap-4">
+              <dt className="shrink-0 text-slate-500">{label}</dt>
+              <dd className="min-w-0 truncate text-right text-slate-800" title={value}>{value}</dd>
             </div>
           ))}
         </dl>
       ) : (
-        <p className="border-t border-zinc-100 pt-3 text-sm text-slate-400 dark:border-white/[0.06]">No campaign or referring site.</p>
+        <p className="text-slate-500">No campaign or referring site.</p>
       )}
     </div>
   )
@@ -107,31 +106,26 @@ export function AttributionCard({ attribution, landing, emptyText }: {
   const single = first && last && sameTouch(first, last)
 
   return (
-    <SoftCard>
-      <div className="mb-5">
-        <p className="flex items-center gap-2 text-base text-slate-700 dark:text-slate-200"><Megaphone className="h-4 w-4 text-violet-500 dark:text-violet-300" aria-hidden="true" />Source &amp; campaign</p>
-        {attribution?.via === 'lead' && <p className="mt-1 text-xs text-slate-400">Taken from the enquiry this booking came from.</p>}
-      </div>
-      <div className="space-y-6 text-sm">
+    <Card>
+      <CardHeader
+        title="Source & campaign"
+        description={attribution?.via === 'lead' ? 'Taken from the enquiry this booking came from.' : undefined}
+      />
+      <CardBody className="space-y-4 text-sm">
         {landing?.slug && (
           <div className="flex items-center justify-between gap-4">
-            <span className="shrink-0 text-xs text-slate-400">Campaign page</span>
+            <span className="shrink-0 text-slate-500">Campaign page</span>
             <span className="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
               <span className="break-all text-right font-mono text-xs text-slate-800">/lp/{landing.slug}</span>
               {landing.variant && <Badge tone="brand">Version {landing.variant}</Badge>}
             </span>
           </div>
         )}
-        {!first && !last && (
-          <div className="flex items-start gap-3 rounded-2xl bg-orange-50 px-4 py-4 text-orange-900 dark:bg-orange-500/10 dark:text-orange-100">
-            <Link2Off className="mt-0.5 h-5 w-5 shrink-0 text-orange-500" />
-            <p className="text-sm leading-relaxed">{emptyText ?? 'Unattributed: no source was captured.'}</p>
-          </div>
-        )}
+        {!first && !last && <p className="text-slate-500">{emptyText ?? 'Unattributed: no source was captured.'}</p>}
         {single && first && <TouchRows title="First and latest visit" touch={first} />}
         {!single && first && <TouchRows title="First visit" touch={first} />}
         {!single && last && <TouchRows title="Latest visit" touch={last} />}
-      </div>
-    </SoftCard>
+      </CardBody>
+    </Card>
   )
 }

@@ -1,8 +1,7 @@
 import { countsKids, kidsRuleText } from '@/lib/guestCount'
 import { useKidsRule } from '@/features/site/api'
 import { useEffect, useMemo, useState } from 'react'
-import { Gift, Sparkles } from 'lucide-react'
-import { Button, Checkbox, Modal, QuantityStepper, Switch, useToast } from '@/admin/components/ui'
+import { Button, Checkbox, FormField, Input, Modal, Switch, useToast } from '@/admin/components/ui'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { useUpdateExtras } from '../api'
 import { blockingIssues, onlyOverridable, useQuote, type AddonLine } from '../quote'
@@ -24,6 +23,7 @@ export function ExtrasModal({ booking, open, onOpenChange }: { booking: BookingD
   const [addons, setAddons] = useState<AddonLine[]>(linesOf(booking))
   const [override, setOverride] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
+
   // kids under 5 count as one guest per 5 (older bookings: kids 3-10, each a full guest)
   const kidsUnder5 = countsKids(booking)
   const kidsRule = useKidsRule()
@@ -57,32 +57,22 @@ export function ExtrasModal({ booking, open, onOpenChange }: { booking: BookingD
   }
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} size="xl" icon={<Gift />} tone="fuchsia" title="Change guests & extras" description="Re-priced with today's prices; an applied coupon is kept."
+    <Modal open={open} onOpenChange={onOpenChange} size="xl" title="Change guests & extras" description="Re-priced with today's prices; an applied coupon is kept."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={save.isPending} disabled={!canSave}>Save changes</Button></>}>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-5">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-[#181e34]">
-              <div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Guests</p><p className="text-xs text-slate-500 dark:text-slate-400">total</p></div>
-              <span className="shrink-0"><QuantityStepper label="guests" min={1} max={200} value={Number.isNaN(guests) ? 1 : guests} onChange={setGuests} /></span>
-            </div>
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-[#181e34]">
-              <div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{kidsUnder5 ? `Kids under ${kidsRule.underAge}` : 'Kids (3-10)'}</p><p className="text-xs text-slate-500 dark:text-slate-400">{kidsUnder5 ? `of the guests · ${kidsRuleText(kidsRule).toLowerCase()}` : 'of the guests'}</p></div>
-              <span className="shrink-0"><QuantityStepper label="kids" min={0} max={200} value={kids} onChange={setKids} /></span>
-            </div>
-            <div className="flex items-center gap-3 px-1 sm:col-span-2">
-              <Sparkles className="h-5 w-5 shrink-0 text-amber-500" />
-              <Switch id="extrasDecoration" checked={decoration} onChange={setDecoration} label="Decoration" />
-            </div>
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <FormField label="Guests (total)">{(f) => <Input {...f} type="number" min={1} value={Number.isNaN(guests) ? '' : guests} onChange={(e) => setGuests(e.target.valueAsNumber)} />}</FormField>
+            <FormField label={kidsUnder5 ? `of which kids under ${kidsRule.underAge}` : 'of which kids (3-10)'} hint={kidsUnder5 ? kidsRuleText(kidsRule) : undefined} error={kidsInvalid ? 'More than the guests' : undefined}>{(f) => <Input {...f} type="number" min={0} value={kids} onChange={(e) => setKids(e.target.valueAsNumber || 0)} />}</FormField>
+            <div className="flex items-end pb-1.5"><Switch id="extrasDecoration" checked={decoration} onChange={setDecoration} label="Decoration" /></div>
           </div>
-          {kidsInvalid && <p className="-mt-3 text-xs font-medium text-red-600">Kids are more than the guests.</p>}
           <AddonPicker theatreId={booking.theatre.id} value={addons} onChange={setAddons} />
         </div>
         <div className="space-y-3">
           <QuotePanel title="New price" quote={q} loading={quote.isLoading} error={input ? quote.error : undefined} refreshing={quote.isFetching && Boolean(q)} compareTotalPaise={booking.totalPaise} />
-          {belowPaid && <p className="rounded-2xl bg-red-50 px-4 py-3 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-300">The new total is below the {formatPaise(booking.amountPaidPaise)} already paid. Refund the difference first.</p>}
+          {belowPaid && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">The new total is below the {formatPaise(booking.amountPaidPaise)} already paid. Refund the difference first.</p>}
           {overridable && <Checkbox id="extrasOverride" checked={override} onChange={(e) => setOverride(e.target.checked)} label="Save anyway (staff override)" />}
-          {errors.length > 0 && <div role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-300">{errors.map((m) => <p key={m}>{m}</p>)}</div>}
+          {errors.length > 0 && <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{errors.map((m) => <p key={m}>{m}</p>)}</div>}
         </div>
       </div>
     </Modal>

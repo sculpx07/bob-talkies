@@ -48,9 +48,9 @@ export function DataTable<T>({
   if (error) return <ErrorState error={error} retry={onRetry} />
 
   return (
-    <div className="no-scrollbar overflow-x-auto px-3 pb-2">
-      <table className="w-full border-separate border-spacing-x-0 border-spacing-y-3 text-sm">
-        <thead>
+    <div className="overflow-x-auto">
+      <table className="min-w-full divide-y divide-slate-200 text-sm">
+        <thead className="bg-slate-50/80">
           <tr>
             {columns.map((col) => {
               const active = sortField === col.key
@@ -60,14 +60,14 @@ export function DataTable<T>({
                   scope="col"
                   aria-sort={active ? (sortDesc ? 'descending' : 'ascending') : undefined}
                   className={cn(
-                    'whitespace-nowrap px-5 pb-0 pt-1 text-[13px] font-semibold text-slate-500 dark:text-slate-400',
+                    'whitespace-nowrap px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500',
                     alignClass[col.align ?? 'left'],
                     col.hideOnMobile && 'hidden md:table-cell',
                     col.className,
                   )}
                 >
                   {col.sortable && onSortChange ? (
-                    <button type="button" onClick={() => toggleSort(col.key)} className="focus-ring inline-flex items-center gap-1 rounded hover:text-violet-900 dark:hover:text-white">
+                    <button type="button" onClick={() => toggleSort(col.key)} className="focus-ring inline-flex items-center gap-1 rounded hover:text-slate-800">
                       {col.header}
                       {active ? (sortDesc ? <ArrowDown className="h-3.5 w-3.5" /> : <ArrowUp className="h-3.5 w-3.5" />) : <ArrowUpDown className="h-3.5 w-3.5 opacity-40" />}
                     </button>
@@ -79,33 +79,33 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-slate-100 bg-white">
           {loading && !rows?.length
             ? Array.from({ length: skeletonRows }, (_, i) => (
-              <tr key={i}>
-                {columns.map((col) => (
-                  <td key={col.key} className={cn('px-5 py-4 border-y border-violet-100/80 bg-white transition-colors first:rounded-l-3xl first:border-l last:rounded-r-3xl last:border-r group-hover:border-violet-200 group-hover:bg-violet-50 dark:border-white/[0.06] dark:group-hover:border-violet-400/30 dark:group-hover:bg-white/[0.04]', col.hideOnMobile && 'hidden md:table-cell')}>
-                    <Skeleton className="h-4 w-full max-w-[10rem]" />
-                  </td>
-                ))}
-              </tr>
-            ))
+                <tr key={i}>
+                  {columns.map((col) => (
+                    <td key={col.key} className={cn('px-4 py-3', col.hideOnMobile && 'hidden md:table-cell')}>
+                      <Skeleton className="h-4 w-full max-w-[10rem]" />
+                    </td>
+                  ))}
+                </tr>
+              ))
             : rows?.map((row) => (
-              <tr
-                key={rowKey(row)}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={cn('group', onRowClick && 'cursor-pointer', loading && 'opacity-60')}
-              >
-                {columns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={cn('px-5 py-4 text-zinc-700 border-y border-violet-100/80 bg-white transition-colors first:rounded-l-3xl first:border-l last:rounded-r-3xl last:border-r group-hover:border-violet-200 group-hover:bg-violet-50 dark:border-white/[0.06] dark:group-hover:border-violet-400/30 dark:group-hover:bg-white/[0.04]', alignClass[col.align ?? 'left'], col.hideOnMobile && 'hidden md:table-cell', col.className)}
-                  >
-                    {col.cell(row)}
-                  </td>
-                ))}
-              </tr>
-            ))}
+                <tr
+                  key={rowKey(row)}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  className={cn('transition-colors', onRowClick && 'cursor-pointer hover:bg-slate-50', loading && 'opacity-60')}
+                >
+                  {columns.map((col) => (
+                    <td
+                      key={col.key}
+                      className={cn('px-4 py-3 text-slate-700', alignClass[col.align ?? 'left'], col.hideOnMobile && 'hidden md:table-cell', col.className)}
+                    >
+                      {col.cell(row)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
         </tbody>
       </table>
       {!loading && rows?.length === 0 && (empty ?? <EmptyState title="Nothing here yet" />)}

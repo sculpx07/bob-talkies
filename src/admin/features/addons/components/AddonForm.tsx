@@ -1,18 +1,15 @@
 import { OCCASIONS } from '@/admin/constants/catalog'
-import type { ComponentProps } from 'react'
 import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import {
-  Button, ChipGroup, FormField, FormSection, FullWidth, IconButton, Input, MoneyInput, SegmentedControl, Select, Switch, Textarea, FloatingActions } from '@/admin/components/ui'
+  Button, ChipGroup, FormField, FormSection, FullWidth, IconButton, Input, MoneyInput, SegmentedControl, Select, Switch, Textarea,
+} from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { useAddonCategories } from '../api'
 import { ADDON_FORM_FIELDS, addonFieldMap, addonFormSchema, emptyVariant, type AddonFormValues } from '../schema'
-
-/** every section of this form is its own card */
-const Section = (props: ComponentProps<typeof FormSection>) => <FormSection variant="card" {...props} />
 
 const num = { valueAsNumber: true } as const
 
@@ -101,7 +98,7 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
         </div>
       )}
 
-      <Section title="Basics" description="What customers see when picking extras.">
+      <FormSection title="Basics" description="What customers see when picking extras.">
         <FormField label="Name" required error={errors.name?.message}>
           {(f) => <Input {...f} placeholder="e.g. Chocolate Truffle Cake" {...register('name')} />}
         </FormField>
@@ -121,9 +118,9 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
             {(f) => <Textarea {...f} rows={3} {...register('description')} />}
           </FormField>
         </FullWidth>
-      </Section>
+      </FormSection>
 
-      <Section title="Pricing" description="One price, or sizes with their own prices (e.g. a cake in Half kg and 1 kg). A struck-through price shows it is on offer.">
+      <FormSection title="Pricing" description="One price, or sizes with their own prices (e.g. a cake in Half kg and 1 kg). A struck-through price shows it is on offer.">
         <FullWidth>
           <Controller control={control} name="mode" render={({ field }) => (
             <SegmentedControl
@@ -151,9 +148,9 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
             <SizesEditor control={control} register={register} errors={errors} />
           </FullWidth>
         )}
-      </Section>
+      </FormSection>
 
-      <Section title="Availability" description="Where and when it can be added to a booking.">
+      <FormSection title="Availability" description="Where and when it can be added to a booking.">
         <FullWidth>
           <Controller control={control} name="allTheatres" render={({ field }) => (
             <Switch id="allTheatres" checked={field.value} onChange={field.onChange} label="Offered at every theatre" description="Turn off to pick specific theatres." />
@@ -201,12 +198,12 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
             <Switch id="isOutOfStock" checked={field.value} onChange={field.onChange} label="Out of stock" description="Still listed, but cannot be picked. For one size only, use its switch above." />
           )} />
         </FullWidth>
-      </Section>
+      </FormSection>
 
-      <FloatingActions>
+      <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         {onCancel && <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>}
         <Button type="submit" loading={isSubmitting} disabled={!isDirty && !isSubmitting}>{submitLabel}</Button>
-      </FloatingActions>
+      </div>
     </form>
   )
 }

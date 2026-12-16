@@ -42,9 +42,9 @@ export function PushSettings() {
   const available = push.state === 'on' || push.state === 'off'
 
   return (
-    <div className="rounded-3xl bg-zinc-50 p-5 dark:bg-white/[0.04]">
+    <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-600">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600">
           <BellRing className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">

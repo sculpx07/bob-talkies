@@ -1,4 +1,4 @@
-import { Lock, Send } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { Card, CardBody, CardHeader, ErrorState, LoadingBlock } from '@/admin/components/ui'
 import { useNotificationSettings } from './api'
 import { MessagesCard, StaffAlertCard } from './MessagesCard'
@@ -22,9 +22,9 @@ export function NotificationsPanel({ canEdit }: { canEdit: boolean }) {
       {!s.canStoreSecrets && <SecretsWarning />}
 
       <div>
-        <h2 className="mb-1 font-display text-lg font-semibold text-slate-900 dark:text-white">How messages are sent</h2>
-        <p className="mb-4 text-[13px] text-slate-500">Email and SMS. Each message below can be switched on for the channels that are set up. WhatsApp messages are WhatsApp automations (their own tab).</p>
-        <div className="space-y-6">
+        <h2 className="mb-1 text-base font-semibold text-slate-900">How messages are sent</h2>
+        <p className="mb-3 text-sm text-slate-600">Email and SMS. Each message below can be switched on for the channels that are set up. WhatsApp messages are WhatsApp automations (their own tab).</p>
+        <div className="space-y-4">
           <EmailProviderCard s={s} canEdit={canEdit} />
           <SmsProviderCard s={s} canEdit={canEdit} />
         </div>
@@ -34,7 +34,7 @@ export function NotificationsPanel({ canEdit }: { canEdit: boolean }) {
       <StaffAlertCard s={s} canEdit={canEdit} />
 
       <Card>
-        <CardHeader icon={<Send />} title="Recently sent" description="Every message, once per booking. Failed ones are tried again 3 more times, further apart each time." />
+        <CardHeader title="Recently sent" description="Every message, once per booking. Failed ones are tried again 3 more times, further apart each time." />
         <CardBody><NotificationLogTable limit={15} /></CardBody>
       </Card>
     </div>
