@@ -1,5 +1,5 @@
-import { MoreGuestsPrompt } from '@/features/booking/moreGuests'
-import { theatreMoreGuests, useMoreGuests } from '@/lib/moreGuests'
+import { extraChargeText } from '@/features/booking/capacity'
+import { guestRules } from '@/features/booking/slotOptions'
 import { countedFromCounters, guestCountSummary, kidsRuleText, maxKidsFor, maxPeopleFor } from '@/lib/guestCount'
 import { GuestCountLine } from '@/features/booking/components/GuestCountLine'
 import { useEffect, useMemo, useState } from 'react'
@@ -75,12 +75,10 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
   const theatre = theatres.find((t) => t.id === state.theatreId)
   const { data: slots = [] } = useSlots(state.theatreId, state.date)
   const slot = slots.find((s) => s.id === state.slotId)
-  // the picked slot's maximum (a Vibe Hall option can differ from the theatre's); above it only once
-  // the customer says yes to the theatre's "more guests than the maximum" price (moreGuests.tsx)
-  const baseMax = slot?.maxGuests ?? theatre?.capacityMax ?? 100
-  const moreOffer = theatre && askGuests ? theatreMoreGuests(theatre, baseMax, slot) : null
-  const more = useMoreGuests(moreOffer, baseMax, countedFromCounters(state.guests, state.kids, kidsRule))
-  const capacity = more.limit
+  // the picked slot's rules (a Vibe Hall option can differ from the theatre's): the price covers the
+  // minimum, each guest above it up to the maximum pays the extra-guest price (features/booking/capacity.ts)
+  const rules = theatre ? guestRules(slot, theatre) : null
+  const capacity = rules?.maxGuests ?? 100
 
   // guests counted: people, and kids as one guest per few of them (Settings; src/lib/guestCount.ts)
   const counted = countedFromCounters(state.guests, state.kids, kidsRule)
@@ -224,15 +222,12 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
         {theatre && (
           <div className="-mt-2 space-y-1">
             {/* how the group counts, live: the People counter stays as picked, kids add a guest per full group */}
-            <GuestCountLine summary={guestCountSummary(state.guests, state.kids, capacity, kidsRule)} />
+            <GuestCountLine summary={guestCountSummary(state.guests, state.kids, capacity, kidsRule)}
+              extra={rules ? extraChargeText(counted, rules.minGuests, rules.maxGuests, rules.extraGuestPricePaise) : null} />
             <p className="text-xs text-[#7d4555]">
               {theatre.name}{slot?.option ? ` (${slot.option})` : ''} holds up to {capacity} guests. {kidsRuleText(kidsRule)}.
             </p>
           </div>
-        )}
-        {theatre && (
-          <MoreGuestsPrompt offer={moreOffer} on={more.on} ask={more.ask} onAccept={more.accept} onDecline={more.decline}
-            place={`${theatre.name}${slot?.option ? ` (${slot.option})` : ''}`} className="-mt-1" />
         )}
         </>)}
 

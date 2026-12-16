@@ -25,8 +25,8 @@ export interface Slot {
   /** the slot's guest rules (the theatre's unless the slot has its own); its price covers them */
   minGuests?: number
   maxGuests?: number
-  /** extra guests above maxGuests at the theatre's "more guests" price (0 = none) */
-  extraGuests?: number
+  /** paid for each guest above minGuests, up to maxGuests */
+  extraGuestPricePaise?: number
 }
 
 export interface CalendarDay {

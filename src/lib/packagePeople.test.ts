@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { packageExtraPeople, packageLimits } from './packagePeople'
+import { packageLimits } from './packagePeople'
 import { DEFAULT_KIDS_RULE as rule } from './guestCount'
 import { countedGuests as packagePeople, maxKidsFor as maxPackageKids } from './guestCount'
 
@@ -23,10 +23,5 @@ describe('package people (kids under 5: every full 5 count as one)', () => {
     expect(maxPackageKids(2, 2, rule)).toBe(4) // full: kids up to 4 are free
     expect(maxPackageKids(1, 2, rule)).toBe(9) // one place left: up to 9 kids (5-9 = one person)
     expect(maxPackageKids(3, 2, rule)).toBe(0)
-  })
-  it('extra people, charged', () => {
-    expect(packageExtraPeople(3, 0, silverPlus, rule)).toBe(1)
-    expect(packageExtraPeople(2, 5, silverPlus, rule)).toBe(1) // 5 kids = one person, above the 2
-    expect(packageExtraPeople(3, 0, silver, rule)).toBe(0) // no setting: never charged (the form stops at 2)
   })
 })

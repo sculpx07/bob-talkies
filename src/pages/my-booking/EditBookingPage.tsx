@@ -1,4 +1,3 @@
-import { theatreMoreGuests } from '@/lib/moreGuests'
 import { kidsAsGuests, kidsRuleText } from '@/lib/guestCount'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -126,10 +125,10 @@ export default function EditBookingPage() {
   // kids on the booking stay as booked; every few of them count as one guest (Settings; src/lib/guestCount.ts)
   const kids = booking?.kidsUnder5 ?? 0
   const notCounted = kids - kidsAsGuests(kids, kidsRule)
-  // a booking may already have more guests than the maximum (the theatre's priced "more guests"): up to that limit
+  // up to the slot's (or theatre's) maximum; guests above its minimum pay the extra-guest price
   const baseMax = rules?.maxGuests ?? theatre?.capacityMax ?? 100
-  const more = theatre ? theatreMoreGuests(theatre, baseMax, bookedSlot) : null
-  const max = (more?.upTo ?? baseMax) + notCounted
+  const max = baseMax + notCounted
+  const hasExtra = Boolean(rules && rules.extraGuestPricePaise > 0 && rules.maxGuests > rules.minGuests)
   const decorationPrice = site?.pricing.decorationPricePaise ?? 0
 
   return (
@@ -171,7 +170,7 @@ export default function EditBookingPage() {
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
                           <p className="flex items-center gap-2 font-bold text-[#3d0a24]"><Users size={16} /> Guests</p>
-                          <p className="mt-0.5 text-xs text-[#7d4555]">{theatre && rules ? `${theatre.name}: the price covers up to ${baseMax} guests${more ? `; up to ${more.upTo} at ${formatINR(more.perGuestPaise)} for each guest above ${baseMax}` : ''}.` : 'Everyone attending, kids included.'}{kids > 0 ? ` Includes ${kids} ${kids === 1 ? 'kid' : 'kids'} under ${kidsRule.underAge}: ${kidsRuleText(kidsRule).toLowerCase()}.` : ''}</p>
+                          <p className="mt-0.5 text-xs text-[#7d4555]">{theatre && rules ? (hasExtra ? `${theatre.name}: the price covers ${rules.minGuests} guests; ${formatINR(rules.extraGuestPricePaise)} for each guest above, up to ${baseMax}.` : `${theatre.name}: the price covers up to ${baseMax} guests.`) : 'Everyone attending, kids included.'}{kids > 0 ? ` Includes ${kids} ${kids === 1 ? 'kid' : 'kids'} under ${kidsRule.underAge}: ${kidsRuleText(kidsRule).toLowerCase()}.` : ''}</p>
                         </div>
                         <Stepper value={guests ?? 1} min={1} max={max} onChange={setGuests} label="guests" />
                       </div>

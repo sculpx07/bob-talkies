@@ -19,17 +19,17 @@ export function theatreSpec(t: Pick<Theatre, 'screenSize' | 'resolution' | 'soun
 export const guestRangeText = (t: Pick<Theatre, 'capacityMin' | 'capacityMax'>, unit = 'Guests') =>
   t.capacityMin && t.capacityMax ? `${t.capacityMin}–${t.capacityMax}${unit ? ` ${unit}` : ''}` : ''
 
-/** "Price covers up to 4 guests": the weekday / weekend price is for the min to max guests */
-export const priceCoversText = (t: Pick<Theatre, 'capacityMax'>) => `Price covers up to ${t.capacityMax} ${t.capacityMax === 1 ? 'guest' : 'guests'}`
+type GuestPricing = Pick<Theatre, 'capacityMin' | 'capacityMax' | 'extraGuestPricePaise'>
+const guestsWord = (n: number) => `${n} ${n === 1 ? 'guest' : 'guests'}`
 
-/**
- * "2 extra guests: ₹200 each above the max" (Admin → Theatres → "More guests than the maximum"),
- * or null when the max is the limit. A slot may take a different number (slot.extraGuests).
- */
-export function moreGuestsText(t: Pick<Theatre, 'overflow'>): string | null {
-  const o = t.overflow
-  if (!o || !(o.extraGuests > 0)) return null
-  return `Up to ${o.extraGuests} extra ${o.extraGuests === 1 ? 'guest' : 'guests'}: ${formatINR(o.perGuestPaise)} each above the max`
+/** "Price covers 2 guests" (the minimum), or "Price covers up to 4 guests" when extra guests are free */
+export const priceCoversText = (t: GuestPricing) =>
+  t.extraGuestPricePaise > 0 && t.capacityMax > t.capacityMin ? `Price covers ${guestsWord(t.capacityMin)}` : `Price covers up to ${guestsWord(t.capacityMax)}`
+
+/** "₹200 per extra guest, up to 4 guests" (each guest above the minimum), or null when there is no charge */
+export function extraGuestsText(t: GuestPricing): string | null {
+  if (!(t.extraGuestPricePaise > 0) || t.capacityMax <= t.capacityMin) return null
+  return `${formatINR(t.extraGuestPricePaise)} per extra guest above ${t.capacityMin}, up to ${guestsWord(t.capacityMax)}`
 }
 
 /** Short facts for chips and lists: screen and sound, guests the price covers, package length, then the facilities list. */

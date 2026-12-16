@@ -22,11 +22,10 @@ export const packageFormSchema = z.object({
   durationHours: z.number().min(0.5, 'At least half an hour').max(24, 'At most 24 hours')
     .refine((h) => Number.isInteger(h * 2), 'Whole or half hours').or(z.nan()),
   decorationIncluded: z.boolean(),
-  /** more people than the guests included: on / off, up to how many, the price per extra person (rupees) */
-  overflowEnabled: z.boolean(),
-  /** how many people above the guests included (saved as overflow.maxGuests = included + this) */
-  overflowExtraPeople: z.number().or(z.nan()),
-  overflowPrice: z.number().or(z.nan()),
+  /** the most people (saved as overflow.maxGuests); people above the guests included pay overflowPrice each */
+  maxPeople: z.number({ error: 'Enter the most people' }).int('Whole number').min(1).max(500),
+  /** rupees per person above the guests included */
+  overflowPrice: z.number({ error: 'Enter a price (0 for none)' }).min(0, 'Cannot be negative').max(100_000, 'Too large'),
   price: rupees('weekday price'),
   weekendPrice: rupees('weekend price'),
   allTheatres: z.boolean(),
@@ -36,21 +35,15 @@ export const packageFormSchema = z.object({
   showOnWebsite: z.boolean(),
   sortOrder: z.number({ error: 'Enter a number' }).int().min(0).max(10000),
 }).refine((v) => v.allTheatres || v.theatres.length > 0, { path: ['theatres'], message: 'Pick at least one theatre' })
-  .superRefine((v, ctx) => {
-    if (!v.overflowEnabled) return
-    if (!(Number.isInteger(v.overflowExtraPeople) && v.overflowExtraPeople >= 1 && v.includedGuests + v.overflowExtraPeople <= 500)) {
-      ctx.addIssue({ code: 'custom', path: ['overflowExtraPeople'], message: 'Enter how many extra people, 1 or more' })
-    }
-    if (!(v.overflowPrice >= 0 && v.overflowPrice <= 100_000)) ctx.addIssue({ code: 'custom', path: ['overflowPrice'], message: 'Enter the price per extra person' })
-  })
+  .refine((v) => v.maxPeople >= v.includedGuests, { path: ['maxPeople'], message: 'Cannot be less than the guests included' })
   .refine((v) => v.inclusions.length > 0 || v.addons.length > 0 || v.decorationIncluded || !Number.isNaN(v.durationHours), { path: ['inclusions'], message: 'Say what the package includes' })
 
 export type PackageFormValues = z.infer<typeof packageFormSchema>
 
-export const PACKAGE_FORM_FIELDS = ['name', 'tier', 'description', 'inclusions', 'addons', 'includedGuests', 'durationHours', 'decorationIncluded', 'overflowExtraPeople', 'overflowPrice', 'price', 'weekendPrice', 'theatres', 'badge', 'isAvailable', 'showOnWebsite', 'sortOrder']
+export const PACKAGE_FORM_FIELDS = ['name', 'tier', 'description', 'inclusions', 'addons', 'includedGuests', 'durationHours', 'decorationIncluded', 'maxPeople', 'overflowPrice', 'price', 'weekendPrice', 'theatres', 'badge', 'isAvailable', 'showOnWebsite', 'sortOrder']
 
 /** API field -> form field */
-export const packageFieldMap = { pricePaise: 'price', weekendPricePaise: 'weekendPrice', 'overflow.maxGuests': 'overflowExtraPeople', 'overflow.perGuestPaise': 'overflowPrice' }
+export const packageFieldMap = { pricePaise: 'price', weekendPricePaise: 'weekendPrice', 'overflow.maxGuests': 'maxPeople', 'overflow.perGuestPaise': 'overflowPrice' }
 
 export function packageToForm(p?: CelebrationPackage): PackageFormValues {
   return {
@@ -65,9 +58,8 @@ export function packageToForm(p?: CelebrationPackage): PackageFormValues {
     includedGuests: p?.includedGuests ?? 2,
     durationHours: p?.durationHours ?? NaN,
     decorationIncluded: p?.decorationIncluded ?? true,
-    overflowEnabled: Boolean(p?.overflow?.enabled),
-    overflowExtraPeople: p?.overflow?.maxGuests && p.overflow.maxGuests > p.includedGuests ? p.overflow.maxGuests - p.includedGuests : NaN,
-    overflowPrice: p?.overflow?.enabled ? Number(paiseToRupees(p.overflow.perGuestPaise)) : NaN,
+    maxPeople: p?.overflow?.enabled && p.overflow.maxGuests && p.overflow.maxGuests > p.includedGuests ? p.overflow.maxGuests : p?.includedGuests ?? 2,
+    overflowPrice: p?.overflow?.enabled ? Number(paiseToRupees(p.overflow.perGuestPaise)) : 0,
     price: p ? Number(paiseToRupees(p.pricePaise)) : NaN,
     weekendPrice: p ? Number(paiseToRupees(p.weekendPricePaise)) : NaN,
     allTheatres: !p || p.theatres.length === 0,
@@ -89,8 +81,9 @@ export function formToPackage(v: PackageFormValues): PackageInput {
     includedGuests: v.includedGuests,
     durationHours: Number.isNaN(v.durationHours) ? null : v.durationHours,
     decorationIncluded: v.decorationIncluded,
-    overflow: v.overflowEnabled
-      ? { enabled: true, maxGuests: v.includedGuests + v.overflowExtraPeople, perGuestPaise: rupeesToPaise(v.overflowPrice) ?? 0 }
+    // extra people = maximum - guests included (none when they are equal)
+    overflow: v.maxPeople > v.includedGuests
+      ? { enabled: true, maxGuests: v.maxPeople, perGuestPaise: rupeesToPaise(v.overflowPrice) ?? 0 }
       : { enabled: false, maxGuests: null, perGuestPaise: 0 },
     pricePaise: rupeesToPaise(v.price) ?? 0,
     weekendPricePaise: rupeesToPaise(v.weekendPrice) ?? 0,

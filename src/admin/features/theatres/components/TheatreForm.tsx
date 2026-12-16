@@ -46,8 +46,9 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
 
   const name = watch('name')
   const advanceMode = watch('advanceMode')
-  const [overflowEnabled, capacityMax, overflowExtraGuests] = watch(['overflowEnabled', 'capacityMax', 'overflowExtraGuests'])
-  const upTo = Number(capacityMax) + Number(overflowExtraGuests)
+  const [capacityMin, capacityMax] = watch(['capacityMin', 'capacityMax'])
+  // extra guests allowed = max - min: shown, never typed
+  const extraAllowed = Number.isFinite(capacityMin) && Number.isFinite(capacityMax) ? Math.max(0, capacityMax - capacityMin) : null
   const [slug, tagline, description, seoTitle, seoDescription] = watch(['slug', 'tagline', 'description', 'seoTitle', 'seoDescription'])
   const path = `/theatres/${slug || slugify(name || '') || '…'}`
   const isEdit = Boolean(defaultValues.slug)
@@ -88,36 +89,20 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
         </FullWidth>
       </FormSection>
 
-      <FormSection title="Capacity" description="The weekday / weekend price covers the minimum to maximum guests.">
+      <FormSection title="Capacity" description="The weekday / weekend price covers the minimum guests. Each guest above it, up to the maximum, pays the price per extra guest.">
         {/* the capacity fields are checked against each other, so changing one re-checks the others */}
-        <FormField label="Minimum guests" required error={errors.capacityMin?.message}>
+        <FormField label="Minimum guests" required hint="The price covers this many" error={errors.capacityMin?.message}>
           {(f) => <Input {...f} type="number" min={1} {...register('capacityMin', { ...num, deps: ['capacityMax'] })} />}
         </FormField>
-        <FormField label="Maximum guests" required hint="The price covers up to this many" error={errors.capacityMax?.message}>
+        <FormField label="Maximum guests" required hint="The most guests in one booking" error={errors.capacityMax?.message}>
           {(f) => <Input {...f} type="number" min={1} {...register('capacityMax', { ...num, deps: ['capacityMin'] })} />}
         </FormField>
-        <FullWidth>
-          <div className="space-y-3 rounded-xl border border-slate-200 p-4">
-            <Controller control={control} name="overflowEnabled" render={({ field }) => (
-              <Switch
-                checked={field.value}
-                onChange={field.onChange}
-                label="More guests than the maximum"
-                description="Let a group book more guests than the maximum above, paying a set price for each guest above it (website and admin)"
-              />
-            )} />
-            {overflowEnabled && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label="Extra guests allowed" required hint={Number.isFinite(upTo) && overflowExtraGuests > 0 ? `On top of the maximum: up to ${upTo} guests in all. A slot can set its own number (Slots → edit).` : 'How many guests can be added on top of the maximum'} error={errors.overflowExtraGuests?.message}>
-                  {(f) => <Input {...f} type="number" min={1} placeholder="2" {...register('overflowExtraGuests', num)} />}
-                </FormField>
-                <FormField label="Price per extra guest" required hint="Charged for each guest above the maximum" error={errors.overflowPrice?.message}>
-                  {(f) => <MoneyInput {...f} placeholder="200" {...register('overflowPrice', num)} />}
-                </FormField>
-              </div>
-            )}
-          </div>
-        </FullWidth>
+        <FormField label="Extra guests allowed" hint="Maximum − minimum (set automatically)">
+          {(f) => <Input {...f} type="number" value={extraAllowed ?? ''} readOnly disabled />}
+        </FormField>
+        <FormField label="Price per extra guest" required hint="Charged for each guest above the minimum. 0 = no extra charge" error={errors.extraGuestPrice?.message}>
+          {(f) => <MoneyInput {...f} placeholder="200" {...register('extraGuestPrice', num)} />}
+        </FormField>
       </FormSection>
 
       <FormSection title="Pricing" description="Per slot. Saturday and Sunday use the weekend price. A slot can override these.">

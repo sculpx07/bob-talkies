@@ -29,11 +29,10 @@ import { PERMISSIONS } from '@/admin/types/permissions'
 import { PackagePicker } from '../components/PackagePicker'
 import { usePackageOptions } from '@/admin/features/packages/api'
 import { includedAddonsOf, isPackageAtTheatre } from '@/admin/features/packages/utils'
-import { packageExtraPeople, packageLimits } from '@/lib/packagePeople'
+import { packageLimits } from '@/lib/packagePeople'
 import { countedGuests, guestCountSummary, kidsRuleText } from '@/lib/guestCount'
 import { useKidsRule } from '@/features/site/api'
-import { packageMoreGuests, theatreMoreGuests, useMoreGuests } from '@/lib/moreGuests'
-import { MoreGuestsConfirm } from '../components/MoreGuestsConfirm'
+import { extraChargeText } from '@/features/booking/capacity'
 import { InstantDiscountCard } from '../components/InstantDiscountCard'
 import { discountDraftSchema, discountForBooking, discountForQuote, EMPTY_DISCOUNT } from '../manualDiscount'
 
@@ -124,23 +123,26 @@ export default function NewBookingPage() {
   const guests = peopleCount >= 1 ? peopleCount + kidsCount : 0
   const kidsRule = useKidsRule() // Settings → Booking rules
   const counted = guests >= 1 ? countedGuests(guests, kidsCount, kidsRule) : 0
-  // the price covers up to the maximum: the slot's (the theatre's unless the slot sets its own), or the
-  // people the package includes. Above it (each charged, where the theatre or package allows) only once
-  // staff say yes (src/lib/moreGuests.ts)
+  // the price covers the minimum (the slot's, the theatre's unless the slot sets its own) or the people
+  // the package includes; each guest above it, up to the maximum, pays the extra price (features/booking/capacity.ts)
   const day = useDaySchedule(theatreId, date) // same data as the slot picker (cached)
   const pickedSlot = day.data?.slots.find((s) => s.id === slot)
   const limits = chosenPackage ? packageLimits(chosenPackage) : null
-  const baseMax = limits ? limits.included : pickedSlot?.maxGuests ?? theatre?.capacityMax ?? 0
-  const moreOffer = limits ? packageMoreGuests(limits) : theatre ? theatreMoreGuests(theatre, baseMax, pickedSlot) : null
-  const more = useMoreGuests(moreOffer, baseMax, counted)
-  const { decline: resetMore } = more
-  useEffect(() => { resetMore() }, [theatreId, slot, packageId]) // eslint-disable-line react-hooks/exhaustive-deps
-  const guestLimit = theatre ? more.limit : undefined
+  const pricing = limits
+    ? { covered: limits.included, max: limits.max, perExtraPaise: limits.perExtraPaise }
+    : theatre
+      ? {
+          covered: pickedSlot?.minGuests ?? theatre.capacityMin,
+          max: pickedSlot?.maxGuests ?? theatre.capacityMax,
+          perExtraPaise: pickedSlot?.extraGuestPricePaise ?? theatre.extraGuestPricePaise ?? 0,
+        }
+      : null
+  const guestLimit = theatre && pricing ? pricing.max : undefined
   const tooManyGuests = Boolean(guestLimit && counted > guestLimit)
   // how the group counts, live (same line as the website's booking and package steps)
   const unit = chosenPackage ? 'person' : 'guest'
   const countSummary = guestLimit && guests >= 1 ? guestCountSummary(peopleCount, kidsCount, guestLimit, kidsRule, unit) : null
-  const extraPeople = limits && guests >= 1 ? packageExtraPeople(peopleCount, kidsCount, { ...limits, max: more.limit }, kidsRule) : 0
+  const extraText = pricing && guests >= 1 && pricing.max > pricing.covered ? extraChargeText(counted, pricing.covered, pricing.max, pricing.perExtraPaise, unit) : null
   const packageAddons = useMemo(() => includedAddonsOf(chosenPackage), [chosenPackage])
 
   const manualDiscount = mayDiscount ? discountForQuote(discount) : undefined
@@ -289,7 +291,7 @@ export default function NewBookingPage() {
           <Card>
             <CardHeader
               title="Guests & decoration"
-              description={theatre ? (chosenPackage ? `The ${chosenPackage.name} is for ${chosenPackage.includedGuests} ${chosenPackage.includedGuests === 1 ? 'person' : 'people'}` : `${theatre.name}: the price covers up to ${baseMax} guests`) : undefined}
+              description={theatre ? (chosenPackage ? `The ${chosenPackage.name} is for ${chosenPackage.includedGuests} ${chosenPackage.includedGuests === 1 ? 'person' : 'people'}` : `${theatre.name}: ${pricing && pricing.perExtraPaise > 0 && pricing.max > pricing.covered ? `the price covers ${pricing.covered} guests, up to ${pricing.max} with extra guests` : `the price covers up to ${pricing?.max} guests`}`) : undefined}
             />
             <CardBody className="grid gap-4 sm:grid-cols-3">
               <FormField label={`People (${kidsRule.underAge} yrs & above)`} required error={errors.people?.message}>{(f) => <Input {...f} type="number" min={1} {...register('people', num)} />}</FormField>
@@ -310,16 +312,8 @@ export default function NewBookingPage() {
               {countSummary && (
                 <p role="status" aria-live="polite" className={`rounded-lg px-3 py-2 text-sm sm:col-span-3 ${tooManyGuests ? 'bg-red-50 text-red-800' : 'bg-sky-50 text-sky-900'}`}>
                   <strong>{countSummary.title}</strong>{' · '}{countSummary.detail}
-                  {extraPeople > 0 && limits && (
-                    <span className="block text-xs">{extraPeople} extra {extraPeople === 1 ? 'person' : 'people'} above {limits.included} × {formatPaise(limits.perExtraPaise)} = {formatPaise(extraPeople * limits.perExtraPaise)}</span>
-                  )}
+                  {extraText && <span className="block text-xs">{extraText}</span>}
                 </p>
-              )}
-              {theatre && (
-                <div className="empty:hidden sm:col-span-3">
-                  <MoreGuestsConfirm offer={moreOffer} on={more.on} ask={more.ask} onAccept={more.accept} onDecline={more.decline}
-                    place={chosenPackage ? `The ${chosenPackage.name}` : theatre.name} unit={chosenPackage ? 'person' : 'guest'} />
-                </div>
               )}
             </CardBody>
           </Card>

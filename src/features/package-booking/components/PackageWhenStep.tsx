@@ -9,13 +9,11 @@ import { useOccasionOptions, useTheatres } from '@/features/catalog/api'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import { packageTheatreIds } from '../package'
-import { packageExtraPeople, packageLimits } from '@/lib/packagePeople'
+import { packageLimits } from '@/lib/packagePeople'
 import { GuestCountLine } from '@/features/booking/components/GuestCountLine'
-import { formatINR } from '@/lib/utils/currency'
 import { countedGuests, guestCountSummary, kidsRuleText, maxKidsFor, maxPeopleFor } from '@/lib/guestCount'
 import { useKidsRule } from '@/features/site/api'
-import { packageMoreGuests, useMoreGuests } from '@/lib/moreGuests'
-import { MoreGuestsPrompt } from '@/features/booking/moreGuests'
+import { extraChargeText } from '@/features/booking/capacity'
 
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD, the visitor's day
 
@@ -41,18 +39,15 @@ export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => v
   const theatre = theatres.find((t) => t.id === state.theatreId) ?? null
   const { data: slots = [], isLoading: slotsLoading } = useSlots(state.theatreId, state.date)
 
-  // people and kids (under the age in Settings): every few kids count as one person, up to the people
-  // the package includes; more (each charged) only once the customer says yes (src/lib/moreGuests.ts)
+  // people and kids (under the age in Settings): every few kids count as one person. The package covers
+  // its included people; above that, up to its maximum, each person pays its extra-person price
   const kidsRule = useKidsRule()
   const limits = packageLimits(pkg)
   const counted = countedGuests(state.guests + state.kids, state.kids, kidsRule)
-  const moreOffer = packageMoreGuests(limits)
-  const more = useMoreGuests(moreOffer, limits.included, counted)
-  const limit = more.limit
+  const limit = limits.max
   const maxPeople = maxPeopleFor(state.kids, limit, kidsRule)
   const maxKids = maxKidsFor(state.guests, limit, kidsRule)
   const groups = useMemo(() => [...new Set(occasions.map((o) => o.group))], [occasions])
-  const extraPeople = packageExtraPeople(state.guests, state.kids, { ...limits, max: limit }, kidsRule)
   const ready = Boolean(state.occasion && state.date && state.theatreId && state.slotId && counted <= limit)
 
   // a fresh booking starts at 2 people: never more than the package allows
@@ -102,13 +97,11 @@ export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => v
         </div>
         {/* how the group counts, live (same line as the booking Details step) */}
         <GuestCountLine className="mt-3" summary={guestCountSummary(state.guests, state.kids, limit, kidsRule, 'person')}
-          extra={extraPeople ? `${extraPeople} extra ${extraPeople === 1 ? 'person' : 'people'} above ${limits.included} × ${formatINR(limits.perExtraPaise)} = ${formatINR(extraPeople * limits.perExtraPaise)}` : null} />
+          extra={limits.max > limits.included ? extraChargeText(counted, limits.included, limits.max, limits.perExtraPaise, 'person') : null} />
         <p className="mt-2 text-xs text-white/70">
           The {pkg.name} is for <strong className="text-[#F5C76A]">{limits.included} {limits.included === 1 ? 'person' : 'people'}</strong>.
           {' '}{kidsRuleText(kidsRule, 'person')}.
         </p>
-        <MoreGuestsPrompt offer={moreOffer} on={more.on} ask={more.ask} onAccept={more.accept} onDecline={more.decline}
-          place={`The ${pkg.name}`} unit="person" className="mt-3" />
       </section>
 
       <section aria-label="Theatre">

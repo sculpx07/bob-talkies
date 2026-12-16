@@ -1,6 +1,6 @@
 import type { Theatre } from '@/schemas/theatre'
 import { formatINR } from '@/lib/utils/currency'
-import { moreGuestsText, priceCoversText, theatreSpec } from '@/features/catalog/theatre'
+import { extraGuestsText, priceCoversText, theatreSpec } from '@/features/catalog/theatre'
 
 /** Shown wherever a fact has not been confirmed by the business yet. */
 export const CONFIRM_TEXT = 'Confirm with our team'
@@ -53,7 +53,7 @@ export function getDecorationLines(decorationPricePaise: number | undefined): In
 }
 
 export function getExtraGuestLines(t: Theatre): InclusionLine[] {
-  return [{ text: moreGuestsText(t) ?? `No extra guest charge up to ${t.capacityMax} guests` }]
+  return [{ text: extraGuestsText(t) ?? `No extra guest charge up to ${t.capacityMax} guests` }]
 }
 
 /**

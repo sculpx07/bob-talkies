@@ -78,7 +78,7 @@ export function SlotsTab({ theatre }: { theatre: TheatreRef }) {
         const own = [
           s.minGuests != null && `min ${s.minGuests}`,
           s.maxGuests != null && `max ${s.maxGuests}`,
-          s.extraGuests != null && (s.extraGuests ? `+${s.extraGuests} extra` : 'no extra'),
+          s.extraGuestPricePaise != null && (s.extraGuestPricePaise ? `${formatPaise(s.extraGuestPricePaise)}/extra guest` : 'no extra charge'),
         ].filter(Boolean)
         return own.length ? <span className="text-xs text-slate-700">{own.join(' · ')}</span> : <span className="text-slate-500">Theatre's</span>
       },

@@ -27,7 +27,8 @@ const schema = z
     minGuests: optionalGuests,
     maxGuests: optionalGuests,
     /** empty = the theatre's number of extra guests; 0 = none */
-    extraGuests: z.number().int('Whole number').min(0, 'Cannot be negative').max(500).or(z.nan()),
+    /** empty = the theatre's price per extra guest */
+    extraGuestPrice: optionalRupees,
     daysOfWeek: z.array(z.number()).min(1, 'Pick at least one day'),
     customPrice: z.boolean(),
     weekdayPrice: optionalRupees,
@@ -78,7 +79,7 @@ function toForm(slot?: Slot): FormValues {
     note: slot?.note ?? '',
     minGuests: slot?.minGuests ?? NaN,
     maxGuests: slot?.maxGuests ?? NaN,
-    extraGuests: slot?.extraGuests ?? NaN,
+    extraGuestPrice: slot?.extraGuestPricePaise != null ? Number(paiseToRupees(slot.extraGuestPricePaise)) : NaN,
     daysOfWeek: slot?.daysOfWeek ?? [0, 1, 2, 3, 4, 5, 6],
     customPrice: hasCustom,
     weekdayPrice: slot?.weekdayPricePaise != null ? Number(paiseToRupees(slot.weekdayPricePaise)) : NaN,
@@ -151,7 +152,9 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
     if (open) { reset(toForm(slot)); setFormError('') }
   }, [open, slot, reset])
 
-  const [start, end, customPrice, hasOffer, offerType] = watch(['startTime', 'endTime', 'customPrice', 'hasOffer', 'offerType'])
+  const [start, end, customPrice, hasOffer, offerType, minGuests, maxGuests] = watch(['startTime', 'endTime', 'customPrice', 'hasOffer', 'offerType', 'minGuests', 'maxGuests'])
+  // extra guests allowed = max - min (shown, never typed)
+  const extraAllowed = Number.isFinite(minGuests) && Number.isFinite(maxGuests) && maxGuests >= minGuests ? maxGuests - minGuests : null
   const validTimes = TIME.test(start) && TIME.test(end)
 
   const submit = handleSubmit(async (v) => {
@@ -164,7 +167,7 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
       note: v.note,
       minGuests: countOrNull(v.minGuests),
       maxGuests: countOrNull(v.maxGuests),
-      extraGuests: countOrNull(v.extraGuests),
+      extraGuestPricePaise: Number.isNaN(v.extraGuestPrice) ? null : rupeesToPaise(v.extraGuestPrice),
       daysOfWeek: v.daysOfWeek,
       weekdayPricePaise: priceOrNull(v.customPrice, v.weekdayPrice),
       weekendPricePaise: priceOrNull(v.customPrice, v.weekendPrice),
@@ -232,8 +235,8 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
         <div className="rounded-xl border border-slate-200 p-4">
           <p className="text-sm font-medium text-slate-900">Guests</p>
           <p className="mb-3 text-xs text-slate-500">
-            The slot price covers up to the maximum. Leave empty to use {theatre.name}'s own numbers. Extra guests pay
-            {' '}{theatre.name}'s "more guests" price, where it is on (Theatres → edit); 0 = no extra guests in this slot.
+            The slot price covers the minimum; each guest above it, up to the maximum, pays the price per extra guest.
+            Leave empty to use {theatre.name}'s own numbers.
           </p>
           <div className="grid grid-cols-3 gap-4">
             <FormField label="Minimum" error={errors.minGuests?.message}>
@@ -242,10 +245,13 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
             <FormField label="Maximum" error={errors.maxGuests?.message}>
               {(f) => <Input {...f} type="number" min={1} {...register('maxGuests', { valueAsNumber: true })} />}
             </FormField>
-            <FormField label="Extra guests" hint="Above the maximum" error={errors.extraGuests?.message}>
-              {(f) => <Input {...f} type="number" min={0} {...register('extraGuests', { valueAsNumber: true })} />}
+            <FormField label="Price per extra guest" hint="0 = no extra charge" error={errors.extraGuestPrice?.message}>
+              {(f) => <MoneyInput {...f} {...register('extraGuestPrice', { valueAsNumber: true })} />}
             </FormField>
           </div>
+          <p className="mt-2 text-xs text-slate-500">
+            Extra guests allowed: <strong className="text-slate-700">{extraAllowed ?? `${theatre.name}'s`}</strong>{extraAllowed != null && ' (maximum − minimum)'}
+          </p>
         </div>
 
         <FormField label="Runs on" required error={errors.daysOfWeek?.message}>

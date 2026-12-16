@@ -34,11 +34,10 @@ export interface Slot {
   option: string
   /** shown with the slot on the website, e.g. "Including screen" */
   note: string
-  /** guest rules (the slot price covers min to max); null = the theatre's */
+  /** guest rules (the slot price covers the minimum; guests above, up to the max, pay extraGuestPricePaise); null = the theatre's */
   minGuests: number | null
   maxGuests: number | null
-  /** extra guests above the max; null = the theatre's number, 0 = none */
-  extraGuests: number | null
+  extraGuestPricePaise: number | null
   daysOfWeek: number[] // 0 = Sunday ... 6 = Saturday
   /** null = use the theatre's price */
   weekdayPricePaise: number | null
@@ -61,11 +60,10 @@ export interface SlotInput {
   option: string
   /** shown with the slot on the website, e.g. "Including screen" */
   note: string
-  /** guest rules (the slot price covers min to max); null = the theatre's */
+  /** guest rules (the slot price covers the minimum; guests above, up to the max, pay extraGuestPricePaise); null = the theatre's */
   minGuests: number | null
   maxGuests: number | null
-  /** extra guests above the max; null = the theatre's number, 0 = none */
-  extraGuests: number | null
+  extraGuestPricePaise: number | null
   daysOfWeek: number[]
   weekdayPricePaise: number | null
   weekendPricePaise: number | null
@@ -147,9 +145,8 @@ export interface DaySchedule {
     /** the slot's guest rules (the theatre's where the slot has none) */
     minGuests: number
     maxGuests: number
-    /** extra guests above it at perGuestPaise (theatre "more guests"; 0 = none) */
-    extraGuests: number
-    perGuestPaise: number
+    /** paid for each guest above minGuests, up to maxGuests */
+    extraGuestPricePaise: number
     pricePaise: number
     priceSource: 'slot' | 'theatre'
     /** the slot offer that applies on this date, with the price after it */

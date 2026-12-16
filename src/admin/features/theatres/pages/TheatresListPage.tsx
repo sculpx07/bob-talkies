@@ -90,8 +90,8 @@ export default function TheatresListPage() {
       header: 'Extra guest',
       align: 'right',
       hideOnMobile: true,
-      cell: (t) => (t.overflow?.enabled && t.overflow.extraGuests
-        ? <span className="tabular-nums">+{t.overflow.extraGuests} extra · {formatPaise(t.overflow.perGuestPaise)} each</span>
+      cell: (t) => (t.extraGuestPricePaise > 0 && t.capacityMax > t.capacityMin
+        ? <span className="tabular-nums">+{t.capacityMax - t.capacityMin} · {formatPaise(t.extraGuestPricePaise)} each</span>
         : <span className="text-slate-400">—</span>),
     },
     {
