@@ -16,6 +16,7 @@ import { guestRangeText, reviewerInitial, theatreFacts, theatreSpec } from '@/fe
 import { useTheatre, useTheatreReviews, useOccasionOptions, usePackages } from '@/features/catalog/api'
 import type { Review } from '@/schemas/review'
 import { useCalendar, useSlots } from '@/features/booking/hooks/useAvailability'
+import { VibeSlotInfo, slotDurationText } from '@/features/booking/components/VibeSlotInfo'
 import { PartySelect } from '@/components/ui/PartySelect'
 import { PartyCounter } from '@/components/ui/PartyCounter'
 import { packageBookingPath } from '@/features/package-booking/package'
@@ -830,7 +831,10 @@ export default function TheatreDetailPage() {
                             >
                               <span className="flex items-center gap-2">
                                 <Clock size={12} className={isSelected ? 'text-[#c9a84c]' : 'text-[#c9a84c]/70'} />
-                                {formatTime(slot.start)} – {formatTime(slot.end)}
+                                <span>
+                                  {formatTime(slot.start)} – {formatTime(slot.end)}
+                                  {theatre.slug === 'vibe-hall' && <span className="block text-[11px] opacity-70">{slotDurationText(slot)}</span>}
+                                </span>
                                 {slot.status === 'high_demand' && (
                                   <span className="text-[9px] font-black uppercase text-orange-500 border border-orange-200 bg-orange-50 rounded-full px-1.5 py-0.5 tracking-wide">Hot</span>
                                 )}
@@ -849,6 +853,7 @@ export default function TheatreDetailPage() {
                         })}
                       </div>
                     )}
+                    {theatre.slug === 'vibe-hall' && <VibeSlotInfo dark className="mt-3" />}
                   </div>
 
                   {/* Book CTA */}

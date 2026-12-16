@@ -7,19 +7,19 @@ const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdat
   terms: {
     title: 'Terms & Conditions',
     seoTitle: 'Terms & Conditions | BOB Talkies',
-    lastUpdated: '1 January 2025',
+    lastUpdated: '16 December 2026',
     sections: [
       {
         heading: '1. Acceptance of Terms',
         body: `By booking a theatre at BOB Talkies ("BOB Talkies", "we", "our", "us"), you agree to these Terms & Conditions. If you do not agree, please do not proceed with a booking. These terms govern all bookings made through our website, WhatsApp, or any other channel.`,
       },
       {
-        heading: '2. Bookings & Payments',
-        body: `All bookings require an advance payment of 50% of the total booking value at the time of reservation. The remaining balance is payable before or on the day of the event. Bookings are confirmed only after payment is received. We accept UPI, credit/debit cards, and net banking through our secure payment gateway.`,
+        heading: '2. Advance Payment & Booking Policy',
+        body: `All bookings require an advance payment at the time of reservation. The advance amount varies based on the selected venue:\n\nDelight Hall: ₹1,000\nHeavens Hall: ₹1,000\nFilmdom Hall: ₹1,000\nCosmos Hall: ₹1,250\nVibe Hall: ₹2,000\n\nThe remaining balance must be paid either before or on the day of the event.\n\nPlease note that bookings are considered confirmed only after the advance payment has been successfully received.\n\nAccepted Payment Methods\nWe accept the following payment methods through our secure payment gateway:\n\nUPI\nCredit Cards\nDebit Cards\nNet Banking`,
       },
       {
-        heading: '3. Cancellations & Refunds',
-        body: `Cancellations made more than 48 hours before the booking date are eligible for a full refund of the advance payment. Cancellations made between 24–48 hours before the booking date attract a 50% cancellation fee. Cancellations made within 24 hours are non-refundable. Rescheduling is allowed subject to availability; one free reschedule is permitted per booking with at least 48 hours notice.`,
+        heading: '3. Cancellation & Refund Policy',
+        body: `Cancellations made at least 72 hours (3 days) before the scheduled booking time are eligible for a ₹1,000 refund for Delight, Heavens, Filmdom, and Cosmos Halls.\n\nFor Vibe Hall, only ₹1,000 out of the ₹2,000 advance payment is refundable. The remaining ₹1,000 is non-refundable.\n\nRefunds will be processed as per the applicable refund procedure.\n\nRescheduling is allowed subject to availability; one free reschedule is permitted per booking with at least 48 hours notice.`,
       },
       {
         heading: '4. Permitted Use',

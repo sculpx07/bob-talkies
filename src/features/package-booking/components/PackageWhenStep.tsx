@@ -4,6 +4,7 @@ import { Clapperboard, Minus, Plus } from 'lucide-react'
 import type { Package } from '@/schemas/package'
 import { useBooking } from '@/features/booking/state/booking.context'
 import { useSlots } from '@/features/booking/hooks/useAvailability'
+import { VibeSlotInfo, slotDurationText } from '@/features/booking/components/VibeSlotInfo'
 import { useOccasionOptions, useTheatres } from '@/features/catalog/api'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
@@ -176,12 +177,14 @@ export function PackageWhenStep({ pkg, onDone }: { pkg: Package; onDone: () => v
                     )}
                   >
                     <span className={cn('block text-sm font-bold', on && '!text-[#3d0a24]')}>{formatTime(s.start)} – {formatTime(s.end)}</span>
+                    {theatre.slug === 'vibe-hall' && <span className={cn('block text-xs', on ? '!text-[#3d0a24]/80' : 'text-white/65')}>{slotDurationText(s)}</span>}
                     <span className={cn('block text-xs', on ? '!text-[#3d0a24]/80' : 'text-white/65')}>{s.option ? `${s.option} · ` : ''}{status.label}</span>
                   </button>
                 )
               })}
             </div>
           )}
+          {theatre.slug === 'vibe-hall' && <VibeSlotInfo dark className="mt-3" />}
         </section>
       )}
 

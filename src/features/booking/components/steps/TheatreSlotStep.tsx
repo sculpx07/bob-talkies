@@ -1,7 +1,7 @@
 import { fitsGuests } from '@/features/booking/capacity'
 import { moreGuestsPaise, theatreMoreGuests } from '@/lib/moreGuests'
 import { noTheatreFitMessage } from '@/features/catalog/theatre'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { format, getDay, parseISO } from 'date-fns'
 import {
@@ -16,6 +16,7 @@ import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { BookingInclusions } from '../BookingInclusions'
+import { VibeSlotInfo, slotDurationText } from '../VibeSlotInfo'
 import { ADD_ONS_NOTE } from '@/content/bookingInclusions'
 import { useOccasion, useTheatres } from '@/features/catalog/api'
 import { moreGuestsText, theatreSpec, theatreTitle } from '@/features/catalog/theatre'
@@ -156,6 +157,7 @@ function TheatreListingCard({
         )}
       >
         {formatTime(slot.start)} -<br />{formatTime(slot.end)}
+        {theatre.slug === 'vibe-hall' && <span className="block text-[9px] font-medium leading-tight opacity-75">{slotDurationText(slot)}</span>}
         <span className="mt-0.5 block text-[9px] font-bold leading-tight">
           {onOffer && (
             <s className={cn('mr-0.5 opacity-50', active ? 'text-white' : 'text-[#9a6575]')}>
@@ -293,7 +295,11 @@ function TheatreListingCard({
                     <p className="mb-1.5 text-xs leading-snug text-[#5b2535]">
                       <strong className="text-[#3d0a24] whitespace-nowrap">{group.option}</strong>
                       {optionSummary(group.slots, theatre).split(' · ').map((part, i) => (
-                        <span key={i} className="whitespace-nowrap"> · {part}</span>
+                        <Fragment key={i}>
+                          {/* Vibe Hall: lets the line wrap between parts, so it stays inside the card */}
+                          {theatre.slug === 'vibe-hall' && <wbr />}
+                          <span className="whitespace-nowrap"> · {part}</span>
+                        </Fragment>
                       ))}
                     </p>
                   )}
@@ -302,6 +308,7 @@ function TheatreListingCard({
               ))}
             </div>
           )}
+          {theatre.slug === 'vibe-hall' && <VibeSlotInfo className="mt-3" />}
         </div>
 
         <div className="mt-auto">
