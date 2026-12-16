@@ -5,7 +5,7 @@ import type { DaySchedule } from '@/admin/features/slots/types'
 /** Booking shapes from the bob-admin backend (src/models/booking.model.js). Money is paise. */
 
 export type BookingStatus = 'SLOT_HELD' | 'PAYMENT_PENDING' | 'CONFIRMED' | 'COMPLETED' | 'NO_SHOW' | 'CANCELLED' | 'FAILED'
-export type PaymentStatus = 'unpaid' | 'partially_paid' | 'paid'
+export type PaymentStatus = 'unpaid' | 'partially_paid' | 'paid' | 'refunded'
 /** Mirrors bob-admin constants/booking.js (stored values; labels in ./constants.ts). */
 export type BookingSource =
   | 'website' | 'meta' | 'walk_in' | 'phone' | 'whatsapp' | 'facebook' | 'landing_popup' | 'website_form'

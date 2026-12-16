@@ -24,7 +24,7 @@ export const REFUND_METHOD_SHORT: Record<RefundMethod, string> = {
 
 export const REFUND_STATUS_BADGE: Record<RefundStatus, { label: string; tone: BadgeTone }> = {
   pending: { label: 'Processing', tone: 'warning' },
-  processed: { label: 'Refunded', tone: 'success' },
+  processed: { label: 'Refunded', tone: 'warning' },
   failed: { label: 'Failed', tone: 'danger' },
 }
 

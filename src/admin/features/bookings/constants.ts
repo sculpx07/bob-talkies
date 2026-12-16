@@ -16,6 +16,7 @@ export const PAYMENT_STATUS_BADGE: Record<PaymentStatus, { label: string; tone: 
   unpaid: { label: 'Unpaid', tone: 'danger' },
   partially_paid: { label: 'Part paid', tone: 'warning' },
   paid: { label: 'Paid', tone: 'success' },
+  refunded: { label: 'Refunded', tone: 'warning' },
 }
 
 /** Statuses that keep a slot taken (same as the backend's OCCUPYING_STATUSES). */
