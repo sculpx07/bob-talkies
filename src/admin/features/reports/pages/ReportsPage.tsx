@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { BadgePercent, CalendarCheck, Download, IndianRupee, Receipt, Ticket, Wallet } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
-import { Delta, TrendBars } from '@/admin/components/charts'
-import { Button, Card, CardBody, CardHeader, ErrorState, LoadingBlock, SegmentedControl, StatCard, useToast } from '@/admin/components/ui'
+import { Delta } from '@/admin/components/charts'
+import { Card, CardBody, CardHeader, REPORT_CARDS, RevenueChart, SOFT_FIELDS, StatCard } from '../components/reportStyle'
+import { Button, ErrorState, LoadingBlock, SegmentedControl, useToast } from '@/admin/components/ui'
+import { cn } from '@/admin/lib/utils/cn'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDate } from '@/admin/lib/utils/date'
@@ -13,6 +15,8 @@ import { ReportFilters } from '../components/ReportFilters'
 import { WebsiteReportView } from '../components/WebsiteReportView'
 import type { DailyPoint } from '../types'
 import { presetRange, rangeLabel, shortDate } from '../utils'
+
+
 
 type Metric = 'revenuePaise' | 'collectedPaise' | 'bookings'
 const METRICS: { value: Metric; label: string; title: string; description: string }[] = [
@@ -61,7 +65,7 @@ export default function ReportsPage() {
           <>
             <SegmentedControl label="Report" options={VIEWS} value={view} onChange={(v) => setFilters({ view: v })} />
             {view === 'sales' && (
-              <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCsv} loading={exporter.isPending} disabled={invalid}>
+              <Button variant="secondary" className="!rounded-full border-slate-200 px-5" leftIcon={<Download className="h-4 w-4" />} onClick={exportCsv} loading={exporter.isPending} disabled={invalid}>
                 Export bookings (CSV)
               </Button>
             )}
@@ -69,8 +73,8 @@ export default function ReportsPage() {
         }
       />
 
-      <Card className="mb-6">
-        <CardBody>
+      <Card className="mb-8 !border-0 !bg-transparent !shadow-none">
+        <CardBody className={cn('px-0 py-0', SOFT_FIELDS)}>
           <ReportFilters value={f} onChange={setFilters} showTheatre={view === 'sales'} />
           {invalid && <p role="alert" className="mt-2 text-sm text-red-600">The end date must be on or after the start date.</p>}
         </CardBody>
@@ -84,7 +88,7 @@ export default function ReportsPage() {
         <LoadingBlock />
       ) : (
         <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             <StatCard label="Revenue booked" value={formatPaise(s.totals.revenuePaise)} icon={<IndianRupee />} tone="brand"
               hint={<Delta current={s.totals.revenuePaise} previous={s.previous.revenuePaise} />} />
             <StatCard label="Money collected" value={formatPaise(s.totals.collectedPaise)} icon={<Wallet />} tone="success"
@@ -99,19 +103,20 @@ export default function ReportsPage() {
               hint={<><span className="mr-1">{s.totals.cancelled} cancelled · {s.totals.noShows} no-show ·</span><Delta current={s.totals.cancellationRate} previous={s.previous.cancellationRate} lowerIsBetter points /></>} />
           </div>
 
-          <Card className="mb-6">
+          <Card className="mb-8">
             <CardHeader
               title={m.title}
               description={m.description}
               actions={<SegmentedControl label="Chart shows" options={METRICS} value={metric} onChange={setMetric} />}
             />
             <CardBody>
-              <TrendBars
+              <RevenueChart
+                height={176}
                 ariaLabel={`${m.title}, ${rangeLabel(s.range.from, s.range.to)}`}
                 format={fmt}
                 points={s.daily.map((d) => ({ label: shortDate(d.date), value: d[metric], details: <>{formatDate(d.date)}<br />{details(d)}</> }))}
               />
-              <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-sm sm:grid-cols-4">
+              <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-100 pt-5 text-sm sm:grid-cols-4">
                 {([
                   ['Still to collect', formatPaise(s.totals.outstandingPaise)],
                   ['Discounts given', formatPaise(s.totals.discountPaise)],
@@ -127,7 +132,9 @@ export default function ReportsPage() {
             </CardBody>
           </Card>
 
-          <BreakdownCards s={s} />
+          <div className={REPORT_CARDS}>
+            <BreakdownCards s={s} />
+          </div>
           <p className="mt-6 text-xs text-slate-500">
             Revenue counts confirmed, completed and no-show bookings by their celebration date. Occupancy uses today's slot setup and skips blocked dates.
           </p>

@@ -18,7 +18,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <span className="rounded-md bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">{BRAND.product}</span>
       </div>
 
-      <div className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+      <div className="flex-1 space-y-6 overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {NAV_SECTIONS.map((section, i) => {
           const items = section.items.filter((item) => can(item.permission) && !(item.hideWhenCrmManaged && crmManaged))
           if (!items.length) return null

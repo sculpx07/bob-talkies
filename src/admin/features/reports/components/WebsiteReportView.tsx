@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Eye, MessageCircle, Phone, Repeat, UserPlus, Users } from 'lucide-react'
-import { BarList, TrendBars } from '@/admin/components/charts'
-import { Card, CardBody, CardHeader, ErrorState, LoadingBlock, StatCard } from '@/admin/components/ui'
+import { BarList } from '@/admin/components/charts'
+import { ErrorState, LoadingBlock } from '@/admin/components/ui'
+import { BAR_SKIN, Card, CardBody, CardHeader, RevenueChart, StatCard } from './reportStyle'
 import { formatDate } from '@/admin/lib/utils/date'
 import { useWebsiteReport } from '../api'
 import { rangeLabel, shortDate } from '../utils'
@@ -36,8 +37,8 @@ export function WebsiteReportView({ from, to, enabled }: { from: string; to: str
   const t = w.totals
   const started = w.funnel[0]?.count ?? 0
   return (
-    <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className={`${BAR_SKIN} ${query.isPlaceholderData ? 'opacity-60 transition-opacity' : ''}`}>
+      <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard label="Visits" value={t.visits.toLocaleString('en-IN')} icon={<Eye />} tone="brand" hint="One visit = one browser tab session" />
         <StatCard label="Unique visitors" value={t.visitors.toLocaleString('en-IN')} icon={<Users />} hint="One visitor = one browser" />
         <StatCard label="New visitors" value={t.newVisitors.toLocaleString('en-IN')} icon={<UserPlus />} hint="First seen in this period" />
@@ -46,10 +47,11 @@ export function WebsiteReportView({ from, to, enabled }: { from: string; to: str
         <StatCard label="Call clicks" value={t.callClicks.toLocaleString('en-IN')} icon={<Phone />} hint="Clicks on a phone number" />
       </div>
 
-      <Card className="mb-6">
+      <Card className="mb-8">
         <CardHeader title="Visits by day" description="Visits (tab sessions) that reached the website each day." />
         <CardBody>
-          <TrendBars
+          <RevenueChart
+            height={176}
             ariaLabel={`Website visits, ${rangeLabel(w.range.from, w.range.to)}`}
             format={(v) => plural(v, 'visit')}
             points={w.daily.map((d) => ({ label: shortDate(d.date), value: d.visits, details: <>{formatDate(d.date)}<br />{plural(d.visitors, 'visitor')}</> }))}
@@ -57,7 +59,7 @@ export function WebsiteReportView({ from, to, enabled }: { from: string; to: str
         </CardBody>
       </Card>
 
-      <Card className="mb-6">
+      <Card className="mb-8">
         <CardHeader title="Booking funnel" description="Visits that reached each step of the online booking, and how many were lost since the step before." />
         <CardBody>
           <BarList
@@ -74,7 +76,7 @@ export function WebsiteReportView({ from, to, enabled }: { from: string; to: str
         </CardBody>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-8 lg:grid-cols-2">
         <Section title="Most viewed pages" description="Page views in this period.">
           <BarList
             rows={w.topPages.map((p) => ({ key: p.page, label: p.page, value: p.views, display: plural(p.views, 'view'), hint: plural(p.visits, 'visit') }))}

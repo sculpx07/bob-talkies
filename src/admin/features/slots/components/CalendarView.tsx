@@ -24,12 +24,12 @@ type Look = 'booked' | 'held' | 'tried' | 'open' | 'blocked'
 type Ev = { key: string; date: string; start: string; range: string; theatre: string; lines: string[]; look: Look; href?: string; guests?: number }
 
 /** bordered, tinted chip per kind of event */
-const SOLID: Record<Look, string> = {
-  booked: 'border-violet-300 bg-violet-50 text-violet-900 hover:border-violet-500',
-  held: 'border-amber-300 bg-amber-50 text-amber-900 hover:border-amber-500',
-  tried: 'border-red-300 bg-red-50 text-red-900 hover:border-red-500',
-  open: 'border-emerald-200 bg-emerald-50/60 text-emerald-900 hover:border-emerald-500',
-  blocked: 'border-slate-200 bg-slate-100 text-slate-500',
+const STATUS_TEXT: Record<Look, string> = {
+  booked: 'text-slate-900',
+  held: 'text-amber-700',
+  tried: 'text-rose-600',
+  open: 'text-emerald-700',
+  blocked: 'text-slate-400',
 }
 const DOT: Record<Look, string> = { booked: 'bg-violet-600', held: 'bg-amber-500', tried: 'bg-rose-500', open: 'bg-emerald-500', blocked: 'bg-slate-400' }
 
@@ -51,20 +51,25 @@ function eventsOf(day: DayBoard | undefined): Ev[] {
   return out.sort((a, b) => a.start.localeCompare(b.start) || a.theatre.localeCompare(b.theatre))
 }
 
-/** Event card: time range, theatre, who. Every line wraps, nothing is cut off. */
+/** Event row: a small status dot, the time range, theatre and who. Plain text on white, no box. */
 function EventCard({ e, compact }: { e: Ev; compact?: boolean }) {
-  const cls = cn('block rounded-lg border text-xs transition-colors', compact ? 'px-1.5 py-1' : 'px-2.5 py-2', SOLID[e.look])
-  // on a booking or hold the first line is the customer's name
-  const named = e.look === 'booked' || e.look === 'held'
+  const cls = cn('group block border-t border-slate-100 px-1 py-2.5 first:border-t-0 transition-colors hover:bg-slate-50/70', e.href && 'focus-ring')
+  const t = 'break-words'
   const body = (
     <>
-      <p className="font-semibold tabular-nums leading-snug">{e.range}</p>
-      <p className="mt-1 flex items-start gap-1.5 break-words font-semibold leading-snug"><Clapperboard className="mt-0.5 h-3 w-3 shrink-0 opacity-90" />{e.theatre}</p>
-      {e.lines.map((l, i) => <p key={i} className={cn('mt-0.5 break-words leading-snug', i === 0 ? 'font-semibold' : 'opacity-80', i === 0 && named && 'text-sm font-medium')}>{l}</p>)}
-      {e.guests ? <p className="mt-0.5 flex items-center gap-1.5 opacity-90"><Users className="h-3 w-3 shrink-0" />{e.guests} guests</p> : null}
+      <p className="flex items-start gap-2">
+        <span aria-hidden="true" className={cn('mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full', DOT[e.look])} />
+        <span className="break-words text-[12px] font-semibold leading-4 tabular-nums text-slate-900">{e.range}</span>
+      </p>
+      <div className="pl-[14px]">
+        <p className={cn('mt-0.5 text-[11.5px] text-slate-500', t)}>{e.theatre}</p>
+        {e.lines.map((l, i) => <p key={i} className={cn('text-[11.5px] leading-4', t, i === 0 ? cn('mt-0.5 font-medium', STATUS_TEXT[e.look]) : 'text-slate-400')}>{l}</p>)}
+        {e.guests ? <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-400"><Users className="h-3 w-3 shrink-0" />{e.guests} guests</p> : null}
+      </div>
     </>
   )
-  return e.href ? <Link to={e.href} className={cn('focus-ring', cls)}>{body}</Link> : <div className={cls}>{body}</div>
+  const full = [e.range, e.theatre, ...e.lines, e.guests ? `${e.guests} guests` : ''].filter(Boolean).join(' · ')
+  return e.href ? <Link to={e.href} title={full} className={cls}>{body}</Link> : <div title={full} className={cls}>{body}</div>
 }
 
 /**
@@ -96,18 +101,18 @@ export function CalendarView({ theatreId }: { /** only this theatre; all theatre
   )
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <IconButton label="Previous" variant="secondary" onClick={() => go(-1)}><ChevronLeft className="h-4 w-4" /></IconButton>
-          <IconButton label="Next" variant="secondary" onClick={() => go(1)}><ChevronRight className="h-4 w-4" /></IconButton>
-          <h2 className="text-sm font-medium text-slate-900">{periodLabel(period)}</h2>
-          <Button variant="secondary" size="sm" onClick={() => setAnchor(today)}>Today</Button>
+    <Card className="!rounded-xl !border-slate-200 !shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-4 px-6 pb-3 pt-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <IconButton label="Previous" variant="secondary" className="!rounded-full" onClick={() => go(-1)}><ChevronLeft className="h-4 w-4" /></IconButton>
+          <IconButton label="Next" variant="secondary" className="!rounded-full" onClick={() => go(1)}><ChevronRight className="h-4 w-4" /></IconButton>
+          <h2 className="px-1 text-lg font-semibold tracking-tight text-slate-900">{periodLabel(period)}</h2>
+          <Button variant="secondary" size="sm" className="!rounded-full px-4" onClick={() => setAnchor(today)}>Today</Button>
         </div>
         <SegmentedControl<View> label="Calendar view" value={view} onChange={setView} options={VIEWS} />
       </div>
 
-      <div className="p-4">
+      <div className="p-6 pt-3">
         {board.error ? (
           <ErrorState error={board.error} retry={() => board.refetch()} />
         ) : board.isLoading ? (
@@ -117,12 +122,12 @@ export function CalendarView({ theatreId }: { /** only this theatre; all theatre
             {days[0]?.theatres.map((t) => {
               const evs = eventsOf({ ...days[0], theatres: [t] })
               return (
-                <section key={t.theatre.id} className="rounded-lg border border-slate-200 p-3">
+                <section key={t.theatre.id} className="rounded-xl border border-slate-200 bg-white p-4">
                   <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900">
                     <Clapperboard className="h-4 w-4 text-slate-400" />
                     {t.theatre.name}
                   </h3>
-                  <div className="space-y-2">
+                  <div>
                     {evs.length ? evs.map((e) => <EventCard key={e.key} e={e} />) : <p className="py-4 text-center text-sm text-slate-400">No slots run this day</p>}
                   </div>
                 </section>
@@ -136,9 +141,9 @@ export function CalendarView({ theatreId }: { /** only this theatre; all theatre
               const busy = evs.filter((e) => e.look !== 'open' && e.look !== 'blocked')
               const open = evs.length - busy.length
               return (
-                <section key={d.date} className="flex flex-col gap-3 rounded-lg border border-slate-200 p-3 sm:flex-row">
+                <section key={d.date} className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row">
                   <div className="flex shrink-0 items-center gap-3 sm:w-24 sm:flex-col sm:items-start sm:gap-1">
-                    <span className={'flex h-14 w-14 flex-col items-center justify-center rounded-lg bg-slate-100 leading-none text-slate-900'}>
+                    <span className={'flex h-14 w-14 flex-col items-center justify-center rounded-lg border border-slate-200 bg-white leading-none text-slate-900'}>
                       <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70">{format(parseISO(d.date), 'EEE')}</span>
                       <span className="mt-0.5 text-xl font-semibold tabular-nums">{format(parseISO(d.date), 'd')}</span>
                     </span>
@@ -152,11 +157,12 @@ export function CalendarView({ theatreId }: { /** only this theatre; all theatre
             {!days.some((d) => eventsOf(d).some((e) => e.look !== 'open' && e.look !== 'blocked')) && <p className="py-10 text-center text-sm text-slate-500">No bookings in this period.</p>}
           </div>
         ) : (
-          <>
-            <div className="mb-1 grid grid-cols-7 gap-1 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
-              {Array.from({ length: 7 }, (_, i) => <div key={i} className={i > 4 ? 'text-slate-400' : undefined}>{format(addDays(startOfWeek(new Date(), WEEK), i), 'EEE')}</div>)}
+          <div>
+            <div>
+            <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] pb-2 text-left text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
+              {Array.from({ length: 7 }, (_, i) => <div key={i} className={cn('px-2.5', i > 4 && 'text-slate-300')}>{format(addDays(startOfWeek(new Date(), WEEK), i), 'EEE')}</div>)}
             </div>
-            <div className={cn('grid grid-cols-7 gap-1', board.isPlaceholderData && 'opacity-60')}>
+            <div className={cn('grid grid-cols-[repeat(7,minmax(0,1fr))] border-l border-t border-slate-200', board.isPlaceholderData && 'opacity-60')}>
               {cells.map((d) => {
                 const date = iso(d)
                 const evs = eventsOf(byDate.get(date))
@@ -167,14 +173,14 @@ export function CalendarView({ theatreId }: { /** only this theatre; all theatre
                 const hidden = list.length - shown.length
                 const outside = view === 'month' && d.getMonth() !== month
                 return (
-                  <div key={date} className={cn('flex min-h-[7rem] min-w-0 flex-col gap-1 rounded-lg border border-slate-200 p-1.5', outside ? 'opacity-50' : d.getDay() === 0 || d.getDay() === 6 ? 'bg-slate-50' : '', view === 'week' && 'min-h-[22rem]')}>
-                    <button type="button" onClick={() => showDay(date)} className={cn('focus-ring flex h-6 min-w-6 items-center justify-center self-start rounded-md px-1 text-xs font-semibold tabular-nums', date === today ? 'bg-violet-600 text-white' : 'text-slate-700 hover:bg-slate-100')}>
+                  <div key={date} className={cn('flex min-h-[8rem] min-w-0 flex-col border-b border-r border-slate-200 px-2.5 pb-2 pt-3', outside ? 'bg-slate-50/60' : 'bg-white', view === 'week' && 'min-h-[22rem]')}>
+                    <button type="button" onClick={() => showDay(date)} className={cn('focus-ring mb-1 inline-flex self-start rounded text-xs tabular-nums hover:text-slate-900', outside ? 'text-slate-300' : date === today ? 'font-bold text-slate-900' : 'font-medium text-slate-500')}>
                       {d.getDate()}
                     </button>
                     {shown.map((e) => <EventCard key={e.key} e={e} compact />)}
-                    {hidden > 0 && <button type="button" onClick={() => showDay(date)} className="text-left text-[11px] font-semibold text-violet-700 hover:underline">+{hidden} more</button>}
+                    {hidden > 0 && <button type="button" onClick={() => showDay(date)} className="mt-1 text-left text-[11px] font-medium text-slate-500 hover:text-slate-900">+{hidden} more</button>}
                     {view === 'month' && open > 0 && !outside && (
-                      <button type="button" onClick={() => showDay(date)} className="mt-auto flex items-center gap-1 text-left text-[11px] font-medium text-emerald-700">
+                      <button type="button" onClick={() => showDay(date)} className="mt-auto flex items-center gap-1.5 pt-2 text-left text-[11px] text-emerald-700">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{open} open
                       </button>
                     )}
@@ -182,9 +188,10 @@ export function CalendarView({ theatreId }: { /** only this theatre; all theatre
                 )
               })}
             </div>
-          </>
+            </div>
+          </div>
         )}
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
           {([['booked', 'Booked'], ['held', 'Held'], ['tried', 'Tried, not booked'], ['open', 'Open'], ['blocked', 'Blocked']] as const).map(([k, l]) => (
             <span key={k} className="inline-flex items-center gap-1.5"><span className={cn('h-2.5 w-2.5 rounded-full', DOT[k])} />{l}</span>
           ))}

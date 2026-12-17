@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState, type HTMLAttributes, type ReactNode } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Star, Tag, X } from 'lucide-react'
+import { ChevronLeft, Star, Tag, X } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Badge, Button, Card, CardBody, CardHeader, Checkbox, FormField, Input, MoneyInput, SegmentedControl, Select, Switch, Textarea, useToast,
+  Badge, Button, Checkbox, FormField, Input, MoneyInput, SegmentedControl, Select, Switch, Textarea, useToast,
 } from '@/admin/components/ui'
 import { OCCASIONS } from '@/admin/constants/catalog'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
@@ -34,7 +34,33 @@ import { countedGuests, guestCountSummary, kidsRuleText } from '@/lib/guestCount
 import { useKidsRule } from '@/features/site/api'
 import { extraChargeText } from '@/features/booking/capacity'
 import { InstantDiscountCard } from '../components/InstantDiscountCard'
+import { cn } from '@/admin/lib/utils/cn'
 import { discountDraftSchema, discountForBooking, discountForQuote, EMPTY_DISCOUNT } from '../manualDiscount'
+
+/* Page-scoped look for the cards on this page: soft, rounded, airy. Same props as the shared Card parts. */
+function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn('rounded-3xl border border-slate-100 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03),0_12px_32px_-20px_rgba(15,23,42,0.18)]', className)} {...rest} />
+}
+function CardHeader({ title, description, actions, className }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex flex-wrap items-start justify-between gap-3 px-7 pb-1 pt-6', className)}>
+      <div className="min-w-0">
+        <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">{title}</h2>
+        {description && <p className="mt-1 text-[13px] leading-5 text-slate-500">{description}</p>}
+      </div>
+      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+    </div>
+  )
+}
+function CardBody({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn('px-7 pb-7 pt-4', className)} {...rest} />
+}
+
+/** Gives the shared cards used by other components (price panel, instant discount) the same look. */
+const SKIN_EXTERNAL = '[&>div]:rounded-3xl [&>div]:border-slate-100 [&>div]:shadow-[0_1px_2px_rgba(15,23,42,0.03),0_12px_32px_-20px_rgba(15,23,42,0.18)] [&>div>div:first-child]:border-b-0 [&>div>div:first-child]:px-7 [&>div>div:first-child]:pt-6'
+
+/** Softer, rounder form controls for this page only. */
+const SOFT_FIELDS = '[&_.field]:rounded-xl [&_.field]:border-slate-200 [&_.field]:bg-slate-50/70 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_input.field]:h-11 [&_select.field]:h-11'
 
 const STAFF_SOURCES = STAFF_BOOKING_SOURCES
 
@@ -245,15 +271,19 @@ export default function NewBookingPage() {
       <PageHeader
         title="New booking"
         description="Phone, WhatsApp or walk-in. The price updates as you choose."
-        back={lead ? { to: `/leads/${lead.id}`, label: `${lead.name}'s enquiry` } : { to: '/bookings', label: 'Bookings' }}
+        actions={(
+          <Link to={lead ? `/leads/${lead.id}` : '/bookings'} className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm transition-colors hover:border-slate-300 hover:text-slate-900">
+            <ChevronLeft className="h-4 w-4" /> {lead ? `${lead.name}'s enquiry` : 'Bookings'}
+          </Link>
+        )}
       />
       {lead && (
         <div className="mb-6 rounded-xl bg-violet-50 px-4 py-3 text-sm text-violet-800">
           Booking for <strong>{lead.name}</strong>'s enquiry. Their details are filled in, and the enquiry is marked converted when you save.
         </div>
       )}
-      <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <form onSubmit={submit} noValidate className={cn('grid gap-8 lg:grid-cols-3', SOFT_FIELDS)}>
+        <div className="space-y-8 lg:col-span-2">
           <Card>
             <CardHeader title="When" />
             <CardBody className="space-y-4">
@@ -352,7 +382,7 @@ export default function NewBookingPage() {
           </Card>
         </div>
 
-        <div className="space-y-6 lg:sticky lg:top-20 lg:self-start">
+        <div className="space-y-8 lg:sticky lg:top-20 lg:self-start">
           <Card>
             <CardHeader title="Coupon" />
             <CardBody>
@@ -373,14 +403,16 @@ export default function NewBookingPage() {
           </Card>
 
           {mayDiscount && (
+            <div className={SKIN_EXTERNAL}>
             <Controller control={control} name="discount" render={({ field }) => (
-              <InstantDiscountCard
-                value={field.value}
-                onChange={field.onChange}
-                errors={{ amount: errors.discount?.amount?.message, reason: errors.discount?.reason?.message }}
-                appliedPaise={manualDiscount ? q?.manualDiscount?.discountPaise : undefined}
-              />
-            )} />
+                <InstantDiscountCard
+                  value={field.value}
+                  onChange={field.onChange}
+                  errors={{ amount: errors.discount?.amount?.message, reason: errors.discount?.reason?.message }}
+                  appliedPaise={manualDiscount ? q?.manualDiscount?.discountPaise : undefined}
+                />
+              )} />
+            </div>
           )}
 
           {/* BOB Points of the customer typed in (by mobile) */}
@@ -405,7 +437,9 @@ export default function NewBookingPage() {
             </Card>
           )}
 
-          <QuotePanel quote={q} loading={quote.isLoading} error={quoteInput ? quote.error : undefined} refreshing={quote.isFetching && Boolean(q)} />
+          <div className={SKIN_EXTERNAL}>
+            <QuotePanel quote={q} loading={quote.isLoading} error={quoteInput ? quote.error : undefined} refreshing={quote.isFetching && Boolean(q)} />
+          </div>
 
           <Card>
             <CardHeader title="Save as" />
