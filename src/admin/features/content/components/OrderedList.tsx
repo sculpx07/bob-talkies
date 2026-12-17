@@ -49,11 +49,11 @@ export function OrderedList<T extends OrderedRow>({
   ]
 
   return (
-    <ol className="divide-y divide-slate-100">
+    <ol className="space-y-3">
       {items.map((item, i) => (
-        <li key={item.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50/60">
-          <span className="w-6 shrink-0 text-right text-xs tabular-nums text-slate-400">{i + 1}</span>
-          <button type="button" onClick={() => onEdit(item)} className="focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-md text-left">
+        <li key={item.id} className="flex items-center gap-4 rounded-[24px] bg-white px-6 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_12px_28px_-20px_rgba(15,23,42,0.25)] transition-all duration-200 hover:shadow-[0_16px_32px_-20px_rgba(15,23,42,0.3)]">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-medium tabular-nums text-slate-500">{i + 1}</span>
+          <button type="button" onClick={() => onEdit(item)} className="focus-ring flex min-w-0 flex-1 items-center gap-4 rounded-xl text-left">
             {renderItem(item)}
           </button>
           {!item.isActive && <Badge dot>Hidden</Badge>}

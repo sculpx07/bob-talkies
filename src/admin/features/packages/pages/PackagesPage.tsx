@@ -5,6 +5,7 @@ import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
   Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, IconButton, LoadingBlock, Menu, SearchInput, Select, Switch, useToast,
 } from '@/admin/components/ui'
+import { PILL_BUTTON, PILL_SEARCH, PILL_SELECT } from '@/admin/components/ui/pillStyles'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatPaise } from '@/admin/lib/utils/money'
@@ -30,10 +31,20 @@ const STATUS_QUERY: Record<string, { isAvailable?: boolean; showOnWebsite?: bool
   admin_only: { isAvailable: true, showOnWebsite: false },
 }
 
+/** Visual-only: each tier gets its own colour theme (card tint, accent bar, price tile, tick colour). */
+const TIER_THEME: Record<PackageTier, { card: string; bar: string; tile: string; tick: string; chip: string }> = {
+  silver: { card: 'to-slate-100/80 border-slate-200/80', bar: 'from-slate-300 to-slate-400', tile: 'bg-slate-100/80', tick: 'bg-slate-200 text-slate-600', chip: 'bg-slate-100 text-slate-700' },
+  gold: { card: 'to-amber-100/70 border-amber-200/70', bar: 'from-amber-300 to-amber-500', tile: 'bg-amber-100/60', tick: 'bg-amber-100 text-amber-700', chip: 'bg-amber-100 text-amber-800' },
+  diamond: { card: 'to-sky-100/70 border-sky-200/70', bar: 'from-sky-300 to-sky-500', tile: 'bg-sky-100/60', tick: 'bg-sky-100 text-sky-700', chip: 'bg-sky-100 text-sky-800' },
+  platinum: { card: 'to-violet-100/70 border-violet-200/70', bar: 'from-violet-400 to-violet-600', tile: 'bg-violet-100/60', tick: 'bg-violet-100 text-violet-700', chip: 'bg-violet-100 text-violet-800' },
+  custom: { card: 'to-emerald-100/60 border-emerald-200/70', bar: 'from-emerald-300 to-emerald-500', tile: 'bg-emerald-100/50', tick: 'bg-emerald-100 text-emerald-700', chip: 'bg-emerald-100 text-emerald-800' },
+}
+
 function PackageCard({ pkg, canDelete, onEdit, onDelete }: { pkg: CelebrationPackage; canDelete: boolean; onEdit: () => void; onDelete: () => void }) {
   const toast = useToast()
   const setStatus = useSetPackageStatus()
   const tier = tierOption(pkg.tier)
+  const th = TIER_THEME[tier.value]
   const change = (status: { isAvailable?: boolean; showOnWebsite?: boolean }, done: string) =>
     setStatus.mutate({ id: pkg.id, ...status }, {
       onSuccess: () => toast.success(done),
@@ -43,14 +54,15 @@ function PackageCard({ pkg, canDelete, onEdit, onDelete }: { pkg: CelebrationPac
   const setOnWebsite = (on: boolean) => change({ showOnWebsite: on }, on ? `${pkg.name} is shown on the website` : `${pkg.name} is hidden from the website (admin bookings only)`)
 
   return (
-    <Card className="flex flex-col p-5" aria-label={pkg.name}>
+    <Card className={`relative flex flex-col overflow-hidden !rounded-[28px] !border-0 bg-gradient-to-b from-white via-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_18px_40px_-24px_rgba(15,23,42,0.25)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)] ${th.card}`} aria-label={pkg.name}>
+      <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${th.bar}`} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone={tier.tone}>{tier.label}</Badge>
-            {pkg.badge && <Badge tone="brand">{pkg.badge}</Badge>}
+            <Badge tone={tier.tone} className={`px-3 py-1 text-[11px] font-semibold uppercase tracking-wider ring-0 ${th.chip}`}>{tier.label}</Badge>
+            {pkg.badge && <Badge tone="brand" className="px-3 py-1 text-[11px] font-semibold ring-0">{pkg.badge}</Badge>}
           </div>
-          <h2 className="mt-2 text-lg font-semibold text-slate-900">{pkg.name}</h2>
+          <h2 className="mt-3 text-xl font-semibold tracking-tight text-slate-900">{pkg.name}</h2>
         </div>
         <Menu
           items={[
@@ -60,22 +72,22 @@ function PackageCard({ pkg, canDelete, onEdit, onDelete }: { pkg: CelebrationPac
           trigger={<IconButton label={`Actions for ${pkg.name}`}><MoreHorizontal className="h-4 w-4" /></IconButton>}
         />
       </div>
-      {pkg.description && <p className="mt-1 text-sm text-slate-600">{pkg.description}</p>}
-      <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-lg bg-slate-50 px-3 py-2"><dt className="text-xs text-slate-500">Weekday</dt><dd className="font-semibold tabular-nums">{formatPaise(pkg.pricePaise)}</dd></div>
-        <div className="rounded-lg bg-slate-50 px-3 py-2"><dt className="text-xs text-slate-500">Weekend</dt><dd className="font-semibold tabular-nums">{formatPaise(pkg.weekendPricePaise)}</dd></div>
+      {pkg.description && <p className="mt-2 text-[13px] leading-5 text-slate-500">{pkg.description}</p>}
+      <dl className="mt-5 grid grid-cols-2 gap-2.5 text-sm">
+        <div className={`rounded-2xl px-4 py-3 ${th.tile}`}><dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Weekday</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">{formatPaise(pkg.pricePaise)}</dd></div>
+        <div className={`rounded-2xl px-4 py-3 ${th.tile}`}><dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Weekend</dt><dd className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">{formatPaise(pkg.weekendPricePaise)}</dd></div>
       </dl>
-      <ul className="mt-4 flex-1 space-y-1 text-sm text-slate-700">
+      <ul className="mt-5 flex-1 space-y-2.5 text-[13.5px] text-slate-700">
         {packageItems(pkg).slice(0, 5).map((inc) => (
-          <li key={inc} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />{inc}</li>
+          <li key={inc} className="flex items-start gap-2.5"><span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${th.tick}`}><Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" /></span>{inc}</li>
         ))}
-        {packageItems(pkg).length > 5 && <li className="pl-6 text-xs text-slate-500">+{packageItems(pkg).length - 5} more</li>}
+        {packageItems(pkg).length > 5 && <li className="pl-7 text-xs text-slate-400">+{packageItems(pkg).length - 5} more</li>}
       </ul>
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+      <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-400">
         <Users className="h-3.5 w-3.5" aria-hidden="true" /> {pkg.includedGuests} guests ·{' '}
         {pkg.theatres.length ? pkg.theatres.map((t) => t.name).join(', ') : 'Every theatre'}
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-3">
+      <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-200/60 pt-4">
         <Switch checked={pkg.isAvailable} disabled={setStatus.isPending} onChange={setActive} label="Active" />
         <Switch checked={pkg.isAvailable && pkg.showOnWebsite} disabled={setStatus.isPending || !pkg.isAvailable} onChange={setOnWebsite} label="On website" />
       </div>
@@ -114,13 +126,13 @@ export default function PackagesPage() {
       <PageHeader
         title="Packages"
         description="Celebration packages on the website's Packages page."
-        actions={<Can permission={PERMISSIONS.PACKAGES_CREATE}><Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add package</Button></Can>}
+        actions={<Can permission={PERMISSIONS.PACKAGES_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add package</Button></Can>}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <SearchInput value={f.search} onChange={(search) => setFilters({ search })} placeholder="Name or inclusion" />
-        <div className="w-40"><Select aria-label="Tier" value={f.tier} onChange={(e) => setFilters({ tier: e.target.value })} placeholder="Any tier" options={TIER_OPTIONS.map(({ value, label }) => ({ value, label }))} /></div>
-        <div className="w-40"><Select aria-label="Status" value={f.status} onChange={(e) => setFilters({ status: e.target.value })} placeholder="Any status" options={STATUS_OPTIONS} /></div>
+        <SearchInput className={PILL_SEARCH} value={f.search} onChange={(search) => setFilters({ search })} placeholder="Name or inclusion" />
+        <div className="w-40"><Select className={PILL_SELECT} aria-label="Tier" value={f.tier} onChange={(e) => setFilters({ tier: e.target.value })} placeholder="Any tier" options={TIER_OPTIONS.map(({ value, label }) => ({ value, label }))} /></div>
+        <div className="w-40"><Select className={PILL_SELECT} aria-label="Status" value={f.status} onChange={(e) => setFilters({ status: e.target.value })} placeholder="Any status" options={STATUS_OPTIONS} /></div>
         {hasFilters && <Button variant="ghost" size="sm" onClick={reset}>Clear filters</Button>}
       </div>
 
@@ -137,7 +149,7 @@ export default function PackagesPage() {
           />
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2">
           {packages.map((p) => (
             <PackageCard key={p.id} pkg={p} canDelete={can(PERMISSIONS.PACKAGES_DELETE)} onEdit={() => setEditing(p)} onDelete={() => setDeleting(p)} />
           ))}

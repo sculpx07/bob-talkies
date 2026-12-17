@@ -27,9 +27,8 @@ const ROW_CARDS = [
   '[&_table]:w-full [&_table]:border-separate [&_table]:border-spacing-y-4 [&_table]:divide-y-0',
   '[&_thead]:bg-transparent [&_tbody]:divide-y-0 [&_tbody]:bg-transparent',
   '[&_th:first-child]:pl-8 [&_th:last-child]:pr-8 [&_th]:px-4 [&_th]:py-2 [&_th]:text-[10px] [&_th]:font-semibold [&_th]:tracking-[0.16em] [&_th]:text-slate-400',
-  '[&_tbody_td]:border-y [&_tbody_td]:border-slate-100 [&_tbody_td]:bg-white [&_tbody_td]:px-4 [&_tbody_td]:py-5 [&_tbody_td]:shadow-[0_10px_14px_-12px_rgba(15,23,42,0.25)] [&_tbody_td]:transition-colors',
-  '[&_tbody_td:first-child]:rounded-l-[32px] [&_tbody_td:first-child]:border-l [&_tbody_td:first-child]:pl-8 [&_tbody_td:last-child]:rounded-r-[32px] [&_tbody_td:last-child]:border-r [&_tbody_td:last-child]:pr-8',
-  '[&_tbody_tr:hover_td]:border-violet-200 [&_tbody_tr:hover_td]:bg-violet-50/40',
+  '[&_tbody_td]:bg-white [&_tbody_td]:outline [&_tbody_td]:outline-1 [&_tbody_td]:outline-white [&_tbody_td]:px-4 [&_tbody_td]:py-5 [&_tbody_td]:transition-colors',
+  '[&_tbody_td:first-child]:rounded-l-[32px] [&_tbody_td:first-child]:pl-8 [&_tbody_td:last-child]:rounded-r-[32px] [&_tbody_td:last-child]:pr-8',
 ].join(' ')
 
 type CardTone = 'neutral' | 'brand' | 'warning' | 'success'
@@ -191,7 +190,7 @@ function CustomersList({ onOpen }: { onOpen: (mobile: string) => void }) {
         <StatCard label="Pending points" value={`${(s?.pendingPoints ?? 0).toLocaleString('en-IN')} pts`} icon={<Hourglass />} tone={s?.pendingPoints ? 'warning' : 'neutral'} loading={query.isLoading} hint={s ? `Added when ${s.awaitingBookings} confirmed booking${s.awaitingBookings === 1 ? ' is' : 's are'} completed` : undefined} />
         <StatCard label="Customers" value={String(s?.customers ?? 0)} icon={<Users />} loading={query.isLoading} hint="Website logins and everyone who booked" />
       </div>
-      <Card className="overflow-hidden border-0 bg-transparent shadow-none">
+      <Card className="border-0 bg-transparent shadow-none">
         <div className="flex flex-wrap items-center gap-3 px-1 pb-1">
           <SearchInput className={PILL_SEARCH} value={f.search} onChange={(search) => setFilters({ search })} placeholder="Name or mobile" />
           <div className="w-52">
@@ -334,7 +333,7 @@ function ReferralsTab({ canAdjust }: { canAdjust: boolean }) {
           <Badge key={s} tone={REFERRAL_STATUS_BADGE[s].tone}>{REFERRAL_STATUS_BADGE[s].label}: {counts?.[s] ?? 0}</Badge>
         ))}
       </div>
-      <Card className="overflow-hidden border-0 bg-transparent shadow-none">
+      <Card className="border-0 bg-transparent shadow-none">
         <div className="flex flex-wrap items-center gap-3 px-1 pb-1">
           <SearchInput className={PILL_SEARCH} value={f.search} onChange={(search) => setFilters({ search })} placeholder="Name, mobile or referral code" />
           <div className="w-56"><Select className={PILL_SELECT} aria-label="Status" value={f.status} onChange={(e) => setFilters({ status: e.target.value })} placeholder="Any status" options={Object.entries(REFERRAL_STATUS_BADGE).map(([value, b]) => ({ value, label: b.label }))} /></div>
@@ -388,7 +387,7 @@ function ActivityTab() {
     { key: 'note', header: 'Details', hideOnMobile: true, cell: (e) => <span className="text-xs text-slate-500">{[e.note, e.by && `by ${e.by.name}`].filter(Boolean).join(' · ') || '—'}</span> },
   ]
   return (
-    <Card className="overflow-hidden border-0 bg-transparent shadow-none">
+    <Card className="border-0 bg-transparent shadow-none">
       <div className="flex flex-wrap items-center gap-3 px-1 pb-1">
         <SearchInput className={PILL_SEARCH} value={f.search} onChange={(search) => setFilters({ search })} placeholder="Customer name or mobile" />
         <div className="w-56"><Select className={PILL_SELECT} aria-label="Type" value={f.type} onChange={(e) => setFilters({ type: e.target.value })} placeholder="Every change" options={Object.entries(REWARD_TYPE_LABELS).map(([value, label]) => ({ value, label }))} /></div>

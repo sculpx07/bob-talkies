@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { FORM_SKIN, PILL_SECONDARY } from '@/admin/components/ui/pillStyles'
 import { Controller, useFieldArray, useForm, type Control, type UseFormRegister, type FieldErrors, type UseFormSetValue } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -70,7 +71,7 @@ function VariantCard({ index, control, register, errors, setValue, readOnly, sha
   }
 
   return (
-    <Card className="p-5 md:p-6">
+    <Card className="!rounded-[28px] !border-slate-100 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)] md:p-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Badge tone="brand">Version {versionKey}</Badge>
@@ -78,7 +79,7 @@ function VariantCard({ index, control, register, errors, setValue, readOnly, sha
         </div>
         {!readOnly && (
           <div className="flex items-center gap-2">
-            {onDuplicate && <Button variant="secondary" size="sm" leftIcon={<CopyPlus className="h-4 w-4" />} onClick={onDuplicate}>Copy as a new version</Button>}
+            {onDuplicate && <Button variant="secondary" size="sm" className="!rounded-full" leftIcon={<CopyPlus className="h-4 w-4" />} onClick={onDuplicate}>Copy as a new version</Button>}
             {canRemove && <IconButton label={`Remove version ${versionKey}`} onClick={onRemove}><Trash2 className="h-4 w-4" /></IconButton>}
           </div>
         )}
@@ -179,6 +180,16 @@ export default function LandingPageEditorPage() {
   const readOnly = isNew ? !can(PERMISSIONS.OFFERS_CREATE) : !can(PERMISSIONS.OFFERS_EDIT)
   const defaults = useMemo(() => (page ? landingToForm(page) : emptyLandingForm()), [page])
 
+  // Visual only: the action bar slides in once the form is edited or the end of the form is reached.
+  const endRef = useRef<HTMLDivElement>(null)
+  const [atEnd, setAtEnd] = useState(false)
+  useEffect(() => {
+    const el = endRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setAtEnd(entry.isIntersecting), { threshold: 0 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const { register, control, handleSubmit, reset, setError, setValue, watch, getValues, formState: { errors, isSubmitting, isDirty, dirtyFields } } =
     useForm<LandingFormValues>({ resolver: zodResolver(landingFormSchema), defaultValues: defaults })
   const versions = useFieldArray({ control, name: 'variants' })
@@ -281,7 +292,7 @@ export default function LandingPageEditorPage() {
       <div className="space-y-6">
         {page && <LandingResultsCard pageId={page.id} />}
 
-        <form onSubmit={submit} noValidate className="space-y-6">
+        <form onSubmit={submit} noValidate className={FORM_SKIN}>
           {formErrors.length > 0 && (
             <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               {formErrors.map((m) => <p key={m}>{m}</p>)}
@@ -312,7 +323,7 @@ export default function LandingPageEditorPage() {
                 <p className="mt-0.5 text-sm text-slate-500">One version is a normal page. Add a second to test a headline, picture, offer or button against the first (A/B test).</p>
               </div>
               {!readOnly && freeKey && (
-                <Button variant="secondary" leftIcon={<Plus className="h-4 w-4" />} onClick={() => versions.append(emptyVariant(freeKey))}>Add version {freeKey}</Button>
+                <Button variant="secondary" className={PILL_SECONDARY} leftIcon={<Plus className="h-4 w-4" />} onClick={() => versions.append(emptyVariant(freeKey))}>Add version {freeKey}</Button>
               )}
             </div>
             {errors.variants?.message && <p role="alert" className="text-sm text-red-600">{errors.variants.message}</p>}
@@ -370,11 +381,15 @@ export default function LandingPageEditorPage() {
           </FormSection>
 
           {!readOnly && (
-            <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+            <div
+              aria-hidden={!(isDirty || isSubmitting || atEnd)}
+              className={`sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur transition-all duration-300 ease-out sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 ${isDirty || isSubmitting || atEnd ? 'translate-y-0 opacity-100' : 'pointer-events-none invisible translate-y-4 opacity-0'}`}
+            >
               <Button variant="secondary" onClick={() => navigate('/campaigns')} disabled={isSubmitting}>Cancel</Button>
               <Button type="submit" loading={isSubmitting} disabled={!isDirty && !isSubmitting}>{isNew ? 'Create page' : 'Save changes'}</Button>
             </div>
           )}
+          <div ref={endRef} aria-hidden="true" className="h-px" />
         </form>
       </div>
 

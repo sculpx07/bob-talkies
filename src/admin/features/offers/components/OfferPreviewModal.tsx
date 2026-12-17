@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Info, XCircle } from 'lucide-react'
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { Button, FormField, Input, Modal, MoneyInput, Select } from '@/admin/components/ui'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
 import { errorMessage } from '@/admin/lib/api/errors'
@@ -33,12 +34,12 @@ export function OfferPreviewModal({ open, onOpenChange, initialCode = '' }: { op
       description="Check whether a code applies to a booking, and how much it takes off."
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
-          <Button onClick={run} loading={preview.isPending} disabled={!canRun}>Check</Button>
+          <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Close</Button>
+          <Button className={PILL_BUTTON} onClick={run} loading={preview.isPending} disabled={!canRun}>Check</Button>
         </>
       }
     >
-      <form onSubmit={(e) => { e.preventDefault(); run() }} className="space-y-4">
+      <form onSubmit={(e) => { e.preventDefault(); run() }} className={`space-y-5 ${SOFT_MODAL}`}>
         <div className="grid grid-cols-2 gap-4">
           <FormField label="Code">
             {(f) => (

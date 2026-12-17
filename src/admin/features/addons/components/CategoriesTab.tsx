@@ -8,6 +8,7 @@ import {
   Button, Card, CardHeader, ConfirmDialog, DataTable, EmptyState, FormField, IconButton, Input, Menu, Modal, Switch, Textarea, useToast,
   type Column, type MenuItem,
 } from '@/admin/components/ui'
+import { PILL_BUTTON, PILL_SECONDARY, ROW_CARDS, SOFT_HEADER, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { useDisclosure, useDisclosureWith } from '@/admin/hooks/useDisclosure'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { applyServerErrors } from '@/admin/lib/forms'
@@ -57,12 +58,12 @@ function CategoryModal({ open, onOpenChange, category }: { open: boolean; onOpen
       title={category ? 'Edit category' : 'Add category'}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-          <Button onClick={submit} loading={isSubmitting}>{category ? 'Save' : 'Add category'}</Button>
+          <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
+          <Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{category ? 'Save' : 'Add category'}</Button>
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className={`space-y-5 ${SOFT_MODAL}`}>
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
         <FormField label="Name" required error={errors.name?.message}>
           {(f) => <Input {...f} placeholder="e.g. Balloons" {...register('name')} />}
@@ -138,12 +139,14 @@ export function CategoriesTab() {
   ]
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="border-0 bg-transparent shadow-none">
       <CardHeader
+        className={SOFT_HEADER}
         title="Categories"
         description="Group add-ons on the website. Only empty categories can be deleted; deactivate the rest."
-        actions={<Can permission={PERMISSIONS.ADDONS_EDIT}><Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Add category</Button></Can>}
+        actions={<Can permission={PERMISSIONS.ADDONS_EDIT}><Button size="sm" className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Add category</Button></Can>}
       />
+      <div className={ROW_CARDS}>
       <DataTable
         columns={columns}
         rows={categories.data}
@@ -154,6 +157,7 @@ export function CategoriesTab() {
         onRowClick={(c) => edit.open(c)}
         empty={<EmptyState icon={<FolderTree className="h-5 w-5" />} title="No categories yet" action={<Can permission={PERMISSIONS.ADDONS_EDIT}><Button onClick={add.open}>Add category</Button></Can>} />}
       />
+      </div>
       <CategoryModal open={add.isOpen} onOpenChange={add.setOpen} />
       <CategoryModal open={edit.isOpen} onOpenChange={(o) => !o && edit.close()} category={edit.item ?? undefined} />
       <ConfirmDialog

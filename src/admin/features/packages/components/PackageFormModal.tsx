@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { PackageAddonsField } from './PackageAddonsField'
 import { packageDurationText } from '../utils'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -57,9 +58,9 @@ export function PackageFormModal({ open, onOpenChange, pkg }: {
       size="lg"
       title={pkg ? `Edit ${pkg.name}` : 'Add package'}
       description="Shown on the website's Packages page."
-      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{pkg ? 'Save' : 'Add package'}</Button></>}
+      footer={<><Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Cancel</Button><Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{pkg ? 'Save' : 'Add package'}</Button></>}
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className={`space-y-5 ${SOFT_MODAL}`}>
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
         <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Name" required error={errors.name?.message}>{(f) => <Input {...f} placeholder="Gold" {...register('name')} />}</FormField>

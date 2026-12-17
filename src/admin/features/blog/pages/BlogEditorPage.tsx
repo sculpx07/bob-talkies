@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { FORM_SKIN } from '@/admin/components/ui/pillStyles'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -66,6 +67,16 @@ export default function BlogEditorPage() {
   const readOnly = !can(PERMISSIONS.BLOG_EDIT)
   const defaults = useMemo(() => (post ? blogToForm(post) : emptyBlogForm()), [post])
 
+  // Visual only: the action bar slides in once the form is edited or the end of the form is reached.
+  const endRef = useRef<HTMLDivElement>(null)
+  const [atEnd, setAtEnd] = useState(false)
+  useEffect(() => {
+    const el = endRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setAtEnd(entry.isIntersecting), { threshold: 0 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const { register, control, handleSubmit, reset, setError, setValue, getValues, watch, formState: { errors, isSubmitting, isDirty, dirtyFields } } =
     useForm<BlogFormValues>({ resolver: zodResolver(blogFormSchema), defaultValues: defaults })
 
@@ -170,14 +181,14 @@ export default function BlogEditorPage() {
         )}
       />
 
-      <form onSubmit={save()} noValidate className="space-y-6">
+      <form onSubmit={save()} noValidate className={FORM_SKIN}>
         {formErrors.length > 0 && (
           <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {formErrors.map((m) => <p key={m}>{m}</p>)}
           </div>
         )}
 
-        <fieldset disabled={readOnly} className="space-y-6">
+        <fieldset disabled={readOnly} className={FORM_SKIN}>
           <FormSection title="Post" description="The title is the article's heading. The address is where it lives on the website.">
             <FullWidth>
               <FormField label="Title" required error={errors.title?.message}>
@@ -297,7 +308,10 @@ export default function BlogEditorPage() {
         </fieldset>
 
         {!readOnly && (
-          <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <div
+            aria-hidden={!(isDirty || isSubmitting || atEnd)}
+            className={`sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur transition-all duration-300 ease-out sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 ${isDirty || isSubmitting || atEnd ? 'translate-y-0 opacity-100' : 'pointer-events-none invisible translate-y-4 opacity-0'}`}
+          >
             <Button variant="secondary" onClick={() => navigate('/blog')} disabled={isSubmitting}>Cancel</Button>
             {isNew ? (
               <>
@@ -309,6 +323,7 @@ export default function BlogEditorPage() {
             )}
           </div>
         )}
+        <div ref={endRef} aria-hidden="true" className="h-px" />
       </form>
 
       {post && (

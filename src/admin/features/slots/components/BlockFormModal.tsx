@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { Button, FormField, Input, Modal, Select, Textarea, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { formatTime, todayISO } from '@/admin/lib/utils/date'
@@ -76,12 +77,12 @@ export function BlockFormModal({ open, onOpenChange, theatre }: { open: boolean;
       description="Blocked slots cannot be booked. Existing bookings are not affected."
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-          <Button onClick={submit} loading={isSubmitting}>Block</Button>
+          <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
+          <Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>Block</Button>
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className={`space-y-5 ${SOFT_MODAL}`}>
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
         <fieldset>

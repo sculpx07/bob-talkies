@@ -1,3 +1,4 @@
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -56,10 +57,10 @@ export function ExperienceCategoryFormModal({ open, onOpenChange, category, read
       title={category ? `Edit ${category.label}` : 'Add tab'}
       description="A tab of the home page's “Every Experience” section. Its cards are the celebrations you file under it (Celebrations → Home page card)."
       footer={readOnly
-        ? <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
-        : <><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{category ? 'Save' : 'Add tab'}</Button></>}
+        ? <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Close</Button>
+        : <><Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Cancel</Button><Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{category ? 'Save' : 'Add tab'}</Button></>}
     >
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate className={SOFT_MODAL}>
         <fieldset disabled={readOnly} className="space-y-4">
           {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
           <div className="grid gap-4 sm:grid-cols-2">

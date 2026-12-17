@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { FORM_SKIN } from '@/admin/components/ui/pillStyles'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -26,6 +27,16 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
   const theatres = useTheatreOptions()
   const categories = useAddonCategories()
 
+  // Visual only: the action bar slides in once the form is edited or the end of the form is reached.
+  const endRef = useRef<HTMLDivElement>(null)
+  const [atEnd, setAtEnd] = useState(false)
+  useEffect(() => {
+    const el = endRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setAtEnd(entry.isIntersecting), { threshold: 0 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const { register, control, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting, isDirty } } =
     useForm<OfferFormValues>({ resolver: zodResolver(offerFormSchema), defaultValues })
 
@@ -45,7 +56,7 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
   })
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-6">
+    <form onSubmit={submit} noValidate className={FORM_SKIN}>
       {formErrors.length > 0 && (
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {formErrors.map((m) => <p key={m}>{m}</p>)}
@@ -205,10 +216,14 @@ export function OfferForm({ defaultValues, submitLabel, onSubmit, onCancel, code
         </FullWidth>
       </FormSection>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div
+        aria-hidden={!(isDirty || isSubmitting || atEnd)}
+        className={`sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur transition-all duration-300 ease-out sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 ${isDirty || isSubmitting || atEnd ? 'translate-y-0 opacity-100' : 'pointer-events-none invisible translate-y-4 opacity-0'}`}
+      >
         {onCancel && <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>}
         <Button type="submit" loading={isSubmitting} disabled={!isDirty && !isSubmitting}>{submitLabel}</Button>
       </div>
+      <div ref={endRef} aria-hidden="true" className="h-px" />
     </form>
   )
 }

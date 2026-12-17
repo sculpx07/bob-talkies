@@ -79,8 +79,8 @@ const ROW_CARDS = [
   '[&_table]:w-full [&_table]:border-separate [&_table]:border-spacing-y-4 [&_table]:divide-y-0',
   '[&_thead]:bg-transparent [&_tbody]:divide-y-0 [&_tbody]:bg-transparent',
   '[&_th:first-child]:pl-8 [&_th:last-child]:pr-8 [&_th]:px-4 [&_th]:py-2 [&_th]:text-[10px] [&_th]:font-semibold [&_th]:tracking-[0.16em] [&_th]:text-slate-400',
-  '[&_tbody_td]:border-y [&_tbody_td]:border-slate-100 [&_tbody_td]:bg-white [&_tbody_td]:px-4 [&_tbody_td]:py-5 [&_tbody_td]:shadow-[0_10px_14px_-12px_rgba(15,23,42,0.25)] [&_tbody_td]:transition-colors',
-  '[&_tbody_td:first-child]:rounded-l-[32px] [&_tbody_td:first-child]:border-l [&_tbody_td:first-child]:pl-8 [&_tbody_td:last-child]:rounded-r-[32px] [&_tbody_td:last-child]:border-r [&_tbody_td:last-child]:pr-8',
+  '[&_tbody_td]:bg-white [&_tbody_td]:outline [&_tbody_td]:outline-1 [&_tbody_td]:outline-white [&_tbody_td]:px-4 [&_tbody_td]:py-5 [&_tbody_td]:transition-colors',
+  '[&_tbody_td:first-child]:rounded-l-[32px] [&_tbody_td:first-child]:pl-8 [&_tbody_td:last-child]:rounded-r-[32px] [&_tbody_td:last-child]:pr-8',
 ].join(' ')
 
 /** Pill-style switcher for the page tabs (classes passed to the shared Tabs). */
@@ -93,7 +93,7 @@ const PILL_TABS = [
 
 /** White pill look for the filter controls (search + selects). */
 const FILTER_BAR = 'flex flex-wrap items-center gap-3 px-1 pb-1'
-const BARE_CARD = 'overflow-hidden border-0 bg-transparent shadow-none'
+const BARE_CARD = 'border-0 bg-transparent shadow-none'
 
 const BookingCell = ({ b }: { b: { id: string; bookingNumber: string; name: string; theatre?: string; date: string; slotStart: string } }) => (
   <div className="min-w-0">

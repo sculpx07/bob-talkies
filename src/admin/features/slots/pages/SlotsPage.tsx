@@ -5,6 +5,7 @@ import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { EmptyState, LoadingBlock, Tabs } from '@/admin/components/ui'
 import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
+import { PILL_SELECT } from '@/admin/components/ui/pillStyles'
 import { todayISO } from '@/admin/lib/utils/date'
 import { CalendarView } from '../components/CalendarView'
 import { BlocksTab } from '../components/BlocksTab'
@@ -39,7 +40,7 @@ export default function SlotsPage() {
       <PageHeader
         title="Slots & calendar"
         description="Daily slots, blocked dates and special dates for each theatre."
-        actions={tab === 'calendar' ? undefined : <div className="w-56"><TheatreSelect value={theatreId} onChange={(id) => set({ theatre: id })} /></div>}
+        actions={tab === 'calendar' ? undefined : <div className="w-56"><TheatreSelect className={PILL_SELECT} value={theatreId} onChange={(id) => set({ theatre: id })} /></div>}
       />
 
       {theatres.isLoading ? (
@@ -50,6 +51,7 @@ export default function SlotsPage() {
         <LoadingBlock />
       ) : (
         <Tabs
+          className="[&>[role=tablist]]:w-fit [&>[role=tablist]]:max-w-full [&>[role=tablist]]:gap-1 [&>[role=tablist]]:rounded-full [&>[role=tablist]]:border-0 [&>[role=tablist]]:bg-slate-100/80 [&>[role=tablist]]:p-1 [&_[role=tab]]:mb-0 [&_[role=tab]]:rounded-full [&_[role=tab]]:border-0 [&_[role=tab]]:px-5 [&_[role=tab]]:py-2 [&_[role=tab]]:text-[13px] [&_[role=tab]]:font-semibold [&_[role=tab]]:transition-all [&_[role=tab][data-state=active]]:bg-white [&_[role=tab][data-state=active]]:text-violet-700 [&_[role=tab][data-state=active]]:shadow-[0_2px_8px_-2px_rgba(15,23,42,0.18)] [&>[role=tabpanel]]:pt-6"
           value={tab}
           onValueChange={(value) => set({ tab: value === 'calendar' ? '' : value })}
           items={[

@@ -1,3 +1,4 @@
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -51,10 +52,10 @@ export function GalleryTabFormModal({ open, onOpenChange, tab, readOnly }: {
       title={tab ? `Edit ${tab.label}` : 'Add tab'}
       description="A tab of the website's Gallery page. Renaming it keeps its photos."
       footer={readOnly
-        ? <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
-        : <><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{tab ? 'Save' : 'Add tab'}</Button></>}
+        ? <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Close</Button>
+        : <><Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Cancel</Button><Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{tab ? 'Save' : 'Add tab'}</Button></>}
     >
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate className={SOFT_MODAL}>
         <fieldset disabled={readOnly} className="space-y-4">
           {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
           <FormField label="Tab name" required hint="As shown on the website, e.g. Cake Cutting" error={errors.label?.message}>

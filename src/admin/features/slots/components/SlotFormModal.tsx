@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { Button, ChipGroup, FormField, Input, Modal, MoneyInput, SegmentedControl, Switch, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { paiseToRupees, rupeesToPaise } from '@/admin/lib/utils/money'
@@ -192,12 +193,12 @@ export function SlotFormModal({ open, onOpenChange, theatre, slot, options = [] 
       description={theatre.name}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-          <Button onClick={submit} loading={isSubmitting}>{slot ? 'Save slot' : 'Add slot'}</Button>
+          <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
+          <Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{slot ? 'Save slot' : 'Add slot'}</Button>
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className={`space-y-5 ${SOFT_MODAL}`}>
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
         <div className="grid grid-cols-2 gap-4">

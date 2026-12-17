@@ -6,6 +6,7 @@ import { MoreHorizontal, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
 import {
   Badge, Button, Card, CardHeader, ConfirmDialog, DataTable, EmptyState, FormField, IconButton, Input, Menu, Modal, Select, StatusBadge, useToast, type Column,
 } from '@/admin/components/ui'
+import { PILL_BUTTON, PILL_SECONDARY, PILL_SELECT, ROW_CARDS, SOFT_HEADER, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { useDisclosure, useDisclosureWith } from '@/admin/hooks/useDisclosure'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { applyServerErrors } from '@/admin/lib/forms'
@@ -65,12 +66,12 @@ function SpecialDateModal({ open, onOpenChange, theatre, entry }: { open: boolea
       description="Shown on the customer calendar."
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
-          <Button onClick={submit} loading={isSubmitting}>{entry ? 'Save' : 'Add'}</Button>
+          <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
+          <Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{entry ? 'Save' : 'Add'}</Button>
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className={`space-y-5 ${SOFT_MODAL}`}>
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
         <div className="grid grid-cols-2 gap-4">
           <FormField label="Applies to">
@@ -132,19 +133,21 @@ export function SpecialDatesTab({ theatre }: { theatre: TheatreRef }) {
   ]
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="border-0 bg-transparent shadow-none">
       <CardHeader
+        className={SOFT_HEADER}
         title="Special dates"
         description="Highlighted on the customer calendar. A theatre's own marker wins over an all-theatres one."
         actions={
           <>
             <div className="w-36">
-              <Select aria-label="Which dates" value={range} onChange={(e) => setRange(e.target.value as 'upcoming' | 'all')} options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'all', label: 'All, incl. past' }]} />
+              <Select className={PILL_SELECT} aria-label="Which dates" value={range} onChange={(e) => setRange(e.target.value as 'upcoming' | 'all')} options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'all', label: 'All, incl. past' }]} />
             </div>
-            <Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Mark date</Button></Can>
+            <Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Mark date</Button></Can>
           </>
         }
       />
+      <div className={ROW_CARDS}>
       <DataTable
         columns={columns}
         rows={list.data?.specialDates}
@@ -154,6 +157,7 @@ export function SpecialDatesTab({ theatre }: { theatre: TheatreRef }) {
         onRetry={() => list.refetch()}
         empty={<EmptyState icon={<Sparkles className="h-5 w-5" />} title="No special dates" description="Mark busy days or offer days to highlight them for customers." />}
       />
+      </div>
 
       <SpecialDateModal open={add.isOpen} onOpenChange={add.setOpen} theatre={theatre} />
       <SpecialDateModal open={edit.isOpen} onOpenChange={(o) => !o && edit.close()} theatre={theatre} entry={edit.item ?? undefined} />

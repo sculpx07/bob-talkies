@@ -5,6 +5,7 @@ import { MoreHorizontal, Pencil, Phone, Plus, Trash2 } from 'lucide-react'
 import {
   Badge, Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, IconButton, Input, Menu, Modal, Switch, useToast, type Column,
 } from '@/admin/components/ui'
+import { PILL_BUTTON, PILL_SECONDARY, ROW_CARDS, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { Can } from '@/admin/auth/guards'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
@@ -48,9 +49,9 @@ function NumberModal({ open, onOpenChange, number }: { open: boolean; onOpenChan
       size="lg"
       title={number ? `Edit ${number.label}` : 'Add campaign number'}
       description="Visitors who arrive from the campaign below see this number on the website instead of the usual one."
-      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{number ? 'Save' : 'Add number'}</Button></>}
+      footer={<><Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Cancel</Button><Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{number ? 'Save' : 'Add number'}</Button></>}
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className={`space-y-5 ${SOFT_MODAL}`}>
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Label" required hint="For the team, e.g. Google Ads line" error={errors.label?.message}>{(f) => <Input {...f} {...register('label')} />}</FormField>
@@ -126,9 +127,10 @@ export function PhoneNumbersTab() {
           Give a campaign its own phone number. Visitors who arrive from that campaign see it everywhere on the website, so a call to that number came from that campaign.
           Calls themselves are counted by your phone provider; the website records the click.
         </p>
-        <Can permission={PERMISSIONS.OFFERS_CREATE}><Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add number</Button></Can>
+        <Can permission={PERMISSIONS.OFFERS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add number</Button></Can>
       </div>
-      <Card>
+      <Card className="border-0 bg-transparent shadow-none">
+        <div className={ROW_CARDS}>
         <DataTable
           columns={columns}
           rows={query.data}
@@ -138,6 +140,7 @@ export function PhoneNumbersTab() {
           onRetry={() => query.refetch()}
           empty={<EmptyState icon={<Phone className="h-5 w-5" />} title="No campaign numbers yet" description="Everyone sees the usual number from Settings → Contact." />}
         />
+        </div>
       </Card>
 
       <NumberModal open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} number={editing && editing !== 'new' ? editing : undefined} />

@@ -1,3 +1,4 @@
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -83,10 +84,10 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
       title={celebration ? `Edit ${celebration.label}` : `Add ${noun.toLowerCase()}`}
       description={`Shown in the website's ${isEntertainment ? 'Entertainment' : 'Celebrations'} menu, on its own page and as a booking occasion.`}
       footer={readOnly
-        ? <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
-        : <><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{celebration ? 'Save' : `Add ${noun.toLowerCase()}`}</Button></>}
+        ? <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Close</Button>
+        : <><Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Cancel</Button><Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{celebration ? 'Save' : `Add ${noun.toLowerCase()}`}</Button></>}
     >
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate className={SOFT_MODAL}>
         <fieldset disabled={readOnly} className="space-y-5">
           {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
@@ -108,7 +109,7 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
           )} />
 
           <div className="grid gap-4 sm:grid-cols-[6rem_1fr_1fr]">
-            <FormField label="Emoji" hint="Menu icon" error={errors.emoji?.message}>{(f) => <Input {...f} maxLength={16} placeholder="🎂" {...register('emoji')} />}</FormField>
+            <FormField label="Emoji" hint="Menu icon" error={errors.emoji?.message}>{(f) => <Input {...f} className="!px-2 text-center text-lg" maxLength={16} placeholder="🎂" {...register('emoji')} />}</FormField>
             <FormField label="Menu label" required hint="e.g. Birthday Parties" error={errors.label?.message}>{(f) => <Input {...f} maxLength={40} {...labelField} />}</FormField>
             <FormField
               label="Slug"

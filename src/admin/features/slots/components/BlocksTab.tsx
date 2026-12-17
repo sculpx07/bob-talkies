@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CalendarX2, Plus, Trash2 } from 'lucide-react'
 import { differenceInCalendarDays, parseISO } from 'date-fns'
 import { Badge, Button, Card, CardHeader, ConfirmDialog, DataTable, EmptyState, IconButton, Pagination, Select, useToast, type Column } from '@/admin/components/ui'
+import { PILL_BUTTON, PILL_SELECT, ROW_CARDS, SOFT_HEADER } from '@/admin/components/ui/pillStyles'
 import { useDisclosure, useDisclosureWith } from '@/admin/hooks/useDisclosure'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDate, formatTime, todayISO } from '@/admin/lib/utils/date'
@@ -66,19 +67,21 @@ export function BlocksTab({ theatre }: { theatre: TheatreRef }) {
   ]
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="border-0 bg-transparent shadow-none">
       <CardHeader
+        className={SOFT_HEADER}
         title="Blocked dates"
         description={`Blocks for ${theatre.name}, plus those for all theatres.`}
         actions={
           <>
             <div className="w-36">
-              <Select aria-label="Which blocks" value={range} onChange={(e) => { setRange(e.target.value as 'upcoming' | 'all'); setPage(1) }} options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'all', label: 'All, incl. past' }]} />
+              <Select className={PILL_SELECT} aria-label="Which blocks" value={range} onChange={(e) => { setRange(e.target.value as 'upcoming' | 'all'); setPage(1) }} options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'all', label: 'All, incl. past' }]} />
             </div>
-            <Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Block dates</Button></Can>
+            <Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Block dates</Button></Can>
           </>
         }
       />
+      <div className={ROW_CARDS}>
       <DataTable
         columns={columns}
         rows={blocks.data?.blocks}
@@ -88,6 +91,7 @@ export function BlocksTab({ theatre }: { theatre: TheatreRef }) {
         onRetry={() => blocks.refetch()}
         empty={<EmptyState icon={<CalendarX2 className="h-5 w-5" />} title={range === 'upcoming' ? 'No upcoming blocks' : 'No blocks'} description="Every slot can be booked." />}
       />
+      </div>
       <Pagination pagination={blocks.data?.pagination} onPageChange={setPage} />
 
       <BlockFormModal open={add.isOpen} onOpenChange={add.setOpen} theatre={theatre} />

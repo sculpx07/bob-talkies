@@ -3,6 +3,7 @@ import { Camera, Clapperboard, ExternalLink, Film, FolderOpen, Gift, Image as Im
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { Button, Card, ConfirmDialog, EmptyState, SegmentedControl, Select, Tabs, useToast } from '@/admin/components/ui'
+import { PILL_BUTTON } from '@/admin/components/ui/pillStyles'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { PERMISSIONS } from '@/admin/types/permissions'
@@ -46,6 +47,7 @@ export default function ContentPage() {
     <>
       <PageHeader title="Website content" description="The Celebrations and Entertainment menus and pages, the home page's sections, the Instagram reels, and the Gallery page." />
       <Tabs
+        className="[&>[role=tablist]]:w-fit [&>[role=tablist]]:max-w-full [&>[role=tablist]]:gap-1 [&>[role=tablist]]:rounded-full [&>[role=tablist]]:border-0 [&>[role=tablist]]:bg-slate-100/80 [&>[role=tablist]]:p-1 [&_[role=tab]]:mb-0 [&_[role=tab]]:rounded-full [&_[role=tab]]:border-0 [&_[role=tab]]:px-5 [&_[role=tab]]:py-2 [&_[role=tab]]:text-[13px] [&_[role=tab]]:font-semibold [&_[role=tab]]:transition-all [&_[role=tab][data-state=active]]:bg-white [&_[role=tab][data-state=active]]:text-violet-700 [&_[role=tab][data-state=active]]:shadow-[0_2px_8px_-2px_rgba(15,23,42,0.18)] [&>[role=tabpanel]]:pt-6 [&>[role=tablist]]:overflow-x-auto [&>[role=tablist]]:[scrollbar-width:none] [&>[role=tablist]::-webkit-scrollbar]:hidden"
         value={tab}
         onValueChange={(next) => setFilters({ tab: next, view: '' })}
         items={[
@@ -140,8 +142,8 @@ function CelebrationsTab({ query, kind }: { query: ReturnType<typeof celebration
   }
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+    <Card className="border-0 bg-transparent shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-4">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">
             {fun
@@ -150,7 +152,7 @@ function CelebrationsTab({ query, kind }: { query: ReturnType<typeof celebration
           </p>
           <p className="text-xs text-slate-500">To move an item to the other menu, open it and change its Type.</p>
         </div>
-        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>{fun ? 'Add entertainment' : 'Add celebration'}</Button>}
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>{fun ? 'Add entertainment' : 'Add celebration'}</Button>}
       </div>
       <OrderedList
         items={shown}
@@ -209,13 +211,13 @@ function MomentPhotosTab({ query }: { query: ReturnType<typeof momentPhotoApi.us
   const canEdit = can(PERMISSIONS.CONTENT_EDIT)
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+    <Card className="border-0 bg-transparent shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-4">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Photos in the home page's “Real Moments, Real Memories” strip, in this order. With none shown, the strip is hidden.</p>
           <p className="text-xs text-slate-500">Its headings are under Home section text.</p>
         </div>
-        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add photo</Button>}
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add photo</Button>}
       </div>
       <OrderedList
         items={query.data}
@@ -266,10 +268,10 @@ function ReelsTab({ query }: { query: ReturnType<typeof reelApi.useList> }) {
   const canEdit = can(PERMISSIONS.CONTENT_EDIT)
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+    <Card className="border-0 bg-transparent shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-4">
         <p className="text-sm text-slate-600">Cards in the home page's “Watch Our Reels” strip, in this order. With none shown, the strip is hidden.</p>
-        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add reel</Button>}
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add reel</Button>}
       </div>
       <OrderedList
         items={query.data}
@@ -339,8 +341,8 @@ function GalleryPhotosTab({ query, tabs }: { query: ReturnType<typeof galleryApi
   }
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+    <Card className="border-0 bg-transparent shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-4">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Photos on the website's Gallery page, in this order within each tab. The first 9 of a tab make its mosaic; more are shown below it.</p>
           <p className="text-xs text-slate-500">Replace the stock photos with real ones: add your photos, then hide or delete the stock ones.</p>
@@ -353,7 +355,7 @@ function GalleryPhotosTab({ query, tabs }: { query: ReturnType<typeof galleryApi
             onChange={(e) => setTab(e.target.value)}
             options={[{ value: '', label: 'All tabs' }, ...(tabs ?? []).map((t) => ({ value: t.id, label: `${t.label} (${countOf(t.id)} shown${t.isActive ? '' : ', tab hidden'})` }))]}
           />
-          {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add photo</Button>}
+          {can(PERMISSIONS.CONTENT_CREATE) && <Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add photo</Button>}
         </div>
       </div>
       <OrderedList
@@ -409,13 +411,13 @@ function GalleryTabsTab({ query, photos }: { query: ReturnType<typeof galleryTab
   const photosIn = (id: string) => photos?.filter((p) => p.tab === id) ?? []
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+    <Card className="border-0 bg-transparent shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-4">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Tabs of the website's Gallery page, in this order. A tab with no shown photo is left out.</p>
           <p className="text-xs text-slate-500">Renaming a tab keeps its photos. To put a photo in a tab, open it under Photos.</p>
         </div>
-        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add tab</Button>}
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add tab</Button>}
       </div>
       <OrderedList
         items={query.data}
@@ -479,13 +481,13 @@ function ExperienceTabsTab({ query, celebrations }: { query: ReturnType<typeof e
   const cardsIn = (id: string) => celebrations?.filter((c) => c.kind === 'entertainment' && c.experienceCategory?.id === id) ?? []
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+    <Card className="border-0 bg-transparent shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-4">
         <div className="min-w-0 space-y-1">
           <p className="text-sm text-slate-600">Tabs of the home page's “Every Experience” section, in this order. A tab with no shown item is left out.</p>
           <p className="text-xs text-slate-500">Cards are Entertainment items only: to put one in a tab, open it under Items and pick the tab under “Home page card”.</p>
         </div>
-        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add tab</Button>}
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add tab</Button>}
       </div>
       <OrderedList
         items={query.data}
@@ -547,10 +549,10 @@ function SurpriseIdeasTab({ query }: { query: ReturnType<typeof surpriseIdeaApi.
   const where = (s: SurpriseIdea) => [s.showOnHome && 'home page', s.showOnPage && '/personalise'].filter(Boolean).join(' + ')
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+    <Card className="border-0 bg-transparent shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-4">
         <p className="text-sm text-slate-600">The home page's “Personalise Your Surprise” carousel and the /personalise page, in this order.</p>
-        {can(PERMISSIONS.CONTENT_CREATE) && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add idea</Button>}
+        {can(PERMISSIONS.CONTENT_CREATE) && <Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add idea</Button>}
       </div>
       <OrderedList
         items={query.data}

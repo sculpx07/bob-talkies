@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { Button, FormField, Input, Modal, Select, StarPicker, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { OCCASIONS } from '@/admin/constants/catalog'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
@@ -52,9 +53,9 @@ export function ReviewFormModal({ open, onOpenChange, review }: {
       size="lg"
       title={review ? 'Edit review' : 'Add review'}
       description="Published reviews appear on the website's Reviews page, and on their theatre's pages when a theatre is picked."
-      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{review ? 'Save' : 'Add review'}</Button></>}
+      footer={<><Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Cancel</Button><Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{review ? 'Save' : 'Add review'}</Button></>}
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className={`space-y-5 ${SOFT_MODAL}`}>
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Customer name" required hint="As shown, e.g. Priya R." error={errors.name?.message}>{(f) => <Input {...f} maxLength={60} {...register('name')} />}</FormField>

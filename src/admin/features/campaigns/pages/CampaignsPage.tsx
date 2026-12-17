@@ -5,6 +5,7 @@ import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { Badge, Button, Card, DataTable, EmptyState, Pagination, SearchInput, Select, Tabs, type Column } from '@/admin/components/ui'
 import { Can } from '@/admin/auth/guards'
 import { PERMISSIONS } from '@/admin/types/permissions'
+import { PILL_BUTTON, PILL_SEARCH, PILL_SELECT, ROW_CARDS } from '@/admin/components/ui/pillStyles'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { formatDateTime } from '@/admin/lib/utils/date'
 import { useLandingPages } from '../api'
@@ -63,14 +64,15 @@ function LandingPagesTab() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <SearchInput value={filters.search} onChange={(search) => setFilters({ search })} placeholder="Name, address or headline" />
-        <div className="w-40"><Select aria-label="Status" value={filters.status} onChange={(e) => setFilters({ status: e.target.value })} placeholder="Any status" options={STATUS_OPTIONS} /></div>
+        <SearchInput className={PILL_SEARCH} value={filters.search} onChange={(search) => setFilters({ search })} placeholder="Name, address or headline" />
+        <div className="w-40"><Select className={PILL_SELECT} aria-label="Status" value={filters.status} onChange={(e) => setFilters({ status: e.target.value })} placeholder="Any status" options={STATUS_OPTIONS} /></div>
         {hasFilters && <Button variant="ghost" size="sm" onClick={resetFilters}>Clear filters</Button>}
         <div className="ml-auto">
-          <Can permission={PERMISSIONS.OFFERS_CREATE}><Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => navigate('/campaigns/pages/new')}>New landing page</Button></Can>
+          <Can permission={PERMISSIONS.OFFERS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => navigate('/campaigns/pages/new')}>New landing page</Button></Can>
         </div>
       </div>
-      <Card>
+      <Card className="border-0 bg-transparent shadow-none">
+        <div className={ROW_CARDS}>
         <DataTable
           columns={columns}
           rows={query.data?.pages}
@@ -90,6 +92,7 @@ function LandingPagesTab() {
             />
           }
         />
+        </div>
         <Pagination pagination={query.data?.pagination} onPageChange={(page) => setFilters({ page })} />
       </Card>
     </>
@@ -103,6 +106,7 @@ export default function CampaignsPage() {
     <>
       <PageHeader title="Campaigns" description="Landing pages for your ads, and a phone number per campaign." />
       <Tabs
+        className="[&>[role=tablist]]:w-fit [&>[role=tablist]]:max-w-full [&>[role=tablist]]:gap-1 [&>[role=tablist]]:rounded-full [&>[role=tablist]]:border-0 [&>[role=tablist]]:bg-slate-100/80 [&>[role=tablist]]:p-1 [&_[role=tab]]:mb-0 [&_[role=tab]]:rounded-full [&_[role=tab]]:border-0 [&_[role=tab]]:px-5 [&_[role=tab]]:py-2 [&_[role=tab]]:text-[13px] [&_[role=tab]]:font-semibold [&_[role=tab]]:transition-all [&_[role=tab][data-state=active]]:bg-white [&_[role=tab][data-state=active]]:text-violet-700 [&_[role=tab][data-state=active]]:shadow-[0_2px_8px_-2px_rgba(15,23,42,0.18)] [&>[role=tabpanel]]:pt-6"
         value={tab}
         onValueChange={setTab}
         items={[

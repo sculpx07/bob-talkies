@@ -3,6 +3,7 @@ import { useAuth } from '@/admin/auth/AuthProvider'
 import {
   Badge, Button, Card, CardHeader, ConfirmDialog, DataTable, EmptyState, IconButton, Menu, Switch, useToast, type Column, type MenuItem,
 } from '@/admin/components/ui'
+import { PILL_BUTTON, ROW_CARDS, SOFT_HEADER } from '@/admin/components/ui/pillStyles'
 import { useDisclosure, useDisclosureWith } from '@/admin/hooks/useDisclosure'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatTime } from '@/admin/lib/utils/date'
@@ -132,12 +133,14 @@ export function SlotsTab({ theatre }: { theatre: TheatreRef }) {
   ]
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="border-0 bg-transparent shadow-none">
       <CardHeader
+        className={SOFT_HEADER}
         title={`${theatre.name} slots`}
         description="Repeat every day they run. Active slots of the same option cannot overlap; slots of different options (e.g. the Vibe Hall's 3-hour party and 4-hour full hall) can, and a booking takes the overlapping ones off sale for that day."
-        actions={<Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Add slot</Button></Can>}
+        actions={<Can permission={PERMISSIONS.SLOTS_EDIT}><Button size="sm" className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={add.open}>Add slot</Button></Can>}
       />
+      <div className={ROW_CARDS}>
       <DataTable
         columns={columns}
         rows={slots.data}
@@ -147,6 +150,7 @@ export function SlotsTab({ theatre }: { theatre: TheatreRef }) {
         onRetry={() => slots.refetch()}
         empty={<EmptyState icon={<CalendarClock className="h-5 w-5" />} title="No slots yet" description="Add the time slots customers can book." action={<Can permission={PERMISSIONS.SLOTS_EDIT}><Button onClick={add.open}>Add slot</Button></Can>} />}
       />
+      </div>
 
       <SlotFormModal open={add.isOpen} onOpenChange={add.setOpen} theatre={theatre} options={optionNames} />
       <SlotFormModal open={edit.isOpen} onOpenChange={(o) => !o && edit.close()} theatre={theatre} slot={edit.item ?? undefined} options={optionNames} />

@@ -1,3 +1,4 @@
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -48,10 +49,10 @@ export function MomentPhotoFormModal({ open, onOpenChange, photo, readOnly }: {
       title={photo ? 'Edit photo' : 'Add photo'}
       description="A photo in the home page's “Real Moments, Real Memories” strip. Real photos from your celebrations work best."
       footer={readOnly
-        ? <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
-        : <><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{photo ? 'Save' : 'Add photo'}</Button></>}
+        ? <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Close</Button>
+        : <><Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Cancel</Button><Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{photo ? 'Save' : 'Add photo'}</Button></>}
     >
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate className={SOFT_MODAL}>
         <fieldset disabled={readOnly} className="space-y-4">
           {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
           <FormField label="Photo" required hint="Upload one, or paste a link. Landscape photos fit the strip best." error={errors.image?.message}>

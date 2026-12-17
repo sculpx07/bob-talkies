@@ -2,8 +2,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { FlaskConical, MoreHorizontal, Pencil, Plus, TicketPercent } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import {
-  Badge, Button, Card, DataTable, EmptyState, IconButton, Menu, Pagination, SearchInput, StatusBadge, Switch, useToast, type Column,
+  Badge, Button, Card, DataTable, EmptyState, IconButton, Menu, Pagination, SearchInput, Switch, useToast, type Column,
 } from '@/admin/components/ui'
+import { PILL_BUTTON, PILL_SEARCH, PILL_SECONDARY, ROW_CARDS } from '@/admin/components/ui/pillStyles'
 import { useDisclosureWith } from '@/admin/hooks/useDisclosure'
 import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
@@ -15,6 +16,15 @@ import type { Offer, OfferStatus } from '../types'
 import { OFFER_STATUS_BADGE, OFFER_STATUS_ORDER, formatDiscount, formatUsage, offerRules } from '../utils'
 import { Can } from '@/admin/auth/guards'
 import { PERMISSIONS } from '@/admin/types/permissions'
+
+/** Visual-only: softer, distinct tints for the status pills (labels and tones come from OFFER_STATUS_BADGE). */
+const STATUS_SOFT: Record<OfferStatus, string> = {
+  active: 'bg-emerald-50 text-emerald-700',
+  scheduled: 'bg-sky-50 text-sky-700',
+  exhausted: 'bg-amber-50 text-amber-700',
+  expired: 'bg-rose-50 text-rose-600',
+  inactive: 'bg-slate-100 text-slate-500',
+}
 
 export default function OffersListPage() {
   const navigate = useNavigate()
@@ -64,7 +74,7 @@ export default function OffersListPage() {
       cell: (o) => <span className="whitespace-nowrap text-xs">{formatDate(o.validFrom)}<br />to {formatDate(o.validUntil)}</span>,
     },
     { key: 'usedCount', header: 'Usage', sortable: true, hideOnMobile: true, cell: (o) => <span className="text-xs">{formatUsage(o)}</span> },
-    { key: 'status', header: 'Status', cell: (o) => <StatusBadge status={o.status} map={OFFER_STATUS_BADGE} /> },
+    { key: 'status', header: 'Status', cell: (o) => <Badge tone={OFFER_STATUS_BADGE[o.status].tone} dot className={cn('px-3 py-1 text-[12px] font-semibold ring-0', STATUS_SOFT[o.status])}>{OFFER_STATUS_BADGE[o.status].label}</Badge> },
     {
       key: 'active',
       header: 'On',
@@ -111,15 +121,15 @@ export default function OffersListPage() {
         description="Coupon codes customers use at checkout."
         actions={
           <>
-            <Button variant="secondary" leftIcon={<FlaskConical className="h-4 w-4" />} onClick={() => preview.open('')}>Try a code</Button>
-            <Can permission={PERMISSIONS.OFFERS_CREATE}><Link to="/offers/new"><Button leftIcon={<Plus className="h-4 w-4" />}>Add offer</Button></Link></Can>
+            <Button variant="secondary" className={PILL_SECONDARY} leftIcon={<FlaskConical className="h-4 w-4" />} onClick={() => preview.open('')}>Try a code</Button>
+            <Can permission={PERMISSIONS.OFFERS_CREATE}><Link to="/offers/new"><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />}>Add offer</Button></Link></Can>
           </>
         }
       />
 
-      <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4">
-          <div role="tablist" aria-label="Status" className="flex flex-wrap gap-1">
+      <Card className="border-0 bg-transparent shadow-none">
+        <div className="flex flex-wrap items-center gap-3 px-1 pb-1">
+          <div role="tablist" aria-label="Status" className="flex w-fit max-w-full flex-wrap gap-1 rounded-full bg-slate-100/80 p-1">
             {tabs.map((t) => (
               <button
                 key={t.value || 'all'}
@@ -128,8 +138,8 @@ export default function OffersListPage() {
                 aria-selected={filters.status === t.value}
                 onClick={() => setFilters({ status: t.value })}
                 className={cn(
-                  'focus-ring inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium',
-                  filters.status === t.value ? 'bg-violet-50 text-violet-700' : 'text-slate-600 hover:bg-slate-100',
+                  'focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold transition-all',
+                  filters.status === t.value ? 'bg-white text-violet-700 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.18)]' : 'text-slate-500 hover:text-slate-800',
                 )}
               >
                 {t.label}
@@ -138,9 +148,10 @@ export default function OffersListPage() {
             ))}
           </div>
           <div className="flex-1" />
-          <SearchInput value={filters.search} onChange={(search) => setFilters({ search })} placeholder="Search code or title" />
+          <SearchInput className={PILL_SEARCH} value={filters.search} onChange={(search) => setFilters({ search })} placeholder="Search code or title" />
         </div>
 
+        <div className={ROW_CARDS}>
         <DataTable
           columns={columns}
           rows={query.data?.offers}
@@ -157,6 +168,7 @@ export default function OffersListPage() {
               : <EmptyState icon={<TicketPercent className="h-5 w-5" />} title="No offers yet" action={<Can permission={PERMISSIONS.OFFERS_CREATE}><Link to="/offers/new"><Button>Add offer</Button></Link></Can>} />
           }
         />
+        </div>
         <Pagination pagination={query.data?.pagination} onPageChange={(page) => setFilters({ page })} />
       </Card>
 
