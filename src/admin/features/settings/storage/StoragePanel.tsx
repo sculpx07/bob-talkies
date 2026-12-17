@@ -1,3 +1,4 @@
+import { CRM_SKIN, PILL_BUTTON } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Lock, Send, XCircle } from 'lucide-react'
 import { Badge, Button, Card, CardBody, CardHeader, ErrorState, FormField, Input, LoadingBlock, SegmentedControl, Switch, useToast } from '@/admin/components/ui'
@@ -77,7 +78,7 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${CRM_SKIN}`}>
       <Card>
         <CardHeader
           title="Storage"
@@ -88,7 +89,7 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
           {!canEdit && <p className="flex items-center gap-2 text-sm text-slate-600"><Lock className="h-4 w-4" /> Your role can view these settings but not change them.</p>}
           {!s.canStoreSecrets && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">SETTINGS_ENCRYPTION_KEY is not set on the server, so the S3 secret key cannot be saved.</p>}
 
-          <fieldset disabled={!canEdit} className="space-y-5">
+          <fieldset disabled={!canEdit} className="space-y-6 [&_[role=radiogroup]]:!rounded-full [&_[role=radiogroup]]:!bg-slate-100/80 [&_[role=radiogroup]]:!p-1.5 [&_[role=radio]]:!px-6 [&_[role=radio]]:!py-2.5 [&_[role=radio][aria-checked=true]]:!text-violet-700 [&_[role=radio][aria-checked=true]]:!shadow-[0_2px_8px_-2px_rgba(15,23,42,0.18)]">
             <SegmentedControl
               label="Keep new uploads"
               value={form.driver}
@@ -98,7 +99,7 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
 
             {s3 && (
               <>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
                   <FormField label="Bucket" required hint="e.g. bob-talkies-media">
                     {(f) => <Input {...f} value={form.bucket} onChange={(e) => set('bucket', e.target.value)} autoComplete="off" />}
                   </FormField>
@@ -120,8 +121,8 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
                   </FormField>
                 </div>
 
-                <details className="rounded-xl border border-slate-200 p-4">
-                  <summary className="cursor-pointer text-sm font-medium text-slate-700">S3-compatible service (Cloudflare R2, DigitalOcean Spaces …)</summary>
+                <details className="rounded-2xl bg-slate-50/70 p-5">
+                  <summary className="cursor-pointer text-sm font-semibold text-slate-800">S3-compatible service (Cloudflare R2, DigitalOcean Spaces …)</summary>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <FormField label="Endpoint" hint="Only for a service other than Amazon S3">
                       {(f) => <Input {...f} type="url" value={form.endpoint} onChange={(e) => set('endpoint', e.target.value)} placeholder="https://…" />}
@@ -132,7 +133,7 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
                   </div>
                 </details>
 
-                <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                <p className="rounded-2xl bg-slate-50/70 px-5 py-4 text-xs leading-relaxed text-slate-500">
                   The bucket must let visitors open its files: add a public-read bucket policy, or put CloudFront in front and enter its address above.
                   The access key needs permission to upload (s3:PutObject) and delete (s3:DeleteObject) in this bucket.
                 </p>
@@ -143,7 +144,7 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           {canEdit && (
             <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={save} disabled={!dirty} loading={update.isPending}>Save</Button>
+              <Button className={PILL_BUTTON} onClick={save} disabled={!dirty} loading={update.isPending}>Save</Button>
               <Button variant="secondary" leftIcon={<Send className="h-4 w-4" />} onClick={runTest} loading={test.isPending} disabled={dirty || !s.s3.bucket || !s.s3.hasSecret}>
                 Test connection
               </Button>
@@ -161,16 +162,16 @@ function StorageForm({ s, canEdit }: { s: StorageSettings; canEdit: boolean }) {
           />
           <CardBody>
             {result ? (
-              <ul className="space-y-2 text-sm">
+              <ul className="space-y-3 text-sm">
                 {result.steps.map((st) => (
-                  <li key={st.step} className="flex items-start gap-2">
+                  <li key={st.step} className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${st.ok ? 'bg-emerald-50/70' : 'bg-red-50/70'}`}>
                     {st.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />}
                     <span className={st.ok ? 'text-slate-700' : 'text-red-700'}>{st.message}</span>
                   </li>
                 ))}
               </ul>
             ) : s.lastCheck && (
-              <p className={`flex items-center gap-2 text-sm ${s.lastCheck.ok ? 'text-emerald-700' : 'text-red-700'}`}>
+              <p className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm ${s.lastCheck.ok ? 'bg-emerald-50/70 text-emerald-700' : 'bg-red-50/70 text-red-700'}`}>
                 {s.lastCheck.ok ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}{s.lastCheck.message}
               </p>
             )}

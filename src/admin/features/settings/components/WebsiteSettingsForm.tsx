@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock } from 'lucide-react'
@@ -25,6 +25,25 @@ export function WebsiteSettingsForm({ settings, canEdit }: { settings: Settings;
   const [pending, setPending] = useState<{ values: WebsiteFormValues; changes: SettingChange[] } | null>(null)
   const [formErrors, setFormErrors] = useState<string[]>([])
 
+  // Visual only: the action bar slides in once the end of the tab is reached (or the form is edited).
+  const endRef = useRef<HTMLDivElement>(null)
+  const [atEnd, setAtEnd] = useState(false)
+  useEffect(() => {
+    const check = () => {
+      const el = endRef.current
+      if (el) setAtEnd(el.getBoundingClientRect().top <= window.innerHeight + 160)
+    }
+    check()
+    document.addEventListener('scroll', check, true) // capture: also fires for nested scroll containers
+    window.addEventListener('resize', check)
+    const ro = new ResizeObserver(check)
+    ro.observe(document.body)
+    return () => {
+      document.removeEventListener('scroll', check, true)
+      window.removeEventListener('resize', check)
+      ro.disconnect()
+    }
+  }, [])
   const { register, control, handleSubmit, reset, setError, watch, formState: { errors, isDirty } } =
     useForm<WebsiteFormValues>({ resolver: zodResolver(websiteFormSchema), defaultValues: websiteToForm(settings) })
 
@@ -54,8 +73,17 @@ export function WebsiteSettingsForm({ settings, canEdit }: { settings: Settings;
   const e = errors
 
   return (
-    <div className="space-y-6">
-    <form onSubmit={review} noValidate className="space-y-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+    <form onSubmit={review} noValidate className="contents">
+      {canEdit && (
+        <div
+          aria-hidden={!(isDirty || atEnd)}
+          className={`order-last sticky bottom-0 z-10 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 backdrop-blur transition-all duration-300 ease-out ${isDirty || atEnd ? 'animate-slide-up py-3 opacity-100' : 'pointer-events-none invisible absolute translate-y-4 opacity-0'}`}
+        >
+          <Button variant="secondary" disabled={!isDirty} onClick={() => reset(websiteToForm(settings))}>Discard changes</Button>
+          <Button type="submit" disabled={!isDirty}>Review & save</Button>
+        </div>
+      )}
       {!canEdit && (
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
           <Lock className="h-4 w-4 shrink-0" /> Your role can view these settings but not change them.
@@ -177,12 +205,9 @@ export function WebsiteSettingsForm({ settings, canEdit }: { settings: Settings;
         </FormSection>
       </fieldset>
 
-      {canEdit && (
-        <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          <Button variant="secondary" disabled={!isDirty} onClick={() => reset(websiteToForm(settings))}>Discard changes</Button>
-          <Button type="submit" disabled={!isDirty}>Review & save</Button>
-        </div>
-      )}
+
+
+      <div ref={endRef} aria-hidden="true" className="order-last h-px" />
 
       <ConfirmDialog
         open={Boolean(pending)}

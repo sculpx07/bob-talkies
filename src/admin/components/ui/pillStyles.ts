@@ -47,3 +47,56 @@ export const FORM_SKIN = [
   '[&_[role=group]]:gap-2 [&_[role=group]>button]:!h-9 [&_[role=group]>button]:!rounded-full [&_[role=group]>button]:!px-4 [&_[role=group]>button[aria-pressed=false]]:!border-slate-200 [&_[role=group]>button[aria-pressed=false]]:!bg-slate-50/70 [&_[role=group]>button[aria-pressed=false]]:!text-slate-600 [&_[role=group]>button[aria-pressed=false]:hover]:!bg-white [&_[role=group]>button[aria-pressed=true]]:shadow-[0_6px_16px_-8px_rgba(124,58,237,0.6)]',
   '[&>div.sticky]:border-0 [&>div.sticky]:!bg-transparent [&>div.sticky]:shadow-none [&>div.sticky]:backdrop-blur-none [&>div.sticky_button]:!h-11 [&>div.sticky_button]:!rounded-full [&>div.sticky_button]:!px-6',
 ].join(' ')
+
+/** Settings page: pill tabs (scrollbar hidden) plus soft section cards, fields, switch rows and action bar inside the panels. Classes only. */
+export const SETTINGS_SKIN = [
+  '[&>[role=tablist]]:w-fit [&>[role=tablist]]:max-w-full [&>[role=tablist]]:gap-1 [&>[role=tablist]]:rounded-full [&>[role=tablist]]:border-0 [&>[role=tablist]]:bg-slate-100/80 [&>[role=tablist]]:p-1 [&>[role=tablist]]:[scrollbar-width:none] [&>[role=tablist]::-webkit-scrollbar]:hidden',
+  '[&_[role=tab]]:mb-0 [&_[role=tab]]:shrink-0 [&_[role=tab]]:rounded-full [&_[role=tab]]:border-0 [&_[role=tab]]:px-5 [&_[role=tab]]:py-2 [&_[role=tab]]:text-[13px] [&_[role=tab]]:font-semibold [&_[role=tab]]:transition-all [&_[role=tab][data-state=active]]:bg-white [&_[role=tab][data-state=active]]:text-violet-700 [&_[role=tab][data-state=active]]:shadow-[0_2px_8px_-2px_rgba(15,23,42,0.18)]',
+  '[&>[role=tabpanel]]:pt-6',
+  '[&_div.grid.gap-6.p-5]:!grid-cols-1 [&_div.grid.gap-6.p-5>div:last-child]:!col-span-1 [&_div.grid.gap-6.p-5]:gap-6 [&_div.grid.gap-6.p-5]:!rounded-[28px] [&_div.grid.gap-6.p-5]:!border-slate-100 [&_div.grid.gap-6.p-5]:!p-7 [&_div.grid.gap-6.p-5]:shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)]',
+  '[&_div.grid.gap-6.p-5_h2]:text-[15px] [&_div.grid.gap-6.p-5_h2]:tracking-tight [&_div.grid.gap-6.p-5>div:first-child>p]:mt-1.5 [&_div.grid.gap-6.p-5>div:first-child>p]:text-[13px] [&_div.grid.gap-6.p-5>div:first-child>p]:leading-5 [&_div.grid.gap-6.p-5>div:first-child>p]:text-slate-400',
+  '[&_.field]:rounded-xl [&_.field]:border-slate-200 [&_.field]:bg-slate-50/70 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_input.field]:h-11 [&_select.field]:h-11',
+  '[&_div:has(>button[role=switch])]:!items-center [&_div:has(>button[role=switch])]:rounded-2xl [&_div:has(>button[role=switch])]:bg-slate-50/70 [&_div:has(>button[role=switch])]:px-5 [&_div:has(>button[role=switch])]:py-4',
+  '[&_div.sticky]:border-0 [&_div.sticky]:!bg-transparent [&_div.sticky]:shadow-none [&_div.sticky]:backdrop-blur-none [&_div.sticky_button]:!h-11 [&_div.sticky_button]:!rounded-full [&_div.sticky_button]:!px-6',
+].join(' ')
+
+/** Settings > Payments: soft rounded cards, quiet headers, softer provider tiles and pill buttons. Classes only. */
+export const PAYMENTS_SKIN = [
+  '[&_div.shadow-sm.rounded-xl]:!rounded-[28px] [&_div.shadow-sm.rounded-xl]:!border-slate-100 [&_div.shadow-sm.rounded-xl]:shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)]',
+  '[&_div.shadow-sm.rounded-xl>div:first-child]:border-0 [&_div.shadow-sm.rounded-xl>div:first-child]:px-7 [&_div.shadow-sm.rounded-xl>div:first-child]:pb-1 [&_div.shadow-sm.rounded-xl>div:first-child]:pt-7',
+  '[&_div.shadow-sm.rounded-xl_h2]:text-[15px] [&_div.shadow-sm.rounded-xl_h2]:tracking-tight [&_div.shadow-sm.rounded-xl_h2+p]:mt-1 [&_div.shadow-sm.rounded-xl_h2+p]:text-[13px] [&_div.shadow-sm.rounded-xl_h2+p]:text-slate-400',
+  '[&_div.shadow-sm.rounded-xl>div:nth-child(2)]:px-7 [&_div.shadow-sm.rounded-xl>div:nth-child(2)]:pb-7 [&_div.shadow-sm.rounded-xl>div:nth-child(2)]:pt-5',
+  '[&_label.rounded-xl]:!rounded-2xl [&_label.rounded-xl]:!border-slate-200 [&_label.rounded-xl]:!bg-slate-50/70 [&_label.rounded-xl]:!p-5 [&_label.rounded-xl:has(input:checked)]:!border-violet-300 [&_label.rounded-xl:has(input:checked)]:!bg-violet-50/70 [&_label.rounded-xl:has(input:checked)]:!ring-0 [&_label.rounded-xl:has(input:checked)]:shadow-[0_10px_26px_-14px_rgba(124,58,237,0.55)]',
+  '[&_.field]:rounded-xl [&_.field]:border-slate-200 [&_.field]:bg-slate-50/70 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_input.field]:h-11',
+  '[&_div.justify-end>button]:!h-11 [&_div.justify-end>button]:!rounded-full [&_div.justify-end>button]:!px-6',
+  '[&_button[aria-expanded]]:!rounded-3xl [&_button[aria-expanded]]:!border-slate-100 [&_button[aria-expanded]]:!px-7 [&_button[aria-expanded]]:!py-5 [&_button[aria-expanded]]:shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)]',
+  '[&_div.border-violet-200]:!rounded-2xl [&_div.border-violet-200]:!border-0',
+].join(' ')
+
+/** Settings > CRM: soft rounded cards, quiet headers, rounder fields/tiles and pill buttons. Classes only. */
+export const CRM_SKIN = [
+  '[&_div.shadow-sm.rounded-xl:not(.p-4)]:!rounded-[28px] [&_div.shadow-sm.rounded-xl:not(.p-4)]:!border-slate-100 [&_div.shadow-sm.rounded-xl:not(.p-4)]:shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)]',
+  '[&_div.shadow-sm.rounded-xl:not(.p-4)>div:first-child]:border-0 [&_div.shadow-sm.rounded-xl:not(.p-4)>div:first-child]:px-7 [&_div.shadow-sm.rounded-xl:not(.p-4)>div:first-child]:pb-1 [&_div.shadow-sm.rounded-xl:not(.p-4)>div:first-child]:pt-7',
+  '[&_div.shadow-sm.rounded-xl:not(.p-4) h2]:text-[15px] [&_div.shadow-sm.rounded-xl:not(.p-4) h2]:tracking-tight [&_div.shadow-sm.rounded-xl:not(.p-4) h2+p]:mt-1 [&_div.shadow-sm.rounded-xl:not(.p-4) h2+p]:text-[13px] [&_div.shadow-sm.rounded-xl:not(.p-4) h2+p]:text-slate-400',
+  '[&_div.shadow-sm.rounded-xl:not(.p-4)>div:nth-child(2)]:px-7 [&_div.shadow-sm.rounded-xl:not(.p-4)>div:nth-child(2)]:pb-7 [&_div.shadow-sm.rounded-xl:not(.p-4)>div:nth-child(2)]:pt-5',
+  '[&_div.shadow-sm.rounded-xl.p-4]:!rounded-2xl [&_div.shadow-sm.rounded-xl.p-4]:!border-slate-100 [&_div.shadow-sm.rounded-xl.p-4]:!bg-slate-50/70 [&_div.shadow-sm.rounded-xl.p-4]:!shadow-none',
+  '[&_.field]:rounded-xl [&_.field]:border-slate-200 [&_.field]:bg-slate-50/70 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_input.field]:h-11',
+  '[&_button:not([role=switch])]:!rounded-full [&_div.flex-wrap>button:not([role=switch])]:!h-11 [&_div.flex-wrap>button:not([role=switch])]:!px-6',
+  '[&_ul.rounded-lg]:!rounded-2xl [&_p.bg-amber-50]:!rounded-2xl [&_p.bg-amber-50]:!px-4 [&_p.bg-amber-50]:!py-3',
+].join(' ')
+
+/** Settings > Notifications: the CRM card look plus quiet section dividers and a light table header. Classes only. */
+export const NOTIFY_SKIN = [
+  CRM_SKIN,
+  '[&_section.border-t]:!border-0 [&_section.border-t]:!pt-2 [&_section]:rounded-2xl',
+  '[&_thead]:bg-transparent [&_th]:text-[10px] [&_th]:font-semibold [&_th]:tracking-[0.14em] [&_th]:text-slate-400 [&_td]:py-4',
+  '[&_h2.text-base]:text-lg [&_h2.text-base]:tracking-tight',
+].join(' ')
+
+/** Settings > WhatsApp automations: the notifications look, with each automation as its own soft tile. Classes only. */
+export const AUTOMATION_SKIN = [
+  NOTIFY_SKIN,
+  '[&_ul.divide-y]:grid [&_ul.divide-y]:gap-4 [&_ul.divide-y]:divide-y-0 xl:[&_ul.divide-y]:grid-cols-2 [&_ul.divide-y>li]:!flex-col [&_ul.divide-y>li]:!flex-nowrap [&_ul.divide-y>li]:justify-between [&_ul.divide-y>li]:rounded-3xl [&_ul.divide-y>li]:bg-white [&_ul.divide-y>li]:p-6 [&_ul.divide-y>li]:shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_34px_-22px_rgba(15,23,42,0.25)] [&_ul.divide-y>li]:ring-1 [&_ul.divide-y>li]:ring-slate-100 [&_ul.divide-y>li]:transition-all [&_ul.divide-y>li:hover]:-translate-y-0.5 [&_ul.divide-y>li>div:last-child]:justify-end [&_ul.divide-y>li>div:last-child]:border-t [&_ul.divide-y>li>div:last-child]:border-slate-100 [&_ul.divide-y>li>div:last-child]:pt-4',
+  '[&_li_div:has(>button[role=switch])]:!bg-slate-50 [&_li_div:has(>button[role=switch])]:!py-2',
+  '[&_li_button:not([role=switch])]:!bg-slate-50',
+].join(' ')

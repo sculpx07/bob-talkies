@@ -43,8 +43,8 @@ export function Modal({ open, onOpenChange, title, description, size = 'md', foo
               <X className="h-5 w-5" />
             </Dialog.Close>
           </div>
-          {children && <div className="overflow-y-auto px-7 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>}
-          {footer && <div className="flex items-center justify-end gap-2 px-7 pb-6 pt-4">{footer}</div>}
+          {children && <div className="overflow-y-auto px-7 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_.field]:rounded-xl [&_.field]:border-slate-200 [&_.field]:bg-slate-50/70 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_input.field]:h-11 [&_select.field]:h-11">{children}</div>}
+          {footer && <div className="flex items-center justify-end gap-2 px-7 pb-6 pt-4 [&_button]:!h-11 [&_button]:!rounded-full [&_button]:!px-6">{footer}</div>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

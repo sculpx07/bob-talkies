@@ -1,3 +1,4 @@
+import { CRM_SKIN, PILL_SECONDARY, PILL_SELECT } from '@/admin/components/ui/pillStyles'
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BellOff, CheckCheck } from 'lucide-react'
@@ -52,7 +53,7 @@ export default function NotificationsPage() {
         actions={
           <>
             <SendTestMenu />
-            <Button variant="secondary" leftIcon={<CheckCheck className="h-4 w-4" />} disabled={!unread} loading={markAll.isPending} onClick={markAllRead}>
+            <Button variant="secondary" className={PILL_SECONDARY} leftIcon={<CheckCheck className="h-4 w-4" />} disabled={!unread} loading={markAll.isPending} onClick={markAllRead}>
               Mark all as read
             </Button>
           </>
@@ -60,8 +61,8 @@ export default function NotificationsPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="overflow-hidden lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
+        <Card className="!border-0 !bg-transparent !shadow-none lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-5 [&_[role=radiogroup]]:!rounded-full [&_[role=radiogroup]]:!bg-white [&_[role=radiogroup]]:!p-1.5 [&_[role=radiogroup]]:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.25)] [&_[role=radio]]:!rounded-full [&_[role=radio]]:!px-5 [&_[role=radio]]:!py-2 [&_[role=radio][aria-checked=true]]:!bg-violet-50 [&_[role=radio][aria-checked=true]]:!text-violet-700 [&_[role=radio][aria-checked=true]]:!shadow-none">
             <SegmentedControl
               label="Show"
               value={filters.view as 'all' | 'unread'}
@@ -70,7 +71,7 @@ export default function NotificationsPage() {
             />
             <Select
               aria-label="Type"
-              className="w-52"
+              className={`w-52 ${PILL_SELECT}`}
               value={filters.event}
               onChange={(e) => setFilters({ event: e.target.value })}
               placeholder="All types"
@@ -79,7 +80,7 @@ export default function NotificationsPage() {
           </div>
 
           {list.isPending ? (
-            <div className="space-y-3 p-5">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-14" />)}</div>
+            <div className="space-y-3">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-20 rounded-3xl" />)}</div>
           ) : list.isError ? (
             <ErrorState error={list.error} retry={() => list.refetch()} />
           ) : items.length === 0 ? (
@@ -90,7 +91,7 @@ export default function NotificationsPage() {
               action={filtered ? <Button variant="secondary" size="sm" onClick={() => setFilters({ view: 'all', event: '' })}>Show all</Button> : undefined}
             />
           ) : (
-            <div className={cn('divide-y divide-slate-100', list.isPlaceholderData && 'opacity-70')}>
+            <div className={cn('space-y-3 [&>div]:!rounded-3xl [&>div]:!bg-white [&>div[class*=bg-violet-50]]:!bg-violet-50/70 [&>div]:!px-6 [&>div]:!py-5 [&>div]:shadow-[0_1px_2px_rgba(15,23,42,0.03),0_14px_34px_-22px_rgba(15,23,42,0.25)]', list.isPlaceholderData && 'opacity-70')}>
               {items.map((n) => <NotificationItem key={n.id} notification={n} />)}
             </div>
           )}
@@ -98,7 +99,7 @@ export default function NotificationsPage() {
           <Pagination pagination={list.data?.pagination} onPageChange={(page) => setFilters({ page })} />
         </Card>
 
-        <div className="lg:col-span-1">
+        <div className={`lg:col-span-1 ${CRM_SKIN}`}>
           <NotificationPreferences id={SETTINGS_ID} />
         </div>
       </div>

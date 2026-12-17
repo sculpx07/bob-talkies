@@ -1,3 +1,4 @@
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { Button, FormField, Input, Modal, SegmentedControl, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { ApiError } from '@/admin/lib/api/errors'
@@ -128,12 +129,12 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
       description="A WhatsApp message sent by Sculpx CRM when something happens or at a set time. Its wording is the template chosen for it in the CRM."
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
-          <Button onClick={save} loading={saving} disabled={d.label.trim().length < 2 || !d.key || Boolean(keyProblem)}>{rule ? 'Save' : 'Add automation'}</Button>
+          <Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button className={PILL_BUTTON} onClick={save} loading={saving} disabled={d.label.trim().length < 2 || !d.key || Boolean(keyProblem)}>{rule ? 'Save' : 'Add automation'}</Button>
         </>
       }
     >
-      <div className="space-y-6">
+      <div className={`space-y-6 ${SOFT_MODAL}`}>
         <section className="grid gap-4 lg:grid-cols-2">
           <FormField label="Name" required error={fieldError('label')}>
             {(f) => <Input {...f} value={d.label} maxLength={100} onChange={(e) => set('label', e.target.value)} placeholder="e.g. Invoice reminder" />}

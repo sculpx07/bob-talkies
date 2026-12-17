@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { ErrorState, LoadingBlock, Tabs } from '@/admin/components/ui'
+import { SETTINGS_SKIN } from '@/admin/components/ui/pillStyles'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
 import { formatDateTime } from '@/admin/lib/utils/date'
@@ -34,6 +35,7 @@ export default function SettingsPage() {
         <ErrorState error={settings.error} retry={() => settings.refetch()} />
       ) : (
         <Tabs
+          className={SETTINGS_SKIN}
           value={tab}
           onValueChange={(value) => setParams(value === 'settings' ? {} : { tab: value }, { replace: true })}
           items={[

@@ -1,3 +1,4 @@
+import { CRM_SKIN } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { AlertTriangle, Check, CheckCircle2, CloudUpload, Copy, Inbox, Lock, PlugZap, RotateCcw, Send, XCircle } from 'lucide-react'
 import {
@@ -174,9 +175,10 @@ function SyncCard({ canEdit }: { canEdit: boolean }) {
             )}
 
             {canEdit && (
-              <div className="flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button
                   variant="secondary"
+                  className="!h-11 !rounded-full !px-6"
                   leftIcon={<RotateCcw className="h-4 w-4" />}
                   disabled={!s.failed}
                   loading={retry.isPending}
@@ -187,9 +189,9 @@ function SyncCard({ canEdit }: { canEdit: boolean }) {
                 >
                   Retry failed
                 </Button>
-                <div className="ml-auto flex items-end gap-2">
-                  <div className="w-40"><Select aria-label="How far back" value={days} onChange={(e) => setDays(e.target.value)} options={BACKFILL_OPTIONS} /></div>
-                  <Button variant="secondary" leftIcon={<CloudUpload className="h-4 w-4" />} onClick={() => setConfirmBackfill(true)}>Send existing data</Button>
+                <div className="ml-auto flex items-center gap-3">
+                  <div className="w-44 [&_select]:!h-11 [&_select]:!rounded-full [&_select]:!px-5"><Select aria-label="How far back" value={days} onChange={(e) => setDays(e.target.value)} options={BACKFILL_OPTIONS} /></div>
+                  <Button variant="secondary" className="!h-11 !rounded-full !px-6" leftIcon={<CloudUpload className="h-4 w-4" />} onClick={() => setConfirmBackfill(true)}>Send existing data</Button>
                 </div>
               </div>
             )}
@@ -218,14 +220,14 @@ export function CrmSettingsPanel({ canEdit }: { canEdit: boolean }) {
   if (settings.isLoading) return <LoadingBlock />
   if (settings.error || !settings.data) return <ErrorState error={settings.error} retry={() => settings.refetch()} />
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${CRM_SKIN}`}>
       <ConnectionCard s={settings.data} canEdit={canEdit} />
       <WhatsappStatusCard s={settings.data} canEdit={canEdit} />
       <SyncCard canEdit={canEdit} />
       <Card>
         <CardHeader title="What is sent" />
         <CardBody>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+          <ul className="grid gap-3 text-sm text-slate-600 [&>li]:relative [&>li]:rounded-2xl [&>li]:bg-slate-50/70 [&>li]:py-4 [&>li]:pl-12 [&>li]:pr-5 [&>li]:leading-6 [&>li]:before:absolute [&>li]:before:left-5 [&>li]:before:top-[1.4rem] [&>li]:before:h-2.5 [&>li]:before:w-2.5 [&>li]:before:rounded-full [&>li]:before:bg-gradient-to-br [&>li]:before:from-violet-500 [&>li]:before:to-violet-300 [&>li]:before:shadow-[0_0_0_4px_rgba(139,92,246,0.15)] [&>li]:before:content-['']">
             <li>Every enquiry (contact form, Vibe Hall form, leads logged by staff), and again when its details are edited here.</li>
             <li>Booking forms left for 2 minutes with a full mobile number (marked converted in the CRM if they book later), with the date, theatre and guests they picked.</li>
             <li>Bookings as deals in the CRM’s “BOB Talkies bookings” pipeline (held → payment pending → confirmed → completed, or lost when cancelled, no-show or not paid), with date, time, theatre, guests and money paid. Website checkouts appear once they are confirmed.</li>

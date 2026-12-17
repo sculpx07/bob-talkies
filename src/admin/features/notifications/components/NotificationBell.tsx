@@ -41,11 +41,11 @@ export function NotificationBell() {
           align="end"
           sideOffset={8}
           collisionPadding={12}
-          className="z-50 flex max-h-[min(36rem,calc(100vh-5rem))] w-[min(calc(100vw-1.5rem),24rem)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl data-[state=open]:animate-fade-in"
+          className="z-50 flex max-h-[min(36rem,calc(100vh-5rem))] w-[min(calc(100vw-1.5rem),24rem)] flex-col overflow-hidden rounded-[28px] border-0 bg-white shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] ring-1 ring-slate-100 data-[state=open]:animate-fade-in"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 px-6 pb-2 pt-5">
             <div>
-              <p className="text-sm font-semibold text-slate-900">Notifications</p>
+              <p className="text-base font-semibold tracking-tight text-slate-900">Notifications</p>
               <p className="text-xs text-slate-500">{unread ? `${unread} unread` : 'You are all caught up'}</p>
             </div>
             <div className="flex items-center gap-1">
@@ -60,7 +60,7 @@ export function NotificationBell() {
             </div>
           </div>
 
-          <div className="border-b border-slate-100 px-4 py-2">
+          <div className="px-6 pb-3 pt-1 [&_[role=radiogroup]]:!rounded-full [&_[role=radiogroup]]:!p-1.5 [&_[role=radio]]:!rounded-full [&_[role=radio]]:!px-5 [&_[role=radio]]:!py-1.5">
             <SegmentedControl
               label="Show"
               value={view}
@@ -69,7 +69,7 @@ export function NotificationBell() {
             />
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2 [&_[class*=group]]:!rounded-2xl">
             {list.isPending ? (
               <div className="space-y-2 p-2">
                 {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14" />)}
@@ -85,14 +85,14 @@ export function NotificationBell() {
                 <p className="mt-1 text-xs text-slate-500">Bookings, payments and refunds you can see will show up here.</p>
               </div>
             ) : (
-              <div className={cn('space-y-0.5', list.isFetching && 'opacity-80')}>
+              <div className={cn('space-y-1.5 [&>div]:!rounded-2xl [&>div]:!px-4 [&>div]:!py-3', list.isFetching && 'opacity-80')}>
                 {items.map((n) => <NotificationItem key={n.id} notification={n} compact onOpen={close} />)}
               </div>
             )}
           </div>
 
-          <div className="border-t border-slate-100 p-2">
-            <Link to="/notifications" onClick={close} className="focus-ring flex w-full items-center justify-center rounded-lg px-3 py-2 text-sm font-medium text-violet-700 hover:bg-violet-50">
+          <div className="p-3">
+            <Link to="/notifications" onClick={close} className="focus-ring flex w-full items-center justify-center rounded-full bg-violet-50 px-3 py-2.5 text-sm font-semibold text-violet-700 transition-colors hover:bg-violet-100">
               View all notifications
             </Link>
           </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { RotateCcw } from 'lucide-react'
-import { Button, Card, CardBody, CardHeader, DataTable, Pagination, StatusBadge, useToast, type Column } from '@/admin/components/ui'
+import { MessageSquare, RotateCcw } from 'lucide-react'
+import { Button, Card, CardBody, CardHeader, DataTable, EmptyState, Pagination, StatusBadge, useToast, type Column } from '@/admin/components/ui'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime } from '@/admin/lib/utils/date'
 import { useNotificationLog, useRetryNotification } from './api'
@@ -87,7 +87,7 @@ export function NotificationLogTable({ booking, limit = 10 }: { booking?: string
         loading={query.isLoading}
         error={query.error}
         onRetry={() => query.refetch()}
-        empty={<p className="py-6 text-center text-sm text-slate-500">{booking ? 'No messages for this booking yet.' : 'No messages sent yet.'}</p>}
+        empty={<EmptyState icon={<MessageSquare />} title={booking ? 'No messages for this booking yet.' : 'No messages sent yet.'} />}
         skeletonRows={3}
       />
       {(query.data?.pagination.totalPages ?? 0) > 1 && <Pagination pagination={query.data?.pagination} onPageChange={setPage} />}

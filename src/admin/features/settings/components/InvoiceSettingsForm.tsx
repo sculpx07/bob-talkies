@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock } from 'lucide-react'
@@ -70,6 +70,25 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
   const [pending, setPending] = useState<{ values: InvoiceFormValues; changes: SettingChange[] } | null>(null)
   const [formErrors, setFormErrors] = useState<string[]>([])
 
+  // Visual only: the action bar slides in once the end of the tab is reached (or the form is edited).
+  const endRef = useRef<HTMLDivElement>(null)
+  const [atEnd, setAtEnd] = useState(false)
+  useEffect(() => {
+    const check = () => {
+      const el = endRef.current
+      if (el) setAtEnd(el.getBoundingClientRect().top <= window.innerHeight + 160)
+    }
+    check()
+    document.addEventListener('scroll', check, true) // capture: also fires for nested scroll containers
+    window.addEventListener('resize', check)
+    const ro = new ResizeObserver(check)
+    ro.observe(document.body)
+    return () => {
+      document.removeEventListener('scroll', check, true)
+      window.removeEventListener('resize', check)
+      ro.disconnect()
+    }
+  }, [])
   const { register, handleSubmit, reset, setError, watch, formState: { errors, isDirty } } =
     useForm<InvoiceFormValues>({ resolver: zodResolver(invoiceFormSchema), defaultValues: invoiceToForm(settings) })
 
@@ -100,7 +119,7 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
 
   return (
     <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_auto]">
-      <form onSubmit={review} noValidate className="space-y-6">
+      <form id="invoice-settings-form" onSubmit={review} noValidate className="space-y-6">
         {!canEdit && (
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
             <Lock className="h-4 w-4 shrink-0" /> Your role can view these settings but not change them.
@@ -167,12 +186,6 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
           </FormSection>
         </fieldset>
 
-        {canEdit && (
-          <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-            <Button variant="secondary" disabled={!isDirty} onClick={() => reset(invoiceToForm(settings))}>Discard changes</Button>
-            <Button type="submit" disabled={!isDirty}>Review & save</Button>
-          </div>
-        )}
 
         <ConfirmDialog
           open={Boolean(pending)}
@@ -205,6 +218,16 @@ export function InvoiceSettingsForm({ settings, canEdit }: { settings: Settings;
           </div>
         </div>
       </aside>
+        {canEdit && (
+          <div
+          aria-hidden={!(isDirty || atEnd)}
+          className={`2xl:col-span-2 sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 transition-all duration-300 ease-out ${isDirty || atEnd ? 'animate-slide-up py-3 opacity-100' : 'pointer-events-none invisible max-h-0 translate-y-4 overflow-hidden py-0 opacity-0'}`}
+        >
+            <Button variant="secondary" disabled={!isDirty} onClick={() => reset(invoiceToForm(settings))}>Discard changes</Button>
+            <Button type="submit" form="invoice-settings-form" disabled={!isDirty}>Review & save</Button>
+          </div>
+        )}
+        <div ref={endRef} aria-hidden="true" className="h-px 2xl:col-span-2" />
     </div>
   )
 }

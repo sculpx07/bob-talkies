@@ -20,14 +20,14 @@ export function PermissionMatrix({ groups, value, onChange, readOnly, canGrant, 
   const has = (key: Permission) => value.includes(key)
 
   return (
-    <div className={cn('grid gap-3 lg:grid-cols-2', invalid && 'rounded-xl ring-2 ring-red-300 ring-offset-4')}>
+    <div className={cn('grid gap-6 lg:grid-cols-2', invalid && 'rounded-xl ring-2 ring-red-300 ring-offset-4')}>
       {groups.map((group) => {
         const on = group.permissions.filter((p) => has(p.key)).length
         const all = on === group.permissions.length
         const grantable = group.permissions.some((p) => canGrant(p.key))
         const groupId = `perm-group-${group.key}`
         return (
-          <Card key={group.key} className="p-4" role="group" aria-labelledby={groupId}>
+          <Card key={group.key} className="rounded-[28px] !border-0 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)]" role="group" aria-labelledby={groupId}>
             <div className="flex items-center justify-between gap-2">
               <h3 id={groupId} className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                 {group.label}
@@ -48,7 +48,7 @@ export function PermissionMatrix({ groups, value, onChange, readOnly, canGrant, 
                 </label>
               )}
             </div>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-4 space-y-3">
               {group.permissions.map((p) => {
                 const locked = !readOnly && !canGrant(p.key) && !has(p.key)
                 return (

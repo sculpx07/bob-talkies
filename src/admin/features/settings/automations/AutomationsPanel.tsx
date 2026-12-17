@@ -1,3 +1,4 @@
+import { AUTOMATION_SKIN, PILL_BUTTON, PILL_SECONDARY, ROW_CARDS, SOFT_HEADER } from '@/admin/components/ui/pillStyles'
 import { useState } from 'react'
 import { Pencil, Plus, Send, Trash2, Zap } from 'lucide-react'
 import {
@@ -61,8 +62,9 @@ function TestDialog({ rule, onClose }: { rule: MessageRule | null; onClose: () =
       description="Sends it now with example values, through Sculpx CRM, with the template chosen there."
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Close</Button>
+          <Button variant="secondary" className={PILL_SECONDARY} onClick={onClose}>Close</Button>
           <Button
+            className={PILL_BUTTON}
             leftIcon={<Send className="h-4 w-4" />}
             loading={test.isPending}
             disabled={to.trim().length < 10}
@@ -76,7 +78,7 @@ function TestDialog({ rule, onClose }: { rule: MessageRule | null; onClose: () =
         </>
       }
     >
-      <Input aria-label="Mobile number" value={to} onChange={(e) => setTo(e.target.value)} placeholder="Mobile, e.g. 9876543210" inputMode="tel" />
+      <Input className="!h-11 !rounded-xl !border-slate-200 !bg-slate-50/70 !shadow-none" aria-label="Mobile number" value={to} onChange={(e) => setTo(e.target.value)} placeholder="Mobile, e.g. 9876543210" inputMode="tel" />
     </Modal>
   )
 }
@@ -99,7 +101,7 @@ export function AutomationsPanel({ canEdit }: { canEdit: boolean }) {
   const { rules, options, setup } = query.data
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${AUTOMATION_SKIN}`}>
       <WhatsappSetupGuide setup={setup} />
       <Card>
         <CardHeader
@@ -128,9 +130,9 @@ export function AutomationsPanel({ canEdit }: { canEdit: boolean }) {
         </CardBody>
       </Card>
 
-      <Card>
-        <CardHeader title="Sent by automations" description="Each automation sends once per booking / enquiry / refund. Failed ones are tried again 3 more times." />
-        <CardBody><RuleLog rules={rules} /></CardBody>
+      <Card className="!border-0 !bg-transparent !shadow-none">
+        <CardHeader className={`${SOFT_HEADER} !px-1 !pt-1`} title="Sent by automations" description="Each automation sends once per booking / enquiry / refund. Failed ones are tried again 3 more times." />
+        <CardBody className="!p-0"><div className={`${ROW_CARDS} [&_select]:!h-12 [&_select]:!rounded-full [&_select]:!border-transparent [&_select]:!bg-white [&_select]:!px-5 [&_select]:shadow-[0_6px_18px_-10px_rgba(15,23,42,0.25)]`}><RuleLog rules={rules} /></div></CardBody>
       </Card>
 
       <RuleEditor open={creating || Boolean(editing)} onOpenChange={(o) => { if (!o) { setCreating(false); setEditing(null) } }} rule={editing} options={options} />

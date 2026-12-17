@@ -9,17 +9,17 @@ type State = 'done' | 'todo' | 'info'
 
 function Step({ n, title, state, status, children }: { n: number; title: string; state: State; status?: string; children: ReactNode }) {
   return (
-    <li className="flex gap-3">
+    <li className="flex gap-4 rounded-2xl bg-slate-50/70 p-5">
       <span
         aria-hidden="true"
         className={cn(
-          'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-          state === 'done' ? 'bg-emerald-500 text-white' : state === 'todo' ? 'bg-amber-100 text-amber-700' : 'bg-violet-50 text-violet-700'
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold shadow-[0_6px_16px_-8px_rgba(15,23,42,0.35)]',
+          state === 'done' ? 'bg-emerald-500 text-white' : state === 'todo' ? 'bg-amber-100 text-amber-700' : 'bg-white text-violet-700'
         )}
       >
         {state === 'done' ? <Check className="h-4 w-4" /> : n}
       </span>
-      <div className="min-w-0 flex-1 space-y-1.5 pb-5">
+      <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <h4 className="text-sm font-semibold text-slate-900">{title}</h4>
           {status && <Badge tone={state === 'done' ? 'success' : 'warning'}>{status}</Badge>}
@@ -46,18 +46,19 @@ export function WhatsappSetupGuide({ setup }: { setup: WhatsappSetup }) {
   return (
     <Card>
       <CardHeader
+        className="!flex-nowrap !items-center !gap-6 !py-6"
         title="How WhatsApp works · setup guide"
         description="Every WhatsApp message from this website is an automation you make below (the login OTP too), sent by Sculpx CRM from the WhatsApp number connected there."
         actions={
-          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-1 text-sm font-medium text-violet-700 hover:underline">
+          <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex shrink-0 items-center gap-1 text-sm font-medium text-violet-700 hover:underline">
             {open ? 'Hide' : 'Show'} <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
           </button>
         }
       />
       {open && (
         <CardBody className="space-y-5">
-          <div className="rounded-lg bg-violet-50 px-4 py-3 text-sm leading-relaxed text-violet-950 ring-1 ring-violet-100">
-            <p className="font-medium">How it works</p>
+          <div className="rounded-3xl bg-gradient-to-br from-violet-50 to-white px-6 py-5 text-sm leading-relaxed text-violet-950 ring-1 ring-violet-100">
+            <p className="text-[15px] font-semibold tracking-tight">How it works</p>
             <p>
               Nothing is built in. You add an automation for each message you need: when it goes out (a customer asks for a login OTP, a booking is confirmed, 2 days before the slot …) and for whom.
               When it is due, this website asks the CRM to send it, with every value it has (code, name, booking number, date, balance …). The CRM sends it with the approved WhatsApp template you chose
@@ -65,7 +66,7 @@ export function WhatsappSetupGuide({ setup }: { setup: WhatsappSetup }) {
             </p>
           </div>
 
-          <ol>
+          <ol className="space-y-3">
             <Step n={1} title="In Sculpx CRM: connect WhatsApp and this website" state="info">
               <p>In the CRM: connect the WhatsApp Business number (Messages), then <strong>Lead Sources → Connected apps → Connect app</strong>. Copy its <strong>Events URL</strong> and <strong>Secret</strong>.</p>
             </Step>
@@ -120,11 +121,11 @@ export function WhatsappSetupGuide({ setup }: { setup: WhatsappSetup }) {
           </ol>
 
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-800">Messages the CRM knows about (one per automation)</p>
-            <ul className="divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
-              {setup.messages.length === 0 && <li className="px-3 py-2 text-sm text-slate-500">None yet: add an automation below.</li>}
+            <p className="mb-3 text-[15px] font-semibold tracking-tight text-slate-900">Messages the CRM knows about (one per automation)</p>
+            <ul className="space-y-2.5">
+              {setup.messages.length === 0 && <li className="rounded-2xl bg-slate-50/70 px-5 py-4 text-sm text-slate-500">None yet: add an automation below.</li>}
               {setup.messages.map((m) => (
-                <li key={m.key} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+                <li key={m.key} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50/70 px-5 py-4 text-sm transition-colors hover:bg-slate-100/70">
                   <span>
                     <span className="font-medium text-slate-800">{m.label}</span>
                     <span className="ml-2 font-mono text-xs text-slate-400">{m.key}</span>
@@ -138,9 +139,9 @@ export function WhatsappSetupGuide({ setup }: { setup: WhatsappSetup }) {
             </ul>
           </div>
 
-          <details className="rounded-lg ring-1 ring-slate-200">
-            <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-slate-800">A message did not arrive?</summary>
-            <ul className="space-y-1.5 border-t border-slate-100 px-4 py-3 text-sm text-slate-600">
+          <details className="rounded-2xl bg-slate-50/70">
+            <summary className="cursor-pointer px-5 py-4 text-sm font-semibold text-slate-800">A message did not arrive?</summary>
+            <ul className="space-y-2 px-5 pb-5 text-sm leading-relaxed text-slate-600">
               <li><strong>“WhatsApp is sent through Sculpx CRM, which is not connected”</strong>: save the Events URL and Secret in Settings → CRM.</li>
               <li><strong>“The customer did not agree to WhatsApp messages”</strong>: they did not tick the WhatsApp box; turn off “Only customers who agreed” on the automation if it is a service message.</li>
               <li><strong>EVENT_NOT_SET_UP / EVENT_DISABLED</strong>: in the CRM, choose a template for the message and switch it on.</li>

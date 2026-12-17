@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowUpToLine, Lock, Plus, Trash2 } from 'lucide-react'
@@ -37,6 +37,25 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
   const [pending, setPending] = useState<{ values: SettingsFormValues; changes: SettingChange[] } | null>(null)
   const [formErrors, setFormErrors] = useState<string[]>([])
 
+  // Visual only: the action bar slides in once the end of the tab is reached (or the form is edited).
+  const endRef = useRef<HTMLDivElement>(null)
+  const [atEnd, setAtEnd] = useState(false)
+  useEffect(() => {
+    const check = () => {
+      const el = endRef.current
+      if (el) setAtEnd(el.getBoundingClientRect().top <= window.innerHeight + 160)
+    }
+    check()
+    document.addEventListener('scroll', check, true) // capture: also fires for nested scroll containers
+    window.addEventListener('resize', check)
+    const ro = new ResizeObserver(check)
+    ro.observe(document.body)
+    return () => {
+      document.removeEventListener('scroll', check, true)
+      window.removeEventListener('resize', check)
+      ro.disconnect()
+    }
+  }, [])
   const { register, control, handleSubmit, reset, setError, watch, formState: { errors, isDirty } } =
     useForm<SettingsFormValues>({ resolver: zodResolver(settingsFormSchema), defaultValues: settingsToForm(settings) })
 
@@ -309,11 +328,17 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
       </fieldset>
 
       {canEdit && (
-        <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div
+          aria-hidden={!(isDirty || atEnd)}
+          className={`sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/90 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 transition-all duration-300 ease-out ${isDirty || atEnd ? 'animate-slide-up py-3 opacity-100' : 'pointer-events-none invisible max-h-0 translate-y-4 overflow-hidden py-0 opacity-0'}`}
+        >
           <Button variant="secondary" disabled={!isDirty} onClick={() => reset(settingsToForm(settings))}>Discard changes</Button>
           <Button type="submit" disabled={!isDirty}>Review & save</Button>
         </div>
       )}
+
+
+      <div ref={endRef} aria-hidden="true" className="h-px" />
 
       <ConfirmDialog
         open={Boolean(pending)}

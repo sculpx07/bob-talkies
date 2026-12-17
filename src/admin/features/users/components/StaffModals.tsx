@@ -1,3 +1,4 @@
+import { PILL_BUTTON, PILL_SECONDARY, SOFT_MODAL } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -72,9 +73,9 @@ export function StaffFormModal({ open, onOpenChange, member, isSelf, onCreated, 
       onOpenChange={onOpenChange}
       title={member ? 'Edit staff member' : 'Add staff member'}
       description={member ? undefined : 'A temporary password is created for them. You will see it once, after saving.'}
-      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={isSubmitting}>{member ? 'Save' : 'Add staff member'}</Button></>}
+      footer={<><Button variant="secondary" className={PILL_SECONDARY} onClick={() => onOpenChange(false)}>Cancel</Button><Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting}>{member ? 'Save' : 'Add staff member'}</Button></>}
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className={`space-y-5 ${SOFT_MODAL}`}>
         {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
         <FormField label="Name" required error={errors.name?.message}>{(f) => <Input {...f} autoComplete="off" {...register('name')} />}</FormField>
         <FormField label="Email" required error={errors.email?.message} hint="They sign in with this.">
@@ -98,9 +99,9 @@ export function StaffFormModal({ open, onOpenChange, member, isSelf, onCreated, 
                     key={r.id}
                     title={allowed ? undefined : 'This role has permissions you do not have'}
                     className={cn(
-                      'flex gap-3 rounded-lg border p-3 text-sm',
+                      'flex gap-3 rounded-2xl border p-4 text-sm',
                       allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-50',
-                      role === r.id ? 'border-violet-500 bg-violet-50 ring-1 ring-violet-500' : 'border-slate-200 hover:border-slate-300',
+                      role === r.id ? 'border-violet-300 bg-violet-50/70 shadow-[0_10px_26px_-14px_rgba(124,58,237,0.55)]' : 'border-slate-200 bg-slate-50/70 hover:bg-white',
                     )}
                   >
                     <input type="radio" className="mt-0.5 accent-violet-600" value={r.id} checked={role === r.id} disabled={!allowed} onChange={() => setValue('role', r.id, { shouldDirty: true })} />
@@ -147,14 +148,14 @@ export function TemporaryPasswordModal({ open, onOpenChange, member, password, r
       size="sm"
       title={reason === 'created' ? 'Staff member added' : 'Password reset'}
       description={`Share this temporary password with ${member?.name ?? 'them'} privately. It is shown only once.`}
-      footer={<Button onClick={() => onOpenChange(false)}>Done</Button>}
+      footer={<Button className={PILL_BUTTON} onClick={() => onOpenChange(false)}>Done</Button>}
     >
       <div className="space-y-3">
-        <div className="rounded-lg bg-slate-50 p-3 text-sm">
+        <div className="rounded-2xl bg-slate-50/70 p-4 text-sm">
           <p className="text-xs text-slate-500">Email</p>
           <p className="font-medium text-slate-900">{member?.email}</p>
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3">
+        <div className="flex items-center gap-2 rounded-2xl bg-violet-50/70 p-4">
           <KeyRound className="h-4 w-4 shrink-0 text-violet-600" />
           <code data-testid="temporary-password" className="flex-1 select-all font-mono text-base tracking-wider text-slate-900">{password}</code>
           <Button size="sm" variant="secondary" leftIcon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} onClick={copy}>

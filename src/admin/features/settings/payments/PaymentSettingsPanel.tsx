@@ -1,3 +1,4 @@
+import { PAYMENTS_SKIN } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { ChevronDown, Lock } from 'lucide-react'
 import { Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, ErrorState, LoadingBlock, useToast } from '@/admin/components/ui'
@@ -120,7 +121,7 @@ export function PaymentSettingsPanel({ canEdit }: { canEdit: boolean }) {
   if (query.error || !query.data) return <ErrorState error={query.error} retry={() => query.refetch()} />
   const s = query.data
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${PAYMENTS_SKIN}`}>
       {!canEdit && (
         <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
           <Lock className="h-4 w-4 shrink-0" /> Your role can view payment settings but not change them.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { RefreshCw, Send } from 'lucide-react'
 import { Badge, Button, Card, CardBody, CardHeader, DataTable, ErrorState, FormField, Input, LoadingBlock, Pagination, Select, Switch, useToast, type Column } from '@/admin/components/ui'
+import { PILL_BUTTON, PILL_SECONDARY, ROW_CARDS } from '@/admin/components/ui/pillStyles'
 import { useAuth } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
 import { ApiError, errorMessage } from '@/admin/lib/api/errors'
@@ -45,14 +46,15 @@ function MetaCapiForm({ s }: { s: MetaCapiSettings }) {
 
   const dirty = token.trim() !== '' || testCode.trim() !== s.testEventCode
   return (
-    <Card>
+    <Card className={CARD}>
       <CardHeader
+        className={HEAD}
         title="Meta Conversions API"
         description="The server tells Meta about each confirmed website booking, so ad results are counted even when a browser blocks the pixel. Only for visitors who allowed marketing cookies; email and mobile are hashed before they are sent."
       />
-      <CardBody className="space-y-4">
-        {!s.pixelId && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">Enter the Meta Pixel ID under Tracking tags first.</p>}
-        {!s.canStoreSecrets && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">SETTINGS_ENCRYPTION_KEY is not set on the server, so the token cannot be saved.</p>}
+      <CardBody className={BODY}>
+        {!s.pixelId && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">Enter the Meta Pixel ID under Tracking tags first.</p>}
+        {!s.canStoreSecrets && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">SETTINGS_ENCRYPTION_KEY is not set on the server, so the token cannot be saved.</p>}
         <Switch id="metaCapiEnabled" checked={s.enabled} onChange={toggle} disabled={update.isPending} label="Send confirmed bookings to Meta" />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Access token" hint={s.hasToken ? `Saved, ends in …${s.tokenLast4}. Leave empty to keep it.` : 'Events Manager → your pixel → Settings → Conversions API → Generate access token'}>
@@ -64,8 +66,8 @@ function MetaCapiForm({ s }: { s: MetaCapiSettings }) {
         </div>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={save} disabled={!dirty} loading={update.isPending}>Save</Button>
-          <Button variant="secondary" leftIcon={<Send className="h-4 w-4" />} onClick={runTest} loading={test.isPending} disabled={!s.hasToken || !s.pixelId}>Send test event</Button>
+          <Button className={PILL_BUTTON} onClick={save} disabled={!dirty} loading={update.isPending}>Save</Button>
+          <Button className={PILL_SECONDARY} variant="secondary" leftIcon={<Send className="h-4 w-4" />} onClick={runTest} loading={test.isPending} disabled={!s.hasToken || !s.pixelId}>Send test event</Button>
           <span className="text-xs text-slate-500">
             {s.lastError ? <span className="text-red-600">Last error {timeAgo(s.lastError.at)}: {s.lastError.message}</span>
               : s.lastSentAt ? `Last sent ${timeAgo(s.lastSentAt)}` : 'Nothing sent yet'}
@@ -75,6 +77,11 @@ function MetaCapiForm({ s }: { s: MetaCapiSettings }) {
     </Card>
   )
 }
+
+/** Visual skin only: soft rounded cards, quiet fields, pill buttons. */
+const CARD = 'rounded-[28px] border-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)]'
+const HEAD = 'border-0 px-7 pb-1 pt-7 [&_h2]:text-[15px] [&_h2]:tracking-tight [&_p]:mt-1 [&_p]:text-[13px] [&_p]:text-slate-400'
+const BODY = 'space-y-5 px-7 pb-7 [&_.field]:rounded-xl [&_.field]:border-slate-200 [&_.field]:bg-slate-50/70 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_input.field]:h-11 [&_select.field]:h-11'
 
 export function MetaCapiCard() {
   const { can } = useAuth()
@@ -134,13 +141,14 @@ function GoogleReviewsForm({ s }: { s: GoogleReviewsSettings }) {
 
   const dirty = apiKey.trim() !== '' || placeId.trim() !== s.placeId || Number(minRating) !== s.minRating
   return (
-    <Card>
+    <Card className={CARD}>
       <CardHeader
+        className={HEAD}
         title="Google reviews"
         description="Shows your live Google rating, review count and latest reviews on the website (rating badge, homepage and Reviews page), refreshed every 6 hours. Google sends at most 5 reviews, the ones it finds most relevant. While this is on, it replaces the rating typed in under Settings → Reviews."
       />
-      <CardBody className="space-y-4">
-        {!s.canStoreSecrets && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">SETTINGS_ENCRYPTION_KEY is not set on the server, so the API key cannot be saved.</p>}
+      <CardBody className={BODY}>
+        {!s.canStoreSecrets && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">SETTINGS_ENCRYPTION_KEY is not set on the server, so the API key cannot be saved.</p>}
         <Switch id="googleReviewsEnabled" checked={s.enabled} onChange={toggle} disabled={update.isPending} label="Show the live Google rating and reviews" />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Place ID" hint="Find it with Google's Place ID Finder (search “Place ID Finder”) by typing your business name. Starts with ChIJ.">
@@ -154,14 +162,14 @@ function GoogleReviewsForm({ s }: { s: GoogleReviewsSettings }) {
           </FormField>
         </div>
         {s.live && (
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+          <p className="rounded-2xl bg-slate-50/80 px-4 py-3 text-sm text-slate-700">
             Showing <span className="font-semibold">{s.live.rating.toFixed(1)} ★</span> from {s.live.reviewCount.toLocaleString('en-IN')} Google reviews · {s.live.reviewsShown} of the {s.live.reviewsReturned} latest reviews on the website.
           </p>
         )}
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={save} disabled={!dirty} loading={update.isPending}>Save</Button>
-          <Button variant="secondary" leftIcon={<RefreshCw className="h-4 w-4" />} onClick={runTest} loading={test.isPending} disabled={!s.hasApiKey || !s.placeId}>Fetch now</Button>
+          <Button className={PILL_BUTTON} onClick={save} disabled={!dirty} loading={update.isPending}>Save</Button>
+          <Button className={PILL_SECONDARY} variant="secondary" leftIcon={<RefreshCw className="h-4 w-4" />} onClick={runTest} loading={test.isPending} disabled={!s.hasApiKey || !s.placeId}>Fetch now</Button>
           <span className="text-xs text-slate-500">
             {s.lastError ? <span className="text-red-600">Last error {timeAgo(s.lastError.at)}: {s.lastError.message}</span>
               : s.lastFetchedAt ? `Last fetched ${timeAgo(s.lastFetchedAt)}` : 'Not fetched yet'}
@@ -203,12 +211,14 @@ export function ConsentLogCard() {
   const query = useConsentLog(page)
   const t = query.data?.last30Days
   return (
-    <Card>
+    <Card className="border-0 bg-transparent shadow-none">
       <CardHeader
+        className="border-0 px-1 pb-3 pt-1 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:tracking-tight [&_p]:mt-1 [&_p]:text-[13px] [&_p]:text-slate-400"
         title="Cookie consent records"
         description={t ? `Last 30 days: ${t.accept_all} accepted all · ${t.custom} chose · ${t.reject_all} rejected. Kept as proof of each visitor's choice.` : 'Every choice made on the cookie banner, kept as proof of consent.'}
       />
-      <DataTable
+      <div className={ROW_CARDS}>
+        <DataTable
         columns={COLUMNS}
         rows={query.data?.records}
         rowKey={(r) => r.id}
@@ -217,6 +227,7 @@ export function ConsentLogCard() {
         onRetry={() => query.refetch()}
         empty="No cookie choices recorded yet"
       />
+      </div>
       <Pagination pagination={query.data?.pagination} onPageChange={setPage} />
     </Card>
   )

@@ -1,3 +1,4 @@
+import { PILL_BUTTON, PILL_SECONDARY } from '@/admin/components/ui/pillStyles'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
@@ -85,14 +86,14 @@ function RoleEditor({ role, groups }: { role?: RoleRecord; groups: NonNullable<R
         back={{ to: '/roles', label: 'Roles & permissions' }}
         actions={!readOnly && (
           <>
-            <Button variant="secondary" onClick={() => navigate('/roles')} disabled={isSubmitting}>Cancel</Button>
-            <Button onClick={submit} loading={isSubmitting} disabled={Boolean(role) && !isDirty}>{role ? 'Save role' : 'Create role'}</Button>
+            <Button variant="secondary" className={PILL_SECONDARY} onClick={() => navigate('/roles')} disabled={isSubmitting}>Cancel</Button>
+            <Button className={PILL_BUTTON} onClick={submit} loading={isSubmitting} disabled={Boolean(role) && !isDirty}>{role ? 'Save role' : 'Create role'}</Button>
           </>
         )}
       />
 
       {readOnly && (
-        <p className="mb-4 flex items-start gap-2 rounded-lg bg-slate-100 px-3 py-2.5 text-sm text-slate-700">
+        <p className="mb-4 flex items-start gap-2 rounded-2xl bg-slate-100/80 px-4 py-3 text-sm text-slate-700">
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
           {role?.isSystem
             ? 'Super Admin is built in: it always has every permission and cannot be changed.'
@@ -103,8 +104,8 @@ function RoleEditor({ role, groups }: { role?: RoleRecord; groups: NonNullable<R
       )}
       {formError && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
 
-      <form onSubmit={submit} noValidate className="space-y-6">
-        <Card className="grid gap-4 p-5 md:grid-cols-2">
+      <form onSubmit={submit} noValidate className="space-y-8 [&_.field]:rounded-xl [&_.field]:border-slate-200 [&_.field]:bg-slate-50/70 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_input.field]:h-11">
+        <Card className="grid gap-6 rounded-[28px] !border-slate-100 p-7 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)] md:grid-cols-2">
           <FormField label="Role name" required error={errors.displayName?.message} hint='e.g. "Front desk", "Manager"'>
             {(f) => <Input {...f} maxLength={40} disabled={readOnly} {...register('displayName')} />}
           </FormField>
@@ -116,7 +117,7 @@ function RoleEditor({ role, groups }: { role?: RoleRecord; groups: NonNullable<R
         <section aria-labelledby="perm-heading">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 id="perm-heading" className="text-base font-semibold text-slate-900">Permissions</h2>
+              <h2 id="perm-heading" className="text-lg font-semibold tracking-tight text-slate-900">Permissions</h2>
               <p className="flex items-center gap-1.5 text-xs text-slate-500">
                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
                 Any permission of a section also gives its View. Unticking View clears the section.
@@ -140,9 +141,9 @@ function RoleEditor({ role, groups }: { role?: RoleRecord; groups: NonNullable<R
         </section>
 
         {!readOnly && (
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
-            <Button variant="secondary" onClick={() => navigate('/roles')} disabled={isSubmitting}>Cancel</Button>
-            <Button type="submit" loading={isSubmitting} disabled={Boolean(role) && !isDirty}>{role ? 'Save role' : 'Create role'}</Button>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" className={PILL_SECONDARY} onClick={() => navigate('/roles')} disabled={isSubmitting}>Cancel</Button>
+            <Button className={PILL_BUTTON} type="submit" loading={isSubmitting} disabled={Boolean(role) && !isDirty}>{role ? 'Save role' : 'Create role'}</Button>
           </div>
         )}
       </form>

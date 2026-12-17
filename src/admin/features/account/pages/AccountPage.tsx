@@ -1,3 +1,4 @@
+import { PILL_BUTTON } from '@/admin/components/ui/pillStyles'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type ReactNode } from 'react'
@@ -44,12 +45,17 @@ export default function AccountPage() {
     <>
       <PageHeader title="My account" description="Your profile and password." />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-        <Card>
-          <CardHeader title="Profile" description="Someone who manages staff can change your name, email or role." />
-          <CardBody>
-            <dl className="divide-y divide-slate-100 text-sm">
+        <Card className="rounded-[28px] !border-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)]">
+          <CardHeader className="border-0 px-7 pb-1 pt-7 [&_h2]:text-[15px] [&_h2]:tracking-tight [&_p]:mt-1 [&_p]:text-[13px] [&_p]:text-slate-400" title="Profile" description="Someone who manages staff can change your name, email or role." />
+          <CardBody className="px-7 pb-7 pt-5">
+            <div className="mb-5 flex flex-col items-center rounded-3xl bg-gradient-to-br from-violet-100 via-violet-50 to-white px-6 py-8 text-center">
+              <span aria-hidden="true" className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-3xl font-semibold text-violet-700 shadow-[0_14px_30px_-12px_rgba(124,58,237,0.45)] ring-4 ring-white/70">{user.name.trim().charAt(0).toUpperCase()}</span>
+              <p className="mt-4 text-lg font-semibold tracking-tight text-slate-900">{user.name}</p>
+              <p className="text-sm text-slate-500">{user.email}</p>
+            </div>
+            <dl className="space-y-3 text-sm">
               {rows.map(([label, value]) => (
-                <div key={label} className="flex items-center justify-between gap-4 py-2.5">
+                <div key={label} className="flex items-center justify-between gap-4 rounded-2xl bg-slate-50/70 px-5 py-4">
                   <dt className="text-slate-500">{label}</dt>
                   <dd className="text-right font-medium text-slate-900">{value}</dd>
                 </div>
@@ -58,11 +64,11 @@ export default function AccountPage() {
           </CardBody>
         </Card>
 
-        <Card>
-          <CardHeader title="Change password" description="At least 8 characters, with a letter and a number. You stay signed in here; other devices are signed out." />
-          <CardBody>
-            <form onSubmit={submit} noValidate className="space-y-4">
-              {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
+        <Card className="rounded-[28px] !border-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)]">
+          <CardHeader className="border-0 px-7 pb-1 pt-7 [&_h2]:text-[15px] [&_h2]:tracking-tight [&_p]:mt-1 [&_p]:text-[13px] [&_p]:text-slate-400" title="Change password" description="At least 8 characters, with a letter and a number. You stay signed in here; other devices are signed out." />
+          <CardBody className="px-7 pb-7 pt-5">
+            <form onSubmit={submit} noValidate className="space-y-5 [&_.field]:rounded-xl [&_.field]:border-slate-200 [&_.field]:bg-slate-50/70 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_input.field]:h-11">
+              {formError && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{formError}</p>}
               <FormField label="Current password" required error={errors.currentPassword?.message}>
                 {(f) => <Input {...f} type="password" autoComplete="current-password" {...register('currentPassword')} />}
               </FormField>
@@ -73,7 +79,7 @@ export default function AccountPage() {
                 {(f) => <Input {...f} type="password" autoComplete="new-password" {...register('confirmPassword')} />}
               </FormField>
               <div className="flex justify-end">
-                <Button type="submit" loading={isSubmitting}>Change password</Button>
+                <Button className={PILL_BUTTON} type="submit" loading={isSubmitting}>Change password</Button>
               </div>
             </form>
           </CardBody>

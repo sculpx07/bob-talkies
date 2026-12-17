@@ -8,8 +8,8 @@ import type { CrmSettings } from './types'
 
 function Row({ icon: Icon, title, status, tone, children }: { icon: typeof KeyRound; title: string; status: string; tone: 'success' | 'warning' | 'danger' | 'neutral'; children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-3 py-3">
-      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+    <div className="flex items-start gap-4 rounded-2xl bg-slate-50/70 p-5">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-8px_rgba(15,23,42,0.25)]"><Icon className="h-5 w-5 text-violet-500" aria-hidden="true" /></span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium text-slate-900">{title}</p>
@@ -37,7 +37,7 @@ export function WhatsappStatusCard({ s, canEdit }: { s: CrmSettings; canEdit: bo
         title="WhatsApp & OTP"
         description="Every WhatsApp message from this website is a WhatsApp automation (the login OTP too), sent by Sculpx CRM through this connection."
       />
-      <CardBody className="divide-y divide-slate-100 py-0">
+      <CardBody className="space-y-3">
         <Row icon={KeyRound} title="Connection" status={connected ? (s.lastCheck?.ok === false ? 'Test failed' : 'Connected') : 'Not connected'} tone={connected ? (s.lastCheck?.ok === false ? 'danger' : 'success') : 'warning'}>
           {connected ? 'Uses the Events URL and secret above (works even while lead sending is off).' : 'Save the Events URL and secret above; WhatsApp and OTP switch on by themselves.'}
         </Row>
