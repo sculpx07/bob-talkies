@@ -24,6 +24,8 @@ export interface RazorpayOptions {
   theme?: { color?: string }
   handler: (response: RazorpaySuccess) => void
   modal?: { ondismiss?: () => void; confirm_close?: boolean }
+  /** seconds after which the checkout closes (the slot hold ends) */
+  timeout?: number
 }
 
 interface RazorpayInstance {

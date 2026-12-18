@@ -158,7 +158,7 @@ export function RazorpayWebhookCard({ s }: { s: PaymentSettings }) {
         <CopyField value={s.razorpay.webhookUrl} label="webhook URL" />
         <ol start={3} className="list-decimal space-y-1 pl-5">
           <li>Secret: press <strong>Generate</strong> next to Webhook Secret above, copy it here, then <strong>Save keys</strong>. Both must be exactly the same.</li>
-          <li>Active events: <code className="text-xs">payment.captured</code>, <code className="text-xs">order.paid</code>, <code className="text-xs">payment.failed</code>.</li>
+          <li>Active events: <code className="text-xs">payment.authorized</code>, <code className="text-xs">payment.captured</code>, <code className="text-xs">order.paid</code>, <code className="text-xs">payment.failed</code>, <code className="text-xs">refund.processed</code>, <code className="text-xs">refund.failed</code>.</li>
         </ol>
         <p className="text-xs text-slate-500">Razorpay must be able to reach this address, so it only works once the server is online (not on localhost).</p>
       </CardBody>

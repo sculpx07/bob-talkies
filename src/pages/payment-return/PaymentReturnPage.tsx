@@ -64,7 +64,7 @@ export default function PaymentReturnPage() {
   } else if (status === 'refund_pending') {
     icon = <ShieldAlert size={34} className="text-[#c2255c]" aria-hidden="true" />
     title = 'Your slot hold had expired'
-    message = 'Your payment arrived after the slot was released, so we could not confirm the booking. The full amount will be refunded to you. Please book again.'
+    message = 'Your payment arrived after the slot was released, so we could not confirm the booking. The full amount is being refunded to you automatically (banks take 5–7 working days). Please book again.'
   } else if (stillPending) {
     icon = <Clock3 size={34} className="text-[#8f6420]" aria-hidden="true" />
     title = 'Your bank is still processing'

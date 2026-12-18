@@ -72,6 +72,8 @@ export interface PayOrderResponse {
   mode?: string
   /** Cashfree: opens its checkout */
   paymentSessionId?: string
+  /** when the slot hold ends (ISO); the checkout is closed then, so nobody pays after it */
+  holdExpiresAt?: string
   /** shown in Razorpay Checkout */
   name?: string
   description?: string

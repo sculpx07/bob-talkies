@@ -198,6 +198,7 @@ function QueueTab({ onRefund, canRefund }: { onRefund: (t: RefundTarget) => void
               <div className="min-w-0">
                 <BookingCell b={{ id: i.booking.id, bookingNumber: i.booking.bookingNumber, name: `${i.booking.customer.name} · ${i.booking.customer.mobile}`, theatre: i.booking.theatre?.name, date: i.booking.date, slotStart: i.booking.slotStart }} />
                 <p className="mt-1 text-xs text-slate-700">{i.reason}{i.provider && i.provider !== 'dev' ? ` · paid via ${providerName(i.provider)}` : ''} · {timeAgo(i.since)}</p>
+                {i.lastFailure && <p className="mt-1 max-w-xl text-xs text-red-600">Last refund failed: {i.lastFailure}</p>}
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -241,7 +242,7 @@ function RefundsTab({ canRefund }: { canRefund: boolean }) {
       cell: (r) => (
         <div className="max-w-xs text-xs">
           <p className="text-slate-700">{r.reason}</p>
-          <p className="text-slate-400">{[r.reference && `ref ${r.reference}`, r.gateway?.refundId, r.createdBy && `by ${r.createdBy.name}`].filter(Boolean).join(' · ')}</p>
+          <p className="text-slate-400">{[r.reference && `ref ${r.reference}`, r.gateway?.refundId, r.createdBy ? `by ${r.createdBy.name}` : r.automatic && 'automatic'].filter(Boolean).join(' · ')}</p>
         </div>
       ),
     },

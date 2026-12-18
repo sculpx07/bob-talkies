@@ -104,7 +104,8 @@ export function PaymentStep() {
       payLock.current = false
       return
     }
-    if (e instanceof ApiError && e.code === 'HOLD_EXPIRED') dispatch({ type: 'CLEAR_BOOKING' })
+    // the hold is over (or the late payment is being returned): the next tap starts a new booking
+    if (e instanceof ApiError && ['HOLD_EXPIRED', 'REFUND_PENDING', 'PAYMENT_RELEASED'].includes(e.code ?? '')) dispatch({ type: 'CLEAR_BOOKING' })
     setError(e.message || 'Something went wrong. Please try again.')
     payLock.current = false
   }
@@ -139,7 +140,12 @@ export function PaymentStep() {
 
     if (order.provider !== 'razorpay') return failed(new Error('Online payment is not available right now. Please call or WhatsApp us to book.'))
 
-    // Razorpay (kept for later)
+    // Razorpay: the checkout closes when the slot hold ends, so nobody pays for a slot that is gone
+    const secondsLeft = order.holdExpiresAt ? Math.floor((new Date(order.holdExpiresAt).getTime() - Date.now()) / 1000) : null
+    if (secondsLeft !== null && secondsLeft < 30) {
+      dispatch({ type: 'CLEAR_BOOKING' })
+      return failed(new Error('Your slot hold has expired. Please tap Pay again to start a new booking.'))
+    }
     try {
       const Razorpay = await loadRazorpayCheckout()
       new Razorpay({
@@ -152,6 +158,7 @@ export function PaymentStep() {
         prefill: order.prefill,
         notes: { bookingRef: bookingId },
         theme: { color: '#8b1a3a' },
+        ...(secondsLeft !== null && { timeout: secondsLeft }),
         handler: (response) => verifyPayment({
           razorpayOrderId: response.razorpay_order_id,
           razorpayPaymentId: response.razorpay_payment_id,
@@ -259,7 +266,7 @@ export function PaymentStep() {
       {/* Security notice */}
       <div className="mt-5 flex items-center gap-2 rounded-2xl bg-emerald-400/20 px-4 py-3 text-xs text-emerald-200">
         <Shield size={15} className="shrink-0 text-emerald-600" aria-hidden="true" />
-        Payments are secured by Razorpay. We never store your card details.
+        Payments are processed securely by our payment partner. We never store your card details.
       </div>
 
       {error && <p role="alert" className="mt-5 rounded-2xl bg-[#fdecf2] px-4 py-3 text-center text-sm font-medium text-[#c2255c]">{error}</p>}

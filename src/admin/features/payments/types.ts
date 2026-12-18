@@ -68,6 +68,8 @@ export interface Refund {
   failureReason: string
   processedAt: string | null
   createdBy: UserRef | null
+  /** sent by the system (a late online payment refunded automatically) */
+  automatic?: boolean
   createdAt: string
 }
 
@@ -92,6 +94,8 @@ export interface RefundQueueItem {
   owedPaise: number
   since: string
   provider?: string
+  /** why the last refund of it failed (e.g. the gateway balance was too low) */
+  lastFailure?: string
 }
 
 /** GET /bookings/:id/refunds: each payment with what can still be refunded, and the refunds. */
