@@ -88,6 +88,9 @@ export default defineConfig({
       },
     },
   },
+  optimizeDeps: {
+    include: ['firebase/app', 'firebase/messaging'],
+  },
   server: {
     port: 3000,
     strictPort: true,
