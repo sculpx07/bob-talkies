@@ -65,6 +65,7 @@ export function useOnBookingChanged() {
     if (booking) qc.setQueryData(bookingKeys.detail(booking.id), booking)
     qc.invalidateQueries({ queryKey: bookingKeys.lists() })
     qc.invalidateQueries({ queryKey: [...bookingKeys.all, 'board'] })
+    qc.invalidateQueries({ queryKey: [...bookingKeys.all, 'calendar'] })
     qc.invalidateQueries({ queryKey: scheduleKeys.all })
     qc.invalidateQueries({ queryKey: dashboardKeys.all })
   }

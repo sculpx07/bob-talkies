@@ -19,6 +19,18 @@ export function theatreSpec(t: Pick<Theatre, 'screenSize' | 'resolution' | 'soun
 export const guestRangeText = (t: Pick<Theatre, 'capacityMin' | 'capacityMax'>, unit = 'Guests') =>
   t.capacityMin && t.capacityMax ? `${t.capacityMin}–${t.capacityMax}${unit ? ` ${unit}` : ''}` : ''
 
+/** How many guests can be picked for a theatre: its minimum to its maximum (never below 1). */
+export function guestLimits(t: Pick<Theatre, 'capacityMin' | 'capacityMax'>): { min: number; max: number } {
+  const min = Math.max(1, t.capacityMin || 1)
+  return { min, max: Math.max(min, t.capacityMax || min) }
+}
+
+/** A guest count kept inside the theatre's limits. */
+export function clampGuests(t: Pick<Theatre, 'capacityMin' | 'capacityMax'>, guests: number): number {
+  const { min, max } = guestLimits(t)
+  return Math.min(max, Math.max(min, guests))
+}
+
 type GuestPricing = Pick<Theatre, 'capacityMin' | 'capacityMax' | 'extraGuestPricePaise'>
 const guestsWord = (n: number) => `${n} ${n === 1 ? 'guest' : 'guests'}`
 

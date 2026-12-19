@@ -12,7 +12,7 @@ import { formatINR } from '@/lib/utils/currency'
 import { advanceSummary } from '@/features/booking/advance'
 import { formatTime } from '@/lib/utils/date'
 import { BookingInclusions } from '@/features/booking/components/BookingInclusions'
-import { guestRangeText, reviewerInitial, theatreFacts, theatreSpec } from '@/features/catalog/theatre'
+import { clampGuests, guestLimits, guestRangeText, reviewerInitial, theatreFacts, theatreSpec } from '@/features/catalog/theatre'
 import { useTheatre, useTheatreReviews, useOccasionOptions, usePackages } from '@/features/catalog/api'
 import type { Review } from '@/schemas/review'
 import { useCalendar, useSlots } from '@/features/booking/hooks/useAvailability'
@@ -280,7 +280,8 @@ export default function TheatreDetailPage() {
   const [currentMonth, setCurrentMonth] = useState(format(new Date(), 'yyyy-MM'))
 
   const [selectedOccasion, setSelectedOccasion] = useState('')
-  const [guests, setGuests] = useState('2')
+  /** the guest count the visitor picked, and for which theatre; any other theatre starts at its own minimum */
+  const [guestChoice, setGuestChoice] = useState<{ theatreId: string; count: number } | null>(null)
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null)
 
   const canBook = Boolean(selectedOccasion && selectedSlotId)
@@ -322,6 +323,9 @@ export default function TheatreDetailPage() {
       </PageShell>
     )
   }
+
+  const guestRange = guestLimits(theatre)
+  const guests = clampGuests(theatre, guestChoice?.theatreId === theatre.id ? guestChoice.count : guestRange.min)
 
   const calendarDays = calendar ?? []
   const monthStart = parseISO(`${currentMonth}-01`)
@@ -772,10 +776,10 @@ export default function TheatreDetailPage() {
                     <p className="text-[10px] font-black uppercase tracking-widest text-white/80 mb-1.5">Guests</p>
                     <PartyCounter
                       id="detail-guests"
-                      value={guests}
-                      onValueChange={setGuests}
-                      min={1}
-                      max={theatre.capacityMax ?? 40}
+                      value={String(guests)}
+                      onValueChange={(v) => setGuestChoice({ theatreId: theatre.id, count: Number(v) })}
+                      min={guestRange.min}
+                      max={guestRange.max}
                       icon={<Users size={16} className="text-[#c9a84c]" />}
                       className="rounded-xl h-11 text-sm"
                       dark
