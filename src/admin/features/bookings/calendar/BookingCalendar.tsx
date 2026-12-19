@@ -135,7 +135,9 @@ export function BookingCalendar() {
 /** One day: a card per entry, grouped under its start time. */
 function DayView({ date, entries, onOpen, now }: { date: string; entries: CalendarEntry[]; onOpen: (e: CalendarEntry) => void; now: number }) {
   if (!entries.length) return <p className="py-16 text-center text-sm text-slate-500">No bookings or attempts on {format(parseISO(date), 'EEEE, d MMMM')}.</p>
-  const groups = entries.reduce<Array<{ time: string; items: CalendarEntry[] }>>((list, e) => {
+  // a timeline: by start time (the sort is stable, so bookings stay before tries at the same time)
+  const byTime = [...entries].sort((x, y) => x.startTime.localeCompare(y.startTime))
+  const groups = byTime.reduce<Array<{ time: string; items: CalendarEntry[] }>>((list, e) => {
     const last = list[list.length - 1]
     if (last && last.time === e.startTime) last.items.push(e)
     else list.push({ time: e.startTime, items: [e] })
