@@ -14,6 +14,9 @@ export interface BlogPost {
   /** Markdown (missing in list replies) */
   body?: string
   coverImage: string
+  /** the cover picture's alt text ('' = the post title) and title (tooltip) */
+  coverImageAlt: string
+  coverImageTitle: string
   category: string
   tags: string[]
   authorName: string
@@ -30,7 +33,7 @@ export interface BlogPost {
 }
 
 export type BlogPostInput = Partial<Pick<BlogPost,
-  'title' | 'slug' | 'excerpt' | 'body' | 'coverImage' | 'category' | 'tags' | 'authorName' | 'status' | 'publishedAt' | 'seoTitle' | 'seoDescription' | 'ogImage'
+  'title' | 'slug' | 'excerpt' | 'body' | 'coverImage' | 'coverImageAlt' | 'coverImageTitle' | 'category' | 'tags' | 'authorName' | 'status' | 'publishedAt' | 'seoTitle' | 'seoDescription' | 'ogImage'
 >>
 
 export interface BlogListParams {

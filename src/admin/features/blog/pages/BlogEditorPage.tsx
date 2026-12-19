@@ -41,7 +41,7 @@ const PREVIEW: MarkdownClasses = {
   strong: 'font-semibold text-slate-900',
 }
 
-const SYNTAX_HELP = '## Heading · **bold** · *italic* · [link text](/book) · - list item · 1. numbered · > quote · --- line'
+const SYNTAX_HELP = '## Heading · **bold** · *italic* · [link text](/book) · ![alt text](picture link "picture title") · - list item · 1. numbered · > quote · --- line'
 
 /** Admin → Blog → a post: write, preview, publish. */
 export default function BlogEditorPage() {
@@ -234,6 +234,12 @@ export default function BlogEditorPage() {
                 )}
               </FormField>
             </FullWidth>
+            <FormField label="Picture alt text" hint="Describes the picture for screen readers and Google. Empty = the post title." error={errors.coverImageAlt?.message}>
+              {(f) => <Input {...f} maxLength={150} placeholder="e.g. Couple celebrating a birthday in a private theatre" {...register('coverImageAlt')} />}
+            </FormField>
+            <FormField label="Picture title" hint="Shown when someone hovers over the picture (optional)" error={errors.coverImageTitle?.message}>
+              {(f) => <Input {...f} maxLength={150} placeholder="e.g. Birthday surprise at BOB Talkies" {...register('coverImageTitle')} />}
+            </FormField>
             <FullWidth>
               <FormField label="Summary" hint="One or two sentences on the blog list and under the title" error={errors.excerpt?.message}>
                 {(f) => <Textarea {...f} rows={2} maxLength={400} {...register('excerpt')} />}

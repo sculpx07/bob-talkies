@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, Calendar, Clock } from 'lucide-react'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState'
 import { useBlogPosts } from '@/features/catalog/api'
+import { coverImageProps } from '@/features/catalog/blog'
 import { cn } from '@/lib/utils/cn'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -57,7 +58,7 @@ export default function BlogPage() {
                 className="group mb-12 grid overflow-hidden rounded-[2rem] bg-[#1b0b3a] shadow-[0_30px_70px_rgba(42,14,79,0.3)] ring-1 ring-white/10 lg:grid-cols-[1.15fr_1fr]"
               >
                 <div className="relative h-64 overflow-hidden sm:h-80 lg:h-auto lg:min-h-[420px]">
-                  <img src={featured.coverImage || FALLBACK_COVER} alt={featured.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <img src={featured.coverImage || FALLBACK_COVER} {...coverImageProps(featured)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   <span className="absolute inset-0 bg-gradient-to-t from-[#1b0b3a]/50 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#1b0b3a]/40" />
                   <span className="absolute left-5 top-5 rounded-full bg-[linear-gradient(135deg,#f5d7a1_0%,#e0a94a_55%,#c9933a_100%)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#4a2a00]">Featured</span>
                 </div>
@@ -117,7 +118,7 @@ export default function BlogPage() {
                     >
                       {/* photo set inside the card with its own rounded corners */}
                       <div className="aspect-[4/3] overflow-hidden rounded-3xl">
-                        <img src={post.coverImage || FALLBACK_COVER} alt={post.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <img src={post.coverImage || FALLBACK_COVER} {...coverImageProps(post)} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       </div>
                       <div className="flex flex-1 flex-col px-3 pb-5 pt-6">
                         <div className="flex items-center gap-6 text-[15px] text-[#6a5f7d]">

@@ -17,6 +17,8 @@ export const blogFormSchema = z.object({
   excerpt: z.string().trim().max(400),
   body: z.string().max(100_000),
   coverImage: link,
+  coverImageAlt: z.string().trim().max(150, 'At most 150 characters'),
+  coverImageTitle: z.string().trim().max(150, 'At most 150 characters'),
   category: z.string().trim().max(40),
   tags: z.array(z.string().trim().min(1).max(40)).max(12, 'At most 12 tags'),
   authorName: z.string().trim().max(80),
@@ -39,7 +41,7 @@ export const suggestSlug = (title: string) => slugify(title).slice(0, 120).repla
 const toDay = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) : '')
 
 export const emptyBlogForm = (): BlogFormValues => ({
-  title: '', slug: '', excerpt: '', body: '', coverImage: '', category: '', tags: [], authorName: 'Team BOB Talkies',
+  title: '', slug: '', excerpt: '', body: '', coverImage: '', coverImageAlt: '', coverImageTitle: '', category: '', tags: [], authorName: 'Team BOB Talkies',
   publishedOn: '', seoTitle: '', seoDescription: '', ogImage: '',
 })
 
@@ -49,6 +51,8 @@ export const blogToForm = (p: BlogPost): BlogFormValues => ({
   excerpt: p.excerpt,
   body: p.body ?? '',
   coverImage: p.coverImage,
+  coverImageAlt: p.coverImageAlt ?? '',
+  coverImageTitle: p.coverImageTitle ?? '',
   category: p.category,
   tags: [...p.tags],
   authorName: p.authorName,

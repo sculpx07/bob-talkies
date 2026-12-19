@@ -34,10 +34,11 @@ const inr = (paise) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(paise / 100)
 
 /** The <head> of one page, as the page's <Seo> would set it. `path` null = no canonical / og:url. */
-function headTags({ title, description, path, image, type = 'website' }) {
+function headTags({ title, description, path, image, imageAlt = '', type = 'website' }) {
   const t = escapeHtml(fullTitle(clean(title)))
   const d = escapeHtml(clean(description))
   const img = escapeHtml(image)
+  const alt = escapeHtml(clean(imageAlt))
   const url = path === null ? null : escapeHtml(siteUrl + path)
   const tag = (html) => `    ${html.replace(/^<(\w+)/, '<$1 data-rh="true"')}`
   return {
@@ -50,11 +51,13 @@ function headTags({ title, description, path, image, type = 'website' }) {
       tag(`<meta property="og:type" content="${type}" />`),
       url && tag(`<meta property="og:url" content="${url}" />`),
       tag(`<meta property="og:image" content="${img}" />`),
+      alt && tag(`<meta property="og:image:alt" content="${alt}" />`),
       tag(`<meta property="og:site_name" content="BOB Talkies" />`),
       tag(`<meta name="twitter:card" content="summary_large_image" />`),
       tag(`<meta name="twitter:title" content="${t}" />`),
       tag(`<meta name="twitter:description" content="${d}" />`),
       tag(`<meta name="twitter:image" content="${img}" />`),
+      alt && tag(`<meta name="twitter:image:alt" content="${alt}" />`),
     ].filter(Boolean).join('\n'),
   }
 }
@@ -121,6 +124,7 @@ async function main() {
       title: p.seoTitle || p.title,
       description: p.seoDescription || p.excerpt || '',
       image: p.ogImage || p.coverImage,
+      imageAlt: p.coverImageAlt || p.title,
       type: 'article',
     })
   }

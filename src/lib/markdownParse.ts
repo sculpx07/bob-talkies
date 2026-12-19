@@ -8,14 +8,15 @@ export type Block =
   | { type: 'paragraph'; text: string }
   | { type: 'list'; ordered: boolean; items: string[] }
   | { type: 'quote'; text: string }
-  | { type: 'image'; alt: string; src: string }
+  | { type: 'image'; alt: string; src: string; title: string }
   | { type: 'hr' }
 
 /** link targets a post may use: site paths, anchors, http(s), mailto and tel */
 export const SAFE_LINK = /^(\/(?!\/)|#|https?:\/\/|mailto:|tel:)/i
 /** picture sources a post may use: site paths and http(s) */
 export const SAFE_IMAGE = /^(\/(?!\/)|https?:\/\/)/i
-const IMAGE_LINE = /^!\[([^\]]*)\]\(\s*([^)\s]+)\s*\)$/
+/** ![alt text](link) or ![alt text](link "picture title") alone on a line */
+const IMAGE_LINE = /^!\[([^\]]*)\]\(\s*([^)\s]+)(?:\s+"([^"]*)")?\s*\)$/
 const HEADING = /^(#{1,6})\s+(.*)$/
 const UL_ITEM = /^\s*[-*+]\s+(.*)$/
 const OL_ITEM = /^\s*\d+[.)]\s+(.*)$/
@@ -41,7 +42,7 @@ export function parseBlocks(source: string): Block[] {
     if (HR.test(line)) { flush(); blocks.push({ type: 'hr' }); continue }
 
     const image = IMAGE_LINE.exec(line)
-    if (image) { flush(); blocks.push({ type: 'image', alt: image[1], src: image[2] }); continue }
+    if (image) { flush(); blocks.push({ type: 'image', alt: image[1], src: image[2], title: image[3] ?? '' }); continue }
 
     if (line.startsWith('>')) {
       flush()

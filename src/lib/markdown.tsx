@@ -8,7 +8,7 @@ import { SAFE_IMAGE, SAFE_LINK, parseBlocks } from './markdownParse'
  * pictures only accept site paths and http(s) / mailto / tel addresses.
  *
  * Supported: # headings, paragraphs, **bold**, *italic*, `code`, [links](/path),
- * ![pictures](https://…), - and 1. lists, > quotes, --- lines.
+ * ![pictures](https://…) with an optional "title", - and 1. lists, > quotes, --- lines.
  */
 
 export interface MarkdownClasses {
@@ -27,8 +27,8 @@ export interface MarkdownClasses {
   strong?: string
 }
 
-// inline: `code`, ![img](src), [text](href), **bold** / __bold__, *em* / _em_
-const INLINE = /(`([^`]+)`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)\))|(\*\*([^*]+)\*\*|__([^_]+)__)|(\*([^*\s][^*]*)\*|(?<![\w])_([^_\s][^_]*)_(?![\w]))/g
+// inline: `code`, ![img](src "title"), [text](href), **bold** / __bold__, *em* / _em_
+const INLINE = /(`([^`]+)`)|(!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\))|(\[([^\]]+)\]\(([^)\s]+)\))|(\*\*([^*]+)\*\*|__([^_]+)__)|(\*([^*\s][^*]*)\*|(?<![\w])_([^_\s][^_]*)_(?![\w]))/g
 
 /** One line of Markdown text -> React nodes. */
 function renderInline(text: string, c: MarkdownClasses = {}, keyPrefix = 'i'): ReactNode[] {
@@ -40,16 +40,16 @@ function renderInline(text: string, c: MarkdownClasses = {}, keyPrefix = 'i'): R
     if (at > last) out.push(text.slice(last, at))
     const key = `${keyPrefix}-${n++}`
     if (m[1]) out.push(<code key={key} className={c.code}>{m[2]}</code>)
-    else if (m[3]) out.push(SAFE_IMAGE.test(m[5]) ? <img key={key} src={m[5]} alt={m[4]} loading="lazy" className={c.img} /> : m[4])
-    else if (m[6]) {
-      const href = m[8]
-      const label = renderInline(m[7], c, key)
+    else if (m[3]) out.push(SAFE_IMAGE.test(m[5]) ? <img key={key} src={m[5]} alt={m[4]} title={m[6] || undefined} loading="lazy" className={c.img} /> : m[4])
+    else if (m[7]) {
+      const href = m[9]
+      const label = renderInline(m[8], c, key)
       if (!SAFE_LINK.test(href)) out.push(<Fragment key={key}>{label}</Fragment>)
       else if (href.startsWith('/')) out.push(<Link key={key} to={href} className={c.link}>{label}</Link>)
       else if (href.startsWith('#')) out.push(<a key={key} href={href} className={c.link}>{label}</a>)
       else out.push(<a key={key} href={href} className={c.link} target="_blank" rel="noopener noreferrer">{label}</a>)
-    } else if (m[9]) out.push(<strong key={key} className={c.strong}>{renderInline(m[10] ?? m[11], c, key)}</strong>)
-    else if (m[12]) out.push(<em key={key}>{renderInline(m[13] ?? m[14], c, key)}</em>)
+    } else if (m[10]) out.push(<strong key={key} className={c.strong}>{renderInline(m[11] ?? m[12], c, key)}</strong>)
+    else if (m[13]) out.push(<em key={key}>{renderInline(m[14] ?? m[15], c, key)}</em>)
     last = at + m[0].length
   }
   if (last < text.length) out.push(text.slice(last))
@@ -78,7 +78,7 @@ export function Markdown({ source, classes = {}, className }: { source: string; 
           case 'quote':
             return <blockquote key={key} className={c.quote}>{renderInline(b.text, c, key)}</blockquote>
           case 'image':
-            return SAFE_IMAGE.test(b.src) ? <img key={key} src={b.src} alt={b.alt} loading="lazy" className={c.img} /> : null
+            return SAFE_IMAGE.test(b.src) ? <img key={key} src={b.src} alt={b.alt} title={b.title || undefined} loading="lazy" className={c.img} /> : null
           case 'hr':
             return <hr key={key} className={c.hr} />
           default:

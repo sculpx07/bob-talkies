@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorState } from '@/components/ui/EmptyState'
 import { useBlogPost, useBlogPosts } from '@/features/catalog/api'
+import { coverImageProps } from '@/features/catalog/blog'
 import { ApiError } from '@/lib/api/client'
 import { config } from '@/lib/config'
 import { Markdown, type MarkdownClasses } from '@/lib/markdown'
@@ -115,6 +116,7 @@ export default function BlogPostPage() {
         description={description}
         canonical={`/blog/${post.slug}`}
         ogImage={image ? absolute(image) : undefined}
+        ogImageAlt={image ? coverImageProps(post).alt : undefined}
         ogType="article"
       />
       <Helmet>
@@ -154,7 +156,7 @@ export default function BlogPostPage() {
           {post.coverImage && (
             <img
               src={post.coverImage.replace('w=800', 'w=1200')}
-              alt={post.title}
+              {...coverImageProps(post)}
               className="w-full h-64 md:h-96 object-cover rounded-card mb-10"
             />
           )}
@@ -178,7 +180,7 @@ export default function BlogPostPage() {
               <div className="grid sm:grid-cols-2 gap-6">
                 {related.map((p) => (
                   <Link key={p.slug} to={`/blog/${p.slug}`} className="group flex gap-4 bg-bg-surface border border-border-subtle rounded-card p-4 hover:border-gold-500/40 transition-all">
-                    {p.coverImage && <img src={p.coverImage} alt={p.title} className="w-20 h-20 object-cover rounded-lg shrink-0" loading="lazy" />}
+                    {p.coverImage && <img src={p.coverImage} {...coverImageProps(p)} className="w-20 h-20 object-cover rounded-lg shrink-0" loading="lazy" />}
                     <div>
                       <h4 className="text-sm font-medium text-text-primary group-hover:text-gold-400 transition-colors line-clamp-2 mb-1">{p.title}</h4>
                       <span className="text-xs text-text-muted">{p.readMinutes} min read</span>

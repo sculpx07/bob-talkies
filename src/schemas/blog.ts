@@ -8,6 +8,9 @@ export interface BlogPostSummary {
   title: string
   excerpt: string
   coverImage: string
+  /** the cover picture's alt text ('' = use the title) and title (tooltip; '' = none) */
+  coverImageAlt: string
+  coverImageTitle: string
   category: string
   tags: string[]
   authorName: string
