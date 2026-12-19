@@ -161,6 +161,16 @@
   .hero-sparkle.sp4 { bottom: 0em;  right: 18%;     animation-delay: 0.4s;  font-size: 0.42em; color: #d4a940; }
 }
 
+@keyframes accordionSlideDown {
+  from { height: 0; }
+  to   { height: var(--radix-accordion-content-height); }
+}
+
+@keyframes accordionSlideUp {
+  from { height: var(--radix-accordion-content-height); }
+  to   { height: 0; }
+}
+
 @keyframes hero-enter {
   0%   { opacity: 0; transform: scale(0.75) translateY(14px); }
   70%  { opacity: 1; transform: scale(1.04) translateY(-3px); }

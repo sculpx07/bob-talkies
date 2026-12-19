@@ -1,12 +1,10 @@
-import { useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { Seo } from '@/components/seo/Seo'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
 import { Accordion } from '@/components/ui/Accordion'
 import { Button } from '@/components/ui/Button'
 import { Link } from 'react-router-dom'
-import { FAQS, FAQ_CATEGORIES, type FaqCategory } from '@/content/faqs'
-import { cn } from '@/lib/utils/cn'
+import { FAQS } from '@/content/faqs'
 import { useWhatsappNumber } from '@/features/site/api'
 
 const JSON_LD = {
@@ -21,9 +19,6 @@ const JSON_LD = {
 
 export default function FaqPage() {
   const whatsappNumber = useWhatsappNumber()
-  const [activeCategory, setActiveCategory] = useState<FaqCategory | 'all'>('all')
-  const categories = Object.entries(FAQ_CATEGORIES) as [FaqCategory, string][]
-  const filtered = activeCategory === 'all' ? FAQS : FAQS.filter((f) => f.category === activeCategory)
 
   return (
     <>
@@ -43,33 +38,8 @@ export default function FaqPage() {
           centered
         />
 
-        {/* Category filters */}
-        <div className="flex flex-wrap gap-2 justify-center mb-10">
-          <button
-            onClick={() => setActiveCategory('all')}
-            className={cn('px-4 py-2 rounded-pill text-sm font-medium transition-colors', activeCategory === 'all' ? 'bg-gold-gradient text-bg-base' : 'border border-border-subtle text-text-secondary hover:text-gold-400')}
-          >
-            All
-          </button>
-          {categories.map(([slug, label]) => (
-            <button
-              key={slug}
-              onClick={() => setActiveCategory(slug)}
-              className={cn('px-4 py-2 rounded-pill text-sm font-medium transition-colors', activeCategory === slug ? 'bg-gold-gradient text-bg-base' : 'border border-border-subtle text-text-secondary hover:text-gold-400')}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
         <div className="max-w-3xl mx-auto">
-          <Accordion
-            items={filtered.map((f) => ({
-              id: f.id,
-              question: f.question,
-              answer: f.answer,
-            }))}
-          />
+          <Accordion items={FAQS.map((f) => ({ id: f.id, question: f.question, answer: f.answer }))} />
         </div>
 
         <div className="mt-16 text-center bg-bg-elevated border border-border-subtle rounded-card p-8 max-w-2xl mx-auto">

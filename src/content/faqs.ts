@@ -1,85 +1,121 @@
-export type FaqCategory =
-  | 'booking' | 'payment' | 'cancellation' | 'theatre' | 'food'
-  | 'decorations' | 'cakes' | 'ott' | 'guests' | 'parking' | 'timings' | 'rescheduling'
-
 export interface Faq {
   id: string
   question: string
   answer: string
-  category: FaqCategory
 }
 
-const ALL_FAQS: Faq[] = [
-  // Booking
-  { id: 'b1', category: 'booking', question: 'How do I book a private theatre at BOB Talkies?', answer: 'You can book directly on our website in under 5 minutes. Choose your occasion, select guests, pick a date and theatre, customise your package and pay the advance. No calls needed!' },
-  { id: 'b2', category: 'booking', question: 'How far in advance should I book?', answer: 'We recommend booking at least 24–48 hours in advance for weekdays and 3–5 days for weekends, as slots fill up quickly. For special occasions with custom decorations, 72 hours minimum is ideal.' },
-  { id: 'b3', category: 'booking', question: 'Can I pre-select the movie or content?', answer: 'You can connect your personal streaming accounts (Netflix, Prime, Hotstar, YouTube) via HDMI. We do not pre-load specific movies due to licensing restrictions.' },
-  { id: 'b4', category: 'booking', question: 'What information do I need to provide while booking?', answer: 'You\'ll need your name, mobile number, occasion type, number of guests, preferred date and time slot. Mobile OTP verification is required to confirm your booking.' },
-  { id: 'b5', category: 'booking', question: 'Can I book for someone else as a gift?', answer: 'Yes! You can book on behalf of someone else. Add a special note in the instructions and we\'ll help personalise it as a gift.' },
-  // Payment
-  { id: 'p1', category: 'payment', question: 'How much advance do I need to pay?', answer: 'The advance depends on the theatre you pick: a share of the total or a fixed amount. You see the exact amount before you pay, and the rest is paid at the venue before your session.' },
-  { id: 'p2', category: 'payment', question: 'What payment methods do you accept?', answer: 'We accept all UPI apps (GPay, PhonePe, Paytm), debit and credit cards, and net banking via our secure Razorpay payment gateway.' },
-  { id: 'p3', category: 'payment', question: 'Is my payment secure?', answer: 'Yes. All payments are processed via Razorpay, which is PCI-DSS compliant. We never store your card details.' },
-  { id: 'p4', category: 'payment', question: 'Will I get a receipt after payment?', answer: 'Yes, you\'ll receive a booking confirmation via SMS and WhatsApp with full payment details. You can also download your invoice from the My Booking section.' },
-  // Cancellation
-  { id: 'c1', category: 'cancellation', question: 'What is the cancellation policy?', answer: 'Cancellations made 48+ hours before the booking time receive a 100% refund. 24–48 hours: 50% refund. Less than 24 hours: no refund. All refunds are processed within 5–7 business days.' },
-  { id: 'c2', category: 'cancellation', question: 'How do I cancel my booking?', answer: 'You can submit a cancellation request from your My Booking page or by contacting us on WhatsApp. Our team will process it and initiate the refund as per policy.' },
-  { id: 'c3', category: 'cancellation', question: 'What happens if BOB Talkies cancels my booking?', answer: 'In the rare case we need to cancel, you\'ll receive a 100% refund immediately plus priority rebooking assistance.' },
-  // Theatre
-  { id: 'th1', category: 'theatre', question: 'How many people can each theatre accommodate?', answer: 'The Delight: 2–4 guests, Heavens: 4–10 guests, Filmdom: 6–13 guests, The Cosmos: 8–20 guests, The Vibe Hall: 20–40 guests.' },
-  { id: 'th2', category: 'theatre', question: 'What is the screen and sound quality?', answer: 'All our theatres feature 4K projection and Dolby Atmos surround sound ranging from 5.1 to 11.1 channels, depending on the theatre.' },
-  { id: 'th3', category: 'theatre', question: 'Is the booking truly private?', answer: 'Yes, 100%! You get the entire theatre exclusively. No other groups, no strangers — just you and your guests.' },
-  { id: 'th4', category: 'theatre', question: 'What OTT platforms can I stream?', answer: 'You can connect your personal accounts of Netflix, Amazon Prime, Hotstar, Zee5, YouTube or any streaming service via HDMI.' },
-  // Food
-  { id: 'f1', category: 'food', question: 'Can I bring outside food?', answer: 'Yes, you are welcome to bring outside food and beverages. We also offer in-house food platters and beverages as add-ons if you prefer.' },
-  { id: 'f2', category: 'food', question: 'Do you offer food delivery inside the theatre?', answer: 'Yes, we offer a range of snack platters, combo meals and beverages that can be ordered as add-ons during booking or at the venue.' },
-  { id: 'f3', category: 'food', question: 'Are there vegetarian food options?', answer: 'Yes, we offer both vegetarian and non-vegetarian options. Please mention your preference in the special instructions during booking.' },
-  // Decorations
-  { id: 'd1', category: 'decorations', question: 'What decorations are included in the packages?', answer: 'Basic decorations (balloon + ribbon setup) are included in Silver and above. Premium floral and balloon setups are available as add-ons or in higher-tier packages.' },
-  { id: 'd2', category: 'decorations', question: 'Can I request a custom decoration theme?', answer: 'Yes! You can specify your decoration preferences in the special instructions. Our team will do their best to accommodate your theme.' },
-  { id: 'd3', category: 'decorations', question: 'How much time before my slot do you set up decorations?', answer: 'Our team sets up decorations 30–45 minutes before your slot. For grand setups, we may need 60–90 minutes\' notice.' },
-  // Cakes
-  { id: 'ca1', category: 'cakes', question: 'Can I bring my own cake?', answer: 'Yes! You can bring an external cake. We provide a cake counter and cutting service. We also offer customised designer cakes as add-ons.' },
-  { id: 'ca2', category: 'cakes', question: 'What cake sizes are available?', answer: 'We offer 0.5 kg, 1 kg and 2 kg designer cakes as add-ons. Custom sizes may be available on request with 48 hours\' notice.' },
-  { id: 'ca3', category: 'cakes', question: 'Can the cake be customised with a photo or message?', answer: 'Yes! When ordering a cake as an add-on, specify your customisation in the special instructions field.' },
-  // OTT
-  { id: 'o1', category: 'ott', question: 'Which streaming services can I use?', answer: 'You can use Netflix, Amazon Prime, Hotstar, Zee5, YouTube or any streaming service on your device connected via HDMI.' },
-  { id: 'o2', category: 'ott', question: 'Is there Wi-Fi available?', answer: 'Yes, high-speed Wi-Fi is available in all our theatres for seamless streaming.' },
-  // Guests
-  { id: 'g1', category: 'guests', question: 'What if I bring more guests than booked?', answer: 'Extra guests are charged per person based on the theatre\'s extra-guest rate. Please inform us in advance so we can ensure seating is comfortable.' },
-  // Parking
-  { id: 'pk1', category: 'parking', question: 'Is parking available at the venue?', answer: 'Yes, free parking is available at our Kukatpally location. Street parking is also available nearby.' },
-  // Timings
-  { id: 't1', category: 'timings', question: 'What are your operating hours?', answer: 'We operate from 10:00 AM to 1:30 AM (next day), seven days a week, including public holidays.' },
-  { id: 't2', category: 'timings', question: 'How long is each session?', answer: 'Standard sessions are 2–2.5 hours. Premium and Platinum packages offer 3–3.5 hour sessions. Additional time can be booked if the slot is available.' },
-  // Rescheduling
-  { id: 'r1', category: 'rescheduling', question: 'Can I reschedule my booking?', answer: 'Yes, you can request a reschedule up to 24 hours before your booking time, subject to availability. Submit a reschedule request from the My Booking page or contact us on WhatsApp.' },
-  { id: 'r2', category: 'rescheduling', question: 'Is there a fee for rescheduling?', answer: 'No fee for the first reschedule. Subsequent reschedules are subject to a nominal service charge.' },
+export const FAQS: Faq[] = [
+  {
+    id: 'faq-1',
+    question: 'Which movies or shows can we watch? Can we play our own videos?',
+    answer:
+      'Yes, you can connect your OTT accounts or phone through Chromecast and play content of your choice. Please note that we do NOT provide any movies, shows or OTT accounts. We just do the setup for you using your own content and accounts. We don\'t support pendrives and laptops for casting or watching movies.',
+  },
+  {
+    id: 'faq-2',
+    question: 'Illegal/prohibited content is not allowed. We do not take any liability for such cases.',
+    answer:
+      'Customers must not stream any content which is illegal/prohibited as per Indian laws. We will not be liable for any consequences that arise out of violation of this condition, and we will not allow such customers to book with us again.',
+  },
+  {
+    id: 'faq-3',
+    question: 'Refund Policy',
+    answer: 'Full refund of advance payment if the slot is cancelled at least 72 hours before the slot time.',
+  },
+  {
+    id: 'faq-4',
+    question: 'In case of any technical interruption from our end, appropriate refund will be provided.',
+    answer:
+      'If there is any failure in the working of the projector, laptop, internet access or sound system, we will reimburse the paid amount after deducting the rent for the period of time before the interruption.',
+  },
+  {
+    id: 'faq-5',
+    question: 'You are responsible for your belongings',
+    answer:
+      'We will not be responsible in case of loss of personal belongings of any nature. Customers must take care of their belongings.',
+  },
+  {
+    id: 'faq-6',
+    question: 'The booking period includes set-up and check-out time',
+    answer: 'Customers must vacate the theatre along with all their belongings on or before the end time.',
+  },
+  {
+    id: 'faq-7',
+    question: 'Customers must not make any changes to the configuration of technical equipment.',
+    answer:
+      'Customers should not make adjustments or modifications to the setup of the projector, screen, laptop and sound system. If any change is required, we will do it from our end.',
+  },
+  {
+    id: 'faq-8',
+    question: 'Couples below 18 years of age are not allowed to book the theatre',
+    answer:
+      'Aadhaar card/DL is checked for all bookings and underage couples are not permitted to book. Minor group bookings are permitted.',
+  },
+  {
+    id: 'faq-9',
+    question: 'Customers will be liable to pay in case of any damage to the theatre caused by them',
+    answer:
+      'If there is any damage to any of the technical or non-technical items in the theatre, including the walls, lights, seating, etc., the customers will have to pay for it.',
+  },
+  {
+    id: 'faq-10',
+    question: 'Cleaning fee up to Rs. 1000 will be charged in cases where significant cleaning would be required after check-out',
+    answer:
+      'In cases where cleaners would be required to clean the garbage, leftovers and other waste after the customers check out, the customers will have to pay an appropriate cleaning fee.',
+  },
+  {
+    id: 'faq-11',
+    question: 'Restricted consumption',
+    answer:
+      'Customers are not allowed to smoke, consume alcoholic beverages or any illegal substance inside the theatre. Appropriate action will be taken against such customers.',
+  },
+  {
+    id: 'faq-12',
+    question: 'Pets are strictly not allowed inside the theatre',
+    answer: 'Pets are strictly not allowed inside the theatre.',
+  },
+  {
+    id: 'faq-13',
+    question: 'What about photography and fog entry?',
+    answer:
+      'Photoshoot and Bubble Entry can be added online while booking. You can also add these on-spot on the day of booking. For Fog Entry, you have to inform us one day before.',
+  },
+  {
+    id: 'faq-14',
+    question: 'Are the seats recliners?',
+    answer:
+      'Small theatres with a seating capacity of up to 2 have all recliner seating, while bigger theatres with a seating capacity of more than 4 people have recliners in the front and non-recliner sofas at the back.',
+  },
+  {
+    id: 'faq-15',
+    question: 'What about food and beverages? Is outside food allowed?',
+    answer: 'We have an in-house, delicious food and beverages menu.',
+  },
+  {
+    id: 'faq-16',
+    question: 'Are washrooms available?',
+    answer: 'Yes, we have neat and tidy washrooms.',
+  },
+  {
+    id: 'faq-17',
+    question: 'Are decorations customisable?',
+    answer:
+      'Decorations will be as per the photos and videos shown on the website. Essential customisation and personalisation, like Neon Lights, LED Name Board, etc., will be done as per the chosen occasion. Balloon colours are not customisable.',
+  },
+  {
+    id: 'faq-18',
+    question: 'Are kids chargeable?',
+    answer: 'Charges for kids may vary depending on age and package. Please confirm while booking.',
+  },
+  {
+    id: 'faq-19',
+    question: 'Can we change the technical setup?',
+    answer: 'No, guests are not allowed to tamper with or change the technical setup.',
+  },
+  {
+    id: 'faq-20',
+    question: 'Is any content restricted?',
+    answer:
+      'Yes, illegal, pirated or inappropriate content is strictly not allowed. The management reserves the right to stop any such activity.',
+  },
 ]
-
-const ALL_FAQ_CATEGORIES: Record<FaqCategory, string> = {
-  booking: 'Booking',
-  payment: 'Payment',
-  cancellation: 'Cancellation & Refund',
-  theatre: 'Theatre & Experience',
-  food: 'Food & Beverages',
-  decorations: 'Decorations',
-  cakes: 'Cakes',
-  ott: 'OTT / Streaming',
-  guests: 'Guests',
-  parking: 'Parking',
-  timings: 'Timings',
-  rescheduling: 'Rescheduling',
-}
-
-/**
- * Cancellation and rescheduling answers are hidden until the business confirms the policy
- * (the refund policy and terms pages disagree). Remove entries from this list to show them again.
- */
-const HIDDEN_FAQ_CATEGORIES: FaqCategory[] = ['cancellation', 'rescheduling']
-
-export const FAQS: Faq[] = ALL_FAQS.filter((f) => !HIDDEN_FAQ_CATEGORIES.includes(f.category))
-
-export const FAQ_CATEGORIES = Object.fromEntries(
-  Object.entries(ALL_FAQ_CATEGORIES).filter(([k]) => !HIDDEN_FAQ_CATEGORIES.includes(k as FaqCategory)),
-) as Record<FaqCategory, string>
