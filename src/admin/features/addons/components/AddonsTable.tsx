@@ -17,10 +17,11 @@ const STATUS_OPTIONS = [
   { value: 'listed', label: 'Listed' },
   { value: 'hidden', label: 'Hidden' },
   { value: 'out', label: 'Out of stock' },
+  { value: 'admin', label: 'Admin only' },
 ]
 
-const statusParams = (status: string): Pick<AddonListParams, 'isAvailable' | 'isOutOfStock'> =>
-  status === 'listed' ? { isAvailable: true } : status === 'hidden' ? { isAvailable: false } : status === 'out' ? { isOutOfStock: true } : {}
+const statusParams = (status: string): Pick<AddonListParams, 'isAvailable' | 'isOutOfStock' | 'adminOnly'> =>
+  status === 'listed' ? { isAvailable: true } : status === 'hidden' ? { isAvailable: false } : status === 'out' ? { isOutOfStock: true } : status === 'admin' ? { adminOnly: true } : {}
 
 const SORT_OPTIONS = [
   { value: 'sortOrder', label: 'Default order' },
@@ -59,7 +60,10 @@ function AddonCard({ a, busy, variantBusy, onOpen, onQuick, onVariant }: {
         </div>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-600">{a.category.name}{a.leadTimeHours ? ` · ${a.leadTimeHours}h notice` : ''}</p>
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-violet-600">
+          <span className="truncate">{a.category.name}{a.leadTimeHours ? ` · ${a.leadTimeHours}h notice` : ''}</span>
+          {a.adminOnly && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] tracking-wide text-amber-800" title="Only for manual bookings, not on the website">Admin only</span>}
+        </p>
         <h2 className="mt-1.5 truncate text-[17px] font-semibold tracking-tight text-slate-900">{a.name}</h2>
         {a.hasVariants ? (
           <div className="mt-3 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>

@@ -90,7 +90,7 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
 
   useEffect(() => { reset(defaultValues) }, [defaultValues, reset])
 
-  const [mode, allTheatres] = watch(['mode', 'allTheatres'])
+  const [mode, allTheatres, adminOnly] = watch(['mode', 'allTheatres', 'adminOnly'])
 
   const submit = handleSubmit(async (values) => {
     setFormErrors([])
@@ -200,8 +200,19 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
           {(f) => <Input {...f} type="number" min={0} {...register('sortOrder', num)} />}
         </FormField>
         <FullWidth>
+          <Controller control={control} name="adminOnly" render={({ field }) => (
+            <Switch id="adminOnly" checked={field.value} onChange={field.onChange} label="Admin only" description="Only staff can add it, in a manual booking (Bookings → New booking). Never shown on the website." />
+          )} />
+        </FullWidth>
+        <FullWidth>
           <Controller control={control} name="isAvailable" render={({ field }) => (
-            <Switch id="isAvailable" checked={field.value} onChange={field.onChange} label="Listed on the website" description="Off hides it from customers." />
+            <Switch
+              id="isAvailable"
+              checked={field.value}
+              onChange={field.onChange}
+              label={adminOnly ? 'Available for manual bookings' : 'Listed on the website'}
+              description={adminOnly ? 'Off hides it from the manual booking screen too.' : 'Off hides it from customers.'}
+            />
           )} />
         </FullWidth>
         <FullWidth>

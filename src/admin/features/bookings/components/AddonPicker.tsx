@@ -63,6 +63,7 @@ export function AddonPicker({ theatreId, value, onChange, included = [] }: {
         <p className="truncate text-sm text-slate-800">
           {label}
           {packaged && <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{packaged} in package</span>}
+          {a.adminOnly && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800" title="Not on the website">Admin only</span>}
         </p>
         <p className="text-xs text-slate-500">
           {formatPaise(price)}{original !== null && <span className="ml-1 line-through">{formatPaise(original)}</span>}

@@ -38,6 +38,7 @@ export default function AddonEditPage() {
           <span className="flex flex-wrap items-center gap-2">
             <Badge tone={addon.isAvailable ? 'success' : 'neutral'} dot>{addon.isAvailable ? 'Listed' : 'Hidden'}</Badge>
             {addon.isOutOfStock && <Badge tone="danger">Out of stock</Badge>}
+            {addon.adminOnly && <Badge tone="warning">Admin only</Badge>}
             <span>{addon.category.name}</span>
             <span className="text-slate-300">·</span>
             <span>{addon.hasVariants ? `From ${formatPaise(addon.startingPricePaise)}` : formatPaise(addon.pricePaise)}</span>

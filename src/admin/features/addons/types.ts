@@ -46,6 +46,8 @@ export interface Addon {
   recommendedFor?: string[]
   isAvailable: boolean
   isOutOfStock: boolean
+  /** only for staff manual bookings; never on the website */
+  adminOnly?: boolean
   sortOrder: number
   createdBy: UserRef | string | null
   updatedBy: UserRef | string | null
@@ -66,6 +68,7 @@ export interface AddonInput {
   recommendedFor: string[]
   isAvailable: boolean
   isOutOfStock: boolean
+  adminOnly: boolean
   sortOrder: number
 }
 
@@ -79,6 +82,7 @@ export interface AddonListParams {
   theatre?: string
   isAvailable?: boolean
   isOutOfStock?: boolean
+  adminOnly?: boolean
 }
 
 export interface CategoryInput {
