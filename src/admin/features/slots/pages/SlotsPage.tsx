@@ -7,7 +7,7 @@ import { useTheatreOptions } from '@/admin/features/theatres/api'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
 import { PILL_SELECT } from '@/admin/components/ui/pillStyles'
 import { todayISO } from '@/admin/lib/utils/date'
-import { CalendarView } from '../components/CalendarView'
+import { BookingCalendar } from '@/admin/features/bookings/calendar/BookingCalendar'
 import { BlocksTab } from '../components/BlocksTab'
 import { DayPreviewTab } from '../components/DayPreviewTab'
 import { SlotsTab } from '../components/SlotsTab'
@@ -55,7 +55,7 @@ export default function SlotsPage() {
           value={tab}
           onValueChange={(value) => set({ tab: value === 'calendar' ? '' : value })}
           items={[
-            { value: 'calendar', label: 'Calendar', content: <CalendarView /> },
+            { value: 'calendar', label: 'Calendar', content: <BookingCalendar /> },
             { value: 'slots', label: 'Daily slots', content: <SlotsTab theatre={theatre} /> },
             { value: 'preview', label: 'Day preview', content: <DayPreviewTab theatre={theatre} date={date} onDateChange={(d) => set({ date: d })} /> },
             { value: 'blocks', label: 'Blocked dates', content: <BlocksTab theatre={theatre} /> },
