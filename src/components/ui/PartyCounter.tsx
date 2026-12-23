@@ -14,6 +14,8 @@ interface PartyCounterProps {
   dark?: boolean
   /** Called when the user taps + while already at the max, so the caller can show a snackbar */
   onAtMax?: () => void
+  /** When given, an empty value stays blank and shows this, so the customer has to choose */
+  placeholder?: string
 }
 
 export function PartyCounter({
@@ -27,7 +29,9 @@ export function PartyCounter({
   className,
   dark,
   onAtMax,
+  placeholder,
 }: PartyCounterProps) {
+  const empty = !value && placeholder !== undefined
   const count = value ? parseInt(value, 10) : min
 
   function decrement() {
@@ -35,6 +39,7 @@ export function PartyCounter({
   }
 
   function increment() {
+    if (empty) { onValueChange(String(min)); return }
     if (count >= max) { onAtMax?.(); return }
     onValueChange(String(count + 1))
   }
@@ -47,19 +52,20 @@ export function PartyCounter({
     setDraft(null)
     if (!Number.isNaN(n)) onValueChange(String(Math.min(max, Math.max(min, n))))
   }
-  const shown = draft ?? String(count)
+  const shown = draft ?? (empty ? '' : String(count))
   const countInput = (
     <input
       type="text"
       inputMode="numeric"
       pattern="[0-9]*"
       value={shown}
+      placeholder={empty ? placeholder : undefined}
       onChange={(e) => setDraft(e.target.value.replace(/\D/g, '').slice(0, 3))}
       onFocus={(e) => e.target.select()}
       onBlur={commit}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); e.currentTarget.blur() } }}
       aria-label="Number of guests"
-      style={{ width: `${Math.max(shown.length, 1) + 0.6}ch` }}
+      style={{ width: `${Math.max(shown.length || (empty ? placeholder.length : 0), 1) + 0.6}ch` }}
       className="rounded-md bg-transparent p-0 text-left font-[inherit] tabular-nums text-inherit outline-none focus:bg-black/5 focus:ring-2 focus:ring-[#a81a3a]/30"
     />
   )

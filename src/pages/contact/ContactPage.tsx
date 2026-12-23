@@ -31,7 +31,7 @@ export default function ContactPage() {
   const { toast } = useToast()
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<Lead>({
     resolver: zodResolver(LeadSchema),
-    defaultValues: { consentWhatsapp: true, guests: '2' },
+    defaultValues: { consentWhatsapp: true, guests: '' },
   })
 
   const { mutate: submitLead, isPending } = useMutation({
@@ -166,13 +166,15 @@ export default function ContactPage() {
                       <label htmlFor="contact-guests" className="text-sm font-medium text-text-secondary">No. of Guests <span className="text-red-500">*</span></label>
                       <PartyCounter
                         id="contact-guests"
-                        value={watch('guests') ?? '2'}
+                        value={watch('guests') ?? ''}
+                        placeholder="Select"
                         onValueChange={(v) => setValue('guests', v, { shouldValidate: true })}
                         min={1}
                         max={40}
                         icon={<Users size={16} className="text-[#8b1a3a]" />}
                         className="h-[46px] rounded-xl border border-[#e9d5e0] bg-white text-[15px] text-[#3d0a24]"
                       />
+                      {errors.guests && <p className="text-xs text-red-500">{errors.guests.message}</p>}
                     </div>
                   </div>
                   <Textarea label="Message" required placeholder="Tell us how we can help..." error={errors.message?.message} rows={4} {...register('message')} />
