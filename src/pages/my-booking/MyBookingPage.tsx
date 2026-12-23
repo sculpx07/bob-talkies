@@ -19,6 +19,7 @@ import { useOccasion } from '@/features/catalog/api'
 import { customerSession } from '@/features/auth/session'
 import { ApiError } from '@/lib/api/client'
 import { config } from '@/lib/config'
+import { trackEvent } from '@/features/tracking/events'
 
 type AuthState = 'idle' | 'otp_sent' | 'authenticated'
 
@@ -31,6 +32,12 @@ function RewardsSidebar({ bookingCount }: { bookingCount: number }) {
   const perBooking = rewards?.pointsPerBooking ?? 0
   const { plan, resume } = useSavedPlan()
   const occasion = useOccasion(plan?.occasion) ?? null
+
+  // the Refer & Earn card (below) is on screen
+  const shownCode = bookingCount >= 1 && rewards?.enabled ? rewards.referral.code : null
+  useEffect(() => {
+    if (shownCode) trackEvent('view_referral_code', { code: shownCode, page: 'my_booking' })
+  }, [shownCode])
 
   function shareRef() {
     if (!rewards?.referral.code) return

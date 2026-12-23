@@ -24,7 +24,8 @@ export function useBookingTracking(state: BookingState): void {
   useEffect(() => {
     const prev = previous.current
     previous.current = state
-    if (prev === state || !state.occasion) return // not in a booking (or it was just reset)
+    // not in a booking (or it was just reset). A package booking can have its date and time chosen before the occasion.
+    if (prev === state || (!state.occasion && !state.packageId)) return
 
     const theatreName = () =>
       queryClient.getQueryData<Theatre[]>(theatreKeys.list())?.find((t) => t.id === state.theatreId)?.name ?? state.theatreSlug ?? undefined
@@ -33,7 +34,7 @@ export function useBookingTracking(state: BookingState): void {
     if (state.step >= FIRST_STEP && prev.step < FIRST_STEP) {
       trackEvent('start_booking', { guests: state.guests + state.kids, date: state.date }, context)
     }
-    if (state.occasion !== prev.occasion) trackEvent('select_occasion', { occasion: state.occasion }, context)
+    if (state.occasion && state.occasion !== prev.occasion) trackEvent('select_occasion', { occasion: state.occasion }, context)
     if (state.guests !== prev.guests || state.kids !== prev.kids) {
       trackEvent('select_guest_count', { guests: state.guests + state.kids, kids: state.kids }, context)
     }

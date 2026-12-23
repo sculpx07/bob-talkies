@@ -1,7 +1,8 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { BookingProvider, useBooking } from '@/features/booking/state/booking.context'
 import { initialBookingState, type BookingState } from '@/features/booking/state/booking.reducer'
 import { PACKAGE_BOOKING_STORAGE_KEY } from '@/features/booking/state/booking.storage'
+import { trackEvent } from '@/features/tracking/events'
 import { PACKAGE_STEP } from './steps'
 
 /**
@@ -10,8 +11,11 @@ import { PACKAGE_STEP } from './steps'
  * Another package (or a fresh visit) starts a new booking; the same one carries on.
  */
 export function PackageBookingProvider({ packageId, theatreId, children }: { packageId: string; theatreId?: string | null; children: ReactNode }) {
+  /** true until the start of a new booking has been tracked */
+  const isNew = useRef(false)
   const start = (saved: BookingState): BookingState => {
     const fresh = saved.packageId !== packageId
+    if (fresh) isNew.current = true
     const base = fresh ? { ...initialBookingState } : saved
     return {
       ...base,
@@ -24,6 +28,7 @@ export function PackageBookingProvider({ packageId, theatreId, children }: { pac
   return (
     <BookingProvider storageKey={PACKAGE_BOOKING_STORAGE_KEY} start={start}>
       <KeepPackage packageId={packageId} />
+      <TrackStart isNewRef={isNew} />
       {children}
     </BookingProvider>
   )
@@ -35,5 +40,21 @@ function KeepPackage({ packageId }: { packageId: string }) {
   useEffect(() => {
     if (state.packageId !== packageId) dispatch({ type: 'SET_PACKAGE', packageId })
   }, [state.packageId, packageId, dispatch])
+  return null
+}
+
+/**
+ * start_booking for a package booking. It opens straight on the date and theatre step, so
+ * useBookingTracking never sees the step move there. A reload of the same booking is not a new start.
+ */
+function TrackStart({ isNewRef }: { isNewRef: { current: boolean } }) {
+  const { state } = useBooking()
+  useEffect(() => {
+    if (!isNewRef.current) return
+    isNewRef.current = false
+    trackEvent('start_booking', { packageId: state.packageId, guests: state.guests + state.kids, date: state.date }, { occasion: state.occasion })
+    // the package page's "Book" had already named the theatre
+    if (state.theatreId) trackEvent('select_theatre', { theatreId: state.theatreId }, { occasion: state.occasion })
+  }, [isNewRef, state])
   return null
 }

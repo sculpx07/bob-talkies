@@ -7,6 +7,7 @@ import { isFirstPageOfSession } from './attribution'
 const KEY_PAGES: Array<[RegExp, string]> = [
   [/^\/theatres(\/|$)/, 'theatre'],
   [/^\/celebrations(\/|$)/, 'occasion'],
+  [/^\/entertainment(\/|$)/, 'occasion'],
   [/^\/(private-theatre-|anniversary-celebration-|date-night-|proposal-venue-|private-party-hall-|corporate-event-venue-)/, 'occasion'],
   [/^\/vibe-hall$/, 'occasion'],
   [/^\/packages$/, 'package'],

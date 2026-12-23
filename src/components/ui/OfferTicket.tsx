@@ -6,6 +6,7 @@ import { ArrowRight, Check, Copy } from 'lucide-react'
 import { formatINR } from '@/lib/utils/currency'
 import type { Offer } from '@/schemas/offer'
 import { offerScopeText } from '@/lib/offerScope'
+import { trackEvent, trackOfferCodeView } from '@/features/tracking/events'
 
 function CountUp({ to, prefix = '', suffix = '' }: { to: number; prefix?: string; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -28,6 +29,7 @@ export function OfferTicket({ offer, index = 0 }: { offer: Offer; index?: number
 
   function copyCode() {
     navigator.clipboard.writeText(offer.code).then(() => {
+      trackEvent('copy_offer_code', { code: offer.code, source: 'offer_ticket' })
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     })
@@ -38,6 +40,7 @@ export function OfferTicket({ offer, index = 0 }: { offer: Offer; index?: number
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
+      onViewportEnter={() => trackOfferCodeView(offer.code, 'offer_ticket')}
       transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -4 }}
       className="group relative flex h-full overflow-hidden rounded-2xl border border-[#d4a94a]/40 bg-[linear-gradient(135deg,#fffdf7_0%,#fdf5e4_100%)] shadow-[0_6px_24px_rgba(180,130,30,0.10)] hover:border-[#c9a84c]/70 hover:shadow-[0_12px_32px_rgba(180,130,30,0.18)] transition-all duration-300"

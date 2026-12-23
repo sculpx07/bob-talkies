@@ -1,17 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Copy, X } from 'lucide-react'
 import { PROMO_STRIP_HEIGHT, dismissPromo, usePromoStrip } from '@/features/site/promo'
+import { trackEvent, trackOfferCodeView } from '@/features/tracking/events'
 
 /** Offer strip across the top of the page (Admin → Settings → Website). Sits above the fixed header. */
 export function PromoStrip() {
   const promo = usePromoStrip()
   const [copied, setCopied] = useState(false)
+  const code = promo?.couponCode
+  useEffect(() => {
+    if (code) trackOfferCodeView(code, 'promo_strip')
+  }, [code])
   if (!promo) return null
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(promo.couponCode)
+      trackEvent('copy_offer_code', { code: promo.couponCode, source: 'promo_strip' })
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch { /* clipboard blocked: the code is still on screen */ }

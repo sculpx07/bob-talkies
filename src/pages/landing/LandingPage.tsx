@@ -9,7 +9,7 @@ import { api } from '@/lib/api/client'
 import { leadApi } from '@/features/leads/api'
 import { useCallNumber, useWhatsappNumber } from '@/features/site/api'
 import { getAttribution } from '@/features/tracking/attribution'
-import { trackEvent, trackOutcome } from '@/features/tracking/events'
+import { trackEvent, trackOfferCodeView, trackOutcome } from '@/features/tracking/events'
 import { chooseVariant, rememberLanding, type LandingPageData } from '@/features/landing/landing'
 import NotFoundPage from '@/pages/not-found/NotFoundPage'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
@@ -42,6 +42,7 @@ export default function LandingPage() {
     if (!page || !variant) return
     rememberLanding({ slug: page.slug, variant: variant.key })
     trackEvent('view_landing_page', { page: `/lp/${page.slug}`, landingPage: page.slug, variant: variant.key }, { occasion: page.occasion || undefined })
+    if (variant.couponCode) trackOfferCodeView(variant.couponCode, 'landing_page')
   }, [page, variant])
 
   const { mutate: submit, isPending } = useMutation({
@@ -58,7 +59,10 @@ export default function LandingPage() {
       }),
     onSuccess: (reply) => {
       setSent(true)
-      if (reply.leadId) trackOutcome('submit_enquiry', reply.leadId, { source: 'landing_page', landingPage: slug, variant: variant?.key })
+      if (!reply.leadId) return
+      const details = { source: 'landing_page', landingPage: slug, variant: variant?.key }
+      trackOutcome('submit_enquiry', reply.leadId, details)
+      trackOutcome('request_callback', reply.leadId, details) // this form asks for a call back
     },
     onError: () => toast('error', 'Could not send', 'Please try again or message us on WhatsApp.'),
   })
@@ -88,6 +92,7 @@ export default function LandingPage() {
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(variant!.couponCode)
+      trackEvent('copy_offer_code', { code: variant!.couponCode, source: 'landing_page' })
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch { /* the code is on screen to type */ }

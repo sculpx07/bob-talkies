@@ -21,10 +21,11 @@ export type WebEvent =
   | 'page_view' | 'view_landing_page' | 'view_key_page'
   | 'select_occasion' | 'select_guest_count' | 'start_booking' | 'check_availability'
   | 'select_theatre' | 'select_date_time' | 'view_addons' | 'add_addon' | 'apply_coupon'
-  | 'begin_checkout' | 'click_to_call' | 'click_whatsapp' | 'payment_initiated'
+  | 'view_offer_code' | 'copy_offer_code'
+  | 'submit_customer_details' | 'begin_checkout' | 'click_to_call' | 'click_whatsapp' | 'payment_initiated'
   | 'view_referral_code' | 'copy_referral_code' | 'share_referral_code'
 
-export type OutcomeEvent = 'submit_enquiry' | 'payment_success' | 'booking_confirmed'
+export type OutcomeEvent = 'submit_enquiry' | 'request_callback' | 'payment_success' | 'booking_confirmed'
 
 type Detail = string | number | boolean | null | undefined
 export type EventParams = Record<string, Detail>
@@ -96,6 +97,15 @@ export function trackEvent(name: WebEvent, params: EventParams = {}, context: Ev
       }),
     }).catch(() => { /* tracking never gets in the visitor's way */ })
   } catch { /* ignore */ }
+}
+
+const viewedCodes = new Set<string>()
+
+/** view_offer_code, once per code in a page load (the same code shows in several places). */
+export function trackOfferCodeView(code: string, source: string): void {
+  if (!code || viewedCodes.has(code)) return
+  viewedCodes.add(code)
+  trackEvent('view_offer_code', { code, source })
 }
 
 const OUTCOME_SENT_KEY = 'bob_outcomes_sent'

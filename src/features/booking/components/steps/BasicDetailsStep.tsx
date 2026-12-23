@@ -1,4 +1,5 @@
 import { extraChargeText } from '@/features/booking/capacity'
+import { trackEvent } from '@/features/tracking/events'
 import { guestRules } from '@/features/booking/slotOptions'
 import { countedFromCounters, guestCountSummary, kidsRuleText, maxKidsFor, maxPeopleFor } from '@/lib/guestCount'
 import { GuestCountLine } from '@/features/booking/components/GuestCountLine'
@@ -139,7 +140,7 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
     verify.mutate({ mobile, otp: code }, {
       onSuccess: () => {
         dispatch({ type: 'SET_VERIFIED_MOBILE', mobile: getValues('mobile') })
-        onDone()
+        finish()
       },
       // a wrong code clears the box so it can simply be retyped
       onError: (e) => { setOtpError(e.message); setOtp('') },
@@ -155,6 +156,12 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
       type: 'SET_CUSTOMER', name: d.name, mobile: d.mobile, email: d.email,
       instructions: state.specialInstructions, consentTnC: d.consentTnC, consentWhatsapp: state.consentWhatsapp,
     })
+  }
+
+  // the details are accepted and the number is verified: no name, number or email goes with the event
+  function finish() {
+    trackEvent('submit_customer_details', { guests: state.guests + state.kids }, { occasion: state.occasion, theatre: theatre?.name })
+    onDone()
   }
 
   function onFormInvalid() {
@@ -186,7 +193,7 @@ export function BasicDetailsStep({ onBack, onDone, decorationIncluded = false, a
   // "Next step": a number already verified on this device (with its login saved) goes straight on; others get the OTP first
   function onNext(d: DetailsForm) {
     save(d)
-    if (state.verifiedMobile === d.mobile && isSignedInAs(d.mobile)) { onDone(); return }
+    if (state.verifiedMobile === d.mobile && isSignedInAs(d.mobile)) { finish(); return }
     sendOtp(d.mobile)
   }
 

@@ -51,6 +51,7 @@ The Meta Conversions API is switched on separately and needs the Pixel ID in adm
 | `view_addons` | The cake step or the add-ons step opens | `category` (`cake` or `addons`) |
 | `add_addon` | An add-on or cake is added | `itemId`, `item`, `category`, `quantity`, `recommended`; value = its price |
 | `apply_coupon` | A coupon code is accepted | `code` |
+| `submit_customer_details` | The booking details form is accepted and the mobile number is verified (before the cake and add-on steps) | `guests` |
 | `begin_checkout` | The review-and-pay step opens | `addons`, `coupon`; value = booking total |
 | `payment_initiated` | The visitor starts a payment | `payFull`, `provider`; value = amount being paid |
 | `click_to_call` | Any phone link on the site is clicked | `page`, `label` |
@@ -66,6 +67,7 @@ The Meta Conversions API is switched on separately and needs the Pixel ID in adm
 | Event | Recorded when | Value | Details |
 |---|---|---|---|
 | `submit_enquiry` | An enquiry form is saved as a lead | None | Lead ID, `source` |
+| `request_callback` | A "Get a call back" form on a campaign page is saved. `submit_enquiry` is recorded too | None | Lead ID, `source` |
 | `payment_success` | A payment is recorded on a booking, online or by staff | The amount of that payment | Payment reference, `method`, booking number |
 | `booking_confirmed` | A booking becomes confirmed | Booking total | Booking number, date, guests, add-on value, coupon |
 | `booking_cancelled_or_refunded` | A booking is cancelled, or a refund is completed | Cancelled: booking total. Refunded: the refund amount | `kind` (`cancelled` or `refunded`), amount paid |
@@ -110,11 +112,12 @@ Each website event is pushed to the `dataLayer` like this:
 }
 ```
 
-Three outcomes are also pushed from the browser, once each, after the backend has confirmed them:
+Four outcomes are also pushed from the browser, once each, after the backend has confirmed them:
 
 | Event | Pushed from | `event_id` | `transaction_id` |
 |---|---|---|---|
 | `submit_enquiry` | The enquiry form, after the lead is saved | `<lead id>:submit_enquiry` | Lead ID |
+| `request_callback` | The campaign page form, after the lead is saved | `<lead id>:request_callback` | Lead ID |
 | `payment_success` | The booking confirmation page | `<booking number>:payment_success` | Booking number |
 | `booking_confirmed` | The booking confirmation page | `<booking number>:booking_confirmed` | Booking number |
 
@@ -127,7 +130,7 @@ The backend stores the same ID on its own copy of the event (`adEventId`). When 
 | Key events (conversions) | `booking_confirmed`, `payment_success`, `submit_enquiry` |
 | Revenue | `value` and `currency` on `booking_confirmed` |
 | Transaction ID | `transaction_id` |
-| Funnel steps | `start_booking` → `select_theatre` → `select_date_time` → `begin_checkout` → `payment_initiated` → `booking_confirmed` |
+| Funnel steps | `start_booking` → `select_theatre` → `select_date_time` → `submit_customer_details` → `begin_checkout` → `payment_initiated` → `booking_confirmed` |
 | Audiences for remarketing | Visitors with `view_key_page`, `select_occasion`, `start_booking` or `view_addons` and no `booking_confirmed` |
 
 To use GA4's standard purchase reports, map `booking_confirmed` to GA4's `purchase` event in the GTM tag.
