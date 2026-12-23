@@ -17,10 +17,24 @@ So a click on "Pay" is `payment_initiated` (a website event), and `payment_succe
 |---|---|---|
 | **BOB backend** (the `trackingevents` collection) | Every website event and every outcome event | Website events: always, unless the visitor declined cookies. Outcome events: always |
 | **Google Tag Manager** (the `dataLayer`) | Every website event, plus a browser copy of three outcomes | Only after the visitor accepts cookies |
-| **GA4, Google Ads, Meta Pixel** | Whatever the tags in the GTM container forward | After the tags are set up in GTM |
+| **GA4, Google Ads, Meta Pixel** | Page views and confirmed bookings if their IDs are set in admin; otherwise whatever the GTM tags forward | See below |
+| **Meta Conversions API** (from the backend) | Confirmed website bookings, for visitors who allowed marketing cookies | When switched on in admin |
 | **Sculpx CRM** | Leads, bookings and payments, each with its campaign data | Through the existing sync |
 
-GA4, Google Ads and the Meta Pixel are not coded into the website. They are added as tags inside the GTM container, which reads the events listed here.
+## Where to set up each tag
+
+The IDs are entered in **Admin → Settings → Website → Tracking tags**. Set up each of GA4, Google Ads and the Meta Pixel in **one place only**, or visits and bookings are counted twice.
+
+| Option | What you do | What is sent |
+|---|---|---|
+| **Through GTM** | Enter only the GTM ID. Add the other tags inside the container | Every event in this document |
+| **Direct** | Enter the GA4, Google Ads or Pixel ID in admin, with no GTM tag for it | Page views and confirmed bookings only |
+
+To measure the booking steps in GA4, use the GTM option.
+
+The Meta Conversions API is switched on separately and needs the Pixel ID in admin, even when the pixel itself runs through GTM. In that case the pixel is also loaded directly, so do not add a second pixel tag in GTM.
+
+**Search Console:** verify the domain with the DNS (TXT record) method at the domain provider, then submit `/sitemap.xml`. No website change is needed.
 
 ## Website events
 
@@ -123,7 +137,7 @@ To use GA4's standard purchase reports, map `booking_confirmed` to GA4's `purcha
 | Visitor's choice | BOB backend | GTM and ad platforms |
 |---|---|---|
 | Accepted cookies | Receives website events | Receives website events |
-| No choice yet | Receives website events | Nothing |
+| No choice yet | Receives website events | Tags load with consent denied; no events are pushed |
 | Declined cookies | Nothing from the browser | Nothing |
 
 Outcome events are business records, so the backend records them in every case.
@@ -134,7 +148,8 @@ Outcome events are business records, so the backend records them in every case.
 |---|---|
 | A call that connected, was missed, or its length | Needs the phone or IVR provider. Only the click is recorded here |
 | An inbound WhatsApp conversation | Needs the WhatsApp Business provider. Only the click is recorded here |
-| Sending bookings to Google Ads or Meta from a server | The events and IDs are ready; the sending itself is not built |
+| Sending bookings to Google Ads from a server | The events and IDs are ready; the sending itself is not built |
+| Sending qualified leads, cancellations or refunds to Meta | Only confirmed bookings are sent |
 | Ad spend, impressions and clicks | Come from Google and Meta, not from the website |
 | Bookings taken by phone | They have a source only when staff link the booking to its enquiry |
 

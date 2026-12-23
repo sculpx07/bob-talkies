@@ -41,7 +41,9 @@ export interface Attribution {
 
 const SEARCH_ENGINES = /(^|\.)(google|bing|yahoo|duckduckgo|yandex|baidu|ecosia|brave)\./i
 /** Coming back from a payment page is not a new source. */
-const IGNORED_REFERRERS = /(^|\.)(razorpay\.com|rzp\.io)$/i
+const IGNORED_REFERRERS = /(^|\.)(razorpay\.com|rzp\.io|cashfree\.com)$/i
+/** Where the gateway sends the customer back: the referrer there can be any bank's page. */
+const PAYMENT_RETURN_PATH = '/book/payment-return'
 
 const clip = (value: string | null | undefined, max: number) => (value ? value.trim().slice(0, max) || undefined : undefined)
 
@@ -77,10 +79,11 @@ export function readTouch(): Touch {
     ref: clip(q.get('ref'), 50),
     capturedAt: new Date().toISOString(),
   }
-  const tagged = Boolean(touch.source || touch.medium || touch.campaign || touch.gclid || touch.gbraid || touch.wbraid || touch.fbclid)
+  // fbclid alone is not a campaign: Facebook and Instagram add it to unpaid links too
+  const tagged = Boolean(touch.source || touch.medium || touch.campaign || touch.gclid || touch.gbraid || touch.wbraid)
   if (tagged) touch.channel = 'campaign'
   else if (referrer && SEARCH_ENGINES.test(new URL(referrer).hostname)) touch.channel = 'organic'
-  else if (referrer || touch.ref) touch.channel = 'referral'
+  else if (referrer || touch.ref || touch.fbclid) touch.channel = 'referral'
   return touch
 }
 
@@ -126,9 +129,14 @@ export function getAttribution(): Attribution | null {
 /**
  * Called once when the site loads. A tagged link (UTM / click id / ?ref=) always counts;
  * anything else counts once per tab session, so moving around the site or reloading a
- * page is not read as a new visit.
+ * page is not read as a new visit. Coming back from a payment is never a new source.
  */
 export function initAttribution(): void {
+  if (window.location.pathname === PAYMENT_RETURN_PATH) {
+    // also covers a later reload in this tab, which still reports the gateway as referrer
+    try { sessionStorage.setItem(SESSION_SEEN_KEY, '1') } catch { /* ignore */ }
+    return
+  }
   const touch = readTouch()
   const identifiable = touch.channel !== 'direct'
   let seen = false
