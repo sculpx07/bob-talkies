@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import {
-  BarChart3, CalendarClock, MessageSquareQuote, ReceiptIndianRupee, Star, Package, CalendarDays, Clapperboard, Gift, LayoutDashboard, LayoutTemplate, Megaphone, Newspaper, Settings, ShieldCheck, Sparkles, TicketPercent, Users, UserRound,
+  BarChart3, CalendarClock, MessageSquareQuote, ReceiptIndianRupee, Star, Package, CalendarDays, Clapperboard, Gift, LayoutDashboard, LayoutTemplate, Megaphone, Newspaper, ScrollText, Settings, ShieldCheck, Sparkles, TicketPercent, Users, UserRound,
 } from 'lucide-react'
 import { PERMISSIONS as P, type Permission } from '@/admin/types/permissions'
 import { LOGO_URL } from '@/lib/brand'
@@ -59,6 +59,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'Settings', path: '/settings', icon: Settings, permission: P.SETTINGS_VIEW, description: 'GST, advance payment, decoration price, slot hold and contact details.' },
       { label: 'Staff', path: '/staff', icon: Users, permission: P.STAFF_VIEW, description: 'Admin accounts.' },
       { label: 'Roles & permissions', path: '/roles', icon: ShieldCheck, permission: P.ROLES_VIEW, description: 'Roles and what each one can do.' },
+      { label: 'Audit log', path: '/audit', icon: ScrollText, permission: P.AUDIT_VIEW, description: 'Who did what and when.' },
     ],
   },
 ]

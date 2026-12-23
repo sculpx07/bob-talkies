@@ -44,6 +44,7 @@ const AccountPage = lazy(() => import('./features/account/pages/AccountPage'))
 const NotificationsPage = lazy(() => import('./features/notifications/pages/NotificationsPage'))
 const RolesPage = lazy(() => import('./features/roles/pages/RolesPage'))
 const RoleEditorPage = lazy(() => import('./features/roles/pages/RoleEditorPage'))
+const AuditLogPage = lazy(() => import('./features/audit/pages/AuditLogPage'))
 
 const P = PERMISSIONS
 /** Page that needs at least one of the permissions; others see "no access". */
@@ -136,13 +137,14 @@ const builtRoutes: RouteObject[] = [
       { path: ':id', element: guard([P.ROLES_VIEW], <RoleEditorPage />) },
     ],
   },
+  { path: 'audit', element: guard([P.AUDIT_VIEW], <AuditLogPage />) },
   // every signed-in staff member; reached from the user menu, not the sidebar
   { path: 'account', element: <AccountPage /> },
   // everyone signed in: the backend only returns what the person's role may see
   { path: 'notifications', element: <NotificationsPage /> },
 ]
 
-const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/content', '/blog', '/staff', '/roles'])
+const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/content', '/blog', '/staff', '/roles', '/audit'])
 
 const placeholderRoutes: RouteObject[] = NAV_ITEMS.filter((item) => !builtPaths.has(item.path)).map((item) => ({
   path: `${item.path.slice(1)}/*`,

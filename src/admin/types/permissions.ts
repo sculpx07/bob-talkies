@@ -76,6 +76,8 @@ export const PERMISSIONS = {
 
   ROLES_VIEW: 'roles.view',
   ROLES_MANAGE: 'roles.manage',
+
+  AUDIT_VIEW: 'audit.view',
 } as const
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
