@@ -153,7 +153,7 @@ Outcome events are business records, so the backend records them in every case.
 | An inbound WhatsApp conversation | Needs the WhatsApp Business provider. Only the click is recorded here |
 | Sending bookings to Google Ads from a server | The events and IDs are ready; the sending itself is not built |
 | Sending qualified leads, cancellations or refunds to Meta | Only confirmed bookings are sent |
-| Ad spend, impressions and clicks | Come from Google and Meta, not from the website |
+| Ad spend, impressions and clicks | Come from Google and Meta, not from the website. Upload their CSV exports in **Admin → Reports → Marketing** |
 | Bookings taken by phone | They have a source only when staff link the booking to its enquiry |
 
 ## Checking an event

@@ -12,6 +12,7 @@ import { formatPaise } from '@/admin/lib/utils/money'
 import { useExportBookings, useReportSummary } from '../api'
 import { BreakdownCards } from '../components/BreakdownCards'
 import { ReportFilters } from '../components/ReportFilters'
+import { MarketingReportView } from '../components/MarketingReportView'
 import { WebsiteReportView } from '../components/WebsiteReportView'
 import type { DailyPoint } from '../types'
 import { presetRange, rangeLabel, shortDate } from '../utils'
@@ -25,21 +26,23 @@ const METRICS: { value: Metric; label: string; title: string; description: strin
   { value: 'bookings', label: 'Bookings', title: 'Bookings by celebration date', description: 'Sold bookings on each day.' },
 ]
 
-type View = 'sales' | 'website'
+type View = 'sales' | 'website' | 'marketing'
 const VIEWS: { value: View; label: string }[] = [
   { value: 'sales', label: 'Sales' },
   { value: 'website', label: 'Website' },
+  { value: 'marketing', label: 'Marketing' },
 ]
 
-/** Sales, occupancy, add-ons, offers and leads for any date range, with CSV export; and website traffic. */
+/** Sales, occupancy, add-ons, offers and leads for any date range, with CSV export; website traffic; and campaign results. */
 export default function ReportsPage() {
   const toast = useToast()
   const initial = presetRange('last30')
-  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales' })
+  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales', platform: '', campaign: '', occasion: '', owner: '' })
   const [metric, setMetric] = useState<Metric>('revenuePaise')
   const range = { from: f.from, to: f.to, ...(f.theatre && { theatre: f.theatre }) }
   const invalid = f.to < f.from
-  const view: View = f.view === 'website' ? 'website' : 'sales'
+  const view: View = f.view === 'website' || f.view === 'marketing' ? f.view : 'sales'
+  const marketingQuery = { ...range, platform: f.platform || undefined, campaign: f.campaign || undefined, occasion: f.occasion || undefined, owner: f.owner || undefined }
   const query = useReportSummary(range, !invalid && view === 'sales')
   const exporter = useExportBookings()
   const s = query.data
@@ -58,7 +61,9 @@ export default function ReportsPage() {
     <>
       <PageHeader
         title="Reports"
-        description={view === 'website'
+        description={view === 'marketing'
+          ? `Campaign results · ${rangeLabel(f.from, f.to)}`
+          : view === 'website'
           ? `Website traffic · ${rangeLabel(f.from, f.to)}`
           : s ? `${rangeLabel(s.range.from, s.range.to)} · compared with ${rangeLabel(s.previousRange.from, s.previousRange.to)}` : 'Sales, occupancy and leads.'}
         actions={
@@ -75,12 +80,14 @@ export default function ReportsPage() {
 
       <Card className="mb-8 !border-0 !bg-transparent !shadow-none">
         <CardBody className={cn('px-0 py-0', SOFT_FIELDS)}>
-          <ReportFilters value={f} onChange={setFilters} showTheatre={view === 'sales'} />
+          <ReportFilters value={f} onChange={setFilters} showTheatre={view !== 'website'} />
           {invalid && <p role="alert" className="mt-2 text-sm text-red-600">The end date must be on or after the start date.</p>}
         </CardBody>
       </Card>
 
-      {view === 'website' ? (
+      {view === 'marketing' ? (
+        <MarketingReportView query={marketingQuery} onChange={setFilters} enabled={!invalid} />
+      ) : view === 'website' ? (
         <WebsiteReportView from={f.from} to={f.to} enabled={!invalid} />
       ) : query.error && !s ? (
         <ErrorState error={query.error} retry={() => query.refetch()} />
