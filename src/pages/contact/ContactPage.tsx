@@ -31,7 +31,7 @@ export default function ContactPage() {
   const { toast } = useToast()
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<Lead>({
     resolver: zodResolver(LeadSchema),
-    defaultValues: { consentWhatsapp: true },
+    defaultValues: { consentWhatsapp: true, guests: '2' },
   })
 
   const { mutate: submitLead, isPending } = useMutation({

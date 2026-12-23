@@ -121,6 +121,8 @@ export default function LeadDetailPage() {
               <p className="whitespace-pre-line text-slate-800">{lead.message || <span className="text-slate-400">No message</span>}</p>
               <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
                 <div className="flex justify-between gap-4 py-1"><dt className="text-slate-500">Occasion</dt><dd>{lead.occasion ? occasionLabel(lead.occasion) : '—'}</dd></div>
+                <div className="flex justify-between gap-4 py-1"><dt className="text-slate-500">Date wanted</dt><dd>{lead.preferredDate ? formatDate(lead.preferredDate) : '—'}</dd></div>
+                <div className="flex justify-between gap-4 py-1"><dt className="text-slate-500">Guests</dt><dd>{lead.guests ?? '—'}</dd></div>
                 <div className="flex justify-between gap-4 py-1"><dt className="text-slate-500">Follow up</dt><dd className={cn(overdue && 'font-semibold text-red-600')}>{lead.followUpAt ? formatDateTime(lead.followUpAt) : '—'}</dd></div>
                 {lead.firstContactedAt && <div className="flex justify-between gap-4 py-1"><dt className="text-slate-500">First contacted</dt><dd>{timeAgo(lead.firstContactedAt)}</dd></div>}
               </dl>

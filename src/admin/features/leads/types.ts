@@ -53,6 +53,9 @@ export interface LeadListItem {
 }
 
 export interface Lead extends LeadListItem {
+  /** asked for on the enquiry form */
+  preferredDate?: string
+  guests?: number | null
   utm: Partial<Record<'source' | 'medium' | 'campaign' | 'term' | 'content' | 'gclid' | 'gbraid' | 'wbraid' | 'fbclid' | 'referrer' | 'landingPage' | 'ref', string>> | null
   /** first and latest source of the visitor who sent it (website leads) */
   attribution?: Attribution | null
