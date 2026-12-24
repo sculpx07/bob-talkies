@@ -99,6 +99,10 @@ export interface RuleInput {
   enabled: boolean
 }
 
+/** what WhatsApp reported after sending */
+export type DeliveryStatus = 'delivered' | 'read' | 'failed'
+export type RuleLogStatus = LogStatus | DeliveryStatus
+
 export interface RuleLogEntry {
   id: string
   rule: string
@@ -111,6 +115,7 @@ export interface RuleLogEntry {
   attempts: number
   error: string
   sentAt: string | null
+  deliveryStatus?: DeliveryStatus | ''
   createdAt: string
 }
 
@@ -123,5 +128,5 @@ export interface RuleLogParams {
   page?: number
   limit?: number
   rule?: string
-  status?: LogStatus
+  status?: RuleLogStatus
 }

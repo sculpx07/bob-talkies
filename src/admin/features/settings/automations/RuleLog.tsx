@@ -4,16 +4,21 @@ import { Button, DataTable, Pagination, Select, StatusBadge, useToast, type Colu
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime } from '@/admin/lib/utils/date'
 import { STATUS } from '../notifications/labels'
-import type { LogStatus } from '../notifications/types'
 import { useRetryRuleLog, useRuleLog } from './api'
-import type { MessageRule, RuleLogEntry } from './types'
+import type { MessageRule, RuleLogEntry, RuleLogStatus } from './types'
+
+const LOG_STATUSES = {
+  ...STATUS,
+  delivered: { label: 'Delivered', tone: 'success' },
+  read: { label: 'Read', tone: 'success' },
+} as const
 
 /** What the automations sent (or did not, and why), newest first. */
 export function RuleLog({ rules }: { rules: MessageRule[] }) {
   const toast = useToast()
   const [page, setPage] = useState(1)
   const [rule, setRule] = useState('')
-  const [status, setStatus] = useState<LogStatus | ''>('')
+  const [status, setStatus] = useState<RuleLogStatus | ''>('')
   const query = useRuleLog({ page, limit: 15, ...(rule && { rule }), ...(status && { status }) })
   const retry = useRetryRuleLog()
   const names = Object.fromEntries(rules.map((r) => [r.id, r.label]))
@@ -34,7 +39,7 @@ export function RuleLog({ rules }: { rules: MessageRule[] }) {
       header: 'Status',
       cell: (e) => (
         <span>
-          <StatusBadge status={e.status} map={STATUS} />
+          <StatusBadge status={e.deliveryStatus || e.status} map={LOG_STATUSES} />
           {e.error && <span className="mt-0.5 block max-w-xs text-xs text-slate-500">{e.error}</span>}
         </span>
       ),
@@ -62,8 +67,8 @@ export function RuleLog({ rules }: { rules: MessageRule[] }) {
             options={rules.map((r) => ({ value: r.id, label: r.label }))} />
         </div>
         <div className="w-40">
-          <Select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value as LogStatus | ''); setPage(1) }} placeholder="Any status"
-            options={(Object.keys(STATUS) as LogStatus[]).map((s) => ({ value: s, label: STATUS[s].label }))} />
+          <Select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value as RuleLogStatus | ''); setPage(1) }} placeholder="Any status"
+            options={(Object.keys(LOG_STATUSES) as RuleLogStatus[]).map((s) => ({ value: s, label: LOG_STATUSES[s].label }))} />
         </div>
       </div>
       <DataTable
