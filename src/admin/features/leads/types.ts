@@ -7,7 +7,7 @@ import type { BookingStatus } from '@/admin/features/bookings/types'
 export type LeadStatus = 'new' | 'contacted' | 'follow_up' | 'converted' | 'lost' | 'spam'
 export type LeadSource = 'contact_page' | 'website' | 'vibe_hall_enquiry' | 'landing_page' | 'phone' | 'whatsapp' | 'instagram' | 'walk_in' | 'referral' | 'other' | 'unfinished_booking'
 export type LeadPriority = 'low' | 'normal' | 'high'
-export type LeadActivityType = 'created' | 'note' | 'call' | 'whatsapp' | 'email' | 'status_change' | 'assigned' | 'converted'
+export type LeadActivityType = 'created' | 'note' | 'call' | 'whatsapp' | 'email' | 'status_change' | 'assigned' | 'converted' | 'enquiry'
 
 export interface LeadActivity {
   type: LeadActivityType
@@ -62,6 +62,8 @@ export interface Lead extends LeadListItem {
   /** campaign landing page (and A/B version) the enquiry came from */
   landing?: { slug: string; variant: string } | null
   convertedBooking: { id: string; bookingNumber: string; status: BookingStatus; date: string; slotStart: string; theatreName: string; totalPaise: number } | null
+  /** every booking of this lead (older leads only have convertedBooking) */
+  bookings?: Array<NonNullable<Lead['convertedBooking']>>
   firstContactedAt: string | null
   closedAt: string | null
   activity: LeadActivity[]

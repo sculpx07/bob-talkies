@@ -69,13 +69,15 @@ export default function LeadDetailPage() {
   if (query.isLoading) return <LoadingBlock />
   if (query.error || !detail) return <ErrorState error={query.error} retry={() => query.refetch()} title="Could not load this lead" />
   const { lead, otherLeads, bookings } = detail
+  const linked = lead.bookings?.length ? lead.bookings : lead.convertedBooking ? [lead.convertedBooking] : []
+  const unlinked = bookings.filter((b) => !linked.some((l) => l.id === b.id))
   const open = OPEN_LEAD_STATUSES.includes(lead.status)
   const canChangeStatus = !crmManaged && LEAD_TRANSITIONS[lead.status].length > 0
   const overdue = open && lead.followUpAt && new Date(lead.followUpAt) <= new Date()
 
   const moreItems: MenuItem[] = [
     { label: 'Edit lead', icon: <Pencil />, onSelect: edit.open },
-    ...(open && bookings.length ? [{ label: 'Link existing booking', icon: <Link2 />, onSelect: link.open }] : []),
+    ...(lead.status !== 'spam' && unlinked.length ? [{ label: 'Link existing booking', icon: <Link2 />, onSelect: link.open }] : []),
     ...(can(PERMISSIONS.LEADS_DELETE) ? [{ label: 'Delete lead', icon: <Trash2 />, danger: true, onSelect: confirmDelete.open }] : []),
   ]
 
@@ -93,7 +95,7 @@ export default function LeadDetailPage() {
         }
         actions={
           <>
-            {open && (
+            {lead.status !== 'spam' && (
               <Link to={`/bookings/new?lead=${lead.id}`}>
                 <Button leftIcon={<CalendarPlus className="h-4 w-4" />}>Create booking</Button>
               </Link>
@@ -106,11 +108,15 @@ export default function LeadDetailPage() {
 
       {overdue && <div className="mb-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">Follow-up was due {timeAgo(lead.followUpAt)} ({formatDateTime(lead.followUpAt)}).</div>}
       {lead.status === 'lost' && lead.lostReason && <div className="mb-6 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">Lost: {lead.lostReason}</div>}
-      {lead.convertedBooking && (
-        <Link to={`/bookings/${lead.convertedBooking.id}`} className="focus-ring mb-6 flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 hover:bg-emerald-100">
-          <span>Converted to booking <strong className="font-mono">{lead.convertedBooking.bookingNumber}</strong> · {formatDate(lead.convertedBooking.date)} {formatTime(lead.convertedBooking.slotStart)} · {lead.convertedBooking.theatreName}</span>
-          <StatusBadge status={lead.convertedBooking.status} map={BOOKING_STATUS_BADGE} />
-        </Link>
+      {linked.length > 0 && (
+        <div className="mb-6 space-y-2">
+          {linked.map((b) => (
+            <Link key={b.id} to={`/bookings/${b.id}`} className="focus-ring flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 hover:bg-emerald-100">
+              <span>Booking <strong className="font-mono">{b.bookingNumber}</strong> · {formatDate(b.date)} {formatTime(b.slotStart)} · {b.theatreName}</span>
+              <StatusBadge status={b.status} map={BOOKING_STATUS_BADGE} />
+            </Link>
+          ))}
+        </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -214,7 +220,7 @@ export default function LeadDetailPage() {
 
       <LeadFormModal open={edit.isOpen} onOpenChange={edit.setOpen} lead={lead} />
       {canChangeStatus && <LeadStatusModal lead={lead} open={statusModal.isOpen} onOpenChange={statusModal.setOpen} />}
-      <LinkBookingModal detail={detail} open={link.isOpen} onOpenChange={link.setOpen} />
+      <LinkBookingModal detail={{ ...detail, bookings: unlinked }} open={link.isOpen} onOpenChange={link.setOpen} />
       <ConfirmDialog
         open={confirmDelete.isOpen}
         onOpenChange={confirmDelete.setOpen}

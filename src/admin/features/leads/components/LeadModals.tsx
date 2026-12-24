@@ -72,7 +72,7 @@ export function LeadFormModal({ open, onOpenChange, lead, onCreated }: {
         toast.success('Lead updated')
       } else {
         const created = await create.mutateAsync({ ...common, source: v.source as LeadSource, ...(v.assignedTo && { assignedTo: v.assignedTo }) })
-        toast.success('Enquiry logged')
+        toast.success(created.activity.some((a) => a.type === 'enquiry') ? 'Added to the lead this number already has' : 'Enquiry logged')
         onCreated?.(created)
       }
       onOpenChange(false)
@@ -191,7 +191,7 @@ export function LinkBookingModal({ detail, open, onOpenChange }: { detail: LeadD
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={convert.isPending} disabled={!bookingId}>Mark converted</Button></>}>
       <div className="space-y-3">
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        {detail.bookings.length === 0 ? <p className="text-sm text-slate-500">No bookings with this mobile yet. Use "Create booking" instead.</p> : (
+        {detail.bookings.length === 0 ? <p className="text-sm text-slate-500">No other bookings with this mobile. Use "Create booking" instead.</p> : (
           <div role="radiogroup" aria-label="Booking" className="space-y-2">
             {detail.bookings.map((b) => (
               <button key={b.id} type="button" role="radio" aria-checked={bookingId === b.id} onClick={() => setBookingId(b.id)}

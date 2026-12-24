@@ -58,6 +58,7 @@ export const ACTIVITY_LABELS: Record<LeadActivityType, string> = {
   status_change: 'Status',
   assigned: 'Assigned',
   converted: 'Converted',
+  enquiry: 'Enquired again',
 }
 
 /** Activities staff log by hand. Logging contact on a new lead marks it contacted. */
