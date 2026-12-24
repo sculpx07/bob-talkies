@@ -97,3 +97,20 @@ export interface CampaignNumber {
 }
 
 export type CampaignNumberInput = Pick<CampaignNumber, 'label' | 'phone' | 'whatsappNumber' | 'source' | 'medium' | 'campaign' | 'isActive' | 'sortOrder'>
+
+/** One entry of the campaign calendar, with what it has brought in between its dates. */
+export interface CampaignPlan {
+  id: string
+  name: string
+  objective: string
+  startDate: string
+  endDate: string
+  budgetPaise: number
+  audience: string
+  offerCode: string
+  landingPage: { id: string; name: string; slug: string } | null
+  utmCampaign: string
+  results: { leads: number; bookings: number; revenuePaise: number; spendPaise: number; roas: number | null; costPerBookingPaise: number | null }
+}
+
+export type CampaignPlanInput = Pick<CampaignPlan, 'name' | 'objective' | 'startDate' | 'endDate' | 'budgetPaise' | 'audience' | 'offerCode' | 'utmCampaign'> & { landingPage: string | null }

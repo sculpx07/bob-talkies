@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
-import type { CampaignNumber, CampaignNumberInput, LandingListParams, LandingPage, LandingPageInput, LandingResults, LandingStatus } from './types'
+import type { CampaignNumber, CampaignNumberInput, LandingListParams, LandingPage, LandingPageInput, LandingResults, LandingStatus, CampaignPlan, CampaignPlanInput } from './types'
 
 export const campaignKeys = {
   all: ['campaigns'] as const,
@@ -10,6 +10,7 @@ export const campaignKeys = {
   page: (id: string) => [...campaignKeys.pages(), 'detail', id] as const,
   results: (id: string, from: string, to: string) => [...campaignKeys.pages(), 'results', id, from, to] as const,
   numbers: () => [...campaignKeys.all, 'numbers'] as const,
+  plans: () => [...campaignKeys.all, 'plans'] as const,
 }
 
 type PageReply = { page: LandingPage }
@@ -113,5 +114,35 @@ export function useDeleteCampaignNumber() {
   return useMutation({
     mutationFn: (id: string) => api.delete(`/campaign-numbers/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: campaignKeys.numbers() }),
+  })
+}
+
+// ---------------------------------------------------------------- campaign calendar
+
+type PlanReply = { plan: CampaignPlan }
+
+/** Campaigns running on any day of the range. */
+export function useCampaignPlans(from: string, to: string) {
+  return useQuery<CampaignPlan[]>({
+    queryKey: [...campaignKeys.plans(), from, to],
+    queryFn: ({ signal }) => api.get<{ plans: CampaignPlan[] }>('/campaign-plans', { from, to }, signal).then((r) => r.plans),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useSaveCampaignPlan() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...input }: CampaignPlanInput & { id?: string }) =>
+      (id ? api.patch<PlanReply>(`/campaign-plans/${id}`, input) : api.post<PlanReply>('/campaign-plans', input)).then((r) => r.plan),
+    onSuccess: () => qc.invalidateQueries({ queryKey: campaignKeys.plans() }),
+  })
+}
+
+export function useDeleteCampaignPlan() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/campaign-plans/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: campaignKeys.plans() }),
   })
 }
