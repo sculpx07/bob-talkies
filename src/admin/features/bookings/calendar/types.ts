@@ -1,3 +1,4 @@
+import type { UserRef } from '@/admin/types/api'
 import type { BookingSource, BookingStatus, PaymentMethod, PaymentStatus } from '../types'
 
 /** bob-admin constants/bookingCalendar.js */
@@ -29,6 +30,7 @@ export interface CalendarEntry {
   packageName?: string
   bookingNumber?: string
   source?: BookingSource
+  createdBy?: UserRef | null
   totalPaise?: number
   amountPaidPaise?: number
   balanceDuePaise?: number

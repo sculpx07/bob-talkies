@@ -21,7 +21,7 @@ import { formatPaise } from '@/admin/lib/utils/money'
 import { cn } from '@/admin/lib/utils/cn'
 import { useBooking, usePaymentAttempts, useRemovePayment } from '../api'
 import {
-  BOOKING_STATUS_BADGE, EDITABLE_STATUSES, MANUAL_PAYMENT_METHODS, PAYABLE_STATUSES, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_BADGE, SOURCE_LABELS, canMoveTo,
+  BOOKING_STATUS_BADGE, EDITABLE_STATUSES, MANUAL_PAYMENT_METHODS, PAYABLE_STATUSES, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_BADGE, SOURCE_LABELS, canMoveTo, staffLabel,
 } from '../constants'
 import type { BookingDetail, BookingPayment, PaymentAttempt } from '../types'
 import { advanceRuleText, formatCountdown, hoursUntilSlot, useNow, whatsappLink } from '../utils'
@@ -266,7 +266,7 @@ export default function BookingDetailPage() {
           <span className="flex flex-wrap items-center gap-2">
             <StatusBadge status={b.status} map={BOOKING_STATUS_BADGE} />
             <StatusBadge status={b.paymentStatus} map={PAYMENT_STATUS_BADGE} />
-            <span>{SOURCE_LABELS[b.source]} booking · created {formatDateTime(b.createdAt)}{b.createdBy ? ` by ${b.createdBy.name}` : ''}</span>
+            <span>{SOURCE_LABELS[b.source]} booking · created {formatDateTime(b.createdAt)}{b.createdBy ? ` by ${staffLabel(b.createdBy)}` : ''}</span>
           </span>
         }
         actions={

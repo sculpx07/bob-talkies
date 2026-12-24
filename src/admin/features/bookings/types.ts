@@ -20,6 +20,8 @@ export interface BookingListItem {
   bookingNumber: string
   status: BookingStatus
   source: BookingSource
+  /** the staff member who made a manual booking; null for website bookings */
+  createdBy?: UserRef | null
   theatre: string
   theatreName: string
   slot: string

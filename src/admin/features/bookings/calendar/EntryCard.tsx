@@ -1,8 +1,9 @@
 import { Users } from 'lucide-react'
 import { cn } from '@/admin/lib/utils/cn'
 import { formatTime } from '@/admin/lib/utils/date'
+import { staffLabel } from '../constants'
 import { formatCountdown } from '../utils'
-import { LOOKS } from './looks'
+import { LOOKS, styleOf } from './looks'
 import type { CalendarEntry } from './types'
 
 const who = (e: CalendarEntry) => e.customerName || e.customerMobile || 'Visitor'
@@ -21,14 +22,15 @@ export function EntryCard({ entry: e, onOpen, compact, now }: {
   /** for the countdown on a held slot */
   now?: number
 }) {
-  const look = LOOKS[e.look]
+  const look = LOOKS[styleOf(e)]
+  const by = e.createdBy ? `By ${staffLabel(e.createdBy)}` : ''
   const Icon = look.icon
   const time = e.startTime ? `${formatTime(e.startTime)} – ${formatTime(e.endTime)}` : 'Time not picked'
   return (
     <button
       type="button"
       onClick={() => onOpen(e)}
-      title={`${time} · ${e.theatreName} · ${who(e)} · ${look.label}`}
+      title={`${time} · ${e.theatreName} · ${who(e)} · ${look.label}${by ? ` · ${by}` : ''}`}
       className={cn(
         'focus-ring group block w-full min-w-0 rounded-xl text-left transition-all hover:-translate-y-px hover:brightness-105',
         compact ? 'px-2.5 py-2' : 'px-3 py-2.5',
@@ -48,6 +50,7 @@ export function EntryCard({ entry: e, onOpen, compact, now }: {
           {e.look === 'held' && e.holdExpiresAt && now ? <span className="ml-auto tabular-nums">{formatCountdown(e.holdExpiresAt, now)}</span> : null}
         </p>
       )}
+      {!compact && by && <p className="truncate text-[11px] opacity-80">{by}</p>}
     </button>
   )
 }

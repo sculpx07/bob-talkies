@@ -7,11 +7,11 @@ import { formatDate, formatDateTime, formatTime, timeAgo } from '@/admin/lib/uti
 import { formatPaise } from '@/admin/lib/utils/money'
 import { Can } from '@/admin/auth/guards'
 import { PERMISSIONS } from '@/admin/types/permissions'
-import { PAYMENT_METHOD_LABELS, SOURCE_LABELS } from '../constants'
+import { PAYMENT_METHOD_LABELS, SOURCE_LABELS, staffLabel } from '../constants'
 import { whatsappLink } from '../utils'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { useCalendarEntry, useDeleteCalendarEntry } from './api'
-import { LOOKS } from './looks'
+import { LOOKS, styleOf } from './looks'
 import type { CalendarEntry, CalendarEntryDetail } from './types'
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -94,6 +94,7 @@ function BookingBody({ d }: { d: CalendarEntryDetail }) {
       <Section title="History">
         <Lines rows={[
           ['Booked via', d.source ? SOURCE_LABELS[d.source] ?? d.source : ''],
+          ['Created by', d.createdBy ? staffLabel(d.createdBy) : ''],
           ['Marketing source', d.marketingSource],
           ['Created', formatDateTime(d.createdAt)],
           ['Confirmed', d.confirmedAt ? formatDateTime(d.confirmedAt) : ''],
@@ -127,7 +128,7 @@ export function EntryPanel({ entry, onClose }: { entry: CalendarEntry | null; on
   const detail = useCalendarEntry(entry)
   const d = detail.data
   const e = d ?? entry
-  const look = e ? LOOKS[e.look] : null
+  const look = e ? LOOKS[styleOf(e)] : null
   const newBooking = e ? `/bookings/new?theatre=${e.theatreId}&date=${e.date}${e.slotId ? `&slot=${e.slotId}` : ''}` : ''
   const remove = useDeleteCalendarEntry()
   const toast = useToast()

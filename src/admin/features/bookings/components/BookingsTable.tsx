@@ -9,7 +9,7 @@ import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { formatDate, formatTime, timeAgo } from '@/admin/lib/utils/date'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { useBookings } from '../api'
-import { BOOKING_STATUS_BADGE, PAYMENT_STATUS_BADGE, SOURCE_LABELS, STATUS_FILTER_OPTIONS } from '../constants'
+import { BOOKING_STATUS_BADGE, PAYMENT_STATUS_BADGE, SOURCE_LABELS, STATUS_FILTER_OPTIONS, isManualSource, staffLabel } from '../constants'
 import type { BookingListItem, BookingSource, PaymentStatus } from '../types'
 
 const columns: Column<BookingListItem>[] = [
@@ -19,8 +19,12 @@ const columns: Column<BookingListItem>[] = [
     sortable: true,
     cell: (b) => (
       <div>
-        <p className="font-mono text-sm font-semibold text-slate-900">{b.bookingNumber}</p>
+        <p className="flex items-center gap-2">
+          <span className="font-mono text-sm font-semibold text-slate-900">{b.bookingNumber}</span>
+          {isManualSource(b.source) && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-blue-700 ring-1 ring-blue-200">Manual</span>}
+        </p>
         <p className="text-xs text-slate-500">{SOURCE_LABELS[b.source]} · {timeAgo(b.createdAt)}</p>
+        {b.createdBy && <p className="text-xs text-blue-700">By {staffLabel(b.createdBy)}</p>}
       </div>
     ),
   },

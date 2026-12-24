@@ -27,6 +27,8 @@ interface DataTableProps<T> {
   sort?: string
   onSortChange?: (sort: string) => void
   onRowClick?: (row: T) => void
+  /** extra classes for one row, e.g. a background tint */
+  rowClassName?: (row: T) => string | undefined
   empty?: ReactNode
   skeletonRows?: number
 }
@@ -35,7 +37,7 @@ const alignClass = { left: 'text-left', right: 'text-right', center: 'text-cente
 
 /** Table with header sorting, row click, loading skeleton, empty and error states. */
 export function DataTable<T>({
-  columns, rows, rowKey, loading, error, onRetry, sort, onSortChange, onRowClick, empty, skeletonRows = 5,
+  columns, rows, rowKey, loading, error, onRetry, sort, onSortChange, onRowClick, rowClassName, empty, skeletonRows = 5,
 }: DataTableProps<T>) {
   const sortField = sort?.replace(/^-/, '')
   const sortDesc = sort?.startsWith('-')
@@ -94,7 +96,7 @@ export function DataTable<T>({
                 <tr
                   key={rowKey(row)}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  className={cn('transition-colors', onRowClick && 'cursor-pointer hover:bg-slate-50', loading && 'opacity-60')}
+                  className={cn('transition-colors', onRowClick && 'cursor-pointer hover:bg-slate-50', loading && 'opacity-60', rowClassName?.(row))}
                 >
                   {columns.map((col) => (
                     <td

@@ -9,9 +9,9 @@ import { useBookingCalendar } from './api'
 import { DayCell, DayColumn } from './DayCell'
 import { EntryCard } from './EntryCard'
 import { EntryPanel } from './EntryPanel'
-import { LOOK_ORDER, LOOKS } from './looks'
+import { LOOK_ORDER, LOOKS, styleOf, type CalendarStyle } from './looks'
 import { groupByDate, shiftAnchor, viewTitle, visibleDays, type CalendarView } from './period'
-import type { CalendarEntry, CalendarLook } from './types'
+import type { CalendarEntry } from './types'
 
 const VIEWS: Array<{ value: CalendarView; label: string }> = [
   { value: 'month', label: 'Month' }, { value: 'week', label: 'Week' }, { value: 'day', label: 'Day' },
@@ -20,7 +20,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 /** Legend that doubles as counts for what is on screen. */
 function Legend({ entries }: { entries: CalendarEntry[] }) {
-  const count = entries.reduce<Partial<Record<CalendarLook, number>>>((m, e) => ({ ...m, [e.look]: (m[e.look] ?? 0) + 1 }), {})
+  const count = entries.reduce<Partial<Record<CalendarStyle, number>>>((m, e) => ({ ...m, [styleOf(e)]: (m[styleOf(e)] ?? 0) + 1 }), {})
   return (
     <div className="flex flex-wrap items-center gap-2">
       {LOOK_ORDER.map((look) => (
