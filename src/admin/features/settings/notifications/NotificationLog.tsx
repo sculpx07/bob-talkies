@@ -39,7 +39,7 @@ export function NotificationLogTable({ booking, limit = 10 }: { booking?: string
       key: 'booking',
       header: 'Booking',
       hideOnMobile: true,
-      cell: (e: NotificationLogEntry) => <Link to={`/bookings/${e.booking}`} className="text-violet-700 hover:underline">{e.bookingNumber}</Link>,
+      cell: (e: NotificationLogEntry) => (e.booking ? <Link to={`/bookings/${e.booking}`} className="text-violet-700 hover:underline">{e.bookingNumber}</Link> : '—'),
     }] : []),
     {
       key: 'status',

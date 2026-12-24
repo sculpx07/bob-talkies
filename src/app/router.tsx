@@ -57,6 +57,7 @@ const LocationDetail = lazy_(() => import('@/pages/location-detail/LocationDetai
 const Search = lazy_(() => import('@/pages/search/SearchPage'), SearchSkeleton)
 const Book = lazy_(() => import('@/pages/book/BookPage'), BookSkeleton)
 const BookSuccess = lazy_(() => import('@/pages/book-success/BookSuccessPage'), BookSuccessSkeleton)
+const BookResume = lazy_(() => import('@/pages/book-resume/BookResumePage'), BookSkeleton)
 const BookFailed = lazy_(() => import('@/pages/book-failed/BookFailedPage'), BookSuccessSkeleton)
 const BookPackage = lazy_(() => import('@/pages/book-package/PackageBookPage'), BookSkeleton)
 const PaymentReturn = lazy_(() => import('@/pages/payment-return/PaymentReturnPage'), BookSuccessSkeleton)
@@ -118,6 +119,8 @@ export const router = createBrowserRouter([
       { path: 'locations/:slug', element: <LocationDetail /> },
       { path: 'search', element: <Search /> },
       { path: 'book', element: <Book /> },
+      // the link in an unfinished-booking reminder
+      { path: 'book/resume/:token', element: <BookResume /> },
       // package booking: its own flow beside /book (features/package-booking)
       { path: 'book/package/:packageId', element: <BookPackage /> },
       { path: 'book/success/:bookingId', element: <BookSuccess /> },

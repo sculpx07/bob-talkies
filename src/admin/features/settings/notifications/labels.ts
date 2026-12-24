@@ -9,6 +9,7 @@ export const EVENT_LABELS: Record<NotifyEvent, string> = {
   reminder: 'Reminder',
   booking_cancelled: 'Booking cancelled',
   staff_new_booking: 'Staff alert',
+  abandoned_booking: 'Unfinished booking',
 }
 
 export const CHANNEL_LABELS: Record<NotifyChannel, string> = { email: 'Email', sms: 'SMS', whatsapp: 'WhatsApp' }

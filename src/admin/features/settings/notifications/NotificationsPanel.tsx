@@ -2,6 +2,7 @@ import { NOTIFY_SKIN, ROW_CARDS, SOFT_HEADER } from '@/admin/components/ui/pillS
 import { Lock } from 'lucide-react'
 import { Card, CardBody, CardHeader, ErrorState, LoadingBlock } from '@/admin/components/ui'
 import { useNotificationSettings } from './api'
+import { AbandonedRemindersCard } from './AbandonedRemindersCard'
 import { MessagesCard, StaffAlertCard } from './MessagesCard'
 import { NotificationLogTable } from './NotificationLog'
 import { EmailProviderCard, SecretsWarning, SmsProviderCard } from './ProviderCards'
@@ -32,6 +33,7 @@ export function NotificationsPanel({ canEdit }: { canEdit: boolean }) {
       </div>
 
       <MessagesCard s={s} canEdit={canEdit} />
+      <AbandonedRemindersCard s={s} canEdit={canEdit} />
       <StaffAlertCard s={s} canEdit={canEdit} />
 
       <Card className="!border-0 !bg-transparent !shadow-none">

@@ -104,7 +104,7 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
           ? { kind: 'change', record: d.change.record, action: d.change.action, ...(d.change.action === 'changed' && { field: d.change.field, to: d.change.to }) }
           : { kind: 'schedule', anchor: d.anchor, offsetMinutes: joinOffset(d.amount, d.unit, d.before) },
     conditions: direct ? [] : d.conditions,
-    requireOptIn: direct || subject === 'staff' ? false : d.requireOptIn,
+    requireOptIn: direct || subject === 'staff' || subject === 'draft' ? false : d.requireOptIn,
     enabled: d.enabled,
   })
 
@@ -218,7 +218,7 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
         )}
 
         <section className="space-y-3 border-t border-slate-100 pt-5">
-          {!direct && subject !== 'staff' && <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />}
+          {!direct && subject !== 'staff' && subject !== 'draft' && <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />}
           <Switch checked={d.enabled} onChange={(v) => set('enabled', v)} label="Switched on" description="Choose and test its template in the CRM first; a message without a template is not sent" />
         </section>
 

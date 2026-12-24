@@ -4,7 +4,7 @@ import type { Pagination } from '@/admin/types/api'
 
 export type NotifyChannel = 'email' | 'sms' | 'whatsapp'
 export type CustomerEvent = 'booking_confirmed' | 'payment_received' | 'reminder' | 'booking_cancelled'
-export type NotifyEvent = CustomerEvent | 'staff_new_booking'
+export type NotifyEvent = CustomerEvent | 'staff_new_booking' | 'abandoned_booking'
 export type LogStatus = 'pending' | 'sending' | 'sent' | 'failed' | 'skipped'
 
 export interface EmailMessage { enabled: boolean; subject: string; body: string }
@@ -35,6 +35,9 @@ export interface NotificationSettings {
   messages: Record<CustomerEvent, MessageSet>
   reminderHours: number
   staffAlert: { enabled: boolean; emails: string[]; subject: string; body: string }
+  /** reminders for unfinished website bookings */
+  abandoned: { enabled: boolean; delayMinutes: number[]; email: EmailMessage }
+  abandonedPlaceholders: Record<string, string>
   /** placeholder name -> example value */
   placeholders: Record<string, string>
   canStoreSecrets: boolean
@@ -50,11 +53,13 @@ export type NotificationSettingsPatch = DeepPartial<{
   messages: Record<CustomerEvent, MessageSet>
   reminderHours: number
   staffAlert: NotificationSettings['staffAlert']
+  abandoned: NotificationSettings['abandoned']
 }>
 
 export interface NotificationLogEntry {
   id: string
-  booking: string
+  /** null for an unfinished-booking reminder */
+  booking: string | null
   bookingNumber: string
   event: NotifyEvent
   channel: NotifyChannel
