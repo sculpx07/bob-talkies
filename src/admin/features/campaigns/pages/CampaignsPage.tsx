@@ -11,6 +11,7 @@ import { formatDateTime } from '@/admin/lib/utils/date'
 import { useLandingPages } from '../api'
 import { PhoneNumbersTab } from '../components/PhoneNumbersTab'
 import { CalendarTab } from '../components/CalendarTab'
+import { TrackingLinksTab } from '../components/TrackingLinksTab'
 import type { LandingPage, LandingStatus } from '../types'
 
 const STATUS_OPTIONS = [{ value: 'published', label: 'Published' }, { value: 'draft', label: 'Draft' }]
@@ -100,18 +101,19 @@ function LandingPagesTab() {
   )
 }
 
-/** Campaign tools: landing pages (with A/B versions), the phone numbers shown per campaign and the calendar. */
+/** Campaign tools: landing pages (with A/B versions), tracking links with QR codes, the phone numbers shown per campaign and the calendar. */
 export default function CampaignsPage() {
   const [tab, setTab] = useState('pages')
   return (
     <>
-      <PageHeader title="Campaigns" description="Landing pages for your ads, a phone number per campaign, and the campaign calendar." />
+      <PageHeader title="Campaigns" description="Landing pages for your ads, links and QR codes, a phone number per campaign, and the campaign calendar." />
       <Tabs
         className="[&>[role=tablist]]:w-fit [&>[role=tablist]]:max-w-full [&>[role=tablist]]:gap-1 [&>[role=tablist]]:rounded-full [&>[role=tablist]]:border-0 [&>[role=tablist]]:bg-slate-100/80 [&>[role=tablist]]:p-1 [&_[role=tab]]:mb-0 [&_[role=tab]]:rounded-full [&_[role=tab]]:border-0 [&_[role=tab]]:px-5 [&_[role=tab]]:py-2 [&_[role=tab]]:text-[13px] [&_[role=tab]]:font-semibold [&_[role=tab]]:transition-all [&_[role=tab][data-state=active]]:bg-white [&_[role=tab][data-state=active]]:text-violet-700 [&_[role=tab][data-state=active]]:shadow-[0_2px_8px_-2px_rgba(15,23,42,0.18)] [&>[role=tabpanel]]:pt-6"
         value={tab}
         onValueChange={setTab}
         items={[
           { value: 'pages', label: 'Landing pages', content: <LandingPagesTab /> },
+          { value: 'links', label: 'Links & QR codes', content: <TrackingLinksTab /> },
           { value: 'numbers', label: 'Phone numbers', content: <PhoneNumbersTab /> },
           { value: 'calendar', label: 'Calendar', content: <CalendarTab /> },
         ]}

@@ -76,6 +76,7 @@ const Personalise = lazy_(() => import('@/pages/personalise/PersonalisePage'), C
 const Rewards = lazy_(() => import('@/pages/rewards/RewardsPage'), RewardsSkeleton)
 const Landing = lazy_(() => import('@/pages/landing/LandingPage'), ContentPageSkeleton)
 const Checkin = lazy_(() => import('@/pages/checkin/CheckinPage'), ContentPageSkeleton)
+const TrackingLink = lazy_(() => import('@/pages/tracking-link/TrackingLinkPage'), ContentPageSkeleton)
 const Invoice = lazy_(() => import('@/pages/invoice/InvoicePage'), ContentPageSkeleton)
 const NotFound = lazy_(() => import('@/pages/not-found/NotFoundPage'), ContentPageSkeleton)
 
@@ -158,6 +159,8 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFound /> },
     ],
   },
+  // a tracking link / QR code: forwards at once, so no header, footer or page tracking
+  { path: 'q/:code', element: <ErrorBoundary><TrackingLink /></ErrorBoundary> },
   // the printable invoice: a page of its own, without the site's header and footer
   { path: 'invoice/:bookingId', element: <ErrorBoundary><Invoice /></ErrorBoundary> },
 ])

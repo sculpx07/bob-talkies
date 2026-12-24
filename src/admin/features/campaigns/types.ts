@@ -114,3 +114,29 @@ export interface CampaignPlan {
 }
 
 export type CampaignPlanInput = Pick<CampaignPlan, 'name' | 'objective' | 'startDate' | 'endDate' | 'budgetPaise' | 'audience' | 'offerCode' | 'utmCampaign'> & { landingPage: string | null }
+
+export type LinkKind = 'influencer' | 'location' | 'poster' | 'partner' | 'other'
+
+/** A link and QR code of its own for one influencer, place, poster or partner. */
+export interface TrackingLink {
+  id: string
+  name: string
+  kind: LinkKind
+  /** the link is /q/<code> */
+  code: string
+  /** the full address that is shared and printed */
+  url: string
+  /** page of the website it opens */
+  destination: string
+  utm: { source: string; medium: string; campaign: string; content: string }
+  results: { scans: number; sessions: number; enquiries: number; bookings: number; revenuePaise: number }
+}
+
+export type TrackingLinkInput = Pick<TrackingLink, 'name' | 'kind' | 'destination' | 'utm'>
+
+/** GET /tracking-links/:id/qr: `png` is a data URL, `svg` is the SVG markup */
+export interface LinkQr {
+  url: string
+  png: string
+  svg: string
+}

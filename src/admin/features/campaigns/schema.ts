@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { slugify } from '@/admin/lib/utils/slugify'
-import type { CampaignNumber, CampaignNumberInput, LandingPage, LandingPageInput, LandingVariant, VariantKey } from './types'
+import type { CampaignNumber, CampaignNumberInput, LandingPage, LandingPageInput, LandingVariant, LinkKind, TrackingLink, TrackingLinkInput, VariantKey } from './types'
 import { VARIANT_KEYS } from './types'
 
 const optionalUrl = z.string().trim().max(600).refine((v) => !v || /^https?:\/\/\S+$/i.test(v), 'Must start with http:// or https://')
@@ -138,3 +138,44 @@ export const formToNumberInput = (v: NumberFormValues): CampaignNumberInput => (
   ...v,
   source: v.source.toLowerCase(), medium: v.medium.toLowerCase(), campaign: v.campaign.toLowerCase(),
 })
+
+// ---------------------------------------------------------------- tracking links and QR codes
+
+/** "Foodie Hyd" -> "foodie_hyd", the form UTM values take (docs/tracking/utm-naming-guide.md). */
+export const suggestUtmValue = (text: string) => slugify(text).replace(/-/g, '_').slice(0, 100)
+
+const utmValue = (max: number) =>
+  z.string().trim().toLowerCase().min(1, 'Required').max(max).regex(/^[a-z0-9_\s-]+$/, 'Letters, numbers and underscores only')
+
+export const linkFormSchema = z.object({
+  name: z.string().trim().min(2, 'Name is required').max(100),
+  kind: z.enum(['influencer', 'location', 'poster', 'partner', 'other']),
+  destination: z.string().trim().toLowerCase().max(200).regex(/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/, 'Start with /, e.g. /offers or /lp/diwali-offer'),
+  source: utmValue(100),
+  medium: utmValue(100),
+  campaign: utmValue(150),
+  content: utmValue(150),
+})
+
+export type LinkFormValues = z.infer<typeof linkFormSchema>
+export const LINK_FORM_FIELDS = Object.keys(linkFormSchema.shape)
+
+/** API -> form field names. */
+export const linkFieldMap = (f: string) => f.replace(/^utm\./, '')
+
+/** Source and medium a new link starts with (the values of the naming guide). */
+export const LINK_KIND_DEFAULTS: Record<LinkKind, { source: string; medium: string }> = {
+  influencer: { source: 'instagram', medium: 'influencer' },
+  location: { source: 'offline', medium: 'qr' },
+  poster: { source: 'offline', medium: 'qr' },
+  partner: { source: '', medium: 'affiliate' },
+  other: { source: '', medium: '' },
+}
+
+export const linkToForm = (l?: TrackingLink): LinkFormValues => ({
+  name: l?.name ?? '', kind: l?.kind ?? 'influencer', destination: l?.destination ?? '/',
+  source: l?.utm.source ?? LINK_KIND_DEFAULTS.influencer.source, medium: l?.utm.medium ?? LINK_KIND_DEFAULTS.influencer.medium,
+  campaign: l?.utm.campaign ?? '', content: l?.utm.content ?? '',
+})
+
+export const formToLinkInput = ({ name, kind, destination, ...utm }: LinkFormValues): TrackingLinkInput => ({ name, kind, destination, utm })

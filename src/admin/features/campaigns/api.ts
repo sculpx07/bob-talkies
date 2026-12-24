@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
-import type { CampaignNumber, CampaignNumberInput, LandingListParams, LandingPage, LandingPageInput, LandingResults, LandingStatus, CampaignPlan, CampaignPlanInput } from './types'
+import type { CampaignNumber, CampaignNumberInput, LandingListParams, LandingPage, LandingPageInput, LandingResults, LandingStatus, CampaignPlan, CampaignPlanInput, LinkQr, TrackingLink, TrackingLinkInput } from './types'
 
 export const campaignKeys = {
   all: ['campaigns'] as const,
@@ -11,6 +11,7 @@ export const campaignKeys = {
   results: (id: string, from: string, to: string) => [...campaignKeys.pages(), 'results', id, from, to] as const,
   numbers: () => [...campaignKeys.all, 'numbers'] as const,
   plans: () => [...campaignKeys.all, 'plans'] as const,
+  links: () => [...campaignKeys.all, 'links'] as const,
 }
 
 type PageReply = { page: LandingPage }
@@ -144,5 +145,43 @@ export function useDeleteCampaignPlan() {
   return useMutation({
     mutationFn: (id: string) => api.delete(`/campaign-plans/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: campaignKeys.plans() }),
+  })
+}
+
+// ---------------------------------------------------------------- tracking links and QR codes
+
+type LinkReply = { link: TrackingLink }
+
+/** Every link with its scans, sessions, enquiries and bookings; empty dates mean all time. */
+export function useTrackingLinks(from: string, to: string) {
+  return useQuery<TrackingLink[]>({
+    queryKey: [...campaignKeys.links(), from, to],
+    queryFn: ({ signal }) => api.get<{ links: TrackingLink[] }>('/tracking-links', { from: from || undefined, to: to || undefined }, signal).then((r) => r.links),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useLinkQr(id: string) {
+  return useQuery({
+    queryKey: [...campaignKeys.all, 'qr', id],
+    queryFn: ({ signal }) => api.get<LinkQr>(`/tracking-links/${id}/qr`, undefined, signal),
+    enabled: Boolean(id),
+  })
+}
+
+export function useSaveTrackingLink() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...input }: TrackingLinkInput & { id?: string }) =>
+      (id ? api.patch<LinkReply>(`/tracking-links/${id}`, input) : api.post<LinkReply>('/tracking-links', input)).then((r) => r.link),
+    onSuccess: () => qc.invalidateQueries({ queryKey: campaignKeys.links() }),
+  })
+}
+
+export function useDeleteTrackingLink() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/tracking-links/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: campaignKeys.links() }),
   })
 }

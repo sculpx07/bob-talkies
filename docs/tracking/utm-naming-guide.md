@@ -12,6 +12,10 @@ Everything after the `?` is the tag. The website reads it when the visitor arriv
 
 You do not need to type these by hand for a campaign page. Open **Admin → Campaigns**, open the landing page, fill in the **Campaign link** section and press **Copy**.
 
+## Influencers, posters and partners: make the link in the admin panel
+
+Open **Admin → Campaigns → Links & QR codes** and press **New link**. You get a short link (`/q/…`) and a QR code to download, and the page shows scans, sessions, enquiries and bookings for each one. Print or share that short link, not the long tagged address: scans are only counted on the short link.
+
 ## The five tags
 
 | Tag | What it says | Needed? | Example |

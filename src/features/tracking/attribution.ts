@@ -132,6 +132,8 @@ export function getAttribution(): Attribution | null {
  * page is not read as a new visit. Coming back from a payment is never a new source.
  */
 export function initAttribution(): void {
+  // a tracking link only forwards to its tagged destination; counting it too would make the first visit "direct"
+  if (window.location.pathname.startsWith('/q/')) return
   if (window.location.pathname === PAYMENT_RETURN_PATH) {
     // also covers a later reload in this tab, which still reports the gateway as referrer
     try { sessionStorage.setItem(SESSION_SEEN_KEY, '1') } catch { /* ignore */ }

@@ -56,3 +56,12 @@ describe('Facebook click id', () => {
     expect(getLastTouch()?.channel).toBe('referral')
   })
 })
+
+describe('tracking links', () => {
+  it('records nothing on /q/, so the tagged destination is the first visit', () => {
+    land('/q/abc234')
+    expect(getFirstTouch()).toBeNull()
+    land('/offers?utm_source=offline&utm_medium=qr')
+    expect(getFirstTouch()?.medium).toBe('qr')
+  })
+})
