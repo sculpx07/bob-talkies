@@ -1,7 +1,6 @@
 import { Users } from 'lucide-react'
 import { cn } from '@/admin/lib/utils/cn'
 import { formatTime } from '@/admin/lib/utils/date'
-import { staffLabel } from '../constants'
 import { formatCountdown } from '../utils'
 import { LOOKS, styleOf } from './looks'
 import type { CalendarEntry } from './types'
@@ -23,7 +22,7 @@ export function EntryCard({ entry: e, onOpen, compact, now }: {
   now?: number
 }) {
   const look = LOOKS[styleOf(e)]
-  const by = e.createdBy ? `By ${staffLabel(e.createdBy)}` : ''
+  const by = e.createdBy ? `By ${e.createdBy.name}` : ''
   const Icon = look.icon
   const time = e.startTime ? `${formatTime(e.startTime)} – ${formatTime(e.endTime)}` : 'Time not picked'
   return (

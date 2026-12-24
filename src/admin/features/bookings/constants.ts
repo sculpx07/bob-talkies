@@ -63,9 +63,6 @@ export const SOURCE_LABELS: Record<BookingSource, string> = {
 /** Made by staff: every source except the website. */
 export const isManualSource = (source?: BookingSource) => Boolean(source) && source !== 'website'
 
-/** "Priya · ID 3fa9c1": the staff member and the last 6 characters of their user id. */
-export const staffLabel = (u: { id: string; name: string }) => `${u.name} · ID ${u.id.slice(-6)}`
-
 /** "Booked via" on a manual booking, in this order (bob-admin STAFF_BOOKING_SOURCES). */
 export const STAFF_BOOKING_SOURCES = [
   'meta', 'walk_in', 'phone', 'whatsapp', 'facebook', 'landing_popup', 'website_form',

@@ -7,7 +7,7 @@ import { formatDate, formatDateTime, formatTime, timeAgo } from '@/admin/lib/uti
 import { formatPaise } from '@/admin/lib/utils/money'
 import { Can } from '@/admin/auth/guards'
 import { PERMISSIONS } from '@/admin/types/permissions'
-import { PAYMENT_METHOD_LABELS, SOURCE_LABELS, staffLabel } from '../constants'
+import { PAYMENT_METHOD_LABELS, SOURCE_LABELS } from '../constants'
 import { whatsappLink } from '../utils'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { useCalendarEntry, useDeleteCalendarEntry } from './api'
@@ -94,7 +94,7 @@ function BookingBody({ d }: { d: CalendarEntryDetail }) {
       <Section title="History">
         <Lines rows={[
           ['Booked via', d.source ? SOURCE_LABELS[d.source] ?? d.source : ''],
-          ['Created by', d.createdBy ? staffLabel(d.createdBy) : ''],
+          ['Created by', d.createdBy?.name ?? ''],
           ['Marketing source', d.marketingSource],
           ['Created', formatDateTime(d.createdAt)],
           ['Confirmed', d.confirmedAt ? formatDateTime(d.confirmedAt) : ''],
