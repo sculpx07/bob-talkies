@@ -1,13 +1,13 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { api } from '@/lib/api/client'
 import { config } from '@/lib/config'
-import type { BookingState } from './state/booking.reducer'
+import { initialBookingState, type BookingState } from './state/booking.reducer'
 import { getAttribution } from '@/features/tracking/attribution'
 import { getLanding } from '@/features/landing/landing'
 
 /*
  * Saves the booking form to the backend while the visitor fills it (PUT /booking-drafts/:draftId),
- * so a visitor who leaves halfway is still a lead. Nothing is shown on screen and failures are
+ * from the first thing they enter or pick, on the home page or the booking pages. Nothing is shown on screen and failures are
  * ignored: the booking itself never depends on it.
  */
 
@@ -68,16 +68,17 @@ function payloadFrom(state: BookingState, details: TypedDetails): DraftPayload |
   const name = details.name ?? state.customerName
   const mobile = (details.mobile ?? state.customerMobile).replace(/\D/g, '').slice(0, 10)
   const email = details.email ?? state.customerEmail
-  // only once the visitor has given something to follow up on
-  if (!name.trim() && !mobile && !email.trim() && !state.theatreId) return null
+  // nothing entered or picked yet: opening the page alone is not a booking attempt
+  const picked = state.occasion || state.date || state.theatreId || state.guests !== initialBookingState.guests || state.kids > 0
+  if (!name.trim() && !mobile && !email.trim() && !picked) return null
   return {
     name: name.slice(0, 100),
     mobile,
     email: email.slice(0, 254),
-    occasion: state.occasion ?? '',
+    ...(state.occasion && { occasion: state.occasion }),
     guests: state.guests,
     kids: state.kids,
-    date: state.date ?? '',
+    ...(state.date && { date: state.date }),
     theatreId: state.theatreId ?? '',
     slotId: state.slotId ?? '',
     decoration: state.decoration,
@@ -104,10 +105,8 @@ function send(body: DraftPayload, keepalive = false) {
     .catch(() => { /* a lost draft save is not worth bothering the visitor */ })
 }
 
-/** Keeps the draft in step with the booking form (debounced), and sends the last changes when the page closes. */
-export function useDraftAutosave(state: BookingState) {
-  const details = useSyncExternalStore(draftDetails.subscribe, draftDetails.get, draftDetails.get)
-  const payload = payloadFrom(state, details)
+/** Sends `payload` when it changes (debounced), and the last changes when the page closes. */
+function useSaveDraft(payload: DraftPayload | null) {
   const json = payload ? JSON.stringify(payload) : ''
   const lastSent = useRef('')
   const pending = useRef<DraftPayload | null>(null)
@@ -135,4 +134,27 @@ export function useDraftAutosave(state: BookingState) {
       flush() // leaving the booking page inside the site
     }
   }, [])
+}
+
+/** Keeps the draft in step with the booking form. */
+export function useDraftAutosave(state: BookingState) {
+  const details = useSyncExternalStore(draftDetails.subscribe, draftDetails.get, draftDetails.get)
+  useSaveDraft(payloadFrom(state, details))
+}
+
+/**
+ * The home page pickers (occasion, guests, date), saved as they are chosen, before "Book Now".
+ * `defaultGuests` is what the picker starts with: left as it is, it is not something entered.
+ */
+export function usePickerDraft({ occasion, guests, date }: { occasion: string; guests: number; date: string }, defaultGuests: number) {
+  const entered = Boolean(occasion || date || guests !== defaultGuests)
+  useSaveDraft(entered ? {
+    ...(occasion && { occasion }),
+    ...(date && { date }),
+    guests,
+    // how far they are: 0 occasion, 1 guests, 2 date
+    step: date ? 2 : guests !== defaultGuests ? 1 : 0,
+    attribution: getAttribution(),
+    landing: getLanding(),
+  } : null)
 }

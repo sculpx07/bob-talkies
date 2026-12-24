@@ -38,6 +38,7 @@ const BlogListPage = lazy(() => import('./features/blog/pages/BlogListPage'))
 const BlogEditorPage = lazy(() => import('./features/blog/pages/BlogEditorPage'))
 const ReportsPage = lazy(() => import('./features/reports/pages/ReportsPage'))
 const PaymentsPage = lazy(() => import('./features/payments/pages/PaymentsPage'))
+const AbandonedBookingsPage = lazy(() => import('./features/abandoned/pages/AbandonedBookingsPage'))
 const RewardsPage = lazy(() => import('./features/rewards/pages/RewardsPage'))
 const StaffPage = lazy(() => import('./features/users/pages/StaffPage'))
 const AccountPage = lazy(() => import('./features/account/pages/AccountPage'))
@@ -114,6 +115,7 @@ const builtRoutes: RouteObject[] = [
       { path: ':id', element: guard([P.LEADS_VIEW], <HideWhenCrmManaged><LeadDetailPage /></HideWhenCrmManaged>) },
     ],
   },
+  { path: 'abandoned-bookings', element: guard([P.LEADS_VIEW], <AbandonedBookingsPage />) },
   { path: 'payments', element: guard([P.PAYMENTS_VIEW], <PaymentsPage />) },
   { path: 'rewards', element: guard([P.REWARDS_VIEW], <RewardsPage />) },
   { path: 'reports', element: guard([P.REPORTS_VIEW], <ReportsPage />) },
@@ -144,7 +146,7 @@ const builtRoutes: RouteObject[] = [
   { path: 'notifications', element: <NotificationsPage /> },
 ]
 
-const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/content', '/blog', '/staff', '/roles', '/audit'])
+const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/campaigns', '/settings', '/bookings', '/abandoned-bookings', '/leads', '/payments', '/rewards', '/reports', '/packages', '/reviews', '/content', '/blog', '/staff', '/roles', '/audit'])
 
 const placeholderRoutes: RouteObject[] = NAV_ITEMS.filter((item) => !builtPaths.has(item.path)).map((item) => ({
   path: `${item.path.slice(1)}/*`,

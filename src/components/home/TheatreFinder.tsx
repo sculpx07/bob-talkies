@@ -1,3 +1,4 @@
+import { usePickerDraft } from '@/features/booking/draft'
 import { noTheatreFitMessage } from '@/features/catalog/theatre'
 import { TheatreCover } from '@/components/ui/TheatreCover'
 import { useMemo, useState, useRef } from 'react'
@@ -69,6 +70,7 @@ export function TheatreFinder() {
   const [date, setDate] = useState('')
   const [occasionSlug, setOccasionSlug] = useState('')
   const [showResult, setShowResult] = useState(false)
+  usePickerDraft({ occasion: occasionSlug, guests, date }, 4)
 
   const { data } = useTheatres()
   const celebrations = useOccasionsOfKind('celebration')

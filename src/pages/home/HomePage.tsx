@@ -15,6 +15,7 @@ import { VibeHallSpotlight } from '@/components/home/VibeHallSpotlight'
 import { VibeHallIntroPopup } from '@/components/home/VibeHallIntroPopup'
 import { PersonaliseSurpriseSection } from '@/components/home/PersonaliseSurpriseSection'
 import { useBooking } from '@/features/booking/state/booking.context'
+import { usePickerDraft } from '@/features/booking/draft'
 import { useToast } from '@/components/ui/Toast'
 import { OfferTicket } from '@/components/ui/OfferTicket'
 import { PartyDatePicker } from '@/components/ui/PartyDatePicker'
@@ -92,6 +93,7 @@ export default function HomePage() {
   const [selectedOccasion, setSelectedOccasion] = useState('')
   const [guests, setGuests] = useState('2')
   const [date, setDate] = useState('')
+  usePickerDraft({ occasion: selectedOccasion, guests: Number(guests) || 2, date }, 2)
   /** Book Now was pressed with the occasion or date missing */
   const [planTried, setPlanTried] = useState(false)
   const missing = !selectedOccasion && !date ? 'an occasion and a date' : !selectedOccasion ? 'an occasion' : !date ? 'a date' : ''

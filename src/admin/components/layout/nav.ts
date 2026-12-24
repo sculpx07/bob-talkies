@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import {
-  BarChart3, CalendarClock, MessageSquareQuote, ReceiptIndianRupee, Star, Package, CalendarDays, Clapperboard, Gift, LayoutDashboard, LayoutTemplate, Megaphone, Newspaper, ScrollText, Settings, ShieldCheck, Sparkles, TicketPercent, Users, UserRound,
+  BarChart3, CalendarClock, MessageSquareQuote, ReceiptIndianRupee, Star, Package, CalendarDays, Clapperboard, Gift, ShoppingCart, LayoutDashboard, LayoutTemplate, Megaphone, Newspaper, ScrollText, Settings, ShieldCheck, Sparkles, TicketPercent, Users, UserRound,
 } from 'lucide-react'
 import { PERMISSIONS as P, type Permission } from '@/admin/types/permissions'
 import { LOGO_URL } from '@/lib/brand'
@@ -33,6 +33,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: 'Operations',
     items: [
       { label: 'Bookings', path: '/bookings', icon: CalendarDays, permission: P.BOOKINGS_VIEW, description: 'Day board, booking list, manual bookings, payments, reschedules and cancellations.' },
+      { label: 'Abandoned bookings', path: '/abandoned-bookings', icon: ShoppingCart, permission: P.LEADS_VIEW, description: 'Website booking forms left unfinished, with filters and CSV export.' },
       { label: 'Leads', path: '/leads', icon: UserRound, permission: P.LEADS_VIEW, hideWhenCrmManaged: true, description: 'Enquiries from the website and phone, follow-ups and conversions.' },
       { label: 'BOB Points', path: '/rewards', icon: Star, permission: P.REWARDS_VIEW, description: 'Customer points, referrals and every change to points.' },
       { label: 'Payments', path: '/payments', icon: ReceiptIndianRupee, permission: P.PAYMENTS_VIEW, description: 'Money received, refunds and what is waiting to be refunded.' },
