@@ -117,7 +117,7 @@ export default function PayLinkPage() {
   const helpLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi! I need help with my booking ${link?.number ?? ''}.`)}`
 
   if (query.isLoading) {
-    return <div className="flex min-h-screen items-center justify-center pt-20 text-sm text-text-secondary">Loading your booking…</div>
+    return <div className="theme-plum flex min-h-screen items-center justify-center pt-20 text-sm text-text-secondary">Loading your booking…</div>
   }
   if (query.isError || !link) {
     return (
@@ -151,81 +151,84 @@ export default function PayLinkPage() {
   return (
     <>
       <Seo title="Complete your booking" description="Review your booking and pay to confirm it." noindex />
-      <div className="mx-auto min-h-screen max-w-lg px-4 pb-16 pt-24 md:pt-28">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8b1a3a]">Booking {link.number}</p>
-        <h1 className="mt-1 font-display text-3xl font-bold text-[#3d0a24]">{link.customerName ? `${link.customerName}, your` : 'Your'} celebration is ready</h1>
-        <p className="mt-1 text-sm text-[#5b2535]">Check the details and pay to confirm it.</p>
+      {/* the site's plum backdrop with light text; the booking card stays white */}
+      <div className="theme-plum min-h-screen">
+        <div className="mx-auto max-w-lg px-4 pb-16 pt-24 md:pt-28">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F5C76A]">Booking {link.number}</p>
+          <h1 className="mt-1 font-display text-3xl font-bold text-white">{link.customerName ? `${link.customerName}, your` : 'Your'} celebration is ready</h1>
+          <p className="mt-1 text-sm text-text-secondary">Check the details and pay to confirm it.</p>
 
-        <div className="mt-6 space-y-3 rounded-3xl border border-[#8b1a3a]/15 bg-white/80 p-5 shadow-sm">
-          <p className="font-display text-xl font-semibold text-[#3d0a24]">{link.theatre}</p>
-          <Detail icon={<CalendarDays size={16} />} text={formatDate(link.date, 'EEE, dd MMM yyyy')} />
-          <Detail icon={<Clock size={16} />} text={`${formatTime(link.startTime)} – ${formatTime(link.endTime)}`} />
-          <Detail icon={<Users size={16} />} text={`${link.guests} guest${link.guests === 1 ? '' : 's'}`} />
-          {link.occasion && <Detail icon={<Sparkles size={16} />} text={`${words(link.occasion)}${link.decoration ? ' · with decoration' : ''}`} />}
+          <div className="mt-6 space-y-3 rounded-3xl border border-[#8b1a3a]/15 bg-white p-5 shadow-sm">
+            <p className="font-display text-xl font-semibold text-[#3d0a24]">{link.theatre}</p>
+            <Detail icon={<CalendarDays size={16} />} text={formatDate(link.date, 'EEE, dd MMM yyyy')} />
+            <Detail icon={<Clock size={16} />} text={`${formatTime(link.startTime)} – ${formatTime(link.endTime)}`} />
+            <Detail icon={<Users size={16} />} text={`${link.guests} guest${link.guests === 1 ? '' : 's'}`} />
+            {link.occasion && <Detail icon={<Sparkles size={16} />} text={`${words(link.occasion)}${link.decoration ? ' · with decoration' : ''}`} />}
 
-          <div className="space-y-1.5 border-t border-[#8b1a3a]/10 pt-3 text-sm">
-            {link.lineItems.map((line, i) => (
-              <div key={i} className="flex justify-between gap-3 text-[#5b2535]">
-                <span>{line.label}</span>
-                <span className="shrink-0 tabular-nums">{line.included ? 'included' : formatINR(line.paise)}</span>
+            <div className="space-y-1.5 border-t border-[#8b1a3a]/10 pt-3 text-sm">
+              {link.lineItems.map((line, i) => (
+                <div key={i} className="flex justify-between gap-3 text-[#5b2535]">
+                  <span>{line.label}</span>
+                  <span className="shrink-0 tabular-nums">{line.included ? 'included' : formatINR(line.paise)}</span>
+                </div>
+              ))}
+              <div className="flex justify-between border-t border-[#8b1a3a]/10 pt-2 font-semibold text-[#3d0a24]">
+                <span>Total</span>
+                <span className="tabular-nums">{formatINR(link.totalPaise)}</span>
               </div>
-            ))}
-            <div className="flex justify-between border-t border-[#8b1a3a]/10 pt-2 font-semibold text-[#3d0a24]">
-              <span>Total</span>
-              <span className="tabular-nums">{formatINR(link.totalPaise)}</span>
             </div>
           </div>
+
+          {/* the hold */}
+          <div className={`mt-4 rounded-2xl px-4 py-3 text-sm ${held ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}>
+            {hold.isPending ? 'Holding your slot…' : held ? (
+              <span className="flex items-center gap-2"><Shield size={16} /> Your slot is held for <strong className="tabular-nums">{clock(secondsLeft)}</strong>. Pay before the timer ends.</span>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>{link.hold ? 'Your hold has ended.' : 'Your slot is not held yet.'}</span>
+                <Button size="sm" variant="secondary" loading={hold.isPending} onClick={() => { setError(''); hold.mutate() }}>Hold my slot</Button>
+              </div>
+            )}
+          </div>
+
+          {/* how much */}
+          <div role="radiogroup" aria-label="Payment option" className="mt-5 grid gap-3 sm:grid-cols-2">
+            {[
+              { full: false, title: 'Pay advance', amount: link.advancePaise, note: `Remaining ${formatINR(link.totalPaise - link.advancePaise)} at the venue.` },
+              { full: true, title: 'Pay full amount', amount: link.totalPaise, note: 'Nothing due at the venue.' },
+            ].filter((o) => !o.full || allowFullPayment).map((o) => (
+              <button
+                key={o.title}
+                type="button"
+                role="radio"
+                aria-checked={payFull === o.full}
+                onClick={() => setPayFull(o.full)}
+                className={`relative rounded-2xl border-2 bg-white p-4 text-left ${payFull === o.full ? 'border-[#F5C76A]' : 'border-transparent'}`}
+              >
+                {payFull === o.full && <Check size={16} className="absolute right-3 top-3 text-[#8b1a3a]" aria-hidden="true" />}
+                <p className="text-sm font-semibold text-[#5b2535]">{o.title}</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-[#5c1535]">{formatINR(o.amount)}</p>
+                <p className="mt-1 text-xs text-[#7d4555]">{o.note}</p>
+              </button>
+            ))}
+          </div>
+
+          {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+
+          <Button
+            className="mt-5"
+            fullWidth
+            size="lg"
+            loading={busy}
+            disabled={!held || !link.hold}
+            onClick={() => { setError(''); if (link.hold) pay.mutate(link.hold.bookingRef) }}
+          >
+            Pay {formatINR(payAmount)} and confirm
+          </Button>
+          <Button asChild variant="whatsapp" fullWidth size="md" className="mt-3">
+            <a href={helpLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={16} /> Questions? Chat with us</a>
+          </Button>
         </div>
-
-        {/* the hold */}
-        <div className={`mt-4 rounded-2xl px-4 py-3 text-sm ${held ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}>
-          {hold.isPending ? 'Holding your slot…' : held ? (
-            <span className="flex items-center gap-2"><Shield size={16} /> Your slot is held for <strong className="tabular-nums">{clock(secondsLeft)}</strong>. Pay before the timer ends.</span>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span>{link.hold ? 'Your hold has ended.' : 'Your slot is not held yet.'}</span>
-              <Button size="sm" variant="secondary" loading={hold.isPending} onClick={() => { setError(''); hold.mutate() }}>Hold my slot</Button>
-            </div>
-          )}
-        </div>
-
-        {/* how much */}
-        <div role="radiogroup" aria-label="Payment option" className="mt-5 grid gap-3 sm:grid-cols-2">
-          {[
-            { full: false, title: 'Pay advance', amount: link.advancePaise, note: `Remaining ${formatINR(link.totalPaise - link.advancePaise)} at the venue.` },
-            { full: true, title: 'Pay full amount', amount: link.totalPaise, note: 'Nothing due at the venue.' },
-          ].filter((o) => !o.full || allowFullPayment).map((o) => (
-            <button
-              key={o.title}
-              type="button"
-              role="radio"
-              aria-checked={payFull === o.full}
-              onClick={() => setPayFull(o.full)}
-              className={`relative rounded-2xl border-2 bg-white/80 p-4 text-left ${payFull === o.full ? 'border-[#F5C76A]' : 'border-transparent'}`}
-            >
-              {payFull === o.full && <Check size={16} className="absolute right-3 top-3 text-[#8b1a3a]" aria-hidden="true" />}
-              <p className="text-sm font-semibold text-[#5b2535]">{o.title}</p>
-              <p className="mt-1 text-2xl font-bold tabular-nums text-[#5c1535]">{formatINR(o.amount)}</p>
-              <p className="mt-1 text-xs text-[#7d4555]">{o.note}</p>
-            </button>
-          ))}
-        </div>
-
-        {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-
-        <Button
-          className="mt-5"
-          fullWidth
-          size="lg"
-          loading={busy}
-          disabled={!held || !link.hold}
-          onClick={() => { setError(''); if (link.hold) pay.mutate(link.hold.bookingRef) }}
-        >
-          Pay {formatINR(payAmount)} and confirm
-        </Button>
-        <Button asChild variant="whatsapp" fullWidth size="md" className="mt-3">
-          <a href={helpLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={16} /> Questions? Chat with us</a>
-        </Button>
       </div>
     </>
   )
@@ -239,9 +242,9 @@ function Message({ title, text, helpLink, action, success }: { title: string; te
   return (
     <>
       <Seo title={title} description={text} noindex />
-      <div className="flex min-h-screen items-center justify-center px-4 pt-16 md:pt-20">
+      <div className="theme-plum flex min-h-screen items-center justify-center px-4 pt-16 md:pt-20">
         <div className="w-full max-w-sm space-y-3 text-center">
-          <h1 className={`font-display text-3xl ${success ? 'text-[#3d0a24]' : 'text-text-primary'}`}>{title}</h1>
+          <h1 className={`font-display text-3xl ${success ? 'text-[#F5C76A]' : 'text-text-primary'}`}>{title}</h1>
           <p className="text-text-secondary">{text}</p>
           {action}
           <Button asChild variant="whatsapp" fullWidth size="lg">
