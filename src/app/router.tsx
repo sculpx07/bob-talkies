@@ -65,6 +65,8 @@ const MyBooking = lazy_(() => import('@/pages/my-booking/MyBookingPage'), MyBook
 const MyBookingDetail = lazy_(() => import('@/pages/my-booking/MyBookingDetailPage'), MyBookingSkeleton)
 const EditBooking = lazy_(() => import('@/pages/my-booking/EditBookingPage'), BookSkeleton)
 const Pass = lazy_(() => import('@/pages/pass/PassPage'), ContentPageSkeleton)
+// a booking our team sent on WhatsApp: hold the slot and pay
+const PayLink = lazy_(() => import('@/pages/pay/PayLinkPage'), BookSuccessSkeleton)
 const About = lazy_(() => import('@/pages/about/AboutPage'), ContentPageSkeleton)
 const Contact = lazy_(() => import('@/pages/contact/ContactPage'), ContentPageSkeleton)
 const VibeHall = lazy_(() => import('@/pages/vibe-hall/VibeHallPage'), VibeHallSkeleton)
@@ -132,6 +134,7 @@ export const router = createBrowserRouter([
       { path: 'my-booking/:bookingId', element: <MyBookingDetail /> },
       { path: 'my-booking/:bookingId/edit', element: <EditBooking /> },
       { path: 'pass/:token', element: <Pass /> },
+      { path: 'pay/:token', element: <PayLink /> },
       { path: 'about', element: <About /> },
       { path: 'contact', element: <Contact /> },
       { path: 'vibe-hall', element: <VibeHall /> },
