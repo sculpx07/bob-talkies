@@ -7,6 +7,7 @@
 export type StaffEvent =
   | 'booking.confirmed'
   | 'booking.cancelled'
+  | 'booking.changed_by_customer'
   | 'payment.received'
   | 'payment.refund_needed'
   | 'refund.processed'

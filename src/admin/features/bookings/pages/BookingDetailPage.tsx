@@ -1,7 +1,7 @@
 import { countsKids } from '@/lib/guestCount'
 import { Link, useParams } from 'react-router-dom'
 import {
-  AlertTriangle, CalendarClock, CheckCircle2, ExternalLink, FileText, Gift, IndianRupee, MessageCircle, MoreHorizontal, Pencil, Phone, RotateCcw, Timer, Trash2, UserX, XCircle,
+  AlertTriangle, CalendarClock, CheckCircle2, ExternalLink, FileText, SlidersHorizontal, IndianRupee, MessageCircle, MoreHorizontal, Pencil, Phone, RotateCcw, Timer, Trash2, UserX, XCircle,
 } from 'lucide-react'
 import { useBookingRefunds } from '@/admin/features/payments/api'
 import { RefundModal } from '@/admin/features/payments/components/RefundModal'
@@ -28,7 +28,7 @@ import { advanceRuleText, formatCountdown, hoursUntilSlot, useNow, whatsappLink 
 import {
   CancelBookingModal, CloseBookingModal, ConfirmBookingModal, EditDetailsModal, RecordPaymentModal, RescheduleModal,
 } from '../components/BookingModals'
-import { ExtrasModal } from '../components/ExtrasModal'
+import { ChangeBookingModal } from '../components/ChangeBookingModal'
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div className="flex justify-between gap-4 py-1.5 text-sm">
@@ -182,14 +182,17 @@ function OnlinePaymentsCard({ attempts }: { attempts: PaymentAttempt[] }) {
 }
 
 function HistoryCard({ b }: { b: BookingDetail }) {
+  // a move made with "Change booking" is saved as a move and as a change at the same moment: one row for both
+  const movedAt = new Map(b.reschedules.map((r) => [r.at, r.reason]))
+  const changedAt = new Set((b.edits ?? []).map((e) => e.at))
   const events = [
     ...b.statusHistory.map((h) => ({ at: h.at, text: `${h.from ? `${BOOKING_STATUS_BADGE[h.from].label} → ` : ''}${BOOKING_STATUS_BADGE[h.to].label}`, note: h.note, by: h.by?.name })),
-    ...b.reschedules.map((r) => ({ at: r.at, text: `Moved ${formatDate(r.fromDate)} ${formatTime(r.fromTime)} → ${formatDate(r.toDate)} ${formatTime(r.toTime)}`, note: r.reason, by: r.by?.name })),
-    // guests / decoration / add-ons changes and what they did to the total
+    ...b.reschedules.filter((r) => !changedAt.has(r.at)).map((r) => ({ at: r.at, text: `Moved ${formatDate(r.fromDate)} ${formatTime(r.fromTime)} → ${formatDate(r.toDate)} ${formatTime(r.toTime)}`, note: r.reason, by: r.by?.name })),
+    // theatre / time / guests / decoration / add-ons changes and what they did to the total
     ...(b.edits ?? []).map((e) => ({
       at: e.at,
       text: `${e.by === 'customer' ? 'Changed by the customer' : 'Changed'}: ${formatPaise(e.fromTotalPaise)} → ${formatPaise(e.toTotalPaise)}`,
-      note: e.summary,
+      note: [e.summary, movedAt.get(e.at)].filter(Boolean).join(' · '),
       by: e.by === 'customer' ? 'Customer (website)' : e.user?.name,
     })),
   ].sort((a, c) => new Date(c.at).getTime() - new Date(a.at).getTime())
@@ -228,7 +231,7 @@ export default function BookingDetailPage() {
   const pay = useDisclosure()
   const edit = useDisclosure()
   const reschedule = useDisclosure()
-  const extras = useDisclosure()
+  const change = useDisclosure()
   const refundModal = useDisclosure()
   const confirmRemovePayment = useDisclosureWith<BookingPayment>()
 
@@ -247,7 +250,7 @@ export default function BookingDetailPage() {
   const moreItems: MenuItem[] = [
     ...(editable ? [
       { label: 'Edit details', icon: <Pencil />, onSelect: edit.open },
-      { label: 'Change guests & extras', icon: <Gift />, onSelect: extras.open },
+      { label: 'Change booking', icon: <SlidersHorizontal />, onSelect: change.open },
       { label: 'Reschedule', icon: <CalendarClock />, onSelect: reschedule.open },
     ] : []),
     ...(mayEdit && canMoveTo(b.status, 'NO_SHOW') ? [{ label: 'Mark no-show', icon: <UserX />, onSelect: noShow.open, disabled: !slotStarted }] : []),
@@ -316,7 +319,7 @@ export default function BookingDetailPage() {
               title="Booking"
               actions={editable ? (
                 <>
-                  <Button size="sm" variant="secondary" leftIcon={<Gift className="h-4 w-4" />} onClick={extras.open}>Guests & extras</Button>
+                  <Button size="sm" variant="secondary" leftIcon={<SlidersHorizontal className="h-4 w-4" />} onClick={change.open}>Change booking</Button>
                   <Button size="sm" variant="secondary" leftIcon={<CalendarClock className="h-4 w-4" />} onClick={reschedule.open}>Reschedule</Button>
                 </>
               ) : undefined}
@@ -426,7 +429,7 @@ export default function BookingDetailPage() {
       <RefundModal open={refundModal.isOpen} onOpenChange={refundModal.setOpen} bookingId={b.id} bookingNumber={b.bookingNumber} defaultReason={b.status === 'CANCELLED' ? 'Booking cancelled' : ''} />
       <EditDetailsModal booking={b} open={edit.isOpen} onOpenChange={edit.setOpen} />
       <RescheduleModal booking={b} open={reschedule.isOpen} onOpenChange={reschedule.setOpen} />
-      <ExtrasModal booking={b} open={extras.isOpen} onOpenChange={extras.setOpen} />
+      <ChangeBookingModal booking={b} open={change.isOpen} onOpenChange={change.setOpen} />
       <ConfirmDialog
         open={confirmRemovePayment.isOpen}
         onOpenChange={(o) => !o && confirmRemovePayment.close()}

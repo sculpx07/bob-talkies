@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
-import { AlertTriangle, BadgeCheck, CalendarCheck2, CalendarX2, IndianRupee, MessageSquarePlus, RotateCcw } from 'lucide-react'
+import { AlertTriangle, BadgeCheck, CalendarCheck2, CalendarClock, CalendarX2, IndianRupee, MessageSquarePlus, RotateCcw } from 'lucide-react'
 import type { NotificationLevel, StaffEvent } from './types'
 
 /** How each event looks: one place for the bell, the page and (later) push. */
 export const EVENT_META: Record<StaffEvent, { label: string; icon: ReactNode }> = {
   'booking.confirmed': { label: 'Booking confirmed', icon: <CalendarCheck2 /> },
   'booking.cancelled': { label: 'Booking cancelled', icon: <CalendarX2 /> },
+  'booking.changed_by_customer': { label: 'Booking changed by the customer', icon: <CalendarClock /> },
   'payment.received': { label: 'Payment received', icon: <IndianRupee /> },
   'payment.refund_needed': { label: 'Refund needed', icon: <AlertTriangle /> },
   'refund.processed': { label: 'Refund completed', icon: <BadgeCheck /> },

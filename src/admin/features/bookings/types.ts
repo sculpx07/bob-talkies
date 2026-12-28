@@ -137,8 +137,9 @@ export interface BookingDetail extends Omit<BookingListItem, 'theatre' | 'slot'>
   /** set once the booking is confirmed (kept if it is cancelled later) */
   invoice?: { number: string; issuedAt: string } | null
   statusHistory: Array<{ from: BookingStatus | null; to: BookingStatus; at: string; by: UserRef | null; note: string }>
-  reschedules: Array<{ fromDate: string; fromTime: string; toDate: string; toTime: string; reason: string; at: string; by: UserRef | null }>
-  /** guests / decoration / add-ons changes (by staff, or by the customer on the website) */
+  /** fromTheatre / toTheatre: names, '' when it stayed in the same theatre */
+  reschedules: Array<{ fromTheatre?: string; toTheatre?: string; fromDate: string; fromTime: string; toDate: string; toTime: string; reason: string; at: string; by: UserRef | null }>
+  /** theatre / time / guests / decoration / add-ons changes (by staff, or by the customer on the website) */
   edits?: Array<{ at: string; by: 'customer' | 'staff'; user: UserRef | null; summary: string; fromTotalPaise: number; toTotalPaise: number }>
   /** marketing source of the visitor who booked (website), or of the enquiry it came from */
   attribution?: Attribution | null

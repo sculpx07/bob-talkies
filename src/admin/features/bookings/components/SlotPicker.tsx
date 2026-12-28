@@ -7,13 +7,15 @@ import { cn } from '@/admin/lib/utils/cn'
 const STATUS_TEXT = { open: 'Open', held: 'Held', booked: 'Booked', blocked: 'Blocked' } as const
 
 /** Pick an open slot of a theatre on a date (new booking, reschedule). Slots already under way or over cannot be picked. */
-export function SlotPicker({ theatreId, date, value, onChange, currentSlotId, invalid }: {
+export function SlotPicker({ theatreId, date, value, onChange, currentSlotId, ownBookingId, invalid }: {
   theatreId: string
   date: string
   value: string
   onChange: (slotId: string) => void
   /** the booking's present slot (marked, not selectable) */
   currentSlotId?: string
+  /** the booking being changed: the time it holds itself counts as free */
+  ownBookingId?: string
   invalid?: boolean
 }) {
   const day = useDaySchedule(theatreId, date)
@@ -36,7 +38,8 @@ export function SlotPicker({ theatreId, date, value, onChange, currentSlotId, in
         // the server refuses a slot that has begun; say so here instead of "Open"
         const timing = slotTiming(date, s.startTime, s.endTime)
         const gone = timing !== 'upcoming'
-        const free = s.status === 'open' && !current && !gone
+        const own = Boolean(ownBookingId) && s.booking?.id === ownBookingId
+        const free = (s.status === 'open' || own) && !current && !gone
         const selected = value === s.id
         return (
           <button
@@ -56,6 +59,7 @@ export function SlotPicker({ theatreId, date, value, onChange, currentSlotId, in
             {s.option && <span className="text-xs font-medium text-violet-700">{s.option}{s.note ? ` · ${s.note}` : ''}</span>}
             <span className="text-xs text-slate-500">
               {current ? 'Current slot'
+                : own ? `This booking · ${formatPaise(s.pricePaise)}`
                 : s.booking ? `${STATUS_TEXT[s.status]} · ${s.booking.customerName}`
                   : gone ? (timing === 'started' ? 'Started' : 'Finished')
                     : free ? `Open · ${formatPaise(s.pricePaise)}` : STATUS_TEXT[s.status]}

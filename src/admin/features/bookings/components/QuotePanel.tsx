@@ -3,17 +3,18 @@ import { Card, CardBody, CardHeader, ErrorState, Skeleton } from '@/admin/compon
 import { formatPaise } from '@/admin/lib/utils/money'
 import { cn } from '@/admin/lib/utils/cn'
 import { OVERRIDABLE_ISSUES, type Quote } from '../quote'
+import type { BookingDetail } from '../types'
 import { advanceRuleText } from '../utils'
 
 /** Live price: every line, GST, total, advance, and anything that blocks the booking. */
-export function QuotePanel({ quote, loading, error, refreshing, title = 'Price', compareTotalPaise, emptyText = 'Pick a theatre, date and slot to see the price.' }: {
+export function QuotePanel({ quote, loading, error, refreshing, title = 'Price', booking, emptyText = 'Pick a theatre, date and slot to see the price.' }: {
   quote?: Quote
   loading: boolean
   error?: unknown
   refreshing?: boolean
   title?: string
-  /** an existing booking's total, to show the change */
-  compareTotalPaise?: number
+  /** the booking being changed: shows the change in total, and what is paid instead of a new advance */
+  booking?: Pick<BookingDetail, 'totalPaise' | 'amountPaidPaise'>
   emptyText?: string
 }) {
   return (
@@ -52,13 +53,15 @@ export function QuotePanel({ quote, loading, error, refreshing, title = 'Price',
               <span className="font-semibold text-slate-900">Total</span>
               <span className="text-lg font-semibold tabular-nums text-slate-900">{formatPaise(quote.totalPaise)}</span>
             </div>
-            {compareTotalPaise !== undefined && compareTotalPaise !== quote.totalPaise && (
+            {booking && booking.totalPaise !== quote.totalPaise && (
               <p className="text-right text-xs text-slate-500">
-                was {formatPaise(compareTotalPaise)} · {quote.totalPaise > compareTotalPaise ? '+' : '−'}{formatPaise(Math.abs(quote.totalPaise - compareTotalPaise))}
+                was {formatPaise(booking.totalPaise)} · {quote.totalPaise > booking.totalPaise ? '+' : '−'}{formatPaise(Math.abs(quote.totalPaise - booking.totalPaise))}
               </p>
             )}
             <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              Advance ({advanceRuleText(quote)}) <strong className="text-slate-900">{formatPaise(quote.advancePaise)}</strong> · balance at venue {formatPaise(quote.balancePaise)}
+              {booking
+                ? <>Paid <strong className="text-slate-900">{formatPaise(booking.amountPaidPaise)}</strong> · new balance <strong className="text-slate-900">{formatPaise(Math.max(0, quote.totalPaise - booking.amountPaidPaise))}</strong></>
+                : <>Advance ({advanceRuleText(quote)}) <strong className="text-slate-900">{formatPaise(quote.advancePaise)}</strong> · balance at venue {formatPaise(quote.balancePaise)}</>}
             </div>
           </>
         )}

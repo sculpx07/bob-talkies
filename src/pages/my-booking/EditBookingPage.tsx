@@ -12,21 +12,22 @@ import { useToast } from '@/components/ui/Toast'
 import { useBookingStatus } from '@/features/booking/hooks/useBookingStatus'
 import { bookingApi, type BookingEditRequest } from '@/features/booking/api'
 import { useAddons, useTheatres } from '@/features/catalog/api'
-import { useSlots } from '@/features/booking/hooks/useAvailability'
+import { MoveSection, type Place } from '@/features/booking/components/MoveSection'
 import { guestRules } from '@/features/booking/slotOptions'
 import { useKidsRule, useSiteConfig } from '@/features/site/api'
 import { useCustomerSession } from '@/features/auth/session'
-import { bookingKeys } from '@/lib/api/queryKeys'
+import { availabilityKeys, bookingKeys } from '@/lib/api/queryKeys'
 import { ApiError } from '@/lib/api/client'
 import { formatINR } from '@/lib/utils/currency'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import type { Addon } from '@/schemas/addon'
+import type { Booking } from '@/schemas/booking'
 
 /*
- * A customer changes their confirmed booking: guests, decoration and add-ons, until the
- * cut-off before the slot (Admin → Settings → Booking rules). Nothing is paid here: the
- * new total is shown, and the balance is paid at the venue.
+ * A customer changes their confirmed booking: theatre, date, time, guests, decoration and
+ * add-ons, until the cut-off before the slot (Admin → Settings → Booking rules). Nothing is
+ * paid here: the advance stays, the new total is shown, and the balance is paid at the venue.
  */
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -58,31 +59,45 @@ export default function EditBookingPage() {
   const token = session?.token ?? ''
   const { data: booking, isLoading, isError, refetch } = useBookingStatus(bookingId || null)
   const { data: theatres = [] } = useTheatres()
-  const theatre = theatres.find((t) => t.id === booking?.theatreId)
-  // the booked slot's own guest rules (e.g. a Vibe Hall option), else the theatre's
-  const { data: daySlots = [] } = useSlots(booking?.theatreId ?? null, booking?.date ?? null)
-  const bookedSlot = daySlots.find((s) => s.id === booking?.slotId)
-  const rules = theatre ? guestRules(bookedSlot, theatre) : null
-  const { data: addons = [] } = useAddons(booking?.theatreId)
   const { data: site } = useSiteConfig()
   const kidsRule = useKidsRule()
 
   // the selection being edited, starting from the booking
+  const [place, setPlace] = useState<Place | null>(null)
   const [guests, setGuests] = useState<number | null>(null)
   const [decoration, setDecoration] = useState<boolean | null>(null)
   const [counts, setCounts] = useState<Record<string, number> | null>(null)
   useEffect(() => {
     if (!booking || counts) return
+    setPlace({ theatreId: booking.theatreId, date: booking.date, slotId: booking.slotId })
     setGuests(booking.guests)
-    setDecoration(hasDecoration(booking))
+    setDecoration(Boolean(booking.decoration))
     setCounts(counted(booking.addonIds))
   }, [booking, counts])
 
-  const request: BookingEditRequest | null = booking && guests !== null && decoration !== null && counts
-    ? { guests, decoration, addonIds: toIds(counts) }
-    : null
-  const original = useMemo(() => (booking ? JSON.stringify({ guests: booking.guests, addonIds: [...booking.addonIds].sort() }) : ''), [booking])
-  const changed = Boolean(request && booking && (JSON.stringify({ guests: request.guests, addonIds: request.addonIds }) !== original || request.decoration !== hasDecoration(booking)))
+  /** Another theatre or date needs a new time; back at the booked ones, the booked time is picked again. */
+  const move = (to: { theatreId?: string; date?: string }) => setPlace((p) => {
+    if (!p || !booking) return p
+    const next = { theatreId: p.theatreId, date: p.date, ...to }
+    return { ...next, slotId: next.theatreId === booking.theatreId && next.date === booking.date ? booking.slotId : null }
+  })
+
+  const theatre = theatres.find((t) => t.id === place?.theatreId)
+  const slots = useQuery({
+    queryKey: availabilityKeys.move(bookingId, place?.theatreId ?? '', place?.date ?? ''),
+    queryFn: () => bookingApi.moveSlots(bookingId, place!.theatreId, place!.date, token),
+    enabled: Boolean(place && token && booking?.canEdit),
+    staleTime: 30_000,
+  })
+  // the picked slot's own guest rules (e.g. a Vibe Hall option), else the theatre's
+  const rules = theatre ? guestRules(slots.data?.find((s) => s.id === place?.slotId), theatre) : null
+  const { data: addons = [], isLoading: addonsLoading } = useAddons(place?.theatreId)
+
+  // null until a time is picked
+  const request = useMemo<BookingEditRequest | null>(() => (place?.slotId && guests !== null && decoration !== null && counts
+    ? { theatreId: place.theatreId, date: place.date, slotId: place.slotId, guests, decoration, addonIds: toIds(counts) }
+    : null), [place, guests, decoration, counts])
+  const changed = Boolean(request && booking && JSON.stringify(request) !== JSON.stringify(requestOf(booking)))
 
   const settled = useSettled(request)
   const preview = useQuery({
@@ -90,19 +105,28 @@ export default function EditBookingPage() {
     queryFn: () => bookingApi.previewEdit(bookingId, settled!, token),
     enabled: Boolean(settled && token && booking?.canEdit),
     placeholderData: (prev) => prev,
+    gcTime: 0,
     retry: false,
   })
-  const bill = preview.data
+  const bill = request ? preview.data : undefined
+  // the bill shown is for the current selection
+  const billReady = Boolean(bill) && settled === request && !preview.isFetching
 
   const save = useMutation({
     mutationFn: () => bookingApi.editBooking(bookingId, request!, token),
     onSuccess: (updated) => {
       queryClient.setQueryData(bookingKeys.detail(bookingId), updated)
       queryClient.invalidateQueries({ queryKey: ['my-bookings'] })
+      queryClient.invalidateQueries({ queryKey: availabilityKeys.all })
       toast('success', 'Booking updated', `New total ${formatINR(updated.totalPaise)} · ${formatINR(updated.balancePaise)} to pay at the venue.`)
       navigate(`/my-booking/${encodeURIComponent(bookingId)}`)
     },
-    onError: (e: Error) => toast('error', 'Could not update the booking', e.message),
+    onError: (e: Error) => {
+      toast('error', 'Could not update the booking', e.message)
+      // e.g. the time was just taken: show what is free now
+      slots.refetch()
+      preview.refetch()
+    },
   })
 
   const byCategory = useMemo(() => {
@@ -133,7 +157,7 @@ export default function EditBookingPage() {
 
   return (
     <>
-      <Seo title="Change Booking" description="Change guests, decoration or add-ons of your BOB Talkies booking." noindex />
+      <Seo title="Change Booking" description="Change the theatre, time, guests or add-ons of your BOB Talkies booking." noindex />
       <div style={{
         backgroundColor: '#430948',
         backgroundImage: 'radial-gradient(ellipse 48% 18% at 78% 20%, rgba(150,14,128,0.62), rgba(150,14,128,0) 100%), linear-gradient(180deg, #2a0430 0%, #430948 100%)',
@@ -158,13 +182,20 @@ export default function EditBookingPage() {
               <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                 <h1 className="font-display text-3xl font-bold !text-white md:text-4xl">Change your booking</h1>
                 <p className="mt-2 text-sm text-white/80">
-                  {booking.theatreName} · {new Date(`${booking.date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })} · {formatTime(booking.slotStart)}
+                  Booked now: {booking.theatreName} · {new Date(`${booking.date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })} · {formatTime(booking.slotStart)}
                   {booking.bookingNumber && <> · Booking no. <span className="font-mono">{booking.bookingNumber}</span></>}
                 </p>
-                <p className="mt-1 text-xs text-[#f5d7a1]">You can make changes until {untilText(booking.editableUntil)}. Nothing is charged now — the new balance is paid at the venue.</p>
+                <p className="mt-1 text-xs text-[#f5d7a1]">You can make changes until {untilText(booking.editableUntil)}. Nothing is charged now: your advance stays the same and the new balance is paid at the venue.</p>
 
-                <div className="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                <div className="mt-7 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                   <div className="space-y-5">
+                    {place && (
+                      <MoveSection
+                        place={place} theatres={theatres} slots={slots.data ?? []} loading={slots.isLoading} failed={slots.isError}
+                        onMove={move} onPickSlot={(slotId) => setPlace({ ...place, slotId })}
+                      />
+                    )}
+
                     {/* guests */}
                     <section className="rounded-3xl bg-[#fff8f9] p-5 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -216,7 +247,8 @@ export default function EditBookingPage() {
                             </ul>
                           </div>
                         ))}
-                        {!byCategory.length && <p className="text-sm text-[#7d4555]">No add-ons for this theatre.</p>}
+                        {addonsLoading && <Skeleton className="h-24 w-full" />}
+                        {!addonsLoading && !byCategory.length && <p className="text-sm text-[#7d4555]">No add-ons for this theatre.</p>}
                       </div>
                     </section>
                   </div>
@@ -225,7 +257,9 @@ export default function EditBookingPage() {
                   <aside className="rounded-3xl bg-[#fff8f9] p-5 sm:p-6 lg:sticky lg:top-24">
                     <p className="font-bold text-[#3d0a24]">New bill</p>
                     <div className={cn('mt-3 space-y-2 text-sm transition-opacity', preview.isFetching && 'opacity-60')}>
-                      {!bill ? (
+                      {!request ? (
+                        <p className="text-[#7d4555]">Pick a time to see the new bill.</p>
+                      ) : !bill ? (
                         [1, 2, 3].map((i) => <Skeleton key={i} className="h-4 w-full" />)
                       ) : (
                         <>
@@ -248,6 +282,11 @@ export default function EditBookingPage() {
                         </>
                       )}
                     </div>
+                    {bill && bill.notes.length > 0 && (
+                      <ul className="mt-4 space-y-1.5" role="status">
+                        {bill.notes.map((n) => <li key={n} className="rounded-xl bg-[#fdf3dc] px-3 py-2 text-xs text-[#7a5410]">{n}</li>)}
+                      </ul>
+                    )}
                     {bill && bill.problems.length > 0 && (
                       <ul className="mt-4 space-y-1.5" role="alert">
                         {bill.problems.map((p) => (
@@ -255,14 +294,14 @@ export default function EditBookingPage() {
                         ))}
                       </ul>
                     )}
-                    {preview.error && <p className="mt-4 rounded-xl bg-[#fdecf2] px-3 py-2 text-xs text-[#c2255c]">{previewError(preview.error)}</p>}
+                    {request && preview.error && <p className="mt-4 rounded-xl bg-[#fdecf2] px-3 py-2 text-xs text-[#c2255c]">{previewError(preview.error)}</p>}
                     <button
                       type="button"
                       onClick={() => save.mutate()}
-                      disabled={!changed || !bill || bill.problems.length > 0 || preview.isFetching || save.isPending}
+                      disabled={!changed || !billReady || !bill || bill.problems.length > 0 || save.isPending}
                       className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#8b1a3a,#d9126a)] px-6 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(107,35,152,0.3)] disabled:opacity-50"
                     >
-                      <Check size={16} /> {save.isPending ? 'Saving…' : changed ? 'Save changes' : 'No changes yet'}
+                      <Check size={16} /> {save.isPending ? 'Saving…' : !request ? 'Pick a time' : changed ? 'Save changes' : 'No changes yet'}
                     </button>
                     <p className="mt-2 text-center text-[11px] text-[#7d4555]">No payment now. Pay the balance at the venue.</p>
                   </aside>
@@ -276,10 +315,10 @@ export default function EditBookingPage() {
   )
 }
 
-/** The decoration line is on the bill when the booking has decoration. */
-function hasDecoration(booking: { decoration?: boolean }): boolean {
-  return Boolean(booking.decoration)
-}
+/** The booking as it is now, as an edit request (what `request` is compared with). */
+const requestOf = (b: Booking): BookingEditRequest => ({
+  theatreId: b.theatreId, date: b.date, slotId: b.slotId, guests: b.guests, decoration: Boolean(b.decoration), addonIds: [...b.addonIds].sort(),
+})
 
 function previewError(e: unknown): string {
   if (e instanceof ApiError && e.status === 401) return 'Your sign-in has expired. Sign in again on My Booking.'

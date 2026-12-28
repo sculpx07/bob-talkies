@@ -130,12 +130,16 @@ export function useCreateBooking() {
   })
 }
 
-/** Change guests / decoration / add-ons; the booking is re-priced. */
-export function useUpdateExtras() {
+/** Change the theatre / date / slot, guests, decoration or add-ons; the booking is re-priced, the advance stays. */
+export function useChangeBooking() {
   const onChanged = useOnBookingChanged()
   return useMutation({
-    mutationFn: ({ id, ...input }: { id: string; guests: number; kids: number; decoration: boolean; addons: AddonLine[]; allowOverride: boolean }) =>
-      api.patch<{ booking: BookingDetail; previousTotalPaise: number; differencePaise: number }>(`/bookings/${id}/extras`, input),
+    mutationFn: ({ id, ...input }: {
+      id: string; guests: number; kids: number; decoration: boolean; addons: AddonLine[]; allowOverride: boolean
+      /** only when it moves */
+      theatre?: string; date?: string; slot?: string; reason?: string
+    }) =>
+      api.patch<{ booking: BookingDetail; previousTotalPaise: number; differencePaise: number; notes: string[] }>(`/bookings/${id}/extras`, input),
     onSuccess: (r) => onChanged(r.booking),
   })
 }

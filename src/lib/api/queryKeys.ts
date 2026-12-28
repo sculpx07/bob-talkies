@@ -20,6 +20,8 @@ export const availabilityKeys = {
     [...availabilityKeys.all, 'slots', theatreId, date] as const,
   calendar: (theatreId: string, month: string) =>
     [...availabilityKeys.all, 'calendar', theatreId, month] as const,
+  move: (ref: string, theatreId: string, date: string) =>
+    [...availabilityKeys.all, 'move', ref, theatreId, date] as const,
 }
 
 export const bookingKeys = {

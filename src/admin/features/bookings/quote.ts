@@ -36,6 +36,8 @@ export interface QuoteInput {
 export interface Quote {
   bookable: boolean
   issues: BookingIssue[]
+  /** what moving a booking to this theatre takes off it (add-ons or a coupon not offered there) */
+  notes: string[]
   theatre: { id: string; name: string }
   slot: { id: string; startTime: string; endTime: string }
   date: string

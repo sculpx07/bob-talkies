@@ -1,5 +1,7 @@
 import { api } from '@/lib/api/client'
 import type { Booking } from '@/schemas/booking'
+import { withQuery } from '@/lib/api/query'
+import type { Slot } from './hooks/useAvailability'
 import type { Offer } from '@/schemas/offer'
 import type { ServerQuote } from './state/booking.reducer'
 import { customerSession } from '@/features/auth/session'
@@ -104,6 +106,9 @@ export interface PassData {
 
 /** A change to a confirmed booking: the full new selection. */
 export interface BookingEditRequest {
+  theatreId: string
+  date: string
+  slotId: string
   /** everyone attending */
   guests: number
   decoration: boolean
@@ -119,6 +124,8 @@ export interface BookingEditPreview {
   differencePaise: number
   paidPaise: number
   balancePaise: number
+  /** what the new theatre does not offer, so it is taken off the booking */
+  notes: string[]
   /** why the change cannot be saved (empty when it can) */
   problems: string[]
   belowPaid: boolean
@@ -152,6 +159,10 @@ export const bookingApi = {
 
   getPass: (token: string) =>
     api.get<PassData>(`/passes/${encodeURIComponent(token)}`),
+
+  /** a day's slots the customer's booking could move to (its own time counts as free) */
+  moveSlots: (ref: string, theatreId: string, date: string, token: string) =>
+    api.get<Slot[]>(withQuery(`/me/bookings/${encodeURIComponent(ref)}/slots`, { theatreId, date }), token),
 
   /** the new bill for a change to the customer's booking (nothing saved) */
   previewEdit: (ref: string, body: BookingEditRequest, token: string) =>

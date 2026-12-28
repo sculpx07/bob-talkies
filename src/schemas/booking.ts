@@ -57,7 +57,7 @@ export const BookingSchema = z.object({
   passToken: z.string().optional(),
   createdAt: z.string(),
   slotHoldExpiresAt: z.string().optional(),
-  /** the customer may change guests / decoration / add-ons until editableUntil */
+  /** the customer may change the theatre, time, guests, decoration and add-ons until editableUntil */
   canEdit: z.boolean().optional(),
   editableUntil: z.string().optional(),
   /** why it cannot be changed (when canEdit is false) */
