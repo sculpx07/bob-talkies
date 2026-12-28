@@ -87,6 +87,8 @@ export type CashfreePaymentStatus = 'paid' | 'pending' | 'failed' | 'refund_pend
 
 export interface CashfreeVerifyResponse {
   status: CashfreePaymentStatus
+  /** booking: it confirms the booking; balance: the rest of a confirmed one */
+  purpose: 'booking' | 'balance'
   booking: Booking
 }
 
@@ -145,6 +147,10 @@ export const bookingApi = {
   payBooking: (id: string, body: PayOrderRequest) =>
     api.post<PayOrderResponse>(`/bookings/${encodeURIComponent(id)}/pay`, body),
 
+  /** starts a payment for everything still due on a confirmed booking */
+  payBalance: (id: string) =>
+    api.post<PayOrderResponse>(`/bookings/${encodeURIComponent(id)}/pay-balance`, {}),
+
   /** asks the backend to check a Cashfree order with Cashfree (after the popup closes, or on the return page) */
   verifyCashfreePayment: (orderId: string) =>
     api.post<CashfreeVerifyResponse>('/payments/cashfree/verify', { orderId }),
@@ -168,7 +174,7 @@ export const bookingApi = {
   previewEdit: (ref: string, body: BookingEditRequest, token: string) =>
     api.post<BookingEditPreview>(`/me/bookings/${encodeURIComponent(ref)}/edit-preview`, body, token),
 
-  /** saves the change: re-priced, nothing to pay now (the balance at the venue changes) */
+  /** saves the change: re-priced, nothing to pay now (the balance changes) */
   editBooking: (ref: string, body: BookingEditRequest, token: string) =>
     api.patch<Booking>(`/me/bookings/${encodeURIComponent(ref)}`, body, token),
 

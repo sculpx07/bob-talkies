@@ -210,13 +210,15 @@ export interface PaymentAttempt {
   mode: string
   orderId: string
   amountPaise: number
+  /** booking: the advance or full amount; balance: the rest, paid later on the website */
+  purpose: 'booking' | 'balance'
   payFull: boolean
   status: 'created' | 'paid' | 'failed'
   gatewayPaymentId: string
-  confirmedVia: '' | 'test_screen' | 'checkout' | 'webhook'
+  confirmedVia: '' | 'test_screen' | 'checkout' | 'webhook' | 'reconcile'
   failureReason: string
   lastFailure: { code: string; description: string; at: string } | null
-  /** money was taken but the booking could not be confirmed: refund the customer */
+  /** money was taken but could not be kept (hold expired, balance already settled): refund the customer */
   refundNeeded: boolean
   paidAt: string | null
   failedAt: string | null

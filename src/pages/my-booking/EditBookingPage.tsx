@@ -27,7 +27,7 @@ import type { Booking } from '@/schemas/booking'
 /*
  * A customer changes their confirmed booking: theatre, date, time, guests, decoration and
  * add-ons, until the cut-off before the slot (Admin → Settings → Booking rules). Nothing is
- * paid here: the advance stays, the new total is shown, and the balance is paid at the venue.
+ * paid here: the advance stays, the new total is shown, and the balance is paid later (online or at the venue).
  */
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -118,7 +118,7 @@ export default function EditBookingPage() {
       queryClient.setQueryData(bookingKeys.detail(bookingId), updated)
       queryClient.invalidateQueries({ queryKey: ['my-bookings'] })
       queryClient.invalidateQueries({ queryKey: availabilityKeys.all })
-      toast('success', 'Booking updated', `New total ${formatINR(updated.totalPaise)} · ${formatINR(updated.balancePaise)} to pay at the venue.`)
+      toast('success', 'Booking updated', `New total ${formatINR(updated.totalPaise)} · balance ${formatINR(updated.balancePaise)}.`)
       navigate(`/my-booking/${encodeURIComponent(bookingId)}`)
     },
     onError: (e: Error) => {
@@ -185,7 +185,7 @@ export default function EditBookingPage() {
                   Booked now: {booking.theatreName} · {new Date(`${booking.date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })} · {formatTime(booking.slotStart)}
                   {booking.bookingNumber && <> · Booking no. <span className="font-mono">{booking.bookingNumber}</span></>}
                 </p>
-                <p className="mt-1 text-xs text-[#f5d7a1]">You can make changes until {untilText(booking.editableUntil)}. Nothing is charged now: your advance stays the same and the new balance is paid at the venue.</p>
+                <p className="mt-1 text-xs text-[#f5d7a1]">You can make changes until {untilText(booking.editableUntil)}. Nothing is charged now: your advance stays the same and you pay the new balance online or at the venue.</p>
 
                 <div className="mt-7 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                   <div className="space-y-5">
@@ -303,7 +303,7 @@ export default function EditBookingPage() {
                     >
                       <Check size={16} /> {save.isPending ? 'Saving…' : !request ? 'Pick a time' : changed ? 'Save changes' : 'No changes yet'}
                     </button>
-                    <p className="mt-2 text-center text-[11px] text-[#7d4555]">No payment now. Pay the balance at the venue.</p>
+                    <p className="mt-2 text-center text-[11px] text-[#7d4555]">No payment now. Pay the balance online later or at the venue.</p>
                   </aside>
                 </div>
               </motion.div>

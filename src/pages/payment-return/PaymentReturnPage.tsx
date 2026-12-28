@@ -39,16 +39,22 @@ export default function PaymentReturnPage() {
 
   const status = data?.status
   const bookingRef = data?.booking.id
+  const isBalance = data?.purpose === 'balance'
 
   useEffect(() => {
     if (!bookingRef) return
-    if (status === 'paid') {
+    if (isBalance) {
+      // the balance page shows both: all paid, or pay again
+      if (status === 'paid' || status === 'failed') {
+        navigate(`/my-booking/${encodeURIComponent(bookingRef)}/pay`, { replace: true, state: { paymentFailed: status === 'failed' } })
+      }
+    } else if (status === 'paid') {
       clearAllBookingStates()
       navigate(`/book/success/${encodeURIComponent(bookingRef)}`, { replace: true })
     } else if (status === 'failed') {
       navigate(`/book/failed/${encodeURIComponent(bookingRef)}`, { replace: true })
     }
-  }, [status, bookingRef, navigate])
+  }, [status, bookingRef, isBalance, navigate])
 
   const number = data?.booking.bookingNumber ?? ''
   const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi! I paid for booking ${number || orderId} and need help.`)}`
@@ -61,6 +67,10 @@ export default function PaymentReturnPage() {
     icon = <ShieldAlert size={34} className="text-[#c2255c]" aria-hidden="true" />
     title = 'We could not check this payment'
     message = 'If money was taken from your account, message us with your booking details and we will sort it out.'
+  } else if (status === 'refund_pending' && isBalance) {
+    icon = <ShieldAlert size={34} className="text-[#c2255c]" aria-hidden="true" />
+    title = 'This balance was already settled'
+    message = 'Your booking is safe. The amount you paid now is being refunded to you in full automatically (banks take 5–7 working days).'
   } else if (status === 'refund_pending') {
     icon = <ShieldAlert size={34} className="text-[#c2255c]" aria-hidden="true" />
     title = 'Your slot hold had expired'
@@ -68,8 +78,9 @@ export default function PaymentReturnPage() {
   } else if (stillPending) {
     icon = <Clock3 size={34} className="text-[#8f6420]" aria-hidden="true" />
     title = 'Your bank is still processing'
-    message = 'We will confirm your booking as soon as the payment completes. You can check it in My Bookings, or message us.'
+    message = `${isBalance ? 'We will update your booking' : 'We will confirm your booking'} as soon as the payment completes. You can check it in My Bookings, or message us.`
   }
+  const bookAgain = status === 'refund_pending' && !isBalance
   const settled = !orderId || Boolean(error) || status === 'refund_pending' || stillPending
 
   return (
@@ -87,7 +98,7 @@ export default function PaymentReturnPage() {
                 <a href={waLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={16} /> Message us on WhatsApp</a>
               </Button>
               <Button asChild variant="secondary" fullWidth>
-                <Link to={status === 'refund_pending' ? '/book' : '/my-booking'}>{status === 'refund_pending' ? 'Book again' : 'My Bookings'}</Link>
+                <Link to={bookAgain ? '/book' : '/my-booking'}>{bookAgain ? 'Book again' : 'My Bookings'}</Link>
               </Button>
             </div>
           )}

@@ -1,7 +1,7 @@
 ﻿import type { CSSProperties } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, FileText, Pencil, Ticket, Users, Clock, MapPin } from 'lucide-react'
+import { ArrowRight, CreditCard, FileText, Pencil, Ticket, Users, Clock, MapPin } from 'lucide-react'
 import type { BookingStatus } from '@/schemas/booking'
 
 /** bookings that have an invoice (bob-admin INVOICE_STATUSES) */
@@ -148,7 +148,7 @@ export default function MyBookingDetailPage() {
                     transition={{ duration: 1.2, delay: 0.5, ease: EASE }}
                   />
                 </div>
-                <p className="mt-2 text-xs text-[#7d4555]">{paidPct}% paid · balance is payable at the venue</p>
+                <p className="mt-2 text-xs text-[#7d4555]">{paidPct}% paid{booking.canPayBalance ? ' · pay the balance online or at the venue' : ''}</p>
               </div>
 
               <div className="flex flex-col items-start sm:items-end">
@@ -158,7 +158,15 @@ export default function MyBookingDetailPage() {
             </div>
 
             {/* Actions */}
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {booking.canPayBalance && (
+              <Link
+                to={`/my-booking/${encodeURIComponent(booking.id)}/pay`}
+                className="mt-6 flex h-14 items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#f5d7a1,#e0a94a_55%,#c9933a)] text-base font-bold !text-[#3d0a24] transition-transform hover:-translate-y-0.5"
+              >
+                <CreditCard size={18} aria-hidden="true" /> Pay balance {formatINR(booking.balancePaise)}
+              </Link>
+            )}
+            <div className={cn('grid gap-3 sm:grid-cols-2', booking.canPayBalance ? 'mt-3' : 'mt-6')}>
               {booking.passToken && (
                 <Link
                   to={`/pass/${booking.passToken}`}
@@ -195,7 +203,7 @@ export default function MyBookingDetailPage() {
             )}
             <p className="mt-4 text-center text-xs text-white/80">
               {booking.canEdit && booking.editableUntil
-                ? `You can change your booking until ${new Date(booking.editableUntil).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} — no payment needed, the balance is paid at the venue. To cancel, contact us on WhatsApp.`
+                ? `You can change your booking until ${new Date(booking.editableUntil).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} — nothing is charged for a change, only the balance is updated. To cancel, contact us on WhatsApp.`
                 : 'To reschedule or cancel, contact us on WhatsApp.'}
             </p>
           </motion.div>

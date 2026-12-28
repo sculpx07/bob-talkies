@@ -64,6 +64,7 @@ const PaymentReturn = lazy_(() => import('@/pages/payment-return/PaymentReturnPa
 const MyBooking = lazy_(() => import('@/pages/my-booking/MyBookingPage'), MyBookingSkeleton)
 const MyBookingDetail = lazy_(() => import('@/pages/my-booking/MyBookingDetailPage'), MyBookingSkeleton)
 const EditBooking = lazy_(() => import('@/pages/my-booking/EditBookingPage'), BookSkeleton)
+const PayBalance = lazy_(() => import('@/pages/my-booking/PayBalancePage'), BookSuccessSkeleton)
 const Pass = lazy_(() => import('@/pages/pass/PassPage'), ContentPageSkeleton)
 // a booking our team sent on WhatsApp: hold the slot and pay
 const PayLink = lazy_(() => import('@/pages/pay/PayLinkPage'), BookSuccessSkeleton)
@@ -133,6 +134,7 @@ export const router = createBrowserRouter([
       { path: 'my-booking', element: <MyBooking /> },
       { path: 'my-booking/:bookingId', element: <MyBookingDetail /> },
       { path: 'my-booking/:bookingId/edit', element: <EditBooking /> },
+      { path: 'my-booking/:bookingId/pay', element: <PayBalance /> },
       { path: 'pass/:token', element: <Pass /> },
       { path: 'pay/:token', element: <PayLink /> },
       { path: 'about', element: <About /> },

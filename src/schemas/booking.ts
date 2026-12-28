@@ -54,6 +54,8 @@ export const BookingSchema = z.object({
   totalPaise: z.number().int(),
   advancePaidPaise: z.number().int(),
   balancePaise: z.number().int(),
+  /** the balance can be paid on the website (/my-booking/:id/pay) */
+  canPayBalance: z.boolean().optional(),
   passToken: z.string().optional(),
   createdAt: z.string(),
   slotHoldExpiresAt: z.string().optional(),
