@@ -40,6 +40,7 @@ export function CouponStep({ embedded = false }: { embedded?: boolean }) {
         kids: state.kids,
         decoration: state.decoration,
         addonIds: state.addonIds,
+        food: state.food,
         occasion: state.occasion ?? undefined,
       }),
     onSuccess: (data, c) => {

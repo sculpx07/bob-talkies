@@ -14,6 +14,10 @@ import { useBooking } from '@/features/booking/state/booking.context'
 import { StickyPriceBar } from '@/features/booking/components/StickyPriceBar'
 import { TheatreSlotStep } from '@/features/booking/components/steps/TheatreSlotStep'
 import { AddonsStep } from '@/features/booking/components/steps/AddonsStep'
+import { FoodStep } from '@/features/booking/components/steps/FoodStep'
+import { BOOKING_STEP } from '@/features/booking/steps'
+import { foodSummary } from '@/features/booking/food'
+import { useBookingFood } from '@/features/booking/hooks/useBookingFood'
 import { BasicDetailsStep } from '@/features/booking/components/steps/BasicDetailsStep'
 import { CakeStep } from '@/features/booking/components/steps/CakeStep'
 import { CelebrationNamesSummary } from '@/features/booking/components/PersonaliseSection'
@@ -25,9 +29,9 @@ import { BOOKING_GLASS_CSS } from '@/features/booking/bookingGlassCss'
 
 /* Occasion, guests and date are chosen on the home page finder, so this booking
    flow starts at the theatre step (index 3). Stages: theatre, basic details,
-   cake, add-ons, payment. Step index 5 (celebration details) is retired and skipped,
-   so the indexes are 3, 4, 6, 7, 8. There are no packages. */
-const FIRST_STEP = 3
+   cake, add-ons, food, payment (numbers in features/booking/steps.ts). There are no packages. */
+const FIRST_STEP = BOOKING_STEP.THEATRE
+const LAST_STEP = BOOKING_STEP.PAY
 
 // Heading shown above the progress bar for each step
 const STEP_HEADINGS: Record<number, { kicker: string; title: string }> = {
@@ -35,26 +39,24 @@ const STEP_HEADINGS: Record<number, { kicker: string; title: string }> = {
   4: { kicker: 'Just a few details', title: 'Basic details' },
   6: { kicker: 'Something sweet', title: 'Pick your cake' },
   7: { kicker: 'Make it yours', title: 'Add the finishing touches' },
-  8: { kicker: 'Last step', title: 'Review and pay' },
+  8: { kicker: 'Something to eat', title: 'Food & drinks' },
+  9: { kicker: 'Last step', title: 'Review and pay' },
 }
-const LAST_STEP = 8
 
 const STEPS = [
-  { id: 'theatre', label: 'Theatre' },
-  { id: 'details', label: 'Basic Details' },
-  { id: 'cake', label: 'Cake' },
-  { id: 'addons', label: 'Add-ons' },
-  { id: 'payment', label: 'Payment' },
+  { step: BOOKING_STEP.THEATRE, id: 'theatre', label: 'Theatre' },
+  { step: BOOKING_STEP.DETAILS, id: 'details', label: 'Basic Details' },
+  { step: BOOKING_STEP.CAKE, id: 'cake', label: 'Cake' },
+  { step: BOOKING_STEP.ADDONS, id: 'addons', label: 'Add-ons' },
+  { step: BOOKING_STEP.FOOD, id: 'food', label: 'Food' },
+  { step: BOOKING_STEP.PAY, id: 'payment', label: 'Payment' },
 ]
-// internal step index for each stage
-const STAGE_STEP = [3, 4, 6, 7, 8]
-const stageOf = (step: number) => (step <= 4 ? step - FIRST_STEP : step - FIRST_STEP - 1)
 
 function canProceed(step: number, state: ReturnType<typeof useBooking>['state']): boolean {
   switch (step) {
     case 3: return Boolean(state.theatreId && state.slotId)
-    case 6: case 7: return true // cake and add-ons are optional
-    case 8: return true
+    case 6: case 7: case 8: return true // cake, add-ons and food are optional
+    case 9: return true
     default: return false // step 4 has its own Next step button
   }
 }
@@ -115,11 +117,15 @@ export default function BookPage() {
   const hasCakeSelected = chosenAddons.some((ad) => ad.category === 'cake')
 
   const occasionData = useOccasion(occasion)
+  const { menu: foodMenu, hasFood } = useBookingFood()
 
   if (!occasion) return <Navigate to="/" state={{ highlightPlan: true }} replace />
 
-  const step = Math.min(Math.max(state.step, FIRST_STEP), LAST_STEP)
-  const visibleSteps = STEPS
+  // the food step is left out when nothing is on the menu
+  const visibleSteps = STEPS.filter((s) => s.step !== BOOKING_STEP.FOOD || hasFood)
+  const step = visibleSteps.find((s) => s.step >= state.step)?.step ?? LAST_STEP
+  const stage = visibleSteps.findIndex((s) => s.step === step)
+  const goStage = (i: number) => dispatch({ type: 'GO_STEP', step: visibleSteps[Math.min(i, visibleSteps.length - 1)].step })
   const prettyDate = date ? new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) : null
 
   const chosenOccasionLabel = occasionData ? `${occasionData.emoji} ${occasionData.label}` : '—'
@@ -131,6 +137,7 @@ export default function BookPage() {
     { label: 'Booked by', value: state.customerName || '—', step: 4 },
     { label: 'Decoration', value: state.decoration ? 'Yes' : 'No', step: 4 },
     { label: 'Add-ons & cake', value: chosenAddons.length ? chosenAddons.map((a) => a.name).join(', ') : 'None', step: 6 },
+    ...(hasFood ? [{ label: 'Food', value: state.food.length ? foodSummary(state.food, foodMenu ?? []) : 'None', step: BOOKING_STEP.FOOD }] : []),
   ]
 
   const stepContent: Array<React.ReactNode> = [
@@ -150,6 +157,7 @@ export default function BookPage() {
       onSkip={() => dispatch({ type: 'GO_STEP', step: 7 })}
     />,
     <AddonsStep key="addons" />,
+    <FoodStep key="food" />,
     <div key="payment">
       <h2 className="mb-5 font-display text-3xl font-bold text-[#3d0a24] md:text-4xl">Review your booking</h2>
       <dl className="mb-6 bk-glass-card divide-y divide-white/15 overflow-hidden rounded-3xl">
@@ -211,7 +219,7 @@ export default function BookPage() {
       } else {
         localStorage.setItem(SAVED_KEY, JSON.stringify({
           occasion, guests, date, theatreId: state.theatreId, slotId: state.slotId,
-          addonIds: state.addonIds, savedAt: Date.now(),
+          addonIds: state.addonIds, food: state.food, savedAt: Date.now(),
         }))
         setSaved(true)
         window.dispatchEvent(new Event(SAVED_EVENT))
@@ -242,18 +250,18 @@ export default function BookPage() {
       setShowCakeConfirm(true)
       return
     }
-    dispatch({ type: 'NEXT_STEP' })
+    goStage(stage + 1)
   }
 
   function handleStepperClick(i: number) {
-    const targetStep = STAGE_STEP[i]
+    const targetStep = visibleSteps[i].step
     if (targetStep > step && !canProceed(step, state)) { notifyInvalid(); return }
     dispatch({ type: 'GO_STEP', step: targetStep })
   }
 
   function handleBack() {
     if (step <= FIRST_STEP) navigate('/', { state: { highlightPlan: true } })
-    else dispatch(step === 6 ? { type: 'GO_STEP', step: 4 } : { type: 'PREV_STEP' })
+    else goStage(stage - 1)
   }
 
   return (
@@ -307,7 +315,7 @@ export default function BookPage() {
           <div className="mx-auto mb-8 max-w-3xl overflow-x-auto rounded-3xl border border-[#f5d7a1]/40 bg-[linear-gradient(135deg,#5c1535,#7b1a52_60%,#8b1a3a)] px-4 py-4 shadow-[0_14px_36px_rgba(0,0,0,0.35)]">
             <Stepper
               steps={visibleSteps}
-              currentStep={stageOf(step)}
+              currentStep={stage}
               onStepClick={handleStepperClick}
             />
           </div>
@@ -333,14 +341,14 @@ export default function BookPage() {
               </AnimatePresence>
             </div>
 
-            {/* Back / Continue sit right under the card (cake and add-ons steps only; other steps have their own buttons) */}
+            {/* Back / Continue sit right under the card (cake, add-ons and food steps only; other steps have their own buttons) */}
             {step >= 6 && step < LAST_STEP && (
               <StickyPriceBar
                 onNext={handleNext}
                 onBack={handleBack}
                 canProceed={canProceed(step, state)}
               onInvalid={notifyInvalid}
-                nextLabel={step === 7 ? 'Review and pay' : 'Continue'}
+                nextLabel={stage === visibleSteps.length - 2 ? 'Review and pay' : 'Continue'}
               />
             )}
             </div>
@@ -510,7 +518,7 @@ export default function BookPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setShowCakeConfirm(false); dispatch({ type: 'NEXT_STEP' }) }}
+                  onClick={() => { setShowCakeConfirm(false); goStage(stage + 1) }}
                   className="h-12 w-full rounded-full border border-[#f5d5e0] text-sm font-semibold text-[#8b1a3a] hover:bg-[#fdf6ff]"
                 >
                   Continue without it

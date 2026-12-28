@@ -14,6 +14,10 @@ export const addonKeys = {
   list: (theatreId?: string) => [...addonKeys.all, 'list', theatreId] as const,
 }
 
+export const foodKeys = {
+  menu: () => ['food', 'menu'] as const,
+}
+
 export const availabilityKeys = {
   all: ['availability'] as const,
   slots: (theatreId: string, date: string) =>

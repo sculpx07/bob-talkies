@@ -10,11 +10,14 @@ import { useDraftAutosave } from '@/features/booking/draft'
 import { BOOKING_GLASS_CSS } from '@/features/booking/bookingGlassCss'
 import { BasicDetailsStep } from '@/features/booking/components/steps/BasicDetailsStep'
 import { PaymentStep } from '@/features/booking/components/steps/PaymentStep'
+import { FoodStep } from '@/features/booking/components/steps/FoodStep'
+import { useBookingFood } from '@/features/booking/hooks/useBookingFood'
+import { foodSummary } from '@/features/booking/food'
 import { PriceSummary } from '@/features/booking/components/PriceSummary'
-import { useOccasion, useTheatres } from '@/features/catalog/api'
+import { useFoodMenu, useOccasion, useTheatres } from '@/features/catalog/api'
 import { formatTime } from '@/lib/utils/date'
 import { PackageBookingProvider } from '@/features/package-booking/PackageBookingProvider'
-import { PACKAGE_STEP, PACKAGE_STEPS, stageOf } from '@/features/package-booking/steps'
+import { PACKAGE_STEP, PACKAGE_STEPS } from '@/features/package-booking/steps'
 import { usePackageById } from '@/features/package-booking/package'
 import { PackageHero } from '@/features/package-booking/components/PackageHero'
 import { PackageWhenStep } from '@/features/package-booking/components/PackageWhenStep'
@@ -47,13 +50,16 @@ function PackageBooking({ packageId }: { packageId: string }) {
   const { state, dispatch } = useBooking()
   useDraftAutosave(state) // an unfinished booking is kept as a lead, like /book
 
-  const step = PACKAGE_STEPS.some((s) => s.step === state.step) ? state.step : PACKAGE_STEP.WHEN
+  // the food step is left out when nothing is on the menu
+  const { hasFood } = useBookingFood()
+  const steps = PACKAGE_STEPS.filter((s) => s.step !== PACKAGE_STEP.FOOD || hasFood)
+  const stage = Math.max(0, steps.findIndex((s) => s.step === state.step))
+  const { step, ...heading } = steps[stage]
   const go = (to: number) => dispatch({ type: 'GO_STEP', step: to })
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }) }, [step])
 
-  const heading = PACKAGE_STEPS.find((s) => s.step === step) ?? PACKAGE_STEPS[0]
   // the stepper lets the visitor go back, never jump ahead of what is filled in
-  const goStage = (i: number) => { if (i < stageOf(step)) go(PACKAGE_STEPS[i].step) }
+  const goStage = (i: number) => { if (i < stage) go(steps[i].step) }
 
   return (
     <>
@@ -77,7 +83,7 @@ function PackageBooking({ packageId }: { packageId: string }) {
               </div>
 
               <div className="mx-auto mb-8 max-w-3xl overflow-x-auto rounded-3xl border border-[#f5d7a1]/40 bg-[linear-gradient(135deg,#5c1535,#7b1a52_60%,#8b1a3a)] px-4 py-4 shadow-[0_14px_36px_rgba(0,0,0,0.35)]">
-                <Stepper steps={PACKAGE_STEPS.map(({ id, label }) => ({ id, label }))} currentStep={stageOf(step)} onStepClick={goStage} />
+                <Stepper steps={steps.map(({ id, label }) => ({ id, label }))} currentStep={stage} onStepClick={goStage} />
               </div>
 
               <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -90,7 +96,16 @@ function PackageBooking({ packageId }: { packageId: string }) {
                         {step === PACKAGE_STEP.DETAILS && (
                           <BasicDetailsStep decorationIncluded={Boolean(pkg.decorationIncluded)} askGuests={false} onBack={() => go(PACKAGE_STEP.WHEN)} onDone={() => go(PACKAGE_STEP.EXTRAS)} />
                         )}
-                        {step === PACKAGE_STEP.EXTRAS && <PackageExtrasStep pkg={pkg} onBack={() => go(PACKAGE_STEP.DETAILS)} onDone={() => go(PACKAGE_STEP.PAY)} />}
+                        {step === PACKAGE_STEP.EXTRAS && <PackageExtrasStep pkg={pkg} onBack={() => go(PACKAGE_STEP.DETAILS)} onDone={() => go(steps[stage + 1].step)} nextLabel={hasFood ? 'Continue' : 'Review and pay'} />}
+                        {step === PACKAGE_STEP.FOOD && (
+                          <>
+                            <FoodStep />
+                            <div className="mt-7 flex items-center justify-between">
+                              <button type="button" onClick={() => go(PACKAGE_STEP.EXTRAS)} className="text-sm font-semibold underline-offset-4 hover:underline">← Back</button>
+                              <button type="button" onClick={() => go(PACKAGE_STEP.PAY)} className="rounded-full bg-[linear-gradient(135deg,#f5d7a1,#c9933a)] px-7 py-3 text-sm font-bold !text-[#3d0a24] shadow-lg transition hover:brightness-105">Review and pay</button>
+                            </div>
+                          </>
+                        )}
                         {step === PACKAGE_STEP.PAY && (
                           <div>
                             <h2 className="mb-5 font-display text-3xl font-bold md:text-4xl">Review your booking</h2>
@@ -152,12 +167,14 @@ function ReviewRows({ pkg, onEdit }: { pkg: Package; onEdit: (step: number) => v
   const { state } = useBooking()
   const { data: theatres = [] } = useTheatres()
   const theatre = theatres.find((t) => t.id === state.theatreId)
+  const { data: foodMenu } = useFoodMenu()
   const extras = state.addonIds.length
   const rows = [
     { label: 'Package', value: pkg.name, step: PACKAGE_STEP.WHEN },
     { label: 'Date & theatre', value: theatre ? `${theatre.name} · ${state.date}` : '—', step: PACKAGE_STEP.WHEN },
     { label: 'Booked by', value: state.customerName || '—', step: PACKAGE_STEP.DETAILS },
     { label: 'Extras', value: extras ? `${extras} item(s)` : 'None', step: PACKAGE_STEP.EXTRAS },
+    ...(foodMenu?.length ? [{ label: 'Food', value: state.food.length ? foodSummary(state.food, foodMenu) : 'None', step: PACKAGE_STEP.FOOD }] : []),
   ]
   return (
     <dl className="bk-glass-card mb-6 divide-y divide-white/15 overflow-hidden rounded-3xl">

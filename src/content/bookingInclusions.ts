@@ -39,7 +39,7 @@ export function getScreenSoundLines(t: Theatre): InclusionLine[] {
 export function getFoodLines(): InclusionLine[] {
   return [
     { text: 'Outside food and beverages are not allowed' },
-    { text: `Food included in the booking: ${CONFIRM_TEXT}`, pending: true },
+    { text: 'Snacks and drinks can be ordered while booking, charged as per the menu' },
   ]
 }
 

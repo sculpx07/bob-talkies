@@ -12,6 +12,8 @@ const LABELS: Record<string, { label: string; format?: (v: unknown) => string }>
   'booking.maxAdvanceDays': { label: 'Booking window', format: (v) => `${v} days` },
   'booking.refundCutoffHours': { label: 'Refund cut-off', format: (v) => `${v} h` },
   'booking.allowCustomerEdits': { label: 'Customers can change their booking', format: (v) => (v ? 'Yes' : 'No') },
+  'booking.theatreChangeCutoffHours': { label: 'Theatre change closes before the slot', format: (v) => (Number(v) ? `${v} h` : 'No limit') },
+  // a setting until Dec 2026: only in the change history
   'booking.customerEditCutoffMinutes': { label: 'Changes close before the slot', format: (v) => `${v} min` },
   'booking.kidsUnderAge': { label: 'Kids count from age', format: (v) => `under ${v} yrs` },
   'booking.kidsPerGuest': { label: 'Kids per guest', format: (v) => `${v} kids = 1 guest` },

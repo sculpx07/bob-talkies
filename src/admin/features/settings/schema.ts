@@ -34,7 +34,7 @@ export const settingsFormSchema = z.object({
     maxAdvanceDays: whole(1, 365, 'days'),
     refundCutoffHours: whole(0, 720, 'hours'),
     allowCustomerEdits: z.boolean(),
-    customerEditCutoffMinutes: whole(0, 10_080, 'minutes'),
+    theatreChangeCutoffHours: whole(0, 720, 'hours'),
     kidsUnderAge: whole(1, 18, 'years'),
     kidsPerGuest: whole(1, 20, 'kids'),
   }),

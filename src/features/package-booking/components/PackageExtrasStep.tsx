@@ -20,7 +20,7 @@ const CATEGORY_LABELS: Record<string, string> = {
  * catalogue, charged as usual. More of an included item is an extra too. The add-ons picked are
  * the booking's `addonIds` (a repeated id is one more), the same list the normal flow sends.
  */
-export function PackageExtrasStep({ pkg, onBack, onDone }: { pkg: Package; onBack: () => void; onDone: () => void }) {
+export function PackageExtrasStep({ pkg, onBack, onDone, nextLabel }: { pkg: Package; onBack: () => void; onDone: () => void; nextLabel: string }) {
   const { state, dispatch } = useBooking()
   const { data: addons = [], isLoading } = useAddons(state.theatreId)
   const inPackage = useMemo(() => includedCounts(pkg), [pkg])
@@ -92,7 +92,7 @@ export function PackageExtrasStep({ pkg, onBack, onDone }: { pkg: Package; onBac
       <div className="flex items-center justify-between">
         <button type="button" onClick={onBack} className="text-sm font-semibold underline-offset-4 hover:underline">← Back</button>
         <button type="button" onClick={onDone} className="rounded-full bg-[linear-gradient(135deg,#f5d7a1,#c9933a)] px-7 py-3 text-sm font-bold !text-[#3d0a24] shadow-lg transition hover:brightness-105">
-          Review and pay
+          {nextLabel}
         </button>
       </div>
     </div>

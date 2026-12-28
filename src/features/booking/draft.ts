@@ -83,6 +83,8 @@ function payloadFrom(state: BookingState, details: TypedDetails): DraftPayload |
     slotId: state.slotId ?? '',
     decoration: state.decoration,
     addonIds: state.addonIds,
+    // always sent, even empty: a draft without it is from before the food step
+    food: state.food,
     couponCode: state.couponCode ?? '',
     // the draft's free-text field: the celebration names typed so far
     personalMessage: (details.names ?? '').slice(0, 500),

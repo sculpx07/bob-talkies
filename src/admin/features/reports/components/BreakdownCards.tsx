@@ -85,6 +85,19 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
         />
       </Section>
 
+      <Section title="Top food" description={`By revenue. ${formatPaise(s.totals.foodPaise)} of food sold in all.`}>
+        <BarList
+          empty="No food sold in this period"
+          rows={s.topFood.map((f) => ({
+            key: f.name,
+            label: f.name,
+            value: f.revenuePaise,
+            display: formatPaise(f.revenuePaise),
+            hint: `${f.quantity} sold on ${plural(f.bookings, 'booking')}`,
+          }))}
+        />
+      </Section>
+
       <Section title="Offers used" description="Coupon codes on sold bookings.">
         <BarList
           empty="No coupons used in this period"

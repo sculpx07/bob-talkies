@@ -20,10 +20,10 @@ export interface Settings {
     minLeadHours: number
     maxAdvanceDays: number
     refundCutoffHours: number
-    /** customers may change guests / decoration / add-ons on the website ... */
+    /** customers may change their confirmed booking on the website, until its slot starts */
     allowCustomerEdits: boolean
-    /** ... until this many minutes before the slot */
-    customerEditCutoffMinutes: number
+    /** a booking may go to another theatre until this many hours before its slot (0 = no limit) */
+    theatreChangeCutoffHours: number
     /** kids rule: kids under this age ... */
     kidsUnderAge: number
     /** ... this many of them (or fewer) count as one guest */

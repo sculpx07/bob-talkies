@@ -198,7 +198,7 @@ export default function MyBookingDetailPage() {
                 to={`/my-booking/${encodeURIComponent(booking.id)}/edit`}
                 className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full border-2 border-[#F5C76A] text-sm font-bold text-[#F5C76A] transition-colors hover:bg-[#F5C76A] hover:text-[#3d0a24]"
               >
-                <Pencil size={16} /> Change theatre, time, guests or add-ons
+                <Pencil size={16} /> Change {booking.theatreChange?.open === false ? '' : 'theatre, '}time, guests, food or add-ons
               </Link>
             )}
             <p className="mt-4 text-center text-xs text-white/80">

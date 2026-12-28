@@ -370,6 +370,12 @@ export default function BookingDetailPage() {
                   <ul className="text-sm text-slate-700">{b.addons.map((a, i) => <li key={i}>{a.name}{a.quantity > 1 ? ` × ${a.quantity}` : ''}</li>)}</ul>
                 </div>
               )}
+              {b.food?.length > 0 && (
+                <div className="mt-4 border-t border-slate-100 pt-3">
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Food</p>
+                  <ul className="text-sm text-slate-700">{b.food.map((f) => <li key={f.option}>{f.name}{f.quantity > 1 ? ` × ${f.quantity}` : ''}</li>)}</ul>
+                </div>
+              )}
               {(b.specialInstructions || b.cakeRequest || b.addonRequest || b.internalNotes) && (
                 <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-sm">
                   {b.specialInstructions && <p><span className="text-slate-500">Instructions:</span> {b.specialInstructions}</p>}

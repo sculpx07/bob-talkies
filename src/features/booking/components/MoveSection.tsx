@@ -16,9 +16,13 @@ export interface Place {
   slotId: string | null
 }
 
-/** Change booking: pick another theatre, date or time. The booking's own time is one of the free ones. */
-export function MoveSection({ place, theatres, slots, loading, failed, onMove, onPickSlot }: {
+/**
+ * Change booking: pick another theatre, date or time. The booking's own time is one of the free ones.
+ * `theatreClosedNote`: why the theatre can no longer be changed ('' = it can).
+ */
+export function MoveSection({ place, theatreClosedNote, theatres: all, slots, loading, failed, onMove, onPickSlot }: {
   place: Place
+  theatreClosedNote: string
   theatres: Theatre[]
   slots: Slot[]
   loading: boolean
@@ -26,6 +30,7 @@ export function MoveSection({ place, theatres, slots, loading, failed, onMove, o
   onMove: (to: { theatreId?: string; date?: string }) => void
   onPickSlot: (slotId: string) => void
 }) {
+  const theatres = theatreClosedNote ? all.filter((t) => t.id === place.theatreId) : all
   return (
     <section className="rounded-3xl bg-[#fff8f9] p-5 sm:p-6">
       <p className="flex items-center gap-2 font-bold text-[#3d0a24]"><CalendarClock size={16} /> Theatre, date & time</p>
@@ -45,6 +50,7 @@ export function MoveSection({ place, theatres, slots, loading, failed, onMove, o
           )
         })}
       </div>
+      {theatreClosedNote && <p className="mt-2 rounded-xl bg-[#fdf3dc] px-3 py-2 text-xs text-[#7a5410]">{theatreClosedNote} You can still change everything else.</p>}
 
       <div className="mt-4 max-w-xs">
         <label htmlFor="move-date" className="mb-1.5 block text-xs font-bold text-[#3d0a24]">Date</label>

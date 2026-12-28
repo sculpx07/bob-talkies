@@ -143,11 +143,11 @@ export function SettingsForm({ settings, canEdit }: { settings: Settings; canEdi
           </FormField>
           <FullWidth>
             <Controller control={control} name="booking.allowCustomerEdits" render={({ field }) => (
-              <Switch id="allowCustomerEdits" checked={field.value} onChange={field.onChange} disabled={!canEdit} label="Customers can change their confirmed booking on the website" description="Guests, decoration and add-ons. No payment at that moment: the total is re-priced and the balance is paid at the venue (never below what is already paid)." />
+              <Switch id="allowCustomerEdits" checked={field.value} onChange={field.onChange} disabled={!canEdit} label="Customers can change their confirmed booking on the website" description="Date, time, guests, decoration, add-ons and food, any time until the slot starts. Nothing is paid at that moment: the total is re-priced and only the balance changes (never below what is already paid)." />
             )} />
           </FullWidth>
-          <FormField label="Changes close" required hint="Before the slot starts" error={e.booking?.customerEditCutoffMinutes?.message}>
-            {(f) => <Input {...f} type="number" min={0} max={10080} trailing="min before" {...register('booking.customerEditCutoffMinutes', num)} />}
+          <FormField label="Theatre change closes" required hint="After this, nobody (customer or staff) can move the booking to another theatre. Everything else can still be changed. 0 = no limit" error={e.booking?.theatreChangeCutoffHours?.message}>
+            {(f) => <Input {...f} type="number" min={0} max={720} trailing="h before" {...register('booking.theatreChangeCutoffHours', num)} />}
           </FormField>
           <FormField label="Kids under" required hint="Kids younger than this are counted as a group (website counters, admin bookings, prices)" error={e.booking?.kidsUnderAge?.message}>
             {(f) => <Input {...f} type="number" min={1} max={18} trailing="years" {...register('booking.kidsUnderAge', num)} />}

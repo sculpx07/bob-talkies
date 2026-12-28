@@ -57,6 +57,11 @@ export const PERMISSIONS = {
   ADDONS_EDIT: 'addons.edit',
   ADDONS_DELETE: 'addons.delete',
 
+  FOOD_VIEW: 'food.view',
+  FOOD_CREATE: 'food.create',
+  FOOD_EDIT: 'food.edit',
+  FOOD_DELETE: 'food.delete',
+
   OFFERS_VIEW: 'offers.view',
   OFFERS_CREATE: 'offers.create',
   OFFERS_EDIT: 'offers.edit',

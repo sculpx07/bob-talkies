@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
+import type { FoodLine } from '@/schemas/food'
 import { useDebouncedValue } from '@/admin/hooks/useDebouncedValue'
 import type { BookedPackage, BookingIssue, BookingLineItem, ManualDiscountInput } from './types'
 
@@ -19,6 +20,7 @@ export interface QuoteInput {
   guests: number
   decoration: boolean
   addons: AddonLine[]
+  food: FoodLine[]
   couponCode?: string
   /** gives the regular-customer discount, and shows their BOB Points */
   customerMobile?: string

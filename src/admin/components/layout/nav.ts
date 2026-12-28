@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import {
-  BarChart3, CalendarClock, MessageSquareQuote, ReceiptIndianRupee, Star, Package, CalendarDays, Clapperboard, Gift, ShoppingCart, LayoutDashboard, LayoutTemplate, Megaphone, Newspaper, ScrollText, Send, Settings, ShieldCheck, Sparkles, TicketPercent, Users, UserRound,
+  BarChart3, CalendarClock, MessageSquareQuote, ReceiptIndianRupee, Star, Package, CalendarDays, Clapperboard, Gift, ShoppingCart, LayoutDashboard, LayoutTemplate, Megaphone, Newspaper, ScrollText, Send, Settings, ShieldCheck, Sparkles, TicketPercent, Users, UserRound, UtensilsCrossed,
 } from 'lucide-react'
 import { PERMISSIONS as P, type Permission } from '@/admin/types/permissions'
 import { LOGO_URL } from '@/lib/brand'
@@ -47,6 +47,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'Theatres', path: '/theatres', icon: Clapperboard, anyOf: [P.THEATRES_VIEW], description: 'Theatres, pricing, capacity and photos.' },
       { label: 'Slots & calendar', path: '/slots', icon: CalendarClock, anyOf: [P.SLOTS_VIEW], description: 'Daily slots, blocked dates and special dates.' },
       { label: 'Add-ons & cakes', path: '/addons', icon: Gift, anyOf: [P.ADDONS_VIEW], description: 'Cakes and their sizes, effects, decor, flowers, gifts, photography.' },
+      { label: 'Food menu', path: '/food', icon: UtensilsCrossed, anyOf: [P.FOOD_VIEW], description: 'Food and drinks customers can add to a booking.' },
       { label: 'Offers', path: '/offers', icon: TicketPercent, anyOf: [P.OFFERS_VIEW], description: 'Coupon codes, rules and a preview tool.' },
       { label: 'Campaigns', path: '/campaigns', icon: Megaphone, anyOf: [P.CAMPAIGNS_VIEW], description: 'Landing pages for ads (with A/B versions) and a phone number per campaign.' },
       { label: 'Packages', path: '/packages', icon: Package, anyOf: [P.PACKAGES_VIEW], description: 'Celebration packages on the website.' },

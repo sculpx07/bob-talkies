@@ -27,7 +27,7 @@ const STATUS: Record<AbandonedStatus, { label: string; tone: BadgeTone }> = {
 
 /** The website's booking step numbers (bob-admin constants/abandonedBooking.js). */
 const STEP_OPTIONS = [
-  ['0', 'Occasion'], ['1', 'Guests'], ['2', 'Date'], ['3', 'Theatre & slot'], ['4', 'Basic details'], ['6', 'Cake'], ['7', 'Add-ons'], ['8', 'Payment'],
+  ['0', 'Occasion'], ['1', 'Guests'], ['2', 'Date'], ['3', 'Theatre & slot'], ['4', 'Basic details'], ['6', 'Cake'], ['7', 'Add-ons'], ['8', 'Food'], ['9', 'Payment'],
 ].map(([value, label]) => ({ value, label }))
 
 /** "music-experiences" -> "Music experiences" for occasions not in the fixed list. */

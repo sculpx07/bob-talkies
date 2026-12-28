@@ -18,6 +18,7 @@ export interface ReportTotals {
   discountPaise: number
   gstPaise: number
   addonsPaise: number
+  foodPaise: number
   cancelled: number
   cancellationRate: number
   noShows: number
@@ -50,6 +51,7 @@ export interface ReportSummary {
   bySource: GroupRow<BookingSource>[]
   bySlotTime: GroupRow[]
   topAddons: { name: string; quantity: number; revenuePaise: number; bookings: number }[]
+  topFood: { name: string; quantity: number; revenuePaise: number; bookings: number }[]
   offers: { code: string; uses: number; discountPaise: number; revenuePaise: number }[]
   paymentMethods: { method: PaymentMethod; amountPaise: number; count: number }[]
   leads: {

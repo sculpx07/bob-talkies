@@ -1,16 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { addonKeys, theatreKeys } from '@/lib/api/queryKeys'
+import { addonKeys, foodKeys, theatreKeys } from '@/lib/api/queryKeys'
 import type { Addon } from '@/schemas/addon'
+import type { FoodCategory } from '@/schemas/food'
 import type { Theatre } from '@/schemas/theatre'
 import type { BookingState } from '@/features/booking/state/booking.reducer'
+import { foodByOption } from '@/features/booking/food'
+import { BOOKING_STEP } from '@/features/booking/steps'
 import { trackEvent } from './events'
-
-/** Booking steps (pages/book/BookPage.tsx): 3 theatre + slot, 4 details, 6 cake, 7 add-ons, 8 review + pay. */
-const FIRST_STEP = 3
-const CAKE_STEP = 6
-const ADDONS_STEP = 7
-const CHECKOUT_STEP = 8
 
 /**
  * Sends the booking-journey events by watching the booking state, so every way of changing a
@@ -31,7 +28,7 @@ export function useBookingTracking(state: BookingState): void {
       queryClient.getQueryData<Theatre[]>(theatreKeys.list())?.find((t) => t.id === state.theatreId)?.name ?? state.theatreSlug ?? undefined
     const context = { occasion: state.occasion, theatre: state.theatreId ? theatreName() : undefined }
 
-    if (state.step >= FIRST_STEP && prev.step < FIRST_STEP) {
+    if (state.step >= BOOKING_STEP.THEATRE && prev.step < BOOKING_STEP.THEATRE) {
       trackEvent('start_booking', { guests: state.guests + state.kids, date: state.date }, context)
     }
     if (state.occasion && state.occasion !== prev.occasion) trackEvent('select_occasion', { occasion: state.occasion }, context)
@@ -63,13 +60,23 @@ export function useBookingTracking(state: BookingState): void {
       }
     }
 
+    const newFood = state.food.filter((l) => !prev.food.some((p) => p.option === l.option))
+    if (newFood.length) {
+      const menu = foodByOption(queryClient.getQueryData<FoodCategory[]>(foodKeys.menu()) ?? [])
+      for (const { option, quantity } of newFood) {
+        const choice = menu.get(option)
+        trackEvent('add_addon', { itemId: option, item: choice?.name, category: 'food', quantity, recommended: false }, { ...context, valuePaise: choice && choice.option.pricePaise * quantity })
+      }
+    }
+
     if (state.couponCode && state.couponCode !== prev.couponCode) trackEvent('apply_coupon', { code: state.couponCode }, context)
 
     if (state.step !== prev.step) {
-      if (state.step === CAKE_STEP) trackEvent('view_addons', { category: 'cake' }, context)
-      if (state.step === ADDONS_STEP) trackEvent('view_addons', { category: 'addons' }, context)
-      if (state.step === CHECKOUT_STEP) {
-        trackEvent('begin_checkout', { addons: state.addonIds.length, coupon: state.couponCode }, { ...context, valuePaise: state.serverQuote?.totalPaise })
+      if (state.step === BOOKING_STEP.CAKE) trackEvent('view_addons', { category: 'cake' }, context)
+      if (state.step === BOOKING_STEP.ADDONS) trackEvent('view_addons', { category: 'addons' }, context)
+      if (state.step === BOOKING_STEP.FOOD) trackEvent('view_addons', { category: 'food' }, context)
+      if (state.step === BOOKING_STEP.PAY) {
+        trackEvent('begin_checkout', { addons: state.addonIds.length, food: state.food.length, coupon: state.couponCode }, { ...context, valuePaise: state.serverQuote?.totalPaise })
       }
     }
   }, [state, queryClient])

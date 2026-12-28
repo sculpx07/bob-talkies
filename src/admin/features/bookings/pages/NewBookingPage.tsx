@@ -16,6 +16,7 @@ import { formatPaise, paiseToRupees, rupeesToPaise } from '@/admin/lib/utils/mon
 import { useCreateBooking } from '../api'
 import { MANUAL_PAYMENT_METHODS, SOURCE_LABELS, STAFF_BOOKING_SOURCES, STAFF_PAYMENT_METHOD_OPTIONS } from '../constants'
 import { AddonPicker } from '../components/AddonPicker'
+import { FoodPicker } from '../components/FoodPicker'
 import { QuotePanel } from '../components/QuotePanel'
 import { SlotPicker } from '../components/SlotPicker'
 import { useDaySchedule } from '@/admin/features/slots/api'
@@ -76,6 +77,7 @@ const schema = z
     /** '' = theatre price, no package */
     package: z.string(),
     addons: z.array(z.object({ addon: z.string(), variant: z.string().optional(), quantity: z.number() })),
+    food: z.array(z.object({ option: z.string(), quantity: z.number() })),
     couponCode: z.string(),
     usePoints: z.boolean(),
     name: z.string().trim().min(2, 'Enter the customer name').max(100),
@@ -125,7 +127,7 @@ export default function NewBookingPage() {
     resolver: zodResolver(schema),
     defaultValues: {
       theatre: params.get('theatre') ?? '', date: params.get('date') ?? todayISO(), slot: params.get('slot') ?? '',
-      people: 2, kids: 0, decoration: !params.get('package'), package: params.get('package') ?? '', addons: [], couponCode: '', usePoints: false,
+      people: 2, kids: 0, decoration: !params.get('package'), package: params.get('package') ?? '', addons: [], food: [], couponCode: '', usePoints: false,
       name: '', mobile: '', email: '', occasion: '', consentWhatsapp: true,
       specialInstructions: '', cakeRequest: '', addonRequest: '', internalNotes: '',
       source: 'phone', mode: 'confirm', recordPayment: true, payAmount: NaN, payMethod: 'cash', payReference: '', allowOverride: false,
@@ -133,8 +135,8 @@ export default function NewBookingPage() {
     },
   })
 
-  const [theatreId, date, slot, people, decoration, addons, couponCode, mode, recordPayment, allowOverride, mobile, usePoints, packageId, discount] =
-    watch(['theatre', 'date', 'slot', 'people', 'decoration', 'addons', 'couponCode', 'mode', 'recordPayment', 'allowOverride', 'mobile', 'usePoints', 'package', 'discount'])
+  const [theatreId, date, slot, people, decoration, addons, couponCode, mode, recordPayment, allowOverride, mobile, usePoints, packageId, discount, food] =
+    watch(['theatre', 'date', 'slot', 'people', 'decoration', 'addons', 'couponCode', 'mode', 'recordPayment', 'allowOverride', 'mobile', 'usePoints', 'package', 'discount', 'food'])
   // regular-customer discount: once a full mobile number is typed
   const customerMobile = /^[6-9]\d{9}$/.test(mobile?.trim() ?? '') ? mobile.trim() : undefined
   const theatre = theatres.data?.find((t) => t.id === theatreId)
@@ -175,7 +177,7 @@ export default function NewBookingPage() {
   const quoteInput = useMemo(() => (
     theatreId && date && slot && guests >= 1
       ? {
-          theatre: theatreId, date, slot, guests, decoration, addons,
+          theatre: theatreId, date, slot, guests, decoration, addons, food,
           kids: kidsCount,
           ...(packageId && { package: packageId }),
           ...(manualDiscount && { manualDiscount }),
@@ -183,7 +185,7 @@ export default function NewBookingPage() {
           ...(customerMobile && { customerMobile, ...(usePoints && { usePoints: true }) }),
         }
       : null
-  ), [theatreId, date, slot, guests, kidsCount, decoration, addons, packageId, manualDiscount?.type, manualDiscount?.value, couponCode, customerMobile, usePoints]) // eslint-disable-line react-hooks/exhaustive-deps
+  ), [theatreId, date, slot, guests, kidsCount, decoration, addons, food, packageId, manualDiscount?.type, manualDiscount?.value, couponCode, customerMobile, usePoints]) // eslint-disable-line react-hooks/exhaustive-deps
   const quote = useQuote(quoteInput)
   const q = quoteInput ? quote.data : undefined
 
@@ -218,7 +220,7 @@ export default function NewBookingPage() {
     logForm(LOG, 'sending', { theatre: v.theatre, date: v.date, slot: v.slot, mode: v.mode, total: q?.totalPaise })
     try {
       const booking = await create.mutateAsync({
-        theatre: v.theatre, date: v.date, slot: v.slot, guests: v.people + v.kids, kids: v.kids, decoration: v.decoration || decorationInPackage, addons: v.addons,
+        theatre: v.theatre, date: v.date, slot: v.slot, guests: v.people + v.kids, kids: v.kids, decoration: v.decoration || decorationInPackage, addons: v.addons, food: v.food,
         ...(v.package && { package: v.package }),
         ...(mayDiscount && discountForBooking(v.discount) && { manualDiscount: discountForBooking(v.discount) }),
         ...(v.couponCode && { couponCode: v.couponCode }),
@@ -358,6 +360,13 @@ export default function NewBookingPage() {
                 <FormField label="Cake request" hint="Message on the cake, flavour wishes…">{(f) => <Textarea {...f} rows={2} {...register('cakeRequest')} />}</FormField>
                 <FormField label="Add-on request">{(f) => <Textarea {...f} rows={2} {...register('addonRequest')} />}</FormField>
               </div>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader title="Food & drinks" description="Optional. From the food menu, the same for every theatre." />
+            <CardBody>
+              <Controller control={control} name="food" render={({ field }) => <FoodPicker value={field.value} onChange={field.onChange} />} />
             </CardBody>
           </Card>
 

@@ -46,6 +46,8 @@ export const BookingSchema = z.object({
   /** theme decoration booked */
   decoration: z.boolean().optional(),
   addonIds: z.array(z.string()),
+  /** food ordered with the booking */
+  food: z.array(z.object({ option: z.string(), name: z.string(), quantity: z.number().int(), unitPricePaise: z.number().int() })).optional(),
   couponCode: z.string().optional(),
   customerName: z.string(),
   customerMobile: z.string(),
@@ -59,9 +61,11 @@ export const BookingSchema = z.object({
   passToken: z.string().optional(),
   createdAt: z.string(),
   slotHoldExpiresAt: z.string().optional(),
-  /** the customer may change the theatre, time, guests, decoration and add-ons until editableUntil */
+  /** the customer may change the booking until editableUntil (its slot) */
   canEdit: z.boolean().optional(),
   editableUntil: z.string().optional(),
+  /** and its theatre only while open; until: null = as long as the rest */
+  theatreChange: z.object({ open: z.boolean(), until: z.string().nullable(), note: z.string() }).optional(),
   /** why it cannot be changed (when canEdit is false) */
   editNote: z.string().optional(),
   lastEditedAt: z.string().optional(),

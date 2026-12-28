@@ -2,6 +2,7 @@ import { api } from '@/lib/api/client'
 import type { Booking } from '@/schemas/booking'
 import { withQuery } from '@/lib/api/query'
 import type { Slot } from './hooks/useAvailability'
+import type { FoodLine } from '@/schemas/food'
 import type { Offer } from '@/schemas/offer'
 import type { ServerQuote } from './state/booking.reducer'
 import { customerSession } from '@/features/auth/session'
@@ -16,6 +17,8 @@ export interface QuoteRequest {
   guests: number
   decoration?: boolean
   addonIds: string[]
+  /** from the food menu */
+  food?: FoodLine[]
   couponCode?: string
   /** spend BOB Points (signed-in customer) */
   usePoints?: boolean
@@ -35,6 +38,8 @@ export interface BookingCreateRequest {
   guests: number
   decoration?: boolean
   addonIds: string[]
+  /** from the food menu */
+  food?: FoodLine[]
   /** package booking (/book/package/:id) */
   packageId?: string
   /** package booking: kids under 5 among the guests */
@@ -116,6 +121,7 @@ export interface BookingEditRequest {
   decoration: boolean
   /** website add-on ids; a repeated id adds one more */
   addonIds: string[]
+  food: FoodLine[]
 }
 
 /** The new bill for a change, before saving. */

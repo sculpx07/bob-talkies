@@ -1,4 +1,5 @@
 import type { BOOKING_STEPS } from '@/lib/constants'
+import type { FoodLine } from '@/schemas/food'
 
 export type BookingStep = (typeof BOOKING_STEPS)[number]
 
@@ -13,6 +14,8 @@ export interface BookingState {
   slotId: string | null
   packageId: string | null
   addonIds: string[]
+  /** from the food menu */
+  food: FoodLine[]
   customRequest: string
   addonRequest: string
   /** names for the celebration, in the order of the occasion's name fields (celebrationNames.ts) */
@@ -80,6 +83,7 @@ export type BookingAction =
   | { type: 'SET_PACKAGE'; packageId: string }
   | { type: 'TOGGLE_ADDON'; addonId: string }
   | { type: 'SET_ADDONS'; addonIds: string[] }
+  | { type: 'SET_FOOD'; food: FoodLine[] }
   | { type: 'SET_CUSTOM_REQUEST'; text: string }
   | { type: 'SET_ADDON_REQUEST'; text: string }
   | { type: 'SET_CELEBRATION_NAMES'; names: string[] }
@@ -110,6 +114,7 @@ export const initialBookingState: BookingState = {
   slotId: null,
   packageId: null,
   addonIds: [],
+  food: [],
   customRequest: '',
   addonRequest: '',
   celebrationNames: [],
@@ -153,6 +158,7 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
       return { ...state, addonIds: has ? state.addonIds.filter((id) => id !== action.addonId) : [...state.addonIds, action.addonId], ...newBooking }
     }
     case 'SET_ADDONS': return { ...state, addonIds: action.addonIds, ...newBooking }
+    case 'SET_FOOD': return { ...state, food: action.food, ...newBooking }
     case 'SET_ADDON_REQUEST': return { ...state, addonRequest: action.text }
     case 'SET_CELEBRATION_NAMES': return { ...state, celebrationNames: action.names }
     case 'SET_CUSTOM_REQUEST': return { ...state, customRequest: action.text }

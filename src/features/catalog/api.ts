@@ -2,9 +2,10 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, ApiError } from '@/lib/api/client'
 import { withQuery } from '@/lib/api/query'
-import { addonKeys, blogKeys, contentKeys, offerKeys, packageKeys, reviewKeys, theatreKeys } from '@/lib/api/queryKeys'
+import { addonKeys, blogKeys, contentKeys, foodKeys, offerKeys, packageKeys, reviewKeys, theatreKeys } from '@/lib/api/queryKeys'
 import type { Theatre } from '@/schemas/theatre'
 import type { Addon } from '@/schemas/addon'
+import type { FoodCategory } from '@/schemas/food'
 import type { Offer } from '@/schemas/offer'
 import type { Package } from '@/schemas/package'
 import type { Review, ReviewData } from '@/schemas/review'
@@ -20,6 +21,7 @@ export const catalogApi = {
   theatres: () => api.get<Theatre[]>('/theatres'),
   theatre: (slug: string) => api.get<Theatre>(`/theatres/${encodeURIComponent(slug)}`),
   addons: (theatreId?: string | null) => api.get<Addon[]>(withQuery('/addons', { theatreId })),
+  food: () => api.get<FoodCategory[]>('/food'),
   packages: (theatreId?: string | null) => api.get<Package[]>(withQuery('/packages', { theatreId })),
   offers: () => api.get<Offer[]>('/offers'),
   reviews: () => api.get<ReviewData>('/reviews'),
@@ -60,6 +62,11 @@ export function useAddons(theatreId?: string | null, { enabled = true }: Options
     staleTime: STALE,
     enabled,
   })
+}
+
+/** The food menu, category by category (only what can be ordered). Stock changes during the day: cached briefly. */
+export function useFoodMenu() {
+  return useQuery({ queryKey: foodKeys.menu(), queryFn: catalogApi.food, staleTime: 60_000 })
 }
 
 export function usePackages(theatreId?: string | null, { enabled = true }: Options = {}) {

@@ -1,9 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
+import type { FoodLine } from '@/schemas/food'
 import type { Paginated } from '@/admin/types/api'
 import { scheduleKeys } from '@/admin/features/slots/api'
 import { dashboardKeys } from '@/admin/features/dashboard/api'
-import type { BookingDetail, BookingDetailsInput, BookingListItem, BookingListParams, BookingSource, BoardRange, PaymentAttempt, PaymentInput } from './types'
+import type { BookingChangeRules, BookingDetail, BookingDetailsInput, BookingListItem, BookingListParams, BookingSource, BoardRange, PaymentAttempt, PaymentInput } from './types'
 import type { AddonLine } from './quote'
 import type { Invoice } from '@/features/invoice/types'
 
@@ -41,6 +42,16 @@ export function useBooking(id: string) {
   return useQuery({
     queryKey: bookingKeys.detail(id),
     queryFn: ({ signal }) => api.get<BookingReply>(`/bookings/${id}`, undefined, signal).then((r) => r.booking),
+  })
+}
+
+/** What may still be changed, asked when "Change booking" opens (it depends on the time). */
+export function useBookingChangeRules(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...bookingKeys.detail(id), 'change-rules'] as const,
+    queryFn: ({ signal }) => api.get<BookingChangeRules>(`/bookings/${id}/change-rules`, undefined, signal),
+    enabled,
+    staleTime: 0,
   })
 }
 
@@ -107,6 +118,7 @@ export interface CreateBookingInput {
   kids: number
   decoration: boolean
   addons: AddonLine[]
+  food: FoodLine[]
   couponCode?: string
   customer: { name: string; mobile: string; email: string }
   occasion: string
@@ -130,12 +142,12 @@ export function useCreateBooking() {
   })
 }
 
-/** Change the theatre / date / slot, guests, decoration or add-ons; the booking is re-priced, the advance stays. */
+/** Change the theatre / date / slot, guests, decoration, add-ons or food; the booking is re-priced, the advance stays. */
 export function useChangeBooking() {
   const onChanged = useOnBookingChanged()
   return useMutation({
     mutationFn: ({ id, ...input }: {
-      id: string; guests: number; kids: number; decoration: boolean; addons: AddonLine[]; allowOverride: boolean
+      id: string; guests: number; kids: number; decoration: boolean; addons: AddonLine[]; food: FoodLine[]; allowOverride: boolean
       /** only when it moves */
       theatre?: string; date?: string; slot?: string; reason?: string
     }) =>

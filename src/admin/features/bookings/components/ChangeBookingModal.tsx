@@ -4,11 +4,13 @@ import { useKidsRule } from '@/features/site/api'
 import { Button, Checkbox, FormField, Input, Modal, Switch, useToast } from '@/admin/components/ui'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
 import { formatPaise } from '@/admin/lib/utils/money'
-import { useChangeBooking } from '../api'
+import { useBookingChangeRules, useChangeBooking } from '../api'
 import { blockingIssues, onlyOverridable, useQuote, type AddonLine } from '../quote'
 import type { BookingDetail } from '../types'
 import { bookingErrorMessages } from '../utils'
+import type { FoodLine } from '@/schemas/food'
 import { AddonPicker } from './AddonPicker'
+import { FoodPicker } from './FoodPicker'
 import { QuotePanel } from './QuotePanel'
 import { SlotPicker } from './SlotPicker'
 
@@ -22,6 +24,7 @@ interface Selection {
   kids: number
   decoration: boolean
   addons: AddonLine[]
+  food: FoodLine[]
 }
 
 const selectionOf = (b: BookingDetail): Selection => ({
@@ -32,20 +35,22 @@ const selectionOf = (b: BookingDetail): Selection => ({
   kids: b.kids,
   decoration: b.decoration,
   addons: b.addons.map((a) => ({ addon: a.addon, ...(a.variant && { variant: a.variant }), quantity: a.quantity })),
+  food: (b.food ?? []).map((f) => ({ option: f.option, quantity: f.quantity })),
 })
 
 /**
- * Change the theatre, date, slot, guests, decoration or add-ons, with a live re-price. The advance
+ * Change the theatre, date, slot, guests, decoration, add-ons or food, with a live re-price. The advance
  * stays as booked: only the total and the balance change.
  */
 export function ChangeBookingModal({ booking, open, onOpenChange }: { booking: BookingDetail; open: boolean; onOpenChange: (o: boolean) => void }) {
   const toast = useToast()
   const save = useChangeBooking()
+  const theatreRule = useBookingChangeRules(booking.id, open).data?.theatre
   const [selection, setSelection] = useState(() => selectionOf(booking))
   const [reason, setReason] = useState('')
   const [override, setOverride] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
-  const { theatre, date, slot, guests, kids, decoration, addons } = selection
+  const { theatre, date, slot, guests, kids, decoration, addons, food } = selection
 
   // kids under 5 count as one guest per 5 (older bookings: kids 3-10, each a full guest)
   const kidsUnder5 = countsKids(booking)
@@ -89,7 +94,7 @@ export function ChangeBookingModal({ booking, open, onOpenChange }: { booking: B
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Theatre">{(f) => <TheatreSelect id={f.id} value={theatre} onChange={(id) => move({ theatre: id })} showGuests />}</FormField>
+            <FormField label="Theatre" hint={theatreRule?.note || undefined}>{(f) => <TheatreSelect id={f.id} value={theatre} disabled={!theatreRule?.open} onChange={(id) => move({ theatre: id })} showGuests />}</FormField>
             <FormField label="Date">{(f) => <Input {...f} type="date" value={date} onChange={(e) => e.target.value && move({ date: e.target.value })} />}</FormField>
           </div>
           <fieldset>
@@ -103,8 +108,12 @@ export function ChangeBookingModal({ booking, open, onOpenChange }: { booking: B
             <div className="flex items-end pb-1.5"><Switch id="changeDecoration" checked={decoration} onChange={(on) => change({ decoration: on })} label="Decoration" /></div>
           </div>
           <AddonPicker theatreId={theatre} value={addons} onChange={(lines) => change({ addons: lines })} />
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium text-slate-700">Food</legend>
+            <FoodPicker value={food} booked={booking.food} onChange={(lines) => change({ food: lines })} />
+          </fieldset>
         </div>
-        <div className="space-y-3">
+        <div className="space-y-3 lg:sticky lg:top-0 lg:self-start">
           <QuotePanel title="New price" quote={q} loading={quote.isLoading} error={input ? quote.error : undefined} refreshing={quote.isFetching && Boolean(q)} booking={booking} emptyText="Pick a slot to see the new price." />
           {q && q.notes.length > 0 && <div role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{q.notes.map((n) => <p key={n}>{n}</p>)}</div>}
           {belowPaid && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">The new total is below the {formatPaise(booking.amountPaidPaise)} already paid. Refund the difference first.</p>}

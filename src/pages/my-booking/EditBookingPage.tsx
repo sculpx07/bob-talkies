@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { AlertCircle, ArrowLeft, Check, Minus, Plus, Sparkles, Users } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Check, Minus, Plus, Sparkles, Users, UtensilsCrossed } from 'lucide-react'
 import { Seo } from '@/components/seo/Seo'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorState } from '@/components/ui/EmptyState'
@@ -11,7 +11,8 @@ import { PageShell } from '@/components/layout/PageShell'
 import { useToast } from '@/components/ui/Toast'
 import { useBookingStatus } from '@/features/booking/hooks/useBookingStatus'
 import { bookingApi, type BookingEditRequest } from '@/features/booking/api'
-import { useAddons, useTheatres } from '@/features/catalog/api'
+import { FoodMenu } from '@/features/booking/components/FoodMenu'
+import { useAddons, useFoodMenu, useTheatres } from '@/features/catalog/api'
 import { MoveSection, type Place } from '@/features/booking/components/MoveSection'
 import { guestRules } from '@/features/booking/slotOptions'
 import { useKidsRule, useSiteConfig } from '@/features/site/api'
@@ -22,11 +23,13 @@ import { formatINR } from '@/lib/utils/currency'
 import { formatTime } from '@/lib/utils/date'
 import { cn } from '@/lib/utils/cn'
 import type { Addon } from '@/schemas/addon'
+import type { BookedFood, FoodCategory, FoodLine } from '@/schemas/food'
 import type { Booking } from '@/schemas/booking'
 
 /*
- * A customer changes their confirmed booking: theatre, date, time, guests, decoration and
- * add-ons, until the cut-off before the slot (Admin → Settings → Booking rules). Nothing is
+ * A customer changes their confirmed booking: theatre, date, time, guests, decoration,
+ * add-ons and food, until the slot starts; the theatre only until the hours before it set in
+ * Admin → Settings → Booking rules. Nothing is
  * paid here: the advance stays, the new total is shown, and the balance is paid later (online or at the venue).
  */
 
@@ -37,6 +40,10 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const counted = (ids: string[]) => ids.reduce<Record<string, number>>((m, id) => ({ ...m, [id]: (m[id] ?? 0) + 1 }), {})
 const toIds = (counts: Record<string, number>) => Object.entries(counts).flatMap(([id, n]) => Array<string>(n).fill(id)).sort()
+/** In a fixed order, so the same food always compares equal. */
+const foodLines = (food: FoodLine[]): FoodLine[] =>
+  food.map(({ option, quantity }) => ({ option, quantity })).sort((a, b) => a.option.localeCompare(b.option))
+const NO_FOOD: BookedFood[] = []
 const untilText = (iso?: string) =>
   iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''
 
@@ -67,12 +74,14 @@ export default function EditBookingPage() {
   const [guests, setGuests] = useState<number | null>(null)
   const [decoration, setDecoration] = useState<boolean | null>(null)
   const [counts, setCounts] = useState<Record<string, number> | null>(null)
+  const [food, setFood] = useState<FoodLine[]>([])
   useEffect(() => {
     if (!booking || counts) return
     setPlace({ theatreId: booking.theatreId, date: booking.date, slotId: booking.slotId })
     setGuests(booking.guests)
     setDecoration(Boolean(booking.decoration))
     setCounts(counted(booking.addonIds))
+    setFood(foodLines(booking.food ?? []))
   }, [booking, counts])
 
   /** Another theatre or date needs a new time; back at the booked ones, the booked time is picked again. */
@@ -92,11 +101,13 @@ export default function EditBookingPage() {
   // the picked slot's own guest rules (e.g. a Vibe Hall option), else the theatre's
   const rules = theatre ? guestRules(slots.data?.find((s) => s.id === place?.slotId), theatre) : null
   const { data: addons = [], isLoading: addonsLoading } = useAddons(place?.theatreId)
+  const { data: menu = [] } = useFoodMenu()
+  const bookedFood = booking?.food ?? NO_FOOD
 
   // null until a time is picked
   const request = useMemo<BookingEditRequest | null>(() => (place?.slotId && guests !== null && decoration !== null && counts
-    ? { theatreId: place.theatreId, date: place.date, slotId: place.slotId, guests, decoration, addonIds: toIds(counts) }
-    : null), [place, guests, decoration, counts])
+    ? { theatreId: place.theatreId, date: place.date, slotId: place.slotId, guests, decoration, addonIds: toIds(counts), food: foodLines(food) }
+    : null), [place, guests, decoration, counts, food])
   const changed = Boolean(request && booking && JSON.stringify(request) !== JSON.stringify(requestOf(booking)))
 
   const settled = useSettled(request)
@@ -157,7 +168,7 @@ export default function EditBookingPage() {
 
   return (
     <>
-      <Seo title="Change Booking" description="Change the theatre, time, guests or add-ons of your BOB Talkies booking." noindex />
+      <Seo title="Change Booking" description="Change the theatre, time, guests, add-ons or food of your BOB Talkies booking." noindex />
       <div style={{
         backgroundColor: '#430948',
         backgroundImage: 'radial-gradient(ellipse 48% 18% at 78% 20%, rgba(150,14,128,0.62), rgba(150,14,128,0) 100%), linear-gradient(180deg, #2a0430 0%, #430948 100%)',
@@ -185,13 +196,13 @@ export default function EditBookingPage() {
                   Booked now: {booking.theatreName} · {new Date(`${booking.date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })} · {formatTime(booking.slotStart)}
                   {booking.bookingNumber && <> · Booking no. <span className="font-mono">{booking.bookingNumber}</span></>}
                 </p>
-                <p className="mt-1 text-xs text-[#f5d7a1]">You can make changes until {untilText(booking.editableUntil)}. Nothing is charged now: your advance stays the same and you pay the new balance online or at the venue.</p>
+                <p className="mt-1 text-xs text-[#f5d7a1]">You can make changes until {untilText(booking.editableUntil)}{booking.theatreChange?.open && booking.theatreChange.until ? ` (the theatre until ${untilText(booking.theatreChange.until)})` : ''}. Nothing is charged now: your advance stays the same and you pay the new balance online or at the venue.</p>
 
                 <div className="mt-7 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                   <div className="space-y-5">
                     {place && (
                       <MoveSection
-                        place={place} theatres={theatres} slots={slots.data ?? []} loading={slots.isLoading} failed={slots.isError}
+                        place={place} theatreClosedNote={booking.theatreChange?.note ?? ''} theatres={theatres} slots={slots.data ?? []} loading={slots.isLoading} failed={slots.isError}
                         onMove={move} onPickSlot={(slotId) => setPlace({ ...place, slotId })}
                       />
                     )}
@@ -223,7 +234,7 @@ export default function EditBookingPage() {
                     {/* add-ons */}
                     <section className="rounded-3xl bg-[#fff8f9] p-5 sm:p-6">
                       <p className="font-bold text-[#3d0a24]">Add-ons</p>
-                      <p className="mt-0.5 text-xs text-[#7d4555]">Some items need notice to prepare; those can no longer be added close to your slot.</p>
+                      <p className="mt-0.5 text-xs text-[#7d4555]">Some items need notice to prepare: added late, they may not be ready in time.</p>
                       <div className="mt-4 space-y-5">
                         {byCategory.map(([cat, list]) => (
                           <div key={cat}>
@@ -251,6 +262,8 @@ export default function EditBookingPage() {
                         {!addonsLoading && !byCategory.length && <p className="text-sm text-[#7d4555]">No add-ons for this theatre.</p>}
                       </div>
                     </section>
+
+                    {(menu.length > 0 || bookedFood.length > 0) && <FoodSection menu={menu} booked={bookedFood} value={food} onChange={setFood} />}
                   </div>
 
                   {/* the new bill */}
@@ -317,8 +330,28 @@ export default function EditBookingPage() {
 
 /** The booking as it is now, as an edit request (what `request` is compared with). */
 const requestOf = (b: Booking): BookingEditRequest => ({
-  theatreId: b.theatreId, date: b.date, slotId: b.slotId, guests: b.guests, decoration: Boolean(b.decoration), addonIds: [...b.addonIds].sort(),
+  theatreId: b.theatreId, date: b.date, slotId: b.slotId, guests: b.guests, decoration: Boolean(b.decoration), addonIds: [...b.addonIds].sort(), food: foodLines(b.food ?? []),
 })
+
+/** Food on the booking; the whole menu opens on request (it is long). */
+function FoodSection({ menu, booked, value, onChange }: { menu: FoodCategory[]; booked: BookedFood[]; value: FoodLine[]; onChange: (food: FoodLine[]) => void }) {
+  const [open, setOpen] = useState(false)
+  const count = value.reduce((sum, l) => sum + l.quantity, 0)
+  return (
+    <section className="rounded-3xl bg-[#fff8f9] p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="flex items-center gap-2 font-bold text-[#3d0a24]"><UtensilsCrossed size={16} /> Food &amp; drinks</p>
+          <p className="mt-0.5 text-xs text-[#7d4555]">{count ? `${count} ${count === 1 ? 'item' : 'items'} on your booking` : 'Nothing ordered yet'}</p>
+        </div>
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="rounded-full border border-[#8b1a3a] px-4 py-1.5 text-xs font-bold text-[#8b1a3a] hover:bg-[#8b1a3a] hover:text-white">
+          {open ? 'Close menu' : count ? 'Change food' : 'Add food'}
+        </button>
+      </div>
+      {open && <div className="mt-5 text-[#3d0a24]"><FoodMenu tone="light" menu={menu} booked={booked} value={value} onChange={onChange} /></div>}
+    </section>
+  )
+}
 
 function previewError(e: unknown): string {
   if (e instanceof ApiError && e.status === 401) return 'Your sign-in has expired. Sign in again on My Booking.'

@@ -53,6 +53,7 @@ export function PaymentStep() {
         guests: state.guests + state.kids,
         decoration: state.decoration,
         addonIds: state.addonIds,
+        food: state.food,
         // kids under 5 (every 5 count as one guest); only the package booking flow sets a package
         kids: state.kids,
         ...(state.packageId && { packageId: state.packageId }),

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '@/lib/api/client'
+import type { FoodLine } from '@/schemas/food'
 import { useToast } from '@/components/ui/Toast'
 import { useBooking } from '@/features/booking/state/booking.context'
 
@@ -17,6 +18,7 @@ interface Resume {
   slotTaken: boolean
   decoration: boolean | null
   addonIds: string[]
+  food: FoodLine[]
   name: string
   mobile: string
 }
@@ -42,6 +44,7 @@ export default function BookResumePage() {
         if (r.theatreId && r.slotId) {
           dispatch({ type: 'SET_THEATRE_SLOT', theatreId: r.theatreId, theatreSlug: r.theatreSlug, slotId: r.slotId })
           if (r.addonIds.length) dispatch({ type: 'SET_ADDONS', addonIds: r.addonIds })
+          if (r.food?.length) dispatch({ type: 'SET_FOOD', food: r.food })
         }
         if (r.decoration !== null) dispatch({ type: 'SET_DECORATION', decoration: r.decoration })
         dispatch({ type: 'SET_CUSTOMER', name: r.name, mobile: r.mobile, email: '', instructions: '', consentTnC: false, consentWhatsapp: true })

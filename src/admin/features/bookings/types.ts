@@ -65,7 +65,7 @@ export interface BookingPayment {
 }
 
 export interface BookingLineItem {
-  type: 'theatre' | 'extra_guests' | 'decoration' | 'addon' | 'package_addon' | 'slot_offer' | 'loyalty' | 'discount' | 'manual_discount' | 'points' | 'tax'
+  type: 'theatre' | 'extra_guests' | 'decoration' | 'addon' | 'package_addon' | 'food' | 'slot_offer' | 'loyalty' | 'discount' | 'manual_discount' | 'points' | 'tax'
   label: string
   paise: number
   /** GST already inside the prices: shown, not added */
@@ -97,12 +97,27 @@ export interface ManualDiscountInput {
   reason?: string
 }
 
+/** Food as it was booked: an option of an item on the food menu. */
+export interface BookingFood {
+  option: string
+  name: string
+  unitPricePaise: number
+  quantity: number
+  linePaise: number
+}
+
 /** GET /bookings/:id */
+/** What may still be changed on a booking (Settings → Booking rules). until: null = no limit */
+export interface BookingChangeRules {
+  theatre: { open: boolean; until: string | null; note: string }
+}
+
 export interface BookingDetail extends Omit<BookingListItem, 'theatre' | 'slot'> {
   theatre: { id: string; name: string; slug: string }
   slot: { id: string; startTime: string; endTime: string; label: string }
   decoration: boolean
   addons: Array<{ addon: string; variant: string | null; name: string; unitPricePaise: number; quantity: number; linePaise: number }>
+  food: BookingFood[]
   /** null = the theatre's own price */
   package?: BookedPackage | null
   /** given by staff (bookings.discount); discountPaise follows later price changes */

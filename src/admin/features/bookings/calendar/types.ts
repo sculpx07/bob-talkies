@@ -58,6 +58,7 @@ export interface CalendarEntryDetail extends CalendarEntry {
   // bookings
   decoration?: boolean
   addons?: NameQty[]
+  food?: NameQty[]
   packageAddons?: NameQty[]
   coupon?: { code: string; discountPaise: number } | null
   celebrationNames?: Array<{ label: string; name: string }>
@@ -72,6 +73,7 @@ export interface CalendarEntryDetail extends CalendarEntry {
   completedAt?: string | null
   // unfinished forms
   addonCount?: number
+  foodCount?: number
   couponCode?: string
   personalMessage?: string
   leadId?: string | null

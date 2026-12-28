@@ -14,6 +14,7 @@ export function useCurrentQuote() {
     guests,
     decoration: state.decoration,
     addonIds: state.addonIds,
+    food: state.food,
     couponCode: state.couponCode ?? undefined,
     occasion: state.occasion ?? undefined,
     ...(state.usePoints && { usePoints: true }),

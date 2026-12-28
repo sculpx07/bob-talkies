@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import type { FoodLine } from '@/schemas/food'
 import { useBooking } from './state/booking.context'
 
 export const SAVED_KEY = 'bob_saved_plan'
@@ -13,6 +14,8 @@ export interface SavedPlan {
   slotId: string | null
   packageId: string | null
   addonIds: string[]
+  /** missing on plans saved before food could be ordered */
+  food?: FoodLine[]
 }
 
 function read(): SavedPlan | null {
@@ -50,6 +53,7 @@ export function useSavedPlan() {
     if (p.theatreId) dispatch({ type: 'SET_THEATRE_SLOT', theatreId: p.theatreId, theatreSlug: '', slotId: p.slotId ?? '' })
     if (p.packageId) dispatch({ type: 'SET_PACKAGE', packageId: p.packageId })
     if (p.addonIds?.length) dispatch({ type: 'SET_ADDONS', addonIds: p.addonIds })
+    if (p.food?.length) dispatch({ type: 'SET_FOOD', food: p.food })
     dispatch({ type: 'GO_STEP', step: p.theatreId && p.slotId ? 4 : 3 })
     navigate(`/book?occasion=${p.occasion}&guests=${p.guests}&date=${p.date}`)
   }, [dispatch, navigate])

@@ -16,7 +16,8 @@ const lines = (text = '') => text.split(/\r?\n/).map((l) => l.trim()).filter(Boo
 /** A made-up booking to preview the texts with; real invoices take every line from the booking. */
 function sampleInvoice(v: InvoiceFormValues['invoice'], contact: Settings['contact']): Invoice {
   const addons: [string, number][] = [['Pineapple Cake (1 Kg)', 40000], ['Fog Entry', 49900], ['Photography (20 Pics)', 29900]]
-  const items = 179900 + 140000 + 75000 + addons.reduce((s, [, p]) => s + p, 0)
+  const food: [string, number, number][] = [['Veg Samosa', 2, 9000], ['Paneer Pizza', 1, 30900], ['Mojito', 4, 9000]]
+  const items = 179900 + 140000 + 75000 + addons.reduce((s, [, p]) => s + p, 0) + food.reduce((s, [, n, p]) => s + n * p, 0)
   return {
     number: `${v.numberPrefix || 'BT'}/${new Date().getFullYear()}/0001`,
     issuedAt: new Date().toISOString(),
@@ -49,6 +50,7 @@ function sampleInvoice(v: InvoiceFormValues['invoice'], contact: Settings['conta
         ],
       },
       { title: 'Add-ons Selected', items: addons.map(([description, p], i) => ({ no: 4 + i, description, quantity: 1, unitPaise: p, amountPaise: p })) },
+      { title: 'Food & Beverages', items: food.map(([description, quantity, p], i) => ({ no: 4 + addons.length + i, description, quantity, unitPaise: p, amountPaise: quantity * p })) },
     ],
     summary: [
       { kind: 'total', label: 'Total Amount', amountPaise: items },
