@@ -25,7 +25,7 @@ export default function BroadcastDetailPage() {
   const toast = useToast()
   const [f, setFilters] = useUrlFilters({ status: '', page: 1 })
   const broadcast = useBroadcast(id)
-  const recipients = useRecipients(id, { page: f.page, status: f.status || undefined })
+  const recipients = useRecipients(id, { page: f.page, status: f.status || undefined }, broadcast.data?.counts)
   const action = useBroadcastAction(id)
   const [cancelling, setCancelling] = useState(false)
 

@@ -25,12 +25,12 @@ export function useBroadcast(id: string) {
   })
 }
 
-export function useRecipients(id: string, params: { page: number; status?: string }) {
+/** `counts`: the broadcast's own numbers. The list is read again as soon as one of them changes. */
+export function useRecipients(id: string, params: { page: number; status?: string }, counts?: Broadcast['counts']) {
   return useQuery({
-    queryKey: [...KEY, id, 'recipients', params],
+    queryKey: [...KEY, id, 'recipients', params, counts],
     queryFn: ({ signal }) => api.get<RecipientList>(`/broadcasts/${id}/recipients`, { ...params, limit: 25 }, signal),
     placeholderData: keepPreviousData,
-    refetchInterval: REFRESH_MS * 2,
   })
 }
 
