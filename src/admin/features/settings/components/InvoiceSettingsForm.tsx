@@ -21,6 +21,8 @@ function sampleInvoice(v: InvoiceFormValues['invoice'], contact: Settings['conta
   return {
     number: `${v.numberPrefix || 'BT'}/${new Date().getFullYear()}/0001`,
     issuedAt: new Date().toISOString(),
+    revision: 0,
+    updatedAt: null,
     bookingNumber: 'BTSAMPLE1',
     status: 'CONFIRMED',
     statusLabel: 'Confirmed',

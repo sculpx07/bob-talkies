@@ -41,7 +41,7 @@ export function InvoiceScreen({ invoice, isLoading, error, back }: InvoiceScreen
   useEffect(() => {
     if (!invoice) return
     const previous = document.title
-    document.title = invoiceFileTitle(invoice.number, invoice.bookingNumber)
+    document.title = invoiceFileTitle(invoice.number, invoice.bookingNumber, invoice.revision)
     return () => { document.title = previous }
   }, [invoice])
 

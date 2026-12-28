@@ -23,6 +23,12 @@ export function formatIssued(iso: string | null) {
   return formatDay(day)
 }
 
+/** ISO date-time -> "28 Dec 2026, 6:59 PM" in India time */
+export function formatUpdated(iso: string) {
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+  return `${formatIssued(iso)}, ${formatClock(time)}`
+}
+
 /** "18:00" -> "6:00 PM"; "00:30" -> "12:30 AM" */
 export function formatClock(time: string) {
   const [h, m] = time.split(':').map(Number)
@@ -37,6 +43,6 @@ export function formatMobile(mobile: string) {
   return local.length === 10 ? `+91 ${local.slice(0, 5)} ${local.slice(5)}` : mobile
 }
 
-/** "BT/2025/0708" -> "Invoice BT-2025-0708": the file name the browser suggests when saving as PDF */
-export const invoiceFileTitle = (number: string | null, bookingNumber: string) =>
-  `Invoice ${(number ?? bookingNumber).replace(/[/\\]/g, '-')}`
+/** "BT/2025/0708" -> "Invoice BT-2025-0708" (after changes "… Updated 2"): the file name the browser suggests when saving as PDF */
+export const invoiceFileTitle = (number: string | null, bookingNumber: string, revision = 0) =>
+  `Invoice ${(number ?? bookingNumber).replace(/[/\\]/g, '-')}${revision ? ` Updated ${revision}` : ''}`

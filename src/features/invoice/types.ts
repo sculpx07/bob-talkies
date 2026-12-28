@@ -8,6 +8,9 @@ export interface Invoice {
   number: string | null
   /** ISO date-time the booking was confirmed */
   issuedAt: string | null
+  /** how often the booking was changed since, and when last (null = never) */
+  revision: number
+  updatedAt: string | null
   bookingNumber: string
   status: string
   statusLabel: string

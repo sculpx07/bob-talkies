@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { CalendarCheck, CalendarDays, ClipboardList, Globe, Heart, MapPin, PartyPopper, Phone, User } from 'lucide-react'
 import { LOGO_URL } from '@/lib/brand'
 import seatsUrl from '@/assets/invoice-header-seats.jpg'
-import { formatAmount, formatClock, formatDay, formatIssued, formatMobile, formatRupees } from './format'
+import { formatAmount, formatClock, formatDay, formatIssued, formatMobile, formatRupees, formatUpdated } from './format'
 import type { Invoice } from './types'
 import './invoice.css'
 
@@ -54,6 +54,7 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
         <dl className="inv-meta">
           <Meta label="Invoice No." value={invoice.number ?? '—'} />
           <Meta label="Confirmation Date" value={formatIssued(invoice.issuedAt) || '—'} />
+          {invoice.updatedAt && <Meta label="Updated" value={formatUpdated(invoice.updatedAt)} />}
           <Meta label="Booking Reference" value={invoice.bookingNumber} />
           {biz.gstin && <Meta label="GSTIN" value={biz.gstin} />}
         </dl>
