@@ -147,6 +147,9 @@ export function FoodItemModal({ open, onClose, item, categoryId = '', categories
         <Controller control={control} name="isOutOfStock" render={({ field }) => (
           <Switch id="foodInStock" checked={!field.value} onChange={(on) => field.onChange(!on)} label="In stock" description="Off: still shown, but cannot be ordered." />
         )} />
+        <Controller control={control} name="showOnHome" render={({ field }) => (
+          <Switch id="foodOnHome" checked={field.value} onChange={field.onChange} label="Show on home page" description="In the moving food strip on the home page. The booking menu stays the same." />
+        )} />
       </form>
     </Modal>
   )

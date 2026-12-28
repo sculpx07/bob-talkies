@@ -58,7 +58,7 @@ function ItemRow({ item, onEdit, onDelete }: { item: FoodItem; onEdit: () => voi
   const { can } = useAuth()
   const save = useSaveFoodItem()
   const mayEdit = can(PERMISSIONS.FOOD_EDIT)
-  const change = (status: { isAvailable?: boolean; isOutOfStock?: boolean }, done: string) =>
+  const change = (status: { isAvailable?: boolean; isOutOfStock?: boolean; showOnHome?: boolean }, done: string) =>
     save.mutate({ id: item.id, ...status }, {
       onSuccess: () => toast.success(`${item.name} ${done}`),
       onError: (err) => toast.error('Could not change it', errorMessage(err)),
@@ -86,6 +86,7 @@ function ItemRow({ item, onEdit, onDelete }: { item: FoodItem; onEdit: () => voi
       <div className="flex items-center gap-5">
         <QuickSwitch label="In stock" of={item.name} checked={!item.isOutOfStock} disabled={!mayEdit || save.isPending} onChange={(on) => change({ isOutOfStock: !on }, on ? 'is in stock' : 'is out of stock')} />
         <QuickSwitch label="On menu" of={item.name} checked={item.isAvailable} disabled={!mayEdit || save.isPending} onChange={(on) => change({ isAvailable: on }, on ? 'is on the menu' : 'is hidden from the menu')} />
+        <QuickSwitch label="Home page" of={item.name} checked={item.showOnHome} disabled={!mayEdit || save.isPending} onChange={(on) => change({ showOnHome: on }, on ? 'is picked for the home page' : 'is no longer picked for the home page')} />
         {menu.length > 0 && <Menu trigger={<IconButton label={`Actions for ${item.name}`}><MoreHorizontal className="h-4 w-4" /></IconButton>} items={menu} />}
       </div>
     </li>

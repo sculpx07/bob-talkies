@@ -27,6 +27,8 @@ export interface FoodItem {
   /** on the menu at all */
   isAvailable: boolean
   isOutOfStock: boolean
+  /** in the home page's food strip */
+  showOnHome: boolean
   sortOrder: number
 }
 
@@ -51,6 +53,7 @@ export interface FoodItemInput {
   minQuantity: number
   isAvailable: boolean
   isOutOfStock: boolean
+  showOnHome: boolean
 }
 
 export interface FoodCategoryInput {

@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
-import type { Addon, AddonCategory, AddonInput, AddonListParams, CategoryInput } from './types'
+import type { Addon, AddonCategory, AddonInput, AddonListParams, AddonStatus, CategoryInput } from './types'
 
 export const addonKeys = {
   all: ['addons'] as const,
@@ -56,11 +56,11 @@ export function useUpdateAddon(id: string) {
   })
 }
 
-/** Quick switches from the list: listed on the site / out of stock. */
+/** Quick switches from the list: listed on the site / out of stock / on the home page. */
 export function useSetAddonStatus() {
   const onSaved = useOnAddonSaved()
   return useMutation({
-    mutationFn: ({ id, ...status }: { id: string; isAvailable?: boolean; isOutOfStock?: boolean }) =>
+    mutationFn: ({ id, ...status }: { id: string } & AddonStatus) =>
       api.patch<AddonReply>(`/addons/${id}/status`, status).then((r) => r.addon),
     onSuccess: onSaved,
   })

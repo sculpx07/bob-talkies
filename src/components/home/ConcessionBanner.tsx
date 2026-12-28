@@ -12,6 +12,14 @@ interface Tile {
   category: string
   fromPaise: number
   image?: string
+  /** picked in the admin panel ("Show on home page") */
+  picked: boolean
+}
+
+/** The picked cards; all of them while none is picked, so the strip is never empty. */
+function forHome(tiles: Tile[]): Tile[] {
+  const picked = tiles.filter((t) => t.picked)
+  return picked.length ? picked : tiles
 }
 
 const TABS = {
@@ -28,7 +36,7 @@ const SECONDS_PER_CARD = 3.5
 /** a short list is repeated up to this many cards, so the strip is never half empty */
 const MIN_CARDS = 8
 
-/** Every add-on and food item as a moving strip, styled as a cinema concession counter. Hidden when both are empty. */
+/** The add-ons and food picked for the home page as a moving strip, styled as a cinema concession counter. Hidden when both are empty. */
 export function ConcessionBanner() {
   const reduce = useReducedMotion()
   const { data: addons = [] } = useAddons()
@@ -49,17 +57,18 @@ export function ConcessionBanner() {
       category: CATEGORY_LABEL[a.category] ?? a.category,
       fromPaise: Math.min(a.pricePaise, seen?.fromPaise ?? a.pricePaise),
       image: seen?.image ?? a.image,
+      picked: Boolean(a.showOnHome || seen?.picked),
     })
   }
 
   const tiles: Record<TabKey, Tile[]> = {
-    addons: [...addonTiles.values()],
-    food: menu.flatMap((c) =>
+    addons: forHome([...addonTiles.values()]),
+    food: forHome(menu.flatMap((c) =>
       c.items.flatMap((i) => {
         const prices = i.options.filter((o) => !o.isOutOfStock).map((o) => o.pricePaise)
-        return prices.length ? [{ key: i.id, title: i.name, category: c.name, fromPaise: Math.min(...prices), image: i.image }] : []
+        return prices.length ? [{ key: i.id, title: i.name, category: c.name, fromPaise: Math.min(...prices), image: i.image, picked: Boolean(i.showOnHome) }] : []
       }),
-    ),
+    )),
   }
 
   const available = (Object.keys(TABS) as TabKey[]).filter((k) => tiles[k].length > 0)

@@ -22,6 +22,7 @@ export const foodItemSchema = z
     minQuantity: z.number({ error: 'Enter a number' }).int().min(1, 'At least 1').max(200, 'At most 200'),
     isAvailable: z.boolean(),
     isOutOfStock: z.boolean(),
+    showOnHome: z.boolean(),
   })
   .superRefine(({ options }, ctx) => {
     if (options.length < 2) return
@@ -45,6 +46,7 @@ export const toItemForm = (item: FoodItem | undefined, category: string): FoodIt
   minQuantity: item?.minQuantity ?? 1,
   isAvailable: item?.isAvailable ?? true,
   isOutOfStock: item?.isOutOfStock ?? false,
+  showOnHome: item?.showOnHome ?? false,
 })
 
 export const toItemInput = ({ options, ...form }: FoodItemForm): FoodItemInput => ({

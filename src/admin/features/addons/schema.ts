@@ -34,6 +34,7 @@ export const addonFormSchema = z
     isAvailable: z.boolean(),
     isOutOfStock: z.boolean(),
     adminOnly: z.boolean(),
+    showOnHome: z.boolean(),
     sortOrder: z.number({ error: 'Enter a number' }).int().min(0).max(10000),
   })
   .superRefine((v, ctx) => {
@@ -75,7 +76,7 @@ export function emptyAddonForm(categoryId = ''): AddonFormValues {
     name: '', category: categoryId, description: '',
     mode: 'single', price: NaN, originalPrice: NaN, variants: [],
     allTheatres: true, theatres: [], recommendedFor: [], leadTimeHours: 0,
-    isAvailable: true, isOutOfStock: false, adminOnly: false, sortOrder: 0,
+    isAvailable: true, isOutOfStock: false, adminOnly: false, showOnHome: false, sortOrder: 0,
   }
 }
 
@@ -97,6 +98,7 @@ export function addonToForm(a: Addon): AddonFormValues {
     isAvailable: a.isAvailable,
     isOutOfStock: a.isOutOfStock,
     adminOnly: Boolean(a.adminOnly),
+    showOnHome: Boolean(a.showOnHome),
     sortOrder: a.sortOrder,
   }
 }
@@ -124,6 +126,7 @@ export function formToAddonInput(v: AddonFormValues): AddonInput {
     isAvailable: v.isAvailable,
     isOutOfStock: v.isOutOfStock,
     adminOnly: v.adminOnly,
+    showOnHome: v.showOnHome,
     sortOrder: v.sortOrder,
   }
 }

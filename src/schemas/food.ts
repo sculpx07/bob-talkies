@@ -21,6 +21,8 @@ export interface FoodItem {
   diet: FoodDiet
   /** fewest that can be ordered (bulk items) */
   minQuantity: number
+  /** picked in the admin panel for the home page's food strip */
+  showOnHome?: boolean
   options: FoodOption[]
 }
 

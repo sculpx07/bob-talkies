@@ -16,6 +16,8 @@ export const AddonSchema = z.object({
   leadTimeHours: z.number().int(),
   isAvailable: z.boolean(),
   isOutOfStock: z.boolean(),
+  /** picked in the admin panel for the home page's add-ons strip */
+  showOnHome: z.boolean().optional(),
   theatreIds: z.array(z.string()).optional(),
   /** occasion slugs this item is suggested for */
   recommendedFor: z.array(z.string()).optional(),

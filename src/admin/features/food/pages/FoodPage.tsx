@@ -17,6 +17,7 @@ const STATUS: Record<string, { label: string; is: (i: FoodItem) => boolean }> = 
   orderable: { label: 'Can be ordered', is: (i) => i.isAvailable && !i.isOutOfStock },
   out: { label: 'Out of stock', is: (i) => i.isOutOfStock || i.options.some((o) => o.isOutOfStock) },
   hidden: { label: 'Not on the menu', is: (i) => !i.isAvailable },
+  home: { label: 'On the home page', is: (i) => i.showOnHome },
 }
 const STATUS_OPTIONS = Object.entries(STATUS).map(([value, { label }]) => ({ value, label }))
 
@@ -55,7 +56,7 @@ export default function FoodPage() {
     <>
       <PageHeader
         title="Food menu"
-        description="Food and drinks customers can add to a booking, on the website and in manual bookings. The same menu for every theatre."
+        description="Food and drinks customers can add to a booking, on the website and in manual bookings. The same menu for every theatre. “Home page” picks what the home page shows; with nothing picked, it shows everything."
         actions={(
           <>
             {addCategory}

@@ -48,6 +48,8 @@ export interface Addon {
   isOutOfStock: boolean
   /** only for staff manual bookings; never on the website */
   adminOnly?: boolean
+  /** in the home page's add-ons strip */
+  showOnHome?: boolean
   sortOrder: number
   createdBy: UserRef | string | null
   updatedBy: UserRef | string | null
@@ -69,6 +71,7 @@ export interface AddonInput {
   isAvailable: boolean
   isOutOfStock: boolean
   adminOnly: boolean
+  showOnHome: boolean
   sortOrder: number
 }
 
@@ -83,7 +86,11 @@ export interface AddonListParams {
   isAvailable?: boolean
   isOutOfStock?: boolean
   adminOnly?: boolean
+  showOnHome?: boolean
 }
+
+/** what the switches on an add-on's card change */
+export type AddonStatus = Partial<Pick<AddonInput, 'isAvailable' | 'isOutOfStock' | 'showOnHome'>>
 
 export interface CategoryInput {
   name: string

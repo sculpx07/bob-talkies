@@ -220,6 +220,13 @@ export function AddonForm({ defaultValues, submitLabel, onSubmit, onCancel }: {
             <Switch id="isOutOfStock" checked={field.value} onChange={field.onChange} label="Out of stock" description="Still listed, but cannot be picked. For one size only, use its switch above." />
           )} />
         </FullWidth>
+        {!adminOnly && (
+          <FullWidth>
+            <Controller control={control} name="showOnHome" render={({ field }) => (
+              <Switch id="showOnHome" checked={field.value} onChange={field.onChange} label="Show on home page" description="In the moving add-ons strip on the home page. Booking stays the same." />
+            )} />
+          </FullWidth>
+        )}
       </FormSection>
 
       <div

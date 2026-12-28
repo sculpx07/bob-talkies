@@ -9,7 +9,7 @@ import { errorMessage } from '@/admin/lib/api/errors'
 import { cn } from '@/admin/lib/utils/cn'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { useAddonCategories, useAddons, useSetAddonStatus, useSetVariantStock } from '../api'
-import type { Addon, AddonListParams } from '../types'
+import type { Addon, AddonListParams, AddonStatus } from '../types'
 import { Can } from '@/admin/auth/guards'
 import { PERMISSIONS } from '@/admin/types/permissions'
 
@@ -18,10 +18,11 @@ const STATUS_OPTIONS = [
   { value: 'hidden', label: 'Hidden' },
   { value: 'out', label: 'Out of stock' },
   { value: 'admin', label: 'Admin only' },
+  { value: 'home', label: 'On the home page' },
 ]
 
-const statusParams = (status: string): Pick<AddonListParams, 'isAvailable' | 'isOutOfStock' | 'adminOnly'> =>
-  status === 'listed' ? { isAvailable: true } : status === 'hidden' ? { isAvailable: false } : status === 'out' ? { isOutOfStock: true } : status === 'admin' ? { adminOnly: true } : {}
+const statusParams = (status: string): Pick<AddonListParams, 'isAvailable' | 'isOutOfStock' | 'adminOnly' | 'showOnHome'> =>
+  status === 'listed' ? { isAvailable: true } : status === 'hidden' ? { isAvailable: false } : status === 'out' ? { isOutOfStock: true } : status === 'admin' ? { adminOnly: true } : status === 'home' ? { showOnHome: true } : {}
 
 const SORT_OPTIONS = [
   { value: 'sortOrder', label: 'Default order' },
@@ -37,7 +38,7 @@ function AddonCard({ a, busy, variantBusy, onOpen, onQuick, onVariant }: {
   busy: boolean
   variantBusy: boolean
   onOpen: () => void
-  onQuick: (change: { isAvailable?: boolean; isOutOfStock?: boolean }, done: string) => void
+  onQuick: (change: AddonStatus, done: string) => void
   onVariant: (v: Addon['variants'][number]) => void
 }) {
   return (
@@ -93,6 +94,7 @@ function AddonCard({ a, busy, variantBusy, onOpen, onQuick, onVariant }: {
         <div className="mt-auto flex flex-wrap items-center gap-4 border-t border-slate-100 pt-4 [margin-top:1.25rem]" onClick={(e) => e.stopPropagation()}>
           <Switch checked={a.isAvailable} disabled={busy} onChange={(on) => onQuick({ isAvailable: on }, `${a.name} ${on ? 'listed' : 'hidden'}`)} label="Listed" />
           <Switch checked={!a.isOutOfStock} disabled={busy} onChange={(on) => onQuick({ isOutOfStock: !on }, `${a.name} ${on ? 'back in stock' : 'out of stock'}`)} label="In stock" />
+          {!a.adminOnly && <Switch checked={Boolean(a.showOnHome)} disabled={busy} onChange={(on) => onQuick({ showOnHome: on }, `${a.name} ${on ? 'picked for' : 'no longer picked for'} the home page`)} label="Home page" />}
         </div>
       </div>
     </div>
@@ -117,7 +119,7 @@ export function AddonsTable() {
     ...statusParams(filters.status),
   })
 
-  const quick = (a: Addon, change: { isAvailable?: boolean; isOutOfStock?: boolean }, done: string) =>
+  const quick = (a: Addon, change: AddonStatus, done: string) =>
     setStatus.mutate({ id: a.id, ...change }, {
       onSuccess: () => toast.success(done),
       onError: (err) => toast.error('Could not update', errorMessage(err)),
