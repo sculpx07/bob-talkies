@@ -60,6 +60,13 @@ export const draftDetails = {
   get: () => typed,
 }
 
+/** Forgets the booking being filled in (the customer logged out). */
+export function clearDraft() {
+  startNewDraft()
+  typed = {}
+  listeners.forEach((l) => l())
+}
+
 // ---------------------------------------------------------------- saving
 
 type DraftPayload = Record<string, unknown>

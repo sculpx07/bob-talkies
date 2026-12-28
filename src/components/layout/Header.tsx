@@ -2,11 +2,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Menu, X, ChevronDown, ArrowRight, Ticket, Bookmark, Phone } from 'lucide-react'
+import { Menu, X, ChevronDown, ArrowRight, Ticket, Bookmark, LogOut, Phone } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { cn } from '@/lib/utils/cn'
 import { useSavedPlan } from '@/features/booking/useSavedPlan'
+import { useCustomerSession } from '@/features/auth/session'
+import { useLogout } from '@/features/auth/useLogout'
 import { useClubBenefits } from '@/features/rewards/benefits'
 import { useCallNumber, useSiteConfig, useWhatsappNumber } from '@/features/site/api'
 import { PROMO_STRIP_HEIGHT, usePromoStrip } from '@/features/site/promo'
@@ -144,6 +146,8 @@ export function Header() {
   const megaRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
   const { plan: savedPlan } = useSavedPlan()
+  const signedIn = Boolean(useCustomerSession()?.token)
+  const logout = useLogout()
   // Celebrations menu, managed in Admin → Website content
   // (and the Entertainment menu)
   const toLinks = (list: ReturnType<typeof useMenuOccasions>) => list.map((o) => ({ label: o.label, to: occasionPath(o), emoji: o.emoji }))
@@ -313,6 +317,15 @@ export function Header() {
               <Bookmark size={17} strokeWidth={2.2} fill={savedPlan ? '#c9a84c' : 'none'} />
             </button>
 
+            {signedIn && (
+              <button
+                type="button" onClick={logout} aria-label="Log out" title="Log out"
+                className="hidden h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/30 transition-all duration-200 hover:bg-white/20 sm:flex"
+              >
+                <LogOut size={16} strokeWidth={2.2} />
+              </button>
+            )}
+
             <button
               className={cn('lg:hidden p-2 transition-colors', heroDark ? 'text-white' : 'text-[#5c1535] hover:text-[#8b1a3a]')}
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -352,6 +365,14 @@ export function Header() {
             >
               <Ticket size={14} /> My Bookings
             </NavLink>
+            {signedIn && (
+              <button
+                type="button" onClick={() => { setMobileOpen(false); logout() }}
+                className="flex items-center gap-2 rounded-xl px-4 py-3 text-left text-sm font-medium text-text-secondary transition-colors hover:text-gold-400"
+              >
+                <LogOut size={14} /> Log out
+              </button>
+            )}
             <div className="pt-3 border-t border-border-subtle">
               <Button asChild fullWidth>
                 <Link to="/" state={{ highlightPlan: true }}>Book Now</Link>

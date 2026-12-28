@@ -10,18 +10,17 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
 import { formatDate, formatTime } from '@/lib/utils/date'
 import { formatINR } from '@/lib/utils/currency'
-import { Phone, Ticket, Calendar, ChevronRight, Star, Gift, Users, RotateCcw, Bookmark, ArrowRight, Share2 } from 'lucide-react'
+import { Phone, Ticket, Calendar, ChevronRight, Star, Gift, Users, LogOut, RotateCcw, Bookmark, ArrowRight, Share2 } from 'lucide-react'
 import { referralUrl, shareLink, useMyRewards } from '@/features/rewards/api'
 import { useSavedPlan } from '@/features/booking/useSavedPlan'
 import { useRequestOtp, useVerifyOtp } from '@/features/auth/api'
 import { bookingApi } from '@/features/booking/api'
 import { useOccasion } from '@/features/catalog/api'
-import { customerSession } from '@/features/auth/session'
+import { customerSession, useCustomerSession } from '@/features/auth/session'
+import { useLogout } from '@/features/auth/useLogout'
 import { ApiError } from '@/lib/api/client'
 import { config } from '@/lib/config'
 import { trackEvent } from '@/features/tracking/events'
-
-type AuthState = 'idle' | 'otp_sent' | 'authenticated'
 
 function RewardsSidebar({ bookingCount }: { bookingCount: number }) {
   const { data: rewards } = useMyRewards()
@@ -157,11 +156,12 @@ function RewardsSidebar({ bookingCount }: { bookingCount: number }) {
 
 export default function MyBookingPage() {
   // already signed in on this device (OTP during booking or an earlier visit): no second OTP
-  const [saved] = useState(() => customerSession.get())
-  const [authState, setAuthState] = useState<AuthState>(saved?.token ? 'authenticated' : 'idle')
-  const [mobile, setMobile] = useState(saved?.customer.mobile ?? '')
+  const session = useCustomerSession()
+  const token = session?.token ?? ''
+  const logout = useLogout()
+  const [otpSent, setOtpSent] = useState(false)
+  const [mobile, setMobile] = useState('')
   const [otp, setOtp] = useState('')
-  const [token, setToken] = useState(saved?.token ?? '')
   const [mobileError, setMobileError] = useState('')
   const [otpError, setOtpError] = useState('')
 
@@ -172,15 +172,17 @@ export default function MyBookingPage() {
 
   const sendOtp = (m: string) =>
     requestOtp.mutate(m, {
-      onSuccess: () => setAuthState('otp_sent'),
+      onSuccess: () => setOtpSent(true),
       onError: (e) => setMobileError(e.message || 'Could not send OTP. Please try again.'),
     })
 
   const verifyOtp = (vars: { mobile: string; otp: string }) =>
     verify.mutate(vars, {
-      onSuccess: (data) => {
-        setToken(data.token)
-        setAuthState('authenticated')
+      // signed in now: the form is empty again for after a logout
+      onSuccess: () => {
+        setOtpSent(false)
+        setMobile('')
+        setOtp('')
       },
       onError: (e) => setOtpError(e.message || 'Invalid OTP. Please try again.'),
     })
@@ -191,16 +193,15 @@ export default function MyBookingPage() {
   const { data: bookingsData, isLoading, error: bookingsError } = useQuery({
     queryKey: ['my-bookings', token],
     queryFn: () => bookingApi.myBookings(token),
-    enabled: authState === 'authenticated',
+    enabled: Boolean(token),
     retry: (count, e) => !(e instanceof ApiError && e.status === 401) && count < 2,
   })
 
   // the saved login ran out: ask for an OTP again
   useEffect(() => {
     if (bookingsError instanceof ApiError && bookingsError.status === 401) {
+      setMobile(customerSession.get()?.customer.mobile ?? '')
       customerSession.clear()
-      setToken('')
-      setAuthState('idle')
     }
   }, [bookingsError])
 
@@ -211,7 +212,7 @@ export default function MyBookingPage() {
     CANCELLED: 'crimson', FAILED: 'muted', COMPLETED: 'gold',
   }
 
-  if (authState !== 'authenticated') {
+  if (!session?.token) {
     return (
       <>
         <Seo title="My Booking" description="View and manage your BOB Talkies bookings." canonical="/my-booking" />
@@ -248,13 +249,13 @@ export default function MyBookingPage() {
                     <motion.span
                       className="absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,#f5d7a1,#c9933a)]"
                       initial={false}
-                      animate={{ width: authState === 'otp_sent' || i === 0 ? '100%' : '0%' }}
+                      animate={{ width: otpSent || i === 0 ? '100%' : '0%' }}
                       transition={{ duration: 0.5 }}
                     />
                   </span>
                 ))}
               </div>
-              <p className="mt-2 text-xs font-semibold text-white/75">{authState === 'otp_sent' ? 'Step 2 of 2 · Verify OTP' : 'Step 1 of 2 · Mobile number'}</p>
+              <p className="mt-2 text-xs font-semibold text-white/75">{otpSent ? 'Step 2 of 2 · Verify OTP' : 'Step 1 of 2 · Mobile number'}</p>
 
               <div className="mt-6 space-y-4 text-left">
                 <div>
@@ -274,7 +275,7 @@ export default function MyBookingPage() {
                   {mobileError && <p role="alert" className="mt-1.5 text-xs text-[#c2255c]">{mobileError}</p>}
                 </div>
 
-                {authState === 'otp_sent' && (
+                {otpSent && (
                   <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
                     <label htmlFor="mb-otp" className="mb-1.5 block text-sm font-medium text-white">Enter OTP</label>
                     <input
@@ -296,7 +297,7 @@ export default function MyBookingPage() {
                   </motion.div>
                 )}
 
-                {authState === 'idle' ? (
+                {!otpSent ? (
                   <button
                     type="button"
                     disabled={mobile.length < 10 || sendingOtp}
@@ -339,7 +340,15 @@ export default function MyBookingPage() {
         backgroundRepeat: 'repeat-y, repeat-y, repeat-y, no-repeat',
       }}>
       <PageShell>
-        <SectionHeader eyebrow="My Account" title="Your Bookings" className="!mb-6 md:!mb-6" eyebrowClassName="!tracking-normal !text-[#F5C76A]" titleClassName="!font-medium !text-white" />
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <SectionHeader eyebrow="My Account" title="Your Bookings" className="!mb-0 md:!mb-0" eyebrowClassName="!tracking-normal !text-[#F5C76A]" titleClassName="!font-medium !text-white" />
+          <div className="flex items-center gap-3 text-sm text-white/80">
+            <span>+91 {session.customer.mobile}</span>
+            <button type="button" onClick={logout} className="inline-flex items-center gap-1.5 rounded-full border border-white/30 px-4 py-2 font-semibold text-white transition-colors hover:bg-white/10">
+              <LogOut size={14} /> Log out
+            </button>
+          </div>
+        </div>
         <div className="mb-6"><RewardsSidebar bookingCount={bookings.length} /></div>
         <div className="grid grid-cols-1 items-stretch gap-6">
           {/* Bookings list */}
