@@ -5,7 +5,7 @@ Checked against the code on 28 December 2026, line by line, using the document w
 | Status | Meaning |
 |---|---|
 | **Done** | Built and working in the code |
-| **New** | Built on 28 December 2026. Tested on a local copy, not yet on the live site |
+| **New** | Built on 28 December 2026. Tested on a local copy; still to be checked on the live site |
 | **Set up** | Built, but needs an account, key or setting before it works |
 | **Open** | Not built, or needs a decision |
 
@@ -21,6 +21,14 @@ Screenshots use made-up sample customers.
 | Search Console | Done | Verification tag is live on bobtalkies.com. Submit `/sitemap.xml` |
 | Traffic sources kept apart | Done | Admin > Reports > Website |
 | Event-tracking plan | Done | `event-tracking-matrix.md` |
+
+**Admin Panel > Settings > Website > Tracking tags**
+
+![Tracking tags](screenshots/15-tracking-tags.png)
+
+**Admin Panel > Reports > Website**
+
+![Website report](screenshots/16-website-report.png)
 
 ## 2 and 8. Customer actions and event list
 
@@ -42,6 +50,8 @@ All events in the minimum list exist, on the website or from the backend. Clicks
 |---|---|---|
 | Every enquiry and booking in the CRM, one lead per number | Done | |
 | Campaign data visible to staff | Done | CRM > Lead page and lead filters |
+| Name, phone, email, occasion, guests, date, theatre, owner, status, follow-up date | Done | `crm-field-dictionary.md`. Preferred theatre on enquiry forms is **New** |
+| Everything about a customer in one place | Partly | On one lead page, but in tabs (activity, WhatsApp, email, notes), not one combined timeline |
 | Lead statuses New to Completed, with Invalid, Duplicate, Lost | Set up | Statuses are configurable. Add any that are missing in CRM > Lead statuses. **Qualified must have the code `QUALIFIED`** or qualified leads are not counted |
 | Roles and activity log | Done | |
 | Approved WhatsApp templates: booking, payment, reminder, follow-up, feedback | Set up | One automation and one approved template per message |
@@ -75,7 +85,8 @@ All events in the minimum list exist, on the website or from the backend. Clicks
 | Campaign comparison and campaign type filter | **New** | Generic, Brand, Performance Max, Demand Gen, Meta, influencer, QR and more |
 | Filters, drill-down to lead and booking, CSV | Done | |
 | Platform figures labelled apart from verified ones; date and delay shown | **New** | |
-| Call quality: answered, missed, duration, genuine, callbacks | Open | These are in Sculpx CRM > Calling, not in this dashboard |
+| Call quality: answered, missed, time talked, genuine, invalid, reached later | **New** | Counted from the day this version goes live; needs the CRM's callback address |
+| Drill-down to a campaign's calls | **New** | Select a campaign. Recordings and chats stay in the CRM |
 
 ![Marketing dashboard](screenshots/06-marketing-dashboard.png)
 
@@ -93,15 +104,37 @@ All events in the minimum list exist, on the website or from the backend. Clicks
 | Campaign calendar against results | Done | Admin > Campaigns > Calendar |
 | Phone number per campaign | Done | Admin > Campaigns > Phone numbers |
 
+**Admin Panel > Campaigns > Landing pages**
+
+![Landing pages](screenshots/09-landing-pages.png)
+
+**Admin Panel > Campaigns > Links & QR codes**
+
+![Links and QR codes](screenshots/10-links-and-qr-codes.png)
+
+**Admin Panel > Campaigns > Calendar**
+
+![Campaign calendar](screenshots/12-campaign-calendar.png)
+
+**Admin Panel > Offers**
+
+![Offer codes](screenshots/13-offers.png)
+
+**Admin Panel > BOB Points**
+
+![Points and referrals](screenshots/14-bob-points.png)
+
 ## 9. Calls
 
 | Requirement | Status | Where / note |
 |---|---|---|
 | Call log, duration, agent, recording | Done | CRM > Calling (Plivo) |
 | Missed-call alert and callback task | **New** | The owner is alerted and a call back is due in 15 minutes. The call back shows in the lead's activity |
-| Call linked to its campaign | Open | Works when the caller already has a lead with a source. The number dialled is not yet matched to a campaign, so a new caller has no campaign |
+| Call linked to its campaign | **New** | By the number dialled, when it is under Admin > Campaigns > Phone numbers and rings through the CRM's Plivo account. A new caller becomes a lead with that campaign |
 | Recording notice, consent and automatic deletion | Open | Needs the notice wording and how long to keep recordings |
 | Google Business Profile calls kept apart | Open | Needs its own phone number |
+
+![Phone number per campaign](screenshots/11-campaign-phone-numbers.png)
 
 ## 11 to 13. Security, launch and sign-off
 
@@ -109,6 +142,8 @@ All events in the minimum list exist, on the website or from the backend. Clicks
 |---|---|---|
 | HTTPS, signed webhooks, roles, audit log, no duplicates | Done | |
 | Admin access to all accounts; recurring costs; backups and data retention | Open | To be filled in by Sculpx and BOB Talkies |
+| Event matrix, UTM guide, CRM field dictionary | Done | In this folder |
+| Admin training, signed test report | Open | |
 | Test on the live site with real ads, calls and payments | Open | After launch of this version |
 
 ## 14. Abandoned booking capture

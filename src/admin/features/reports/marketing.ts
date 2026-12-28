@@ -66,6 +66,18 @@ export interface MarketingNumbers {
   slotSelections: number | null
   paymentAttempts: number | null
   conversionRate: number | null
+  // phone calls, reported by Sculpx CRM
+  calls: number | null
+  answeredCalls: number | null
+  missedCalls: number | null
+  /** missed, but we talked to them afterwards */
+  missedReached: number | null
+  genuineCalls: number | null
+  invalidCalls: number | null
+  callsUnder30s: number | null
+  callsUnder2m: number | null
+  callsUnder5m: number | null
+  calls5mOrMore: number | null
   // the ad platforms' own figures
   spendPaise: number | null
   impressions: number | null
@@ -109,6 +121,8 @@ export interface MarketingReport {
 export interface MarketingDetails {
   leads: { id: string; name: string; mobile: string; status: string; owner: string; createdAt: string }[] | null
   bookings: { id: string; bookingNumber: string; name: string; date: string; theatreName: string; revenuePaise: number }[] | null
+  calls: { id: string; name: string; mobile: string; leadId: string; answered: boolean; durationSec: number; startedAt: string; reachedLater: boolean }[] | null
+  callCount: number
   leadCount: number
   bookingCount: number
 }

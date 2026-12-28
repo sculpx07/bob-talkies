@@ -151,7 +151,7 @@ Outcome events are business records, so the backend records them in every case.
 
 | Item | Why |
 |---|---|
-| A call that connected, was missed, or its length | Needs the phone or IVR provider. Only the click is recorded here |
+| A call that connected, was missed, or its length | Reported by Sculpx CRM and shown in **Admin → Reports → Marketing → Calls**, not as a website event |
 | An inbound WhatsApp conversation | Needs the WhatsApp Business provider. Only the click is recorded here |
 | Google ad clicks on iPhones that carry only `gbraid` or `wbraid` | Google's file format documents no column for them. They are saved on the booking, but are not in the Google Ads files |
 | Cancellations and refunds sent to Meta | Meta has no way to take a purchase back. They are in our own reports |

@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
 import { api } from '@/lib/api/client'
 import { leadApi } from '@/features/leads/api'
+import { TheatreField } from '@/features/leads/TheatreField'
 import { useCallNumber, useWhatsappNumber } from '@/features/site/api'
 import { getAttribution } from '@/features/tracking/attribution'
 import { trackEvent, trackOfferCodeView, trackOutcome } from '@/features/tracking/events'
@@ -25,7 +26,7 @@ export default function LandingPage() {
   const formRef = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
   const [sent, setSent] = useState(false)
-  const [form, setForm] = useState({ name: '', mobile: '', message: '' })
+  const [form, setForm] = useState({ name: '', mobile: '', theatreId: '', message: '' })
   const [formError, setFormError] = useState('')
 
   const { data: page, isLoading, error } = useQuery({
@@ -50,6 +51,7 @@ export default function LandingPage() {
       leadApi.submit({
         name: form.name.trim(),
         mobile: form.mobile,
+        theatreId: form.theatreId || undefined,
         occasion: page?.occasion || undefined,
         message: form.message.trim().length >= 10 ? form.message.trim() : `Enquiry from the campaign page "${variant?.headline ?? slug}". ${form.message.trim()}`.trim(),
         consentWhatsapp: true,
@@ -180,6 +182,7 @@ export default function LandingPage() {
                     <label htmlFor="lp-mobile" className="mb-1 block text-sm font-semibold text-[#3d0a24]">Mobile number</label>
                     <input id="lp-mobile" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} inputMode="numeric" autoComplete="tel-national" placeholder="10-digit number" className="w-full rounded-xl border border-[#f5d5e0] px-4 py-3 text-sm text-[#3d0a24] outline-none focus:border-[#c0125a] focus:ring-2 focus:ring-[#c0125a]/25" />
                   </div>
+                  <TheatreField id="lp-theatre" value={form.theatreId} onChange={(theatreId) => setForm({ ...form, theatreId })} />
                   <div>
                     <label htmlFor="lp-message" className="mb-1 block text-sm font-semibold text-[#3d0a24]">Anything we should know? <span className="font-normal text-[#7d4555]">(optional)</span></label>
                     <textarea id="lp-message" rows={3} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value.slice(0, 500) })} placeholder="Date, number of guests, occasion" className="w-full resize-none rounded-xl border border-[#f5d5e0] px-4 py-3 text-sm text-[#3d0a24] outline-none focus:border-[#c0125a] focus:ring-2 focus:ring-[#c0125a]/25" />

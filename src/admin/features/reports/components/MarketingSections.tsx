@@ -29,7 +29,7 @@ function Section({ title, source, note, rows }: { title: string; source: string;
   )
 }
 
-/** Spend and traffic, enquiries, booking funnel and commercial results of the chosen period and filters. */
+/** Spend and traffic, enquiries, calls, booking funnel and commercial results of the chosen period and filters. */
 export function MarketingSections({ t }: { t: MarketingNumbers }) {
   return (
     <div className="mb-8 grid gap-5 lg:grid-cols-2">
@@ -42,8 +42,14 @@ export function MarketingSections({ t }: { t: MarketingNumbers }) {
       <Section
         title="Enquiries"
         source="Website and leads"
-        note="A button click is not a call or a chat. Connected and missed calls, their length and outcome are in Sculpx CRM → Calling."
+        note="A button click is not a call or a chat: real calls are under Calls."
         rows={[['Website visits', count(t.sessions)], ['Visits that enquired or booked', percent(t.conversionRate)], ['Form enquiries', count(t.formEnquiries)], ['Call button clicks', count(t.callClicks)], ['WhatsApp button clicks', count(t.whatsappClicks)], ['Leads (one per number)', count(t.leads)]]}
+      />
+      <Section
+        title="Calls"
+        source="Reported by Sculpx CRM"
+        note="Incoming calls to the number in the CRM. A call counts under a campaign when its own number was dialled, else under the caller’s enquiry. Genuine: the caller’s lead is qualified or booked. Invalid: marked spam or duplicate."
+        rows={[['Incoming calls', count(t.calls)], ['Answered', count(t.answeredCalls)], ['Missed', count(t.missedCalls)], ['Missed, reached later', count(t.missedReached)], ['Talked under 30 seconds', count(t.callsUnder30s)], ['30 seconds to 2 minutes', count(t.callsUnder2m)], ['2 to 5 minutes', count(t.callsUnder5m)], ['5 minutes or more', count(t.calls5mOrMore)], ['Genuine calls', count(t.genuineCalls)], ['Invalid calls', count(t.invalidCalls)]]}
       />
       <Section
         title="Booking funnel"

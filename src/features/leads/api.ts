@@ -19,6 +19,8 @@ export interface LeadRequest {
   /** preferred date ("YYYY-MM-DD") and party size, from the contact form */
   date?: string
   guests?: string
+  /** the theatre they would like */
+  theatreId?: string
   consentWhatsapp?: boolean
   /** which form: 'contact_page' | 'vibe_hall_enquiry' | 'landing_page' */
   source: string

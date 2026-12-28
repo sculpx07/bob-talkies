@@ -19,6 +19,7 @@ export type MarketingFilters = Pick<MarketingQuery, 'platform' | 'type' | 'campa
 const money = (paise: number | null) => (paise === null ? '—' : formatPaise(paise))
 const roas = (value: number | null) => (value === null ? '—' : `${value}×`)
 const campaignName = (row: CampaignRow) => row.campaign || '(no campaign name)'
+const talkTime = (seconds: number) => (seconds >= 60 ? `${Math.floor(seconds / 60)} min ${seconds % 60} s` : `${seconds} s`)
 const words = (slug: string) => slug.replace(/[-_]/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
 
 const COLUMNS: Column<CampaignRow>[] = [
@@ -39,7 +40,7 @@ function DetailsDrawer({ row, query, onClose }: { row: CampaignRow | null; query
   const details = useMarketingDetails(row ? { ...query, platform: row.platform, campaign: row.campaignKey } : null)
   const d = details.data
   return (
-    <Drawer open={row !== null} onOpenChange={(open) => !open && onClose()} title="Campaign leads and bookings" className="w-[min(100vw,32rem)]">
+    <Drawer open={row !== null} onOpenChange={(open) => !open && onClose()} title="Campaign leads, calls and bookings" className="w-[min(100vw,32rem)]">
       {row && (
         <div className="overflow-y-auto px-6 py-6">
           <div className="flex items-start justify-between gap-4">
@@ -61,6 +62,19 @@ function DetailsDrawer({ row, query, onClose }: { row: CampaignRow | null; query
                           <span><span className="font-medium text-slate-900">{b.bookingNumber}</span> · {b.name}<br /><span className="text-xs text-slate-500">{formatDate(b.date)} · {b.theatreName}</span></span>
                           <span className="tabular-nums">{formatPaise(b.revenuePaise)}</span>
                         </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {d.calls && d.callCount > 0 && (
+                <section className="mt-6">
+                  <h3 className="text-sm font-semibold text-slate-900">Calls ({d.callCount})</h3>
+                  <ul className="mt-2 divide-y divide-slate-100">
+                    {d.calls.map((c) => (
+                      <li key={c.id} className="flex justify-between gap-3 py-2 text-sm">
+                        <span>{c.leadId ? <Link to={`/leads/${c.leadId}`} className="focus-ring rounded font-medium text-slate-900 hover:underline">{c.name}</Link> : 'Unknown caller'} · {c.mobile}<br /><span className="text-xs text-slate-500">{formatDateTime(c.startedAt)}</span></span>
+                        <span className="text-right text-xs">{c.answered ? `Talked ${talkTime(c.durationSec)}` : c.reachedLater ? 'Missed, reached later' : <span className="text-red-600">Missed</span>}</span>
                       </li>
                     ))}
                   </ul>
@@ -154,7 +168,7 @@ export function MarketingReportView({ query, onChange, enabled }: {
       <MarketingSections t={t} />
 
       <Card>
-        <CardHeader title="By campaign" description="Select a row to see its leads and bookings." />
+        <CardHeader title="By campaign" description="Select a row to see its leads, calls and bookings." />
         <CardBody>
           <DataTable
             columns={COLUMNS}
@@ -171,7 +185,7 @@ export function MarketingReportView({ query, onChange, enabled }: {
       <p className="mt-6 text-xs text-slate-500">
         As of {formatDateTime(m.generatedAt)}. {m.spendUpTo ? `Ad figures are uploaded up to ${formatDate(m.spendUpTo)}; Google and Meta can still correct the last few days.` : 'No ad figures uploaded yet.'}{' '}
         Each lead and booking counts under its latest campaign source. Visitors who declined cookies and phone bookings not linked to an enquiry show as having no source.
-        {!m.spendShown && ' Ad figures and website visits cannot be split by theatre, occasion or lead owner, so they are hidden while one of those is selected.'}
+        {!m.spendShown && ' Ad figures, website visits and calls cannot be split by theatre, occasion or lead owner, so they are hidden while one of those is selected.'}
         {query.theatre && ' With a theatre selected, only leads that became a booking there are counted.'}
       </p>
 

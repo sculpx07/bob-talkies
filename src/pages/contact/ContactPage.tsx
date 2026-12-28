@@ -16,6 +16,7 @@ import { Phone, Mail, MapPin, Check, ArrowUpRight, Send, Sparkles, Users, Calend
 import { useState } from 'react'
 import { useCallNumbers, useContact } from '@/features/site/api'
 import { leadApi } from '@/features/leads/api'
+import { TheatreField } from '@/features/leads/TheatreField'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 import { PartyCounter } from '@/components/ui/PartyCounter'
 
@@ -28,6 +29,7 @@ export default function ContactPage() {
   const { whatsappNumber, email, address } = useContact()
   const calls = useCallNumbers()
   const [submitted, setSubmitted] = useState(false)
+  const [theatreId, setTheatreId] = useState('')
   const { toast } = useToast()
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<Lead>({
     resolver: zodResolver(LeadSchema),
@@ -35,7 +37,7 @@ export default function ContactPage() {
   })
 
   const { mutate: submitLead, isPending } = useMutation({
-    mutationFn: (data: Lead) => leadApi.submit({ ...data, source: 'contact_page', attribution: getAttribution(), landing: getLanding() }),
+    mutationFn: (data: Lead) => leadApi.submit({ ...data, theatreId: theatreId || undefined, source: 'contact_page', attribution: getAttribution(), landing: getLanding() }),
     onSuccess: (reply, data) => {
       setSubmitted(true)
       // the backend has saved the enquiry (and recorded it); this is the browser copy for GTM
@@ -177,6 +179,7 @@ export default function ContactPage() {
                       {errors.guests && <p className="text-xs text-red-500">{errors.guests.message}</p>}
                     </div>
                   </div>
+                  <TheatreField id="contact-theatre" value={theatreId} onChange={setTheatreId} />
                   <Textarea label="Message" required placeholder="Tell us how we can help..." error={errors.message?.message} rows={4} {...register('message')} />
                   <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-[#fdf6ff] p-3.5">
                     <input type="checkbox" defaultChecked className="mt-0.5 h-4 w-4 rounded accent-[#8b1a3a]" {...register('consentWhatsapp')} />
