@@ -7,6 +7,7 @@ import { ReviewsSection } from '@/components/home/ReviewsSection'
 import { CelebrationGallery } from '@/components/home/CelebrationGallery'
 import { TheatreFinder } from '@/components/home/TheatreFinder'
 import { BobPerks } from '@/components/home/BobPerks'
+import { ConcessionBanner } from '@/components/home/ConcessionBanner'
 import { InstagramSection } from '@/components/home/InstagramSection'
 import { ExperiencePicker } from '@/components/home/ExperiencePicker'
 import { ExperienceCategories } from '@/components/home/ExperienceCategories'
@@ -450,6 +451,11 @@ export default function HomePage() {
       {/* FeaturedTheatres — #160438 → #2e0c62 */}
       <div style={{ position: 'relative', overflow: 'hidden' }}>
         <FeaturedTheatres />
+      </div>
+
+      {/* Add-ons and in-house food */}
+      <div style={{ position: 'relative', overflow: 'hidden' }}>
+        <SectionReveal style="rise"><ConcessionBanner /></SectionReveal>
       </div>
 
       {/* ExperienceCategories — #2e0c62 → #0d0220 */}
