@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
 import type { Attribution } from '@/features/tracking/attribution'
 import type { LandingRef } from '@/features/landing/landing'
+import { hasConsent } from '@/features/tracking/consent'
+import { metaBrowserIds } from '@/features/tracking/tags'
 
 /*
  * Website enquiry forms (contact page, Vibe Hall). Each one lands in
@@ -33,7 +35,8 @@ export interface LeadReply {
 }
 
 export const leadApi = {
-  submit: (lead: LeadRequest) => api.post<LeadReply>('/leads', lead),
+  // `ads`: whether ad platforms may later be told this enquiry was a good one
+  submit: (lead: LeadRequest) => api.post<LeadReply>('/leads', { ...lead, ads: { consent: hasConsent('marketing'), ...metaBrowserIds() } }),
 }
 
 export function useSubmitLead() {

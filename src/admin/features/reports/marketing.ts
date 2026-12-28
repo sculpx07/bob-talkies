@@ -16,10 +16,28 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
   unattributed: 'No source recorded',
 }
 
+/** Kinds of campaign (bob-admin constants/marketing.js CAMPAIGN_TYPES). */
+export const CAMPAIGN_TYPE_LABELS: Record<string, string> = {
+  generic_search: 'Generic Search',
+  brand_search: 'Brand Search',
+  pmax: 'Performance Max',
+  demand_gen: 'Demand Gen',
+  meta: 'Meta ads',
+  influencer: 'Influencer',
+  qr: 'QR code',
+  whatsapp: 'WhatsApp',
+  email: 'Email',
+  affiliate: 'Affiliate',
+  other: 'Other campaign',
+  none: 'No campaign',
+}
+
 export interface MarketingQuery {
   from: string
   to: string
   platform?: string
+  /** a key of CAMPAIGN_TYPE_LABELS */
+  type?: string
   /** campaign key; '' = no campaign name, undefined = all */
   campaign?: string
   theatre?: string
@@ -27,27 +45,64 @@ export interface MarketingQuery {
   owner?: string
 }
 
+/** null = nothing to divide by, or it cannot be split by the chosen filters */
 export interface MarketingNumbers {
   leads: number
+  formEnquiries: number
+  qualifiedLeads: number
   bookings: number
+  cancelled: number
+  completed: number
   revenuePaise: number
-  /** null when there is no spend, or it cannot be split by the chosen filters */
+  refundedPaise: number
+  addonRevenuePaise: number
+  addonAttachRate: number | null
+  averageBookingPaise: number | null
+  // website visits
+  sessions: number | null
+  callClicks: number | null
+  whatsappClicks: number | null
+  bookingStarts: number | null
+  slotSelections: number | null
+  paymentAttempts: number | null
+  conversionRate: number | null
+  // the ad platforms' own figures
   spendPaise: number | null
+  impressions: number | null
+  reach: number | null
+  clicks: number | null
+  ctr: number | null
+  costPerClickPaise: number | null
   costPerLeadPaise: number | null
+  costPerQualifiedPaise: number | null
   costPerBookingPaise: number | null
   roas: number | null
+}
+
+export interface AddonRow {
+  occasion: string
+  bookings: number
+  attachRate: number | null
+  revenuePaise: number
+  views: number | null
+  picks: number | null
 }
 
 export interface CampaignRow extends MarketingNumbers {
   platform: Platform
   campaignKey: string
   campaign: string
+  type: string
 }
 
 export interface MarketingReport {
+  generatedAt: string
+  /** last day ad spend was uploaded for */
+  spendUpTo: string | null
   spendShown: boolean
   totals: MarketingNumbers
   rows: CampaignRow[]
+  addons: AddonRow[]
   options: { campaigns: { value: string; label: string }[]; occasions: string[]; owners: string[] }
 }
 

@@ -10,6 +10,7 @@ export const SUBJECT_LABELS: Record<RuleSubject, string> = {
   otp: 'Login',
   staff: 'Staff',
   draft: 'Unfinished bookings',
+  broadcast: 'Broadcasts',
 }
 
 export const OP_LABELS: Record<string, string> = {

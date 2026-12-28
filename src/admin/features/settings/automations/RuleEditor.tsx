@@ -53,6 +53,9 @@ function toDraft(rule: MessageRule | null, options: RuleOptions): Draft {
   }
 }
 
+/** nothing to ask here: staff, unfinished forms (no tick box), and broadcasts (checked when sending) */
+const NO_OPT_IN: RuleSubject[] = ['staff', 'draft', 'broadcast']
+
 const subjectOf = (d: Draft, options: RuleOptions): RuleSubject =>
   d.kind === 'event' ? options.events.find((e) => e.key === d.event)?.subject ?? 'booking' : d.kind === 'change' ? d.change.record : 'booking'
 
@@ -104,7 +107,7 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
           ? { kind: 'change', record: d.change.record, action: d.change.action, ...(d.change.action === 'changed' && { field: d.change.field, to: d.change.to }) }
           : { kind: 'schedule', anchor: d.anchor, offsetMinutes: joinOffset(d.amount, d.unit, d.before) },
     conditions: direct ? [] : d.conditions,
-    requireOptIn: direct || subject === 'staff' || subject === 'draft' ? false : d.requireOptIn,
+    requireOptIn: direct || NO_OPT_IN.includes(subject) ? false : d.requireOptIn,
     enabled: d.enabled,
   })
 
@@ -147,7 +150,7 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
           </FormField>
           <FormField label="WhatsApp category" hint="Marketing messages need a marketing template and the customer’s opt-in">
             {(f) => (
-              <Select {...f} value={d.category} onChange={(e) => set('category', e.target.value as RuleCategory)}
+              <Select {...f} value={subject === 'broadcast' ? 'marketing' : d.category} disabled={subject === 'broadcast'} onChange={(e) => set('category', e.target.value as RuleCategory)}
                 options={[{ value: 'utility', label: 'Utility (booking / payment updates)' }, { value: 'marketing', label: 'Marketing (offers, come back)' }]} />
             )}
           </FormField>
@@ -203,6 +206,11 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
             <p className="font-medium">Login OTP</p>
             <p>Sent at once to every customer who asks for a code, with the code as <code className="font-mono">code</code>. Use an <strong>Authentication</strong> template with a copy-code button in the CRM. Only one login OTP automation can be switched on; while it is on, website login sends codes on WhatsApp.</p>
           </section>
+        ) : subject === 'broadcast' ? (
+          <section className="rounded-lg bg-violet-50 px-4 py-3 text-sm text-violet-950 ring-1 ring-violet-100">
+            <p className="font-medium">Broadcast template</p>
+            <p>Never sent by itself: once it is switched on, staff can choose it under Broadcasts → New broadcast. It needs an approved Marketing template in the CRM.</p>
+          </section>
         ) : (
           <section className="space-y-3 border-t border-slate-100 pt-5">
             <h3 className="text-sm font-semibold text-slate-800">Only when <span className="font-normal text-slate-500">(every condition must match)</span></h3>
@@ -218,7 +226,7 @@ export function RuleEditor({ open, onOpenChange, rule, options }: { open: boolea
         )}
 
         <section className="space-y-3 border-t border-slate-100 pt-5">
-          {!direct && subject !== 'staff' && subject !== 'draft' && <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />}
+          {!direct && !NO_OPT_IN.includes(subject) && <Switch checked={d.requireOptIn} onChange={(v) => set('requireOptIn', v)} label="Only customers who agreed to WhatsApp updates" description="The tick box on the booking / enquiry form" />}
           <Switch checked={d.enabled} onChange={(v) => set('enabled', v)} label="Switched on" description="Choose and test its template in the CRM first; a message without a template is not sent" />
         </section>
 

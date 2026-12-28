@@ -8,6 +8,7 @@ export const EVENT_LABELS: Record<NotifyEvent, string> = {
   payment_received: 'Payment received',
   reminder: 'Reminder',
   booking_cancelled: 'Booking cancelled',
+  payment_failed: 'Payment failed',
   staff_new_booking: 'Staff alert',
   abandoned_booking: 'Unfinished booking',
 }

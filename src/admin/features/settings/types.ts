@@ -180,6 +180,18 @@ export interface GoogleReviewsSettings {
   live: { rating: number; reviewCount: number; reviewsReturned: number; reviewsShown: number } | null
 }
 
+/** The conversion files Google Ads collects. The password is only shown when it is made. */
+export interface GoogleAdsFeed {
+  enabled: boolean
+  bookingConversion: string
+  leadConversion: string
+  hasPassword: boolean
+  username: string
+  conversionsUrl: string
+  adjustmentsUrl: string
+  lastFetchedAt: string | null
+}
+
 export interface MetaCapiSettings {
   enabled: boolean
   hasToken: boolean

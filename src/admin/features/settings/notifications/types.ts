@@ -3,7 +3,7 @@ import type { Pagination } from '@/admin/types/api'
 /** Booking messages from bob-admin (src/models/notificationSettings.model.js). Secrets are never sent. */
 
 export type NotifyChannel = 'email' | 'sms' | 'whatsapp'
-export type CustomerEvent = 'booking_confirmed' | 'payment_received' | 'reminder' | 'booking_cancelled'
+export type CustomerEvent = 'booking_confirmed' | 'payment_received' | 'reminder' | 'booking_cancelled' | 'payment_failed'
 export type NotifyEvent = CustomerEvent | 'staff_new_booking' | 'abandoned_booking'
 export type LogStatus = 'pending' | 'sending' | 'sent' | 'failed' | 'skipped'
 

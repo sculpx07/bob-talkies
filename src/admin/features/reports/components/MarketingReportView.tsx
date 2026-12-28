@@ -6,14 +6,15 @@ import { Button, DataTable, Drawer, EmptyState, ErrorState, LoadingBlock, Select
 import { useToast } from '@/admin/components/ui'
 import { PILL_SELECT } from '@/admin/components/ui/pillStyles'
 import { errorMessage } from '@/admin/lib/api/errors'
-import { formatDate } from '@/admin/lib/utils/date'
+import { formatDate, formatDateTime } from '@/admin/lib/utils/date'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { PERMISSIONS } from '@/admin/types/permissions'
-import { PLATFORM_LABELS, useExportMarketing, useMarketingDetails, useMarketingReport, type CampaignRow, type MarketingQuery } from '../marketing'
+import { CAMPAIGN_TYPE_LABELS, PLATFORM_LABELS, useExportMarketing, useMarketingDetails, useMarketingReport, type CampaignRow, type MarketingQuery } from '../marketing'
 import { Card, CardBody, CardHeader, SOFT_FIELDS, StatCard } from './reportStyle'
+import { AddonResults, MarketingSections } from './MarketingSections'
 import { SpendUploadModal } from './SpendUploadModal'
 
-export type MarketingFilters = Pick<MarketingQuery, 'platform' | 'campaign' | 'occasion' | 'owner'>
+export type MarketingFilters = Pick<MarketingQuery, 'platform' | 'type' | 'campaign' | 'occasion' | 'owner'>
 
 const money = (paise: number | null) => (paise === null ? '—' : formatPaise(paise))
 const roas = (value: number | null) => (value === null ? '—' : `${value}×`)
@@ -21,12 +22,14 @@ const campaignName = (row: CampaignRow) => row.campaign || '(no campaign name)'
 const words = (slug: string) => slug.replace(/[-_]/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
 
 const COLUMNS: Column<CampaignRow>[] = [
-  { key: 'campaign', header: 'Campaign', cell: (r) => (<div><p className="font-medium text-slate-900">{campaignName(r)}</p><p className="text-xs text-slate-500">{PLATFORM_LABELS[r.platform]}</p></div>) },
+  { key: 'campaign', header: 'Campaign', cell: (r) => (<div><p className="font-medium text-slate-900">{campaignName(r)}</p><p className="text-xs text-slate-500">{PLATFORM_LABELS[r.platform]}{r.type !== 'none' && ` · ${CAMPAIGN_TYPE_LABELS[r.type] ?? r.type}`}</p></div>) },
+  { key: 'sessions', header: 'Visits', align: 'right', hideOnMobile: true, cell: (r) => r.sessions ?? '—' },
   { key: 'leads', header: 'Leads', align: 'right', cell: (r) => r.leads },
+  { key: 'qualified', header: 'Qualified', align: 'right', hideOnMobile: true, cell: (r) => r.qualifiedLeads },
   { key: 'bookings', header: 'Bookings', align: 'right', cell: (r) => r.bookings },
   { key: 'revenue', header: 'Revenue', align: 'right', cell: (r) => formatPaise(r.revenuePaise) },
   { key: 'spend', header: 'Ad spend', align: 'right', cell: (r) => money(r.spendPaise) },
-  { key: 'cpl', header: 'Per lead', align: 'right', hideOnMobile: true, cell: (r) => money(r.costPerLeadPaise) },
+  { key: 'addons', header: 'Add-ons', align: 'right', hideOnMobile: true, cell: (r) => (r.addonAttachRate === null ? '—' : `${r.addonAttachRate}%`) },
   { key: 'cpb', header: 'Per booking', align: 'right', hideOnMobile: true, cell: (r) => money(r.costPerBookingPaise) },
   { key: 'roas', header: 'Return', align: 'right', cell: (r) => roas(r.roas) },
 ]
@@ -107,6 +110,7 @@ export function MarketingReportView({ query, onChange, enabled }: {
     exporter.mutate({ ...query, kind }, { onSuccess: () => toast.success('Exported'), onError: (err) => toast.error(errorMessage(err)) })
   const t = m.totals
   const platforms = Object.entries(PLATFORM_LABELS).map(([value, label]) => ({ value, label }))
+  const types = Object.entries(CAMPAIGN_TYPE_LABELS).map(([value, label]) => ({ value, label }))
   const select = (label: string, key: keyof MarketingFilters, all: string, options: { value: string; label: string }[]) => (
     <div className="w-48">
       <Select
@@ -123,6 +127,7 @@ export function MarketingReportView({ query, onChange, enabled }: {
     <div className={report.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
       <div className={`mb-8 flex flex-wrap items-center gap-4 ${SOFT_FIELDS}`}>
         {select('Platform', 'platform', 'All platforms', platforms)}
+        {select('Campaign type', 'type', 'All campaign types', types)}
         {select('Campaign', 'campaign', 'All campaigns', m.options.campaigns)}
         {select('Occasion', 'occasion', 'All occasions', m.options.occasions.map((o) => ({ value: o, label: words(o) })))}
         {select('Lead owner', 'owner', 'All lead owners', m.options.owners.map((o) => ({ value: o, label: o })))}
@@ -146,6 +151,8 @@ export function MarketingReportView({ query, onChange, enabled }: {
         <StatCard label="Return on ad spend" value={roas(t.roas)} icon={<TrendingUp />} tone="success" hint="Revenue for each rupee spent" />
       </div>
 
+      <MarketingSections t={t} />
+
       <Card>
         <CardHeader title="By campaign" description="Select a row to see its leads and bookings." />
         <CardBody>
@@ -159,9 +166,12 @@ export function MarketingReportView({ query, onChange, enabled }: {
         </CardBody>
       </Card>
 
+      <AddonResults rows={m.addons} />
+
       <p className="mt-6 text-xs text-slate-500">
+        As of {formatDateTime(m.generatedAt)}. {m.spendUpTo ? `Ad figures are uploaded up to ${formatDate(m.spendUpTo)}; Google and Meta can still correct the last few days.` : 'No ad figures uploaded yet.'}{' '}
         Each lead and booking counts under its latest campaign source. Visitors who declined cookies and phone bookings not linked to an enquiry show as having no source.
-        {!m.spendShown && ' Ad spend cannot be split by theatre, occasion or lead owner, so it is hidden while one of those is selected.'}
+        {!m.spendShown && ' Ad figures and website visits cannot be split by theatre, occasion or lead owner, so they are hidden while one of those is selected.'}
         {query.theatre && ' With a theatre selected, only leads that became a booking there are counted.'}
       </p>
 

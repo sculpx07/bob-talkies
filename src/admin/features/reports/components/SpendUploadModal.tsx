@@ -58,6 +58,7 @@ export function SpendUploadModal({ open, onOpenChange }: { open: boolean; onOpen
         <ul className="list-disc space-y-1 pl-5 text-[13px] leading-5 text-slate-500">
           <li>Columns needed: Day, Campaign (name) and Cost / Amount spent (INR).</li>
           <li>The campaign name must match the <code>utm_campaign</code> on the ad links, or add a <code>utm_campaign</code> column.</li>
+          <li>Clicks, Impressions and Reach are used when the file has them.</li>
           <li>Dates as YYYY-MM-DD or DD/MM/YYYY.</li>
         </ul>
       </div>

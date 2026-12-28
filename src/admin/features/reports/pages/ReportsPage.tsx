@@ -37,12 +37,12 @@ const VIEWS: { value: View; label: string }[] = [
 export default function ReportsPage() {
   const toast = useToast()
   const initial = presetRange('last30')
-  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales', platform: '', campaign: '', occasion: '', owner: '' })
+  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales', platform: '', type: '', campaign: '', occasion: '', owner: '' })
   const [metric, setMetric] = useState<Metric>('revenuePaise')
   const range = { from: f.from, to: f.to, ...(f.theatre && { theatre: f.theatre }) }
   const invalid = f.to < f.from
   const view: View = f.view === 'website' || f.view === 'marketing' ? f.view : 'sales'
-  const marketingQuery = { ...range, platform: f.platform || undefined, campaign: f.campaign || undefined, occasion: f.occasion || undefined, owner: f.owner || undefined }
+  const marketingQuery = { ...range, platform: f.platform || undefined, type: f.type || undefined, campaign: f.campaign || undefined, occasion: f.occasion || undefined, owner: f.owner || undefined }
   const query = useReportSummary(range, !invalid && view === 'sales')
   const exporter = useExportBookings()
   const s = query.data

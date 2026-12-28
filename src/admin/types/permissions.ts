@@ -25,6 +25,9 @@ export const PERMISSIONS = {
   REWARDS_VIEW: 'rewards.view',
   REWARDS_ADJUST: 'rewards.adjust',
 
+  BROADCASTS_VIEW: 'broadcasts.view',
+  BROADCASTS_SEND: 'broadcasts.send',
+
   REPORTS_VIEW: 'reports.view',
   REPORTS_EXPORT: 'reports.export',
 

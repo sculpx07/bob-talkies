@@ -8,9 +8,10 @@ import { ApiError, errorMessage } from '@/admin/lib/api/errors'
 import { formatDateTime, timeAgo } from '@/admin/lib/utils/date'
 import { useConsentLog, useGoogleReviewsSettings, useMetaCapi, useTestGoogleReviews, useTestMetaCapi, useUpdateGoogleReviews, useUpdateMetaCapi } from '../api'
 import type { ConsentRecord, GoogleReviewsSettings, MetaCapiSettings } from '../types'
+import { CARD_BODY as BODY, CARD_HEAD as HEAD, CARD_SKIN as CARD } from './cardSkin'
 
 /**
- * Meta Conversions API: the server reports confirmed website bookings to Meta (only for visitors
+ * Meta Conversions API: the server reports confirmed website bookings and qualified leads to Meta (only for visitors
  * who allowed marketing cookies), so ads are measured even when the browser pixel is blocked.
  */
 function MetaCapiForm({ s }: { s: MetaCapiSettings }) {
@@ -50,12 +51,12 @@ function MetaCapiForm({ s }: { s: MetaCapiSettings }) {
       <CardHeader
         className={HEAD}
         title="Meta Conversions API"
-        description="The server tells Meta about each confirmed website booking, so ad results are counted even when a browser blocks the pixel. Only for visitors who allowed marketing cookies; email and mobile are hashed before they are sent."
+        description="The server tells Meta about each confirmed website booking, and each website enquiry marked Qualified in Sculpx CRM, so ad results are counted even when a browser blocks the pixel. Only for visitors who allowed marketing cookies; email and mobile are hashed before they are sent."
       />
       <CardBody className={BODY}>
         {!s.pixelId && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">Enter the Meta Pixel ID under Tracking tags first.</p>}
         {!s.canStoreSecrets && <p className="rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">SETTINGS_ENCRYPTION_KEY is not set on the server, so the token cannot be saved.</p>}
-        <Switch id="metaCapiEnabled" checked={s.enabled} onChange={toggle} disabled={update.isPending} label="Send confirmed bookings to Meta" />
+        <Switch id="metaCapiEnabled" checked={s.enabled} onChange={toggle} disabled={update.isPending} label="Send confirmed bookings and qualified leads to Meta" />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Access token" hint={s.hasToken ? `Saved, ends in …${s.tokenLast4}. Leave empty to keep it.` : 'Events Manager → your pixel → Settings → Conversions API → Generate access token'}>
             {(f) => <Input {...f} type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder={s.hasToken ? '••••••••' : ''} />}
@@ -78,10 +79,6 @@ function MetaCapiForm({ s }: { s: MetaCapiSettings }) {
   )
 }
 
-/** Visual skin only: soft rounded cards, quiet fields, pill buttons. */
-const CARD = 'rounded-[28px] border-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_16px_40px_-24px_rgba(15,23,42,0.2)]'
-const HEAD = 'border-0 px-7 pb-1 pt-7 [&_h2]:text-[15px] [&_h2]:tracking-tight [&_p]:mt-1 [&_p]:text-[13px] [&_p]:text-slate-400'
-const BODY = 'space-y-5 px-7 pb-7 [&_.field]:rounded-xl [&_.field]:border-slate-200 [&_.field]:bg-slate-50/70 [&_.field]:shadow-none [&_.field:focus]:bg-white [&_input.field]:h-11 [&_select.field]:h-11'
 
 export function MetaCapiCard() {
   const { can } = useAuth()

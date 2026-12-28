@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
-import type { ConsentRecord, GoogleReviewsSettings, MetaCapiSettings, SettingChange, SettingHistoryEntry, Settings, SettingsPatch } from './types'
+import type { ConsentRecord, GoogleAdsFeed, GoogleReviewsSettings, MetaCapiSettings, SettingChange, SettingHistoryEntry, Settings, SettingsPatch } from './types'
 
 export const settingKeys = {
   all: ['settings'] as const,
@@ -75,6 +75,34 @@ export function useTestGoogleReviews() {
   return useMutation({
     mutationFn: () => api.post<{ ok: boolean; message: string; googleReviews: GoogleReviewsSettings }>('/settings/google-reviews/test'),
     onSuccess: (r) => qc.setQueryData(googleReviewsKey, r.googleReviews),
+  })
+}
+
+const googleAdsFeedKey = [...settingKeys.all, 'google-ads-feed'] as const
+
+/** Needs "Integrations". */
+export function useGoogleAdsFeed(enabled = true) {
+  return useQuery({
+    queryKey: googleAdsFeedKey,
+    queryFn: () => api.get<{ feed: GoogleAdsFeed }>('/settings/google-ads-feed').then((r) => r.feed),
+    enabled,
+  })
+}
+
+export function useUpdateGoogleAdsFeed() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: Partial<Pick<GoogleAdsFeed, 'enabled' | 'bookingConversion' | 'leadConversion'>>) =>
+      api.patch<{ feed: GoogleAdsFeed }>('/settings/google-ads-feed', body).then((r) => r.feed),
+    onSuccess: (feed) => qc.setQueryData(googleAdsFeedKey, feed),
+  })
+}
+
+export function useNewGoogleAdsFeedPassword() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post<{ password: string; feed: GoogleAdsFeed }>('/settings/google-ads-feed/password'),
+    onSuccess: (r) => qc.setQueryData(googleAdsFeedKey, r.feed),
   })
 }
 

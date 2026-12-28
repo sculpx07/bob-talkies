@@ -6,10 +6,11 @@ import { useUpdateNotificationSettings } from './api'
 import { CHANNEL_LABELS, EVENT_LABELS, saveProblems } from './labels'
 import type { CustomerEvent, MessageSet, NotificationSettings } from './types'
 
-const EVENTS: CustomerEvent[] = ['booking_confirmed', 'payment_received', 'reminder', 'booking_cancelled']
+const EVENTS: CustomerEvent[] = ['booking_confirmed', 'payment_failed', 'payment_received', 'reminder', 'booking_cancelled']
 
 const WHEN: Record<CustomerEvent, string> = {
   booking_confirmed: 'When a booking is confirmed (online payment, or confirmed by staff).',
+  payment_failed: 'When an online payment was started but the slot hold ran out unpaid (Settings → Booking rules → slot hold). {{retryLink}} opens the booking with their details filled in. Not sent if they booked again.',
   payment_received: 'When a later payment is recorded on a confirmed booking, e.g. the balance.',
   reminder: 'Before the slot starts. Not sent for bookings made inside that window: they just got their confirmation.',
   booking_cancelled: 'When a confirmed booking is cancelled.',

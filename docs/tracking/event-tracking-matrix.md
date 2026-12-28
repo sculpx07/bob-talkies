@@ -18,7 +18,8 @@ So a click on "Pay" is `payment_initiated` (a website event), and `payment_succe
 | **BOB backend** (the `trackingevents` collection) | Every website event and every outcome event | Website events: always, unless the visitor declined cookies. Outcome events: always |
 | **Google Tag Manager** (the `dataLayer`) | Every website event, plus a browser copy of three outcomes | Only after the visitor accepts cookies |
 | **GA4, Google Ads, Meta Pixel** | Page views and confirmed bookings if their IDs are set in admin; otherwise whatever the GTM tags forward | See below |
-| **Meta Conversions API** (from the backend) | Confirmed website bookings, for visitors who allowed marketing cookies | When switched on in admin |
+| **Meta Conversions API** (from the backend) | Confirmed website bookings and qualified leads, for visitors who allowed marketing cookies | When switched on in admin |
+| **Google Ads** (collects two files from the backend) | Confirmed bookings and qualified leads from a Google ad click, and corrections for cancelled or refunded bookings, for visitors who allowed marketing cookies | When switched on in **Admin → Settings → Website → Google Ads: confirmed bookings** |
 | **Sculpx CRM** | Leads, bookings and payments, each with its campaign data | Through the existing sync |
 
 ## Where to set up each tag
@@ -68,6 +69,7 @@ The Meta Conversions API is switched on separately and needs the Pixel ID in adm
 |---|---|---|---|
 | `submit_enquiry` | An enquiry form is saved as a lead | None | Lead ID, `source` |
 | `request_callback` | A "Get a call back" form on a campaign page is saved. `submit_enquiry` is recorded too | None | Lead ID, `source` |
+| `qualified_lead` | Staff give the lead the status **Qualified** in Sculpx CRM (status code `QUALIFIED`) | None | Lead ID, `source` |
 | `payment_success` | A payment is recorded on a booking, online or by staff | The amount of that payment | Payment reference, `method`, booking number |
 | `booking_confirmed` | A booking becomes confirmed | Booking total | Booking number, date, guests, add-on value, coupon |
 | `booking_cancelled_or_refunded` | A booking is cancelled, or a refund is completed | Cancelled: booking total. Refunded: the refund amount | `kind` (`cancelled` or `refunded`), amount paid |
@@ -151,8 +153,8 @@ Outcome events are business records, so the backend records them in every case.
 |---|---|
 | A call that connected, was missed, or its length | Needs the phone or IVR provider. Only the click is recorded here |
 | An inbound WhatsApp conversation | Needs the WhatsApp Business provider. Only the click is recorded here |
-| Sending bookings to Google Ads from a server | The events and IDs are ready; the sending itself is not built |
-| Sending qualified leads, cancellations or refunds to Meta | Only confirmed bookings are sent |
+| Google ad clicks on iPhones that carry only `gbraid` or `wbraid` | Google's file format documents no column for them. They are saved on the booking, but are not in the Google Ads files |
+| Cancellations and refunds sent to Meta | Meta has no way to take a purchase back. They are in our own reports |
 | Ad spend, impressions and clicks | Come from Google and Meta, not from the website. Upload their CSV exports in **Admin → Reports → Marketing** |
 | Bookings taken by phone | They have a source only when staff link the booking to its enquiry |
 
