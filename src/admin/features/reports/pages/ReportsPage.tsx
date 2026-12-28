@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { BadgePercent, CalendarCheck, Download, IndianRupee, Receipt, Ticket, Wallet } from 'lucide-react'
 import { PageHeader } from '@/admin/components/layout/PageHeader'
+import { useAuth } from '@/admin/auth/AuthProvider'
+import { PERMISSIONS, type Permission } from '@/admin/types/permissions'
 import { Delta } from '@/admin/components/charts'
 import { Card, CardBody, CardHeader, REPORT_CARDS, RevenueChart, SOFT_FIELDS, StatCard } from '../components/reportStyle'
 import { Button, ErrorState, LoadingBlock, SegmentedControl, useToast } from '@/admin/components/ui'
@@ -27,21 +29,25 @@ const METRICS: { value: Metric; label: string; title: string; description: strin
 ]
 
 type View = 'sales' | 'website' | 'marketing'
-const VIEWS: { value: View; label: string }[] = [
-  { value: 'sales', label: 'Sales' },
-  { value: 'website', label: 'Website' },
-  { value: 'marketing', label: 'Marketing' },
+/** the tabs, and the permission each one needs */
+const VIEWS: { value: View; label: string; permission: Permission }[] = [
+  { value: 'sales', label: 'Sales', permission: PERMISSIONS.REPORTS_VIEW },
+  { value: 'website', label: 'Website', permission: PERMISSIONS.REPORTS_VIEW },
+  { value: 'marketing', label: 'Marketing', permission: PERMISSIONS.MARKETING_VIEW },
 ]
 
 /** Sales, occupancy, add-ons, offers and leads for any date range, with CSV export; website traffic; and campaign results. */
 export default function ReportsPage() {
   const toast = useToast()
+  const { can } = useAuth()
+  const views = VIEWS.filter((v) => can(v.permission))
   const initial = presetRange('last30')
   const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales', platform: '', type: '', campaign: '', occasion: '', owner: '' })
   const [metric, setMetric] = useState<Metric>('revenuePaise')
   const range = { from: f.from, to: f.to, ...(f.theatre && { theatre: f.theatre }) }
   const invalid = f.to < f.from
-  const view: View = f.view === 'website' || f.view === 'marketing' ? f.view : 'sales'
+  // the page needs one of the permissions, so there is always a first tab
+  const { value: view } = views.find((v) => v.value === f.view) ?? views[0]
   const marketingQuery = { ...range, platform: f.platform || undefined, type: f.type || undefined, campaign: f.campaign || undefined, occasion: f.occasion || undefined, owner: f.owner || undefined }
   const query = useReportSummary(range, !invalid && view === 'sales')
   const exporter = useExportBookings()
@@ -68,8 +74,8 @@ export default function ReportsPage() {
           : s ? `${rangeLabel(s.range.from, s.range.to)} · compared with ${rangeLabel(s.previousRange.from, s.previousRange.to)}` : 'Sales, occupancy and leads.'}
         actions={
           <>
-            <SegmentedControl label="Report" options={VIEWS} value={view} onChange={(v) => setFilters({ view: v })} />
-            {view === 'sales' && (
+            {views.length > 1 && <SegmentedControl label="Report" options={views} value={view} onChange={(v) => setFilters({ view: v })} />}
+            {view === 'sales' && can(PERMISSIONS.REPORTS_EXPORT) && (
               <Button variant="secondary" className="!rounded-full border-slate-200 px-5" leftIcon={<Download className="h-4 w-4" />} onClick={exportCsv} loading={exporter.isPending} disabled={invalid}>
                 Export bookings (CSV)
               </Button>

@@ -188,12 +188,12 @@ export function TrackingLinksTab() {
         <div className="flex items-center justify-end gap-1">
           <IconButton label={`Copy the link of ${l.name}`} onClick={() => copy(l.url)}><Copy className="h-4 w-4" /></IconButton>
           <IconButton label={`QR code of ${l.name}`} onClick={() => setShowingQr(l)}><QrCode className="h-4 w-4" /></IconButton>
-          <Can permission={[PERMISSIONS.OFFERS_EDIT, PERMISSIONS.OFFERS_DELETE]}>
+          <Can permission={[PERMISSIONS.CAMPAIGNS_EDIT, PERMISSIONS.CAMPAIGNS_DELETE]}>
             <Menu
               trigger={<IconButton label={`Actions for ${l.name}`}><MoreHorizontal className="h-4 w-4" /></IconButton>}
               items={[
-                ...(can(PERMISSIONS.OFFERS_EDIT) ? [{ label: 'Edit', icon: <Pencil />, onSelect: () => setEditing(l) }] : []),
-                ...(can(PERMISSIONS.OFFERS_DELETE) ? [{ label: 'Delete', icon: <Trash2 />, danger: true, onSelect: () => setDeleting(l) }] : []),
+                ...(can(PERMISSIONS.CAMPAIGNS_EDIT) ? [{ label: 'Edit', icon: <Pencil />, onSelect: () => setEditing(l) }] : []),
+                ...(can(PERMISSIONS.CAMPAIGNS_DELETE) ? [{ label: 'Delete', icon: <Trash2 />, danger: true, onSelect: () => setDeleting(l) }] : []),
               ]}
             />
           </Can>
@@ -210,7 +210,7 @@ export function TrackingLinksTab() {
           <span className="text-sm text-slate-400">to</span>
           <Input type="date" aria-label="To" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="w-36" />
         </div>
-        <Can permission={PERMISSIONS.OFFERS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>New link</Button></Can>
+        <Can permission={PERMISSIONS.CAMPAIGNS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>New link</Button></Can>
       </div>
       <p className="mb-4 max-w-3xl text-sm text-slate-600">
         A scan is one opening of the link or its QR code, including your own tests. Sessions, enquiries and bookings are those whose latest source is the link's tags; visitors who declined cookies are not counted in sessions.

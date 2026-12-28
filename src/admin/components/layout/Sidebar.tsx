@@ -20,7 +20,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="flex-1 space-y-6 overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {NAV_SECTIONS.map((section, i) => {
-          const items = section.items.filter((item) => can(item.permission) && !(item.hideWhenCrmManaged && crmManaged))
+          const items = section.items.filter((item) => can(...item.anyOf) && !(item.hideWhenCrmManaged && crmManaged))
           if (!items.length) return null
           return (
             <div key={section.title ?? i}>

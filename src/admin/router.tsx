@@ -57,7 +57,7 @@ const guard = (anyOf: Permission[], element: ReactNode) => <RequirePermission an
 function HomeRoute() {
   const { can } = useAuth()
   if (can(P.DASHBOARD_VIEW)) return <DashboardPage />
-  const first = NAV_ITEMS.find((item) => item.path !== '/' && can(item.permission))
+  const first = NAV_ITEMS.find((item) => item.path !== '/' && can(...item.anyOf))
   return first ? <Navigate to={first.path} replace /> : guard([P.DASHBOARD_VIEW], null)
 }
 
@@ -93,12 +93,11 @@ const builtRoutes: RouteObject[] = [
     ],
   },
   {
-    // campaign tools sit with offers, so they use the Offers permissions
     path: 'campaigns',
     children: [
-      { index: true, element: guard([P.OFFERS_VIEW], <CampaignsPage />) },
-      { path: 'pages/new', element: guard([P.OFFERS_CREATE], <LandingPageEditorPage />) },
-      { path: 'pages/:id', element: guard([P.OFFERS_VIEW], <LandingPageEditorPage />) },
+      { index: true, element: guard([P.CAMPAIGNS_VIEW], <CampaignsPage />) },
+      { path: 'pages/new', element: guard([P.CAMPAIGNS_CREATE], <LandingPageEditorPage />) },
+      { path: 'pages/:id', element: guard([P.CAMPAIGNS_VIEW], <LandingPageEditorPage />) },
     ],
   },
   { path: 'settings', element: guard([P.SETTINGS_VIEW], <SettingsPage />) },
@@ -117,7 +116,7 @@ const builtRoutes: RouteObject[] = [
       { path: ':id', element: guard([P.LEADS_VIEW], <HideWhenCrmManaged><LeadDetailPage /></HideWhenCrmManaged>) },
     ],
   },
-  { path: 'abandoned-bookings', element: guard([P.LEADS_VIEW], <AbandonedBookingsPage />) },
+  { path: 'abandoned-bookings', element: guard([P.ABANDONED_VIEW], <AbandonedBookingsPage />) },
   {
     path: 'broadcasts',
     children: [
@@ -127,7 +126,7 @@ const builtRoutes: RouteObject[] = [
   },
   { path: 'payments', element: guard([P.PAYMENTS_VIEW], <PaymentsPage />) },
   { path: 'rewards', element: guard([P.REWARDS_VIEW], <RewardsPage />) },
-  { path: 'reports', element: guard([P.REPORTS_VIEW], <ReportsPage />) },
+  { path: 'reports', element: guard([P.REPORTS_VIEW, P.MARKETING_VIEW], <ReportsPage />) },
   { path: 'packages', element: guard([P.PACKAGES_VIEW], <PackagesPage />) },
   { path: 'reviews', element: guard([P.REVIEWS_VIEW], <ReviewsPage />) },
   { path: 'content', element: guard([P.CONTENT_VIEW], <ContentPage />) },
@@ -159,7 +158,7 @@ const builtPaths = new Set(['/', '/theatres', '/slots', '/addons', '/offers', '/
 
 const placeholderRoutes: RouteObject[] = NAV_ITEMS.filter((item) => !builtPaths.has(item.path)).map((item) => ({
   path: `${item.path.slice(1)}/*`,
-  element: guard([item.permission], <PlaceholderPage item={item} />),
+  element: guard(item.anyOf, <PlaceholderPage item={item} />),
 }))
 
 export const router = createBrowserRouter(

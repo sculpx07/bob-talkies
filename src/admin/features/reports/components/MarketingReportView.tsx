@@ -146,8 +146,8 @@ export function MarketingReportView({ query, onChange, enabled }: {
         {select('Occasion', 'occasion', 'All occasions', m.options.occasions.map((o) => ({ value: o, label: words(o) })))}
         {select('Lead owner', 'owner', 'All lead owners', m.options.owners.map((o) => ({ value: o, label: o })))}
         <div className="ml-auto flex flex-wrap gap-2">
-          {can(PERMISSIONS.OFFERS_EDIT) && <Button variant="secondary" leftIcon={<Upload className="h-4 w-4" />} onClick={() => setUploading(true)}>Upload ad spend</Button>}
-          {can(PERMISSIONS.REPORTS_EXPORT) && (
+          {can(PERMISSIONS.MARKETING_SPEND) && <Button variant="secondary" leftIcon={<Upload className="h-4 w-4" />} onClick={() => setUploading(true)}>Upload ad spend</Button>}
+          {can(PERMISSIONS.MARKETING_EXPORT) && (
             <>
               <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={() => exportCsv('campaigns')} disabled={exporter.isPending}>Campaigns CSV</Button>
               <Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={() => exportCsv('records')} disabled={exporter.isPending}>Leads & bookings CSV</Button>

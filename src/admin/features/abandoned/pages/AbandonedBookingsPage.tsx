@@ -141,7 +141,7 @@ export default function AbandonedBookingsPage() {
       <PageHeader
         title="Abandoned bookings"
         description="Website booking forms that visitors started, and how far each one got."
-        actions={<Can permission={PERMISSIONS.REPORTS_EXPORT}><Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCsv} loading={exporting}>Export CSV</Button></Can>}
+        actions={<Can permission={PERMISSIONS.ABANDONED_EXPORT}><Button variant="secondary" leftIcon={<Download className="h-4 w-4" />} onClick={exportCsv} loading={exporting}>Export CSV</Button></Can>}
       />
 
       <Card className="overflow-hidden">

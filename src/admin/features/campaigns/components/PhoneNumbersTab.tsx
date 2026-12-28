@@ -89,7 +89,7 @@ export function PhoneNumbersTab() {
   const remove = useDeleteCampaignNumber()
   const [editing, setEditing] = useState<CampaignNumber | 'new' | null>(null)
   const [deleting, setDeleting] = useState<CampaignNumber | null>(null)
-  const canEdit = can(PERMISSIONS.OFFERS_EDIT)
+  const canEdit = can(PERMISSIONS.CAMPAIGNS_EDIT)
 
   const columns: Column<CampaignNumber>[] = [
     { key: 'label', header: 'Number', cell: (n) => <div><p className="font-medium text-slate-900">{n.label}</p><p className="text-xs text-slate-500">{n.phone}{n.whatsappNumber ? ` · WhatsApp ${n.whatsappNumber}` : ''}</p></div> },
@@ -107,12 +107,12 @@ export function PhoneNumbersTab() {
       header: '',
       align: 'right',
       cell: (n) => (
-        <Can permission={[PERMISSIONS.OFFERS_EDIT, PERMISSIONS.OFFERS_DELETE]}>
+        <Can permission={[PERMISSIONS.CAMPAIGNS_EDIT, PERMISSIONS.CAMPAIGNS_DELETE]}>
           <Menu
             trigger={<IconButton label={`Actions for ${n.label}`}><MoreHorizontal className="h-4 w-4" /></IconButton>}
             items={[
               ...(canEdit ? [{ label: 'Edit', icon: <Pencil />, onSelect: () => setEditing(n) }] : []),
-              ...(can(PERMISSIONS.OFFERS_DELETE) ? [{ label: 'Delete', icon: <Trash2 />, danger: true, onSelect: () => setDeleting(n) }] : []),
+              ...(can(PERMISSIONS.CAMPAIGNS_DELETE) ? [{ label: 'Delete', icon: <Trash2 />, danger: true, onSelect: () => setDeleting(n) }] : []),
             ]}
           />
         </Can>
@@ -127,7 +127,7 @@ export function PhoneNumbersTab() {
           Give a campaign its own phone number. Visitors who arrive from that campaign see it everywhere on the website, so a call to that number came from that campaign.
           Calls themselves are counted by your phone provider; the website records the click.
         </p>
-        <Can permission={PERMISSIONS.OFFERS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add number</Button></Can>
+        <Can permission={PERMISSIONS.CAMPAIGNS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>Add number</Button></Can>
       </div>
       <Card className="border-0 bg-transparent shadow-none">
         <div className={ROW_CARDS}>

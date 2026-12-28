@@ -31,6 +31,18 @@ export const PERMISSIONS = {
   REPORTS_VIEW: 'reports.view',
   REPORTS_EXPORT: 'reports.export',
 
+  ABANDONED_VIEW: 'abandoned.view',
+  ABANDONED_EXPORT: 'abandoned.export',
+
+  CAMPAIGNS_VIEW: 'campaigns.view',
+  CAMPAIGNS_CREATE: 'campaigns.create',
+  CAMPAIGNS_EDIT: 'campaigns.edit',
+  CAMPAIGNS_DELETE: 'campaigns.delete',
+
+  MARKETING_VIEW: 'marketing.view',
+  MARKETING_SPEND: 'marketing.spend',
+  MARKETING_EXPORT: 'marketing.export',
+
   THEATRES_VIEW: 'theatres.view',
   THEATRES_CREATE: 'theatres.create',
   THEATRES_EDIT: 'theatres.edit',

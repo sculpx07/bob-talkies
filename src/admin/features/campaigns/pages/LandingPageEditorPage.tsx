@@ -177,7 +177,7 @@ export default function LandingPageEditorPage() {
   const [copied, setCopied] = useState(false)
 
   const page = query.data
-  const readOnly = isNew ? !can(PERMISSIONS.OFFERS_CREATE) : !can(PERMISSIONS.OFFERS_EDIT)
+  const readOnly = isNew ? !can(PERMISSIONS.CAMPAIGNS_CREATE) : !can(PERMISSIONS.CAMPAIGNS_EDIT)
   const defaults = useMemo(() => (page ? landingToForm(page) : emptyLandingForm()), [page])
 
   // Visual only: the action bar slides in once the form is edited or the end of the form is reached.
@@ -264,7 +264,7 @@ export default function LandingPageEditorPage() {
             {published && (
               <a href={`/lp/${page.slug}`} target="_blank" rel="noreferrer"><Button variant="secondary" leftIcon={<ExternalLink className="h-4 w-4" />}>View page</Button></a>
             )}
-            <Can permission={PERMISSIONS.OFFERS_EDIT}>
+            <Can permission={PERMISSIONS.CAMPAIGNS_EDIT}>
               <Button
                 variant={published ? 'secondary' : 'primary'}
                 leftIcon={published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -279,7 +279,7 @@ export default function LandingPageEditorPage() {
                 {published ? 'Unpublish' : 'Publish'}
               </Button>
             </Can>
-            <Can permission={PERMISSIONS.OFFERS_DELETE}>
+            <Can permission={PERMISSIONS.CAMPAIGNS_DELETE}>
               <Menu
                 trigger={<IconButton label="More actions" variant="secondary"><MoreHorizontal className="h-4 w-4" /></IconButton>}
                 items={[{ label: 'Delete page', icon: <Trash2 />, danger: true, onSelect: confirmDelete.open }]}

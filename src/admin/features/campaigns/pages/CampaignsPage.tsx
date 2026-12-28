@@ -70,7 +70,7 @@ function LandingPagesTab() {
         <div className="w-40"><Select className={PILL_SELECT} aria-label="Status" value={filters.status} onChange={(e) => setFilters({ status: e.target.value })} placeholder="Any status" options={STATUS_OPTIONS} /></div>
         {hasFilters && <Button variant="ghost" size="sm" onClick={resetFilters}>Clear filters</Button>}
         <div className="ml-auto">
-          <Can permission={PERMISSIONS.OFFERS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => navigate('/campaigns/pages/new')}>New landing page</Button></Can>
+          <Can permission={PERMISSIONS.CAMPAIGNS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => navigate('/campaigns/pages/new')}>New landing page</Button></Can>
         </div>
       </div>
       <Card className="border-0 bg-transparent shadow-none">

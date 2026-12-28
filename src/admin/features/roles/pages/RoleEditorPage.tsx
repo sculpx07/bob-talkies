@@ -120,7 +120,7 @@ function RoleEditor({ role, groups }: { role?: RoleRecord; groups: NonNullable<R
               <h2 id="perm-heading" className="text-lg font-semibold tracking-tight text-slate-900">Permissions</h2>
               <p className="flex items-center gap-1.5 text-xs text-slate-500">
                 <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                Any permission of a section also gives its View. Unticking View clears the section.
+                Each card is one page of this panel. Tick only what the person needs: other pages stay hidden. Any tick also gives that page's View.
               </p>
             </div>
             <p className="text-sm font-medium text-slate-700">

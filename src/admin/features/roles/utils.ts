@@ -24,6 +24,13 @@ export function togglePermission(current: Permission[], group: PermissionGroup, 
   return [...set]
 }
 
+/** The groups under their section headings, both in the order they come. */
+export function bySection(groups: PermissionGroup[]): { section: string; groups: PermissionGroup[] }[] {
+  const sections = new Map<string, PermissionGroup[]>()
+  for (const g of groups) sections.set(g.section, [...(sections.get(g.section) ?? []), g])
+  return [...sections].map(([section, list]) => ({ section, groups: list }))
+}
+
 /** Every permission of a module on, or all off. Keys the person cannot give are left as they were. */
 export function toggleGroup(current: Permission[], group: PermissionGroup, on: boolean, canGrant: (key: Permission) => boolean): Permission[] {
   const set = new Set(current)

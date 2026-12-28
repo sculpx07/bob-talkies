@@ -21,9 +21,13 @@ export interface RoleInput {
   permissions: Permission[]
 }
 
-/** GET /roles/permissions: every permission, grouped by module, with labels. */
+/** GET /roles/permissions: one group per admin page, with labels and what each permission gives. */
 export interface PermissionGroup {
   key: string
+  /** heading the group sits under, e.g. "Marketing" */
+  section: string
   label: string
-  permissions: Array<{ key: Permission; label: string; description?: string }>
+  /** the page it is about */
+  description: string
+  permissions: Array<{ key: Permission; label: string; description: string }>
 }

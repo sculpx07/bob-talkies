@@ -171,7 +171,7 @@ export function CalendarTab() {
   const [newDay, setNewDay] = useState<string>()
   const [deleting, setDeleting] = useState<CampaignPlan | null>(null)
   const addOn = (day?: string) => { setNewDay(day); setEditing('new') }
-  const canEdit = can(PERMISSIONS.OFFERS_EDIT)
+  const canEdit = can(PERMISSIONS.CAMPAIGNS_EDIT)
 
   const columns: Column<CampaignPlan>[] = [
     {
@@ -213,12 +213,12 @@ export function CalendarTab() {
       header: '',
       align: 'right',
       cell: (p) => (
-        <Can permission={[PERMISSIONS.OFFERS_EDIT, PERMISSIONS.OFFERS_DELETE]}>
+        <Can permission={[PERMISSIONS.CAMPAIGNS_EDIT, PERMISSIONS.CAMPAIGNS_DELETE]}>
           <Menu
             trigger={<IconButton label={`Actions for ${p.name}`}><MoreHorizontal className="h-4 w-4" /></IconButton>}
             items={[
               ...(canEdit ? [{ label: 'Edit', icon: <Pencil />, onSelect: () => setEditing(p) }] : []),
-              ...(can(PERMISSIONS.OFFERS_DELETE) ? [{ label: 'Delete', icon: <Trash2 />, danger: true, onSelect: () => setDeleting(p) }] : []),
+              ...(can(PERMISSIONS.CAMPAIGNS_DELETE) ? [{ label: 'Delete', icon: <Trash2 />, danger: true, onSelect: () => setDeleting(p) }] : []),
             ]}
           />
         </Can>
@@ -234,11 +234,11 @@ export function CalendarTab() {
         <h2 className="text-lg font-semibold text-slate-900">{format(month, 'MMMM yyyy')}</h2>
         <Button variant="secondary" size="sm" className={PILL_SECONDARY} onClick={() => setMonth(startOfMonth(new Date()))}>Today</Button>
         <div className="ml-auto">
-          <Can permission={PERMISSIONS.OFFERS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => addOn()}>Add campaign</Button></Can>
+          <Can permission={PERMISSIONS.CAMPAIGNS_CREATE}><Button className={PILL_BUTTON} leftIcon={<Plus className="h-4 w-4" />} onClick={() => addOn()}>Add campaign</Button></Can>
         </div>
       </div>
 
-      <MonthStrip month={month} plans={query.data ?? []} onOpen={canEdit ? setEditing : undefined} onPickDay={can(PERMISSIONS.OFFERS_CREATE) ? addOn : undefined} />
+      <MonthStrip month={month} plans={query.data ?? []} onOpen={canEdit ? setEditing : undefined} onPickDay={can(PERMISSIONS.CAMPAIGNS_CREATE) ? addOn : undefined} />
 
       <Card className="border-0 bg-transparent shadow-none">
         <div className={ROW_CARDS}>
