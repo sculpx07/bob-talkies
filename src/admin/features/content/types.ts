@@ -152,19 +152,37 @@ interface LandingHeading {
   titleHighlight: string
 }
 
-/** Texts, videos and phone number of the landing website (bob-admin src/models/landingContent.model.js). */
+/** Texts, logo, videos and phone number of the landing website (bob-admin src/models/landingContent.model.js). */
 export interface LandingContent {
+  /** '' = the built-in logo */
+  branding: { logo: string }
+  /** '' = the link is not shown */
+  nav: { theatres: string; celebrations: string; steps: string }
+  buttons: { whatsapp: string; call: string }
+  /** what the WhatsApp buttons write; {name} = the theatre or celebration */
+  messages: { general: string; book: string; theatre: string; allTheatres: string; celebration: string; vibeHall: string; vibeHallGroup: string; enquiry: string }
   /** '' = the number in Settings → Contact */
   contact: { city: string; phone: string; whatsappNumber: string }
   hero: LandingHeading & { eyebrow: string; subtitle: string; video: string; poster: string }
   enquiry: LandingHeading & { eyebrow: string; note: string }
-  vibeHall: LandingHeading & { enabled: boolean; eyebrow: string; titleEnd: string; text: string; badge: string; badgeNote: string; specs: string[]; video: string }
-  theatres: LandingHeading & { subtitle: string; buttonText: string }
-  celebrations: LandingHeading & { eyebrow: string; titleEnd: string }
-  steps: LandingHeading & { eyebrow: string; items: Array<{ title: string; text: string }> }
-  reviews: LandingHeading & { enabled: boolean }
+  form: {
+    nameLabel: string; namePlaceholder: string
+    phoneLabel: string; phonePlaceholder: string
+    emailLabel: string; emailPlaceholder: string
+    eventLabel: string; eventPlaceholder: string; otherEvent: string
+    dateLabel: string
+    buttonText: string; consentText: string; successText: string; failureText: string
+    /** "+91" */
+    countryCodes: string[]
+  }
+  popup: { enabled: boolean; delaySeconds: number }
+  vibeHall: LandingHeading & { enabled: boolean; eyebrow: string; titleEnd: string; text: string; badge: string; badgeNote: string; specs: string[]; groupButtonText: string; video: string }
+  theatres: LandingHeading & { subtitle: string; guestsLabel: string; buttonText: string }
+  celebrations: LandingHeading & { eyebrow: string; titleEnd: string; buttonText: string }
+  steps: LandingHeading & { eyebrow: string; stepLabel: string; items: Array<{ title: string; text: string }> }
+  reviews: LandingHeading & { enabled: boolean; buttonText: string }
   cta: LandingHeading & { badge: string; text: string; points: string[] }
-  footer: { text: string }
+  footer: { text: string; menuTitle: string; contactTitle: string; whatsappText: string; copyright: string }
   updatedBy?: UserRef | null
   updatedAt?: string
 }
