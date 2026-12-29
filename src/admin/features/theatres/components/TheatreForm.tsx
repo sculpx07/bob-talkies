@@ -9,6 +9,7 @@ import { useSettings } from '@/admin/features/settings/api'
 import type { AdvanceMode } from '../types'
 import { CharCount, SeoPreview } from '@/admin/components/ui/SeoPreview'
 import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
+import { ColorField } from '@/admin/features/content/components/HomeFields'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { slugify } from '@/admin/lib/utils/slugify'
 import { THEATRE_FIELD_MAP, THEATRE_FORM_FIELDS, theatreFormSchema, type TheatreFormValues } from '../schema'
@@ -220,6 +221,18 @@ export function TheatreForm({ defaultValues, previousSlugs = [], submitLabel, on
             )}
           </FormField>
         </FullWidth>
+      </FormSection>
+
+      <FormSection title="Theme" description="The line and colour of this theatre's card on the landing page.">
+        <FormField label="Theme name" hint="Empty hides the line" error={errors.theme?.name?.message}>
+          {(f) => <Input {...f} placeholder="e.g. Heavenly Cloud Theme" {...register('theme.name')} />}
+        </FormField>
+        <FormField label="Emoji" error={errors.theme?.emoji?.message}>
+          {(f) => <Input {...f} {...register('theme.emoji')} />}
+        </FormField>
+        <FormField label="Colour" error={errors.theme?.color?.message}>
+          {(f) => <Controller control={control} name="theme.color" render={({ field }) => <ColorField {...f} value={field.value} onChange={field.onChange} />} />}
+        </FormField>
       </FormSection>
 
       <FormSection title="SEO" description="How this theatre's page appears in Google and when shared. Leave empty to use the name, description and first picture.">

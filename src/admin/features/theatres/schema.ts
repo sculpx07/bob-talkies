@@ -36,6 +36,7 @@ export const theatreFormSchema = z
     /** rupees, used when advanceMode is "fixed" */
     advanceAmount: z.number().or(z.nan()),
     videoUrl: z.string().trim().refine((v) => !v || /^https?:\/\/\S+$/.test(v), 'Enter a full URL starting with http'),
+    theme: z.object({ name: text(60), emoji: text(16), color: z.string().regex(/^#[0-9a-f]{6}$/i, 'Pick a colour') }),
     seoTitle: text(SEO_TITLE_MAX),
     seoDescription: text(SEO_DESCRIPTION_MAX),
     ogImage: z.string().trim().refine((v) => !v || /^https?:\/\/\S+$/.test(v), 'Enter a full URL starting with http'),
@@ -76,6 +77,7 @@ export const emptyTheatreForm: TheatreFormValues = {
   weekdayPrice: NaN, weekendPrice: NaN,
   extraGuestPrice: 0,
   durationNote: '', advanceMode: 'default', advancePercent: NaN, advanceAmount: NaN, videoUrl: '',
+  theme: { name: '', emoji: '', color: '#f5c76a' },
   seoTitle: '', seoDescription: '', ogImage: '', currentOffer: '', locationId: LOCATIONS[0].id,
   sortOrder: 0, isActive: true,
 }
@@ -94,6 +96,7 @@ export function theatreToForm(t: Theatre): TheatreFormValues {
     advancePercent: t.advance?.percent ?? NaN,
     advanceAmount: t.advance?.amountPaise ? Number(paiseToRupees(t.advance.amountPaise)) : NaN,
     videoUrl: t.videoUrl,
+    theme: { name: t.theme?.name ?? '', emoji: t.theme?.emoji ?? '', color: t.theme?.color ?? '#f5c76a' },
     seoTitle: t.seoTitle ?? '', seoDescription: t.seoDescription ?? '', ogImage: t.ogImage ?? '',
     currentOffer: t.currentOffer, locationId: t.locationId,
     sortOrder: t.sortOrder, isActive: t.isActive,

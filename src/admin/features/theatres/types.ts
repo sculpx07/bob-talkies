@@ -27,6 +27,8 @@ export interface Theatre {
   advance: TheatreAdvance
   images: string[]
   videoUrl: string
+  /** its card on the landing page; name '' = no theme line */
+  theme: { name: string; emoji: string; color: string }
   /** search-result title / description and share image; '' = made from the name, description and first image */
   seoTitle: string
   seoDescription: string

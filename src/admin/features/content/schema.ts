@@ -7,13 +7,13 @@ import {
 
 /** Form rules. Limits mirror the backend (bob-admin src/validators/content.validator.js). */
 
-const link = z
+export const link = z
   .string()
   .trim()
   .max(600)
   .refine((v) => v === '' || v.startsWith('/') || /^https?:\/\/\S+$/i.test(v), 'Enter a web address (https://…) or a path starting with /')
 
-const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean)
+export const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean)
 
 // ---------------------------------------------------------------- celebrations
 
@@ -49,6 +49,7 @@ export const celebrationFormSchema = z.object({
   featured: z.boolean(),
   featureImage: link,
   showInMenu: z.boolean(),
+  showOnLanding: z.boolean(),
   isActive: z.boolean(),
 })
 
@@ -80,6 +81,7 @@ export const celebrationToForm = (c?: Celebration, kind: OccasionKind = 'celebra
   featured: c?.featured ?? false,
   featureImage: c?.featureImage ?? '',
   showInMenu: c?.showInMenu ?? true,
+  showOnLanding: c?.showOnLanding ?? true,
   isActive: c?.isActive ?? true,
 })
 
@@ -167,8 +169,8 @@ export const formToSurpriseIdea = ({ slug, ...v }: SurpriseIdeaFormValues, isNew
 
 // ---------------------------------------------------------------- home page: section headings
 
-const words = (max: number) => z.string().trim().max(max)
-const needed = (max: number, what: string) => z.string().trim().min(1, `Enter the ${what}`).max(max)
+export const words = (max: number) => z.string().trim().max(max)
+export const needed = (max: number, what: string) => z.string().trim().min(1, `Enter the ${what}`).max(max)
 const neededLink = link.refine((v) => v !== '', 'Enter where it leads, e.g. /personalise')
 
 export const homeContentFormSchema = z.object({

@@ -128,6 +128,11 @@ export function CelebrationFormModal({ open, onOpenChange, celebration, readOnly
             <Controller control={control} name="showInMenu" render={({ field }) => (
               <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="In the Celebrations menu" description="Off keeps the page and booking choice." />
             )} />
+            {chosenKind === 'celebration' && (
+              <Controller control={control} name="showOnLanding" render={({ field }) => (
+                <Switch checked={field.value} onChange={field.onChange} disabled={readOnly} label="On the landing page" description="A card there, and a choice in its enquiry form." />
+              )} />
+            )}
           </div>
 
           <h3 className="border-b border-slate-100 pb-1 text-sm font-semibold text-slate-900">Page</h3>

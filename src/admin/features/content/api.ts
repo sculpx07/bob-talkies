@@ -3,8 +3,9 @@ import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
 import type {
   Celebration, CelebrationInput, ExperienceCategory, ExperienceCategoryInput, GalleryPhoto, GalleryPhotoInput, GalleryTab, GalleryTabInput, HomeContent, MomentPhoto, MomentPhotoInput,
-  InstagramReel, InstagramReelInput, SurpriseIdea, SurpriseIdeaInput,
+  InstagramReel, InstagramReelInput, LandingContent, SurpriseIdea, SurpriseIdeaInput,
 } from './types'
+import type { LandingContentInput } from './landingSchema'
 
 /*
  * Admin → Website content. The lists are short (tens of items, the gallery a few hundred),
@@ -24,6 +25,7 @@ export const contentKeys = {
   surpriseIdeas: () => [...contentKeys.all, 'surprise-ideas'] as const,
   momentPhotos: () => [...contentKeys.all, 'moment-photos'] as const,
   homeContent: () => [...contentKeys.all, 'home-content'] as const,
+  landingContent: () => [...contentKeys.all, 'landing-content'] as const,
 }
 
 /** Shared create / update / show-hide / reorder / delete hooks for one kind of content. */
@@ -82,6 +84,22 @@ export function useUpdateHomeContent() {
     mutationFn: (input: { experiences?: Partial<HomeContent['experiences']>; personalise?: Partial<HomeContent['personalise']> }) =>
       api.patch<{ homeContent: HomeContent }>('/home-content', input).then((r) => r.homeContent),
     onSuccess: (data) => qc.setQueryData(contentKeys.homeContent(), data),
+  })
+}
+
+/** Texts, videos and phone number of the landing website. */
+export function useLandingContent() {
+  return useQuery({
+    queryKey: contentKeys.landingContent(),
+    queryFn: ({ signal }) => api.get<{ landingContent: LandingContent }>('/landing-content', undefined, signal).then((r) => r.landingContent),
+  })
+}
+
+export function useUpdateLandingContent() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: LandingContentInput) => api.patch<{ landingContent: LandingContent }>('/landing-content', input).then((r) => r.landingContent),
+    onSuccess: (data) => qc.setQueryData(contentKeys.landingContent(), data),
   })
 }
 

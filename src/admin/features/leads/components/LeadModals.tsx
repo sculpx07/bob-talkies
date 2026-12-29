@@ -26,7 +26,7 @@ const PRIORITY_OPTIONS = [{ value: 'high', label: 'High' }, { value: 'normal', l
 
 const leadSchema = z.object({
   name: z.string().trim().min(2, 'Enter a name').max(100),
-  mobile: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number'),
+  mobile: z.string().trim().regex(/^(?:[6-9]\d{9}|\+\d{8,15})$/, 'Enter a 10-digit mobile number, or the number with its country code (+...)'),
   email: z.string().trim().toLowerCase().email('Enter a valid email').or(z.literal('')),
   occasion: z.string(),
   message: z.string().trim().max(1000),

@@ -14,6 +14,7 @@ import { ExperienceCategoryFormModal } from '../components/ExperienceCategoryFor
 import { GalleryPhotoFormModal } from '../components/GalleryPhotoFormModal'
 import { GalleryTabFormModal } from '../components/GalleryTabFormModal'
 import { HomeTextForm } from '../components/HomeTextForm'
+import { LandingTextForm } from '../components/LandingTextForm'
 import { MomentPhotoFormModal } from '../components/MomentPhotoFormModal'
 import { OrderedList } from '../components/OrderedList'
 import { ReelFormModal } from '../components/ReelFormModal'
@@ -71,6 +72,7 @@ export default function ContentPage() {
           { value: 'surprises', label: 'Surprise ideas', count: ideas.data?.length, content: <SurpriseIdeasTab query={ideas} /> },
           { value: 'moments', label: 'Recent celebrations', count: moments.data?.length, content: <MomentPhotosTab query={moments} /> },
           { value: 'home-text', label: 'Home section text', content: <HomeTextForm readOnly={!can(PERMISSIONS.CONTENT_EDIT)} /> },
+          { value: 'landing', label: 'Landing page', content: <LandingTextForm readOnly={!can(PERMISSIONS.CONTENT_EDIT)} /> },
           { value: 'reels', label: 'Instagram reels', count: reels.data?.length, content: <ReelsTab query={reels} /> },
           {
             value: 'gallery',

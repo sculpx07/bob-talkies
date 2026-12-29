@@ -41,6 +41,8 @@ export interface Celebration {
   /** the grid's picture; '' = the card picture, else the top picture */
   featureImage?: string
   showInMenu: boolean
+  /** a card and enquiry choice on the landing website (celebrations only); missing = shown */
+  showOnLanding?: boolean
   isActive: boolean
   sortOrder: number
   createdBy?: UserRef | null
@@ -141,6 +143,28 @@ export interface HomeContent {
     titleEnd: string
     subtitle: string
   }
+  updatedBy?: UserRef | null
+  updatedAt?: string
+}
+
+interface LandingHeading {
+  title: string
+  titleHighlight: string
+}
+
+/** Texts, videos and phone number of the landing website (bob-admin src/models/landingContent.model.js). */
+export interface LandingContent {
+  /** '' = the number in Settings → Contact */
+  contact: { city: string; phone: string; whatsappNumber: string }
+  hero: LandingHeading & { eyebrow: string; subtitle: string; video: string; poster: string }
+  enquiry: LandingHeading & { eyebrow: string; note: string }
+  vibeHall: LandingHeading & { enabled: boolean; eyebrow: string; titleEnd: string; text: string; badge: string; badgeNote: string; specs: string[]; video: string }
+  theatres: LandingHeading & { subtitle: string; buttonText: string }
+  celebrations: LandingHeading & { eyebrow: string; titleEnd: string }
+  steps: LandingHeading & { eyebrow: string; items: Array<{ title: string; text: string }> }
+  reviews: LandingHeading & { enabled: boolean }
+  cta: LandingHeading & { badge: string; text: string; points: string[] }
+  footer: { text: string }
   updatedBy?: UserRef | null
   updatedAt?: string
 }
