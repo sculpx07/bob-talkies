@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Check, Clapperboard, Cake, Monitor, ShieldCheck, Sparkles, Users, Volume2 } from 'lucide-react'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { useTheatres } from '@/features/catalog/api'
 import { VideoLightbox } from '@/components/ui/VideoLightbox'
 
@@ -43,11 +43,7 @@ export default function VibeHallPage() {
 
   return (
     <>
-      <Seo
-        title="Vibe Hall: Private Celebration & Event Venue | BOB Talkies"
-        description="Vibe Hall at BOB Talkies, Kukatpally: a private hall with a 180-inch cinematic screen, 3000W sound and 4K visuals for celebrations, group events and corporate gatherings."
-        canonical="/vibe-hall"
-      />
+      <PageSeo path="/vibe-hall" />
 
       <div className="overflow-x-clip pb-16 md:pb-24">
         {/* 1. HERO: cinematic stage */}

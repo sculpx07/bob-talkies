@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { Seo } from '@/components/seo/Seo'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -215,7 +216,7 @@ export default function MyBookingPage() {
   if (!session?.token) {
     return (
       <>
-        <Seo title="My Booking" description="View and manage your BOB Talkies bookings." canonical="/my-booking" />
+        <PageSeo path="/my-booking" />
         <div style={{
         backgroundColor: '#430948',
         backgroundImage: [

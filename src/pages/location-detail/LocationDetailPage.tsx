@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { Button } from '@/components/ui/Button'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
 import { MapPin, Phone, Clock, Car, ExternalLink } from 'lucide-react'
@@ -10,11 +10,7 @@ export default function LocationDetailPage() {
   const calls = useCallNumbers()
   return (
     <>
-      <Seo
-        title="BOB Talkies Kukatpally | Private Theatre Hyderabad"
-        description="BOB Talkies private theatre in Kukatpally, Hyderabad. 5 private theatres for 2–40 guests. Easy to reach, free parking."
-        canonical="/locations/kukatpally"
-      />
+      <PageSeo path="/locations/kukatpally" />
       <PageShell className="theme-plum">
         <div className="max-w-4xl mx-auto">
           <SectionHeader

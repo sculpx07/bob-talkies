@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
 import { Accordion } from '@/components/ui/Accordion'
 import { Button } from '@/components/ui/Button'
@@ -25,11 +25,7 @@ export default function FaqPage() {
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(JSON_LD)}</script>
       </Helmet>
-      <Seo
-        title="Frequently Asked Questions | BOB Talkies"
-        description="Got questions about booking a private theatre at BOB Talkies? Find answers to all your questions about booking, payment, cancellation, food, decorations and more."
-        canonical="/faq"
-      />
+      <PageSeo path="/faq" />
       <PageShell className="theme-plum">
         <SectionHeader
           eyebrow="FAQ"

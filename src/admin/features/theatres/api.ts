@@ -67,6 +67,16 @@ export function useUpdateTheatre(id: string) {
   })
 }
 
+/** Saves only the search-result texts, of any theatre (the SEO list). */
+export function useSaveTheatreSeo() {
+  const onSaved = useOnTheatreSaved()
+  return useMutation({
+    mutationFn: ({ id, ...seo }: { id: string } & Pick<TheatreInput, 'seoTitle' | 'seoDescription'>) =>
+      api.patch<TheatreReply>(`/theatres/${id}`, seo).then((r) => r.theatre),
+    onSuccess: onSaved,
+  })
+}
+
 export function useSetTheatreActive() {
   const onSaved = useOnTheatreSaved()
   return useMutation({

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
@@ -77,11 +77,7 @@ export default function PackagesPage() {
 
   return (
     <>
-      <Seo
-        title="Packages & Pricing | BOB Talkies"
-        description="Explore BOB Talkies private theatre packages. Find the perfect package for your celebration in Hyderabad."
-        canonical="/packages"
-      />
+      <PageSeo path="/packages" />
       <PageShell>
         <SectionHeader
           eyebrow="Special Packages & Pricing"

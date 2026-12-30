@@ -41,6 +41,8 @@ export interface SiteConfig {
   tracking?: TrackingIds
   /** homepage title / description, default share image */
   seo?: { homeTitle: string; homeDescription: string; ogImageUrl: string }
+  /** titles and descriptions staff gave the fixed pages, by path (Admin → Website content → SEO) */
+  pageSeo?: Record<string, { title?: string; description?: string }>
   /** overall Google rating: live from Google when connected (Settings → Website → Google reviews), else Settings → Reviews */
   reviews?: { googleRating: number; googleReviewCount: number; googleReviewsUrl?: string; writeReviewUrl?: string; source?: 'google' | 'manual' }
   /** cookie banner: groups offered, text, policy link, version */

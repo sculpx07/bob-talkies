@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { AlbumViewer } from '@/components/ui/AlbumViewer'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState'
@@ -95,11 +95,7 @@ export default function GalleryPage() {
         <div className="absolute left-3 inset-y-0 w-9 md:left-8 md:w-12" style={{ backgroundImage: 'linear-gradient(to bottom, rgba(245,199,106,0.30) 0 16px, transparent 16px 34px)', backgroundSize: '12px 34px', backgroundRepeat: 'repeat-y', backgroundPositionX: 'center', animation: 'gl-up 3s linear infinite', borderLeft: '1px solid rgba(245,199,106,0.16)', borderRight: '1px solid rgba(245,199,106,0.16)' }} />
         <div className="absolute right-3 inset-y-0 w-9 md:right-8 md:w-12" style={{ backgroundImage: 'linear-gradient(to bottom, rgba(245,199,106,0.30) 0 16px, transparent 16px 34px)', backgroundSize: '12px 34px', backgroundRepeat: 'repeat-y', backgroundPositionX: 'center', animation: 'gl-down 3s linear infinite', borderLeft: '1px solid rgba(245,199,106,0.16)', borderRight: '1px solid rgba(245,199,106,0.16)' }} />
       </div>
-      <Seo
-        title="Gallery | BOB Talkies Private Theatre"
-        description="See photos and videos from real celebrations at BOB Talkies — birthdays, anniversaries, proposals and more."
-        canonical="/gallery"
-      />
+      <PageSeo path="/gallery" />
       <PageShell>
         <SectionHeader
           eyebrow="Sweet Memories"

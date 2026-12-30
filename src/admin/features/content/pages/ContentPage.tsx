@@ -15,6 +15,7 @@ import { GalleryPhotoFormModal } from '../components/GalleryPhotoFormModal'
 import { GalleryTabFormModal } from '../components/GalleryTabFormModal'
 import { HomeTextForm } from '../components/HomeTextForm'
 import { LandingTextForm } from '../components/LandingTextForm'
+import { SeoTab } from '../components/SeoTab'
 import { MomentPhotoFormModal } from '../components/MomentPhotoFormModal'
 import { OrderedList } from '../components/OrderedList'
 import { ReelFormModal } from '../components/ReelFormModal'
@@ -46,7 +47,7 @@ export default function ContentPage() {
 
   return (
     <>
-      <PageHeader title="Website content" description="The Celebrations and Entertainment menus and pages, the home page's sections, the Instagram reels, and the Gallery page." />
+      <PageHeader title="Website content" description="The Celebrations and Entertainment menus and pages, the home page's sections, the Instagram reels, the Gallery page, and how every page appears in Google (SEO)." />
       <Tabs
         className="[&>[role=tablist]]:w-fit [&>[role=tablist]]:max-w-full [&>[role=tablist]]:gap-1 [&>[role=tablist]]:rounded-full [&>[role=tablist]]:border-0 [&>[role=tablist]]:bg-slate-100/80 [&>[role=tablist]]:p-1 [&_[role=tab]]:mb-0 [&_[role=tab]]:rounded-full [&_[role=tab]]:border-0 [&_[role=tab]]:px-5 [&_[role=tab]]:py-2 [&_[role=tab]]:text-[13px] [&_[role=tab]]:font-semibold [&_[role=tab]]:transition-all [&_[role=tab][data-state=active]]:bg-white [&_[role=tab][data-state=active]]:text-violet-700 [&_[role=tab][data-state=active]]:shadow-[0_2px_8px_-2px_rgba(15,23,42,0.18)] [&>[role=tabpanel]]:pt-6 [&>[role=tablist]]:overflow-x-auto [&>[role=tablist]]:[scrollbar-width:none] [&>[role=tablist]::-webkit-scrollbar]:hidden"
         value={tab}
@@ -73,6 +74,7 @@ export default function ContentPage() {
           { value: 'moments', label: 'Recent celebrations', count: moments.data?.length, content: <MomentPhotosTab query={moments} /> },
           { value: 'home-text', label: 'Home section text', content: <HomeTextForm readOnly={!can(PERMISSIONS.CONTENT_EDIT)} /> },
           { value: 'landing', label: 'Landing page', content: <LandingTextForm readOnly={!can(PERMISSIONS.CONTENT_EDIT)} /> },
+          { value: 'seo', label: 'SEO', content: <SeoTab /> },
           { value: 'reels', label: 'Instagram reels', count: reels.data?.length, content: <ReelsTab query={reels} /> },
           {
             value: 'gallery',

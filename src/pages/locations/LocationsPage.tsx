@@ -1,6 +1,6 @@
 ﻿import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
 import { Mail, MapPin, Phone, PhoneCall, Clock, Car, ArrowRight, type LucideIcon } from 'lucide-react'
 import type { SVGProps } from 'react'
@@ -98,11 +98,7 @@ export default function LocationsPage() {
   const calls = useCallNumbers()
   return (
     <>
-      <Seo
-        title="Our Locations | BOB Talkies Hyderabad"
-        description="Find BOB Talkies private theatre locations in Hyderabad. Currently located in Kukatpally."
-        canonical="/locations"
-      />
+      <PageSeo path="/locations" />
       <PageShell className="theme-plum">
         <motion.div
           initial={{ opacity: 0, y: 50, filter: 'blur(12px)' }}

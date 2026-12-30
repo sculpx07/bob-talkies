@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock } from 'lucide-react'
 import { Button, ConfirmDialog, FormField, FormSection, FullWidth, Input, Select, Switch, Textarea, useToast } from '@/admin/components/ui'
 import { applyServerErrors } from '@/admin/lib/forms'
+import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import { useUpdateSettings } from '../api'
 import { formatSettingValue, settingLabel } from '../labels'
 import { WEBSITE_SECTIONS, diffWebsite, websiteFormSchema, websiteToForm, type WebsiteFormValues } from '../schema'
@@ -124,15 +125,15 @@ export function WebsiteSettingsForm({ settings, canEdit }: { settings: Settings;
           </FullWidth>
         </FormSection>
 
-        <FormSection title="Homepage in search results" description="Theatres and celebrations have their own title and description (Theatres and Content).">
+        <FormSection title="Homepage in search results" description="Every other page: Website content → SEO.">
           <FullWidth>
             <FormField label="Page title" required hint={<Counter value={title} max={60} />} error={e.seo?.homeTitle?.message}>
-              {(f) => <Input {...f} maxLength={70} {...register('seo.homeTitle')} />}
+              {(f) => <Input {...f} maxLength={SEO_TITLE_MAX} {...register('seo.homeTitle')} />}
             </FormField>
           </FullWidth>
           <FullWidth>
             <FormField label="Meta description" required hint={<Counter value={description} max={160} />} error={e.seo?.homeDescription?.message}>
-              {(f) => <Textarea {...f} rows={3} maxLength={300} {...register('seo.homeDescription')} />}
+              {(f) => <Textarea {...f} rows={3} maxLength={SEO_DESCRIPTION_MAX} {...register('seo.homeDescription')} />}
             </FormField>
           </FullWidth>
           <FullWidth>

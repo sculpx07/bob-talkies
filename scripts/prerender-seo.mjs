@@ -9,7 +9,7 @@
  *
  * Hosting serves a real file before falling back to the app: Vercel checks the file system before
  * the rewrites in vercel.json (/theatres/delight -> dist/theatres/delight/index.html), and
- * public/.htaccess does the same on Apache. Pages not listed here (booking, account, pass, unknown
+ * public/.htaccess does the same on Apache. Pages not listed here (booking, pass, unknown
  * URLs) keep the plain dist/index.html.
  *
  * The page text comes from the API at build time, so a change made in the admin reaches these
@@ -17,7 +17,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { SEARCH_PAGES, STATIC_PAGES, loadSiteData, root, siteUrl } from './seo-data.mjs'
+import { SEARCH_PAGES, SITE_PAGES, loadSiteData, root, siteUrl } from './seo-data.mjs'
 
 const dist = resolve(root, 'dist')
 
@@ -34,7 +34,7 @@ const inr = (paise) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(paise / 100)
 
 /** The <head> of one page, as the page's <Seo> would set it. `path` null = no canonical / og:url. */
-function headTags({ title, description, path, image, imageAlt = '', type = 'website' }) {
+function headTags({ title, description, path, image, imageAlt = '', type = 'website', noindex = false }) {
   const t = escapeHtml(fullTitle(clean(title)))
   const d = escapeHtml(clean(description))
   const img = escapeHtml(image)
@@ -45,6 +45,7 @@ function headTags({ title, description, path, image, imageAlt = '', type = 'webs
     title: t,
     tags: [
       tag(`<meta name="description" content="${d}" />`),
+      noindex && tag(`<meta name="robots" content="noindex,nofollow" />`),
       url && tag(`<link rel="canonical" href="${url}" />`),
       tag(`<meta property="og:title" content="${t}" />`),
       tag(`<meta property="og:description" content="${d}" />`),
@@ -93,7 +94,11 @@ async function main() {
   // (the app adds it once it knows the page)
   pages.push({ path: '/', canonical: null, title: config?.seo?.homeTitle || HOME_TITLE, description: config?.seo?.homeDescription || HOME_DESCRIPTION })
 
-  for (const p of STATIC_PAGES) pages.push(p)
+  // the text from Admin → Website content → SEO, else the built-in one
+  for (const p of SITE_PAGES) {
+    const saved = config?.pageSeo?.[p.path]
+    pages.push({ path: p.path, noindex: p.noindex, title: saved?.title || p.title, description: saved?.description || p.description })
+  }
 
   for (const t of theatres) {
     pages.push({

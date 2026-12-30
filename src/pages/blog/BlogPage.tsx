@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
 import { ArrowRight, ArrowUpRight, Calendar, Clock } from 'lucide-react'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -25,11 +25,7 @@ export default function BlogPage() {
 
   return (
     <>
-      <Seo
-        title="Blog | BOB Talkies — Private Theatre Tips & Celebration Ideas"
-        description="Celebration ideas, planning guides and inspiration for birthdays, anniversaries, proposals and more from the BOB Talkies blog."
-        canonical="/blog"
-      />
+      <PageSeo path="/blog" />
       <PageShell className="theme-plum">
         <SectionHeader
           eyebrow="The BOB Blog"

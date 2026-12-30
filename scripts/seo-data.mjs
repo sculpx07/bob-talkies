@@ -39,28 +39,11 @@ export const siteUrl = env('VITE_SITE_URL', 'https://bobtalkies.com').replace(/\
 export const apiBase = env('VITE_API_BASE_URL').replace(/\/+$/, '')
 
 /**
- * Public, indexable pages (src/app/router.tsx) with the title and description each page gives
- * its <Seo>. Booking, account, pass and legal pages (noindex) are left out.
- * Keep in step with the pages when their wording changes.
+ * The fixed pages with their built-in title and description, shared with the pages themselves
+ * (components/seo/PageSeo.tsx) and Admin → Website content → SEO, where staff can replace them.
+ * `noindex`: kept out of search engines. `sitemap: false`: may be indexed, but is not listed.
  */
-export const STATIC_PAGES = [
-  ['/theatres', 'Our Private Theatres | BOB Talkies Hyderabad', 'Explore 5 premium private theatres in Hyderabad — from intimate 2-person suites to grand 40-person celebration halls. 4K, Dolby Atmos, full decoration and photography.'],
-  ['/celebrations', 'Celebrations — Every Occasion at BOB Talkies', 'From birthdays and anniversaries to proposals and baby showers — BOB Talkies has a perfect private theatre experience for every celebration in Hyderabad.'],
-  ['/entertainment', 'Entertainment — Screenings, Sports & Group Nights at BOB Talkies', 'Movie premieres, marathons, match screenings, karaoke and corporate events on a giant private screen with Dolby Atmos sound at BOB Talkies, Hyderabad.'],
-  ['/packages', 'Packages & Pricing | BOB Talkies', 'Explore BOB Talkies private theatre packages — Silver, Gold, Diamond and Platinum. Find the perfect package for your celebration in Hyderabad.'],
-  ['/offers', 'Offers & Discounts | BOB Talkies', 'Current offers and discount coupons for private theatre bookings at BOB Talkies, Hyderabad.'],
-  ['/gallery', 'Gallery | BOB Talkies Private Theatre', 'See photos and videos from real celebrations at BOB Talkies — birthdays, anniversaries, proposals and more.'],
-  ['/reviews', 'Customer Reviews | BOB Talkies', 'See what customers are saying about their private theatre experience at BOB Talkies, Hyderabad. Real Google reviews from our guests.'],
-  ['/locations', 'Our Locations | BOB Talkies Hyderabad', 'Find BOB Talkies private theatre locations in Hyderabad. Currently located in Kukatpally.'],
-  ['/locations/kukatpally', 'BOB Talkies Kukatpally | Private Theatre Hyderabad', 'BOB Talkies private theatre in Kukatpally, Hyderabad. 5 private theatres for 2–40 guests. Easy to reach, free parking.'],
-  ['/vibe-hall', 'Vibe Hall: Private Celebration & Event Venue | BOB Talkies', 'Vibe Hall at BOB Talkies, Kukatpally: a private hall with a 180-inch cinematic screen, 3000W sound and 4K visuals for celebrations, group events and corporate gatherings.'],
-  ['/personalise', 'Personalise Your Surprise | BOB Talkies — Private Theatre Hyderabad', 'Create unforgettable personalised screen experiences — from birthday surprises and proposals to memory reels and video wishes on the big private theatre screen.'],
-  ['/rewards', 'BOB Rewards — Earn Points, Perks & More | BOB Talkies', 'BOB Rewards: earn BOB Points on every celebration, refer friends for bonus points, enjoy repeat-guest perks and pay part of your next booking with points.'],
-  ['/about', "About BOB Talkies | Hyderabad's Premium Private Theatre", "Learn about BOB Talkies — Hyderabad's most loved private theatre experience for birthdays, anniversaries, proposals and celebrations."],
-  ['/contact', 'Contact Us | BOB Talkies', "Get in touch with BOB Talkies — Hyderabad's premium private theatre. We're here to help plan your celebration."],
-  ['/faq', 'Frequently Asked Questions | BOB Talkies', 'Got questions about booking a private theatre at BOB Talkies? Find answers to all your questions about booking, payment, cancellation, food, decorations and more.'],
-  ['/blog', 'Blog | BOB Talkies — Private Theatre Tips & Celebration Ideas', 'Celebration ideas, planning guides and inspiration for birthdays, anniversaries, proposals and more from the BOB Talkies blog.'],
-].map(([path, title, description]) => ({ path, title, description }))
+export const SITE_PAGES = JSON.parse(readFileSync(resolve(root, 'src/features/site/sitePages.json'), 'utf8'))
 
 /** Search landing pages: each shows a celebration (src/pages/occasion/OccasionPage.tsx SEO_SLUG_MAP). */
 export const SEARCH_PAGES = {

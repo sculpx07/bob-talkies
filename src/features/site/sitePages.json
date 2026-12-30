@@ -1,0 +1,133 @@
+[
+  {
+    "path": "/theatres",
+    "name": "Our Theatres",
+    "title": "Our Private Theatres | BOB Talkies Hyderabad",
+    "description": "Explore 5 premium private theatres in Hyderabad — from intimate 2-person suites to grand 40-person celebration halls. 4K, Dolby Atmos, full decoration and photography."
+  },
+  {
+    "path": "/celebrations",
+    "name": "Celebrations",
+    "title": "Celebrations — Every Occasion at BOB Talkies",
+    "description": "From birthdays and anniversaries to proposals and baby showers — BOB Talkies has a perfect private theatre experience for every celebration in Hyderabad."
+  },
+  {
+    "path": "/entertainment",
+    "name": "Entertainment",
+    "title": "Entertainment — Screenings, Sports & Group Nights at BOB Talkies",
+    "description": "Movie premieres, marathons, match screenings, karaoke and corporate events on a giant private screen with Dolby Atmos sound at BOB Talkies, Hyderabad."
+  },
+  {
+    "path": "/packages",
+    "name": "Packages",
+    "title": "Packages & Pricing | BOB Talkies",
+    "description": "Explore BOB Talkies private theatre packages. Find the perfect package for your celebration in Hyderabad."
+  },
+  {
+    "path": "/offers",
+    "name": "Offers",
+    "title": "Offers & Discounts | BOB Talkies",
+    "description": "Current offers and discount coupons for private theatre bookings at BOB Talkies, Hyderabad."
+  },
+  {
+    "path": "/gallery",
+    "name": "Gallery",
+    "title": "Gallery | BOB Talkies Private Theatre",
+    "description": "See photos and videos from real celebrations at BOB Talkies — birthdays, anniversaries, proposals and more."
+  },
+  {
+    "path": "/reviews",
+    "name": "Reviews",
+    "title": "Customer Reviews | BOB Talkies",
+    "description": "See what customers are saying about their private theatre experience at BOB Talkies, Hyderabad. Real Google reviews from our guests."
+  },
+  {
+    "path": "/locations",
+    "name": "Locations",
+    "title": "Our Locations | BOB Talkies Hyderabad",
+    "description": "Find BOB Talkies private theatre locations in Hyderabad. Currently located in Kukatpally."
+  },
+  {
+    "path": "/locations/kukatpally",
+    "name": "Location: Kukatpally",
+    "title": "BOB Talkies Kukatpally | Private Theatre Hyderabad",
+    "description": "BOB Talkies private theatre in Kukatpally, Hyderabad. 5 private theatres for 2–40 guests. Easy to reach, free parking."
+  },
+  {
+    "path": "/vibe-hall",
+    "name": "Corporate & Groups (Vibe Hall)",
+    "title": "Vibe Hall: Private Celebration & Event Venue | BOB Talkies",
+    "description": "Vibe Hall at BOB Talkies, Kukatpally: a private hall with a 180-inch cinematic screen, 3000W sound and 4K visuals for celebrations, group events and corporate gatherings."
+  },
+  {
+    "path": "/personalise",
+    "name": "Personalise",
+    "title": "Personalise Your Surprise | BOB Talkies — Private Theatre Hyderabad",
+    "description": "Create unforgettable personalised screen experiences — from birthday surprises and proposals to memory reels and video wishes on the big private theatre screen."
+  },
+  {
+    "path": "/rewards",
+    "name": "Rewards",
+    "title": "BOB Rewards — Earn Points, Perks & More | BOB Talkies",
+    "description": "BOB Rewards: earn BOB Points on every celebration, refer friends for bonus points, enjoy repeat-guest perks and pay part of your next booking with points."
+  },
+  {
+    "path": "/about",
+    "name": "About us",
+    "title": "About BOB Talkies | Hyderabad's Premium Private Theatre",
+    "description": "Learn about BOB Talkies — Hyderabad's most loved private theatre experience for birthdays, anniversaries, proposals and celebrations."
+  },
+  {
+    "path": "/contact",
+    "name": "Contact",
+    "title": "Contact Us | BOB Talkies",
+    "description": "Get in touch with BOB Talkies — Hyderabad's premium private theatre. We're here to help plan your celebration."
+  },
+  {
+    "path": "/faq",
+    "name": "FAQ",
+    "title": "Frequently Asked Questions | BOB Talkies",
+    "description": "Got questions about booking a private theatre at BOB Talkies? Find answers to all your questions about booking, payment, cancellation, food, decorations and more."
+  },
+  {
+    "path": "/blog",
+    "name": "Blog",
+    "title": "Blog | BOB Talkies — Private Theatre Tips & Celebration Ideas",
+    "description": "Celebration ideas, planning guides and inspiration for birthdays, anniversaries, proposals and more from the BOB Talkies blog."
+  },
+  {
+    "path": "/checkin",
+    "name": "Check-in instructions",
+    "title": "Check-in Instructions | BOB Talkies",
+    "description": "Important check-in instructions and theatre rules at BOB Talkies, Hyderabad. Please read before your visit to ensure a smooth and enjoyable experience.",
+    "sitemap": false
+  },
+  {
+    "path": "/my-booking",
+    "name": "My Booking",
+    "title": "My Booking",
+    "description": "View and manage your BOB Talkies bookings.",
+    "sitemap": false
+  },
+  {
+    "path": "/terms",
+    "name": "Terms & Conditions",
+    "title": "Terms & Conditions | BOB Talkies",
+    "description": "Read the Terms & Conditions for BOB Talkies, Hyderabad's premium private theatre experience.",
+    "noindex": true
+  },
+  {
+    "path": "/privacy",
+    "name": "Privacy Policy",
+    "title": "Privacy Policy | BOB Talkies",
+    "description": "Read the Privacy Policy for BOB Talkies, Hyderabad's premium private theatre experience.",
+    "noindex": true
+  },
+  {
+    "path": "/refund-policy",
+    "name": "Refund Policy",
+    "title": "Refund & Cancellation Policy | BOB Talkies",
+    "description": "Read the Refund Policy for BOB Talkies, Hyderabad's premium private theatre experience.",
+    "noindex": true
+  }
+]

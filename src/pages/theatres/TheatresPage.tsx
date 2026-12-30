@@ -5,7 +5,7 @@ import { guestRangeText, reviewerInitial, theatreFacts } from '@/features/catalo
 import { CONFIRM_TEXT } from '@/content/bookingInclusions'
 import { ChevronLeft, ChevronRight, X, Pause, Play, Images, Star } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PriceTag } from '@/components/ui/PriceTag'
 import { ErrorState } from '@/components/ui/EmptyState'
 import { PageShell } from '@/components/layout/PageShell'
@@ -475,11 +475,7 @@ export default function TheatresPage() {
         backgroundRepeat: 'repeat-y, repeat-y, repeat-y, repeat-y, no-repeat',
       }}
     >
-      <Seo
-        title="Our Private Theatres | BOB Talkies Hyderabad"
-        description="Explore 5 premium private theatres in Hyderabad — from intimate 2-person suites to grand 40-person celebration halls. 4K, Dolby Atmos, full decoration and photography."
-        canonical="/theatres"
-      />
+      <PageSeo path="/theatres" />
 
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');

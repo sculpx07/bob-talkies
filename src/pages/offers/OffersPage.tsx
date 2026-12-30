@@ -1,4 +1,4 @@
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { OfferTicket } from '@/components/ui/OfferTicket'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { PageShell, SectionHeader } from '@/components/layout/PageShell'
@@ -9,11 +9,7 @@ export default function OffersPage() {
 
   return (
     <>
-      <Seo
-        title="Offers & Discounts | BOB Talkies"
-        description="Current offers and discount coupons for private theatre bookings at BOB Talkies, Hyderabad."
-        canonical="/offers"
-      />
+      <PageSeo path="/offers" />
       <PageShell>
         <SectionHeader
           eyebrow="Current Offers"

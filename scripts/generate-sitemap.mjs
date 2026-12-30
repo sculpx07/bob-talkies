@@ -6,7 +6,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { SEARCH_PAGES, STATIC_PAGES, loadSiteData, root, siteUrl } from './seo-data.mjs'
+import { SEARCH_PAGES, SITE_PAGES, loadSiteData, root, siteUrl } from './seo-data.mjs'
 
 const xmlEscape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const day = (d) => (d && !Number.isNaN(Date.parse(d)) ? new Date(d).toISOString().slice(0, 10) : null)
@@ -18,7 +18,7 @@ async function main() {
   /** [path, priority, lastmod] */
   const entries = [
     ['/', '1.0'],
-    ...STATIC_PAGES.map((p) => [p.path, '0.7']),
+    ...SITE_PAGES.filter((p) => !p.noindex && p.sitemap !== false).map((p) => [p.path, '0.7']),
     ...Object.keys(SEARCH_PAGES).map((p) => [`/${p}`, '0.7']),
     ...theatres.map((t) => [`/theatres/${t.slug}`, '0.8']),
     ...celebrations.map((c) => [`/${c.kind === 'entertainment' ? 'entertainment' : 'celebrations'}/${c.slug}`, '0.8']),

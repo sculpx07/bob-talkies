@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router-dom'
+import { Navigate, createBrowserRouter, Outlet, ScrollRestoration } from 'react-router-dom'
 import { Header } from '@/components/layout/Header'
 import { SavedDrawer } from '@/components/layout/SavedDrawer'
 import { Footer } from '@/components/layout/Footer'
@@ -138,6 +138,7 @@ export const router = createBrowserRouter([
       { path: 'pass/:token', element: <Pass /> },
       { path: 'pay/:token', element: <PayLink /> },
       { path: 'about', element: <About /> },
+      { path: 'about-us', element: <Navigate to="/about" replace /> }, // address of the old website
       { path: 'contact', element: <Contact /> },
       { path: 'vibe-hall', element: <VibeHall /> },
       { path: 'faq', element: <Faq /> },

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { Button } from '@/components/ui/Button'
 import { PageShell, Section, SectionHeader } from '@/components/layout/PageShell'
 import { Heart, Star, Shield, Zap } from 'lucide-react'
@@ -17,11 +17,7 @@ export default function AboutPage() {
   const googleRating = useSiteConfig().data?.reviews?.googleRating
   return (
     <>
-      <Seo
-        title="About BOB Talkies | Hyderabad's Premium Private Theatre"
-        description="Learn about BOB Talkies — Hyderabad's most loved private theatre experience for birthdays, anniversaries, proposals and celebrations."
-        canonical="/about"
-      />
+      <PageSeo path="/about" />
       <PageShell className="theme-plum">
         <div className="max-w-4xl mx-auto">
           <SectionHeader

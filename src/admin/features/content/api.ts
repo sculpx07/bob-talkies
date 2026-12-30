@@ -3,7 +3,7 @@ import { api } from '@/admin/lib/api/client'
 import type { Paginated } from '@/admin/types/api'
 import type {
   Celebration, CelebrationInput, ExperienceCategory, ExperienceCategoryInput, GalleryPhoto, GalleryPhotoInput, GalleryTab, GalleryTabInput, HomeContent, MomentPhoto, MomentPhotoInput,
-  InstagramReel, InstagramReelInput, LandingContent, SurpriseIdea, SurpriseIdeaInput,
+  InstagramReel, InstagramReelInput, LandingContent, PageSeo, SurpriseIdea, SurpriseIdeaInput,
 } from './types'
 import type { LandingContentInput } from './landingSchema'
 
@@ -25,6 +25,7 @@ export const contentKeys = {
   surpriseIdeas: () => [...contentKeys.all, 'surprise-ideas'] as const,
   momentPhotos: () => [...contentKeys.all, 'moment-photos'] as const,
   homeContent: () => [...contentKeys.all, 'home-content'] as const,
+  pageSeo: () => [...contentKeys.all, 'page-seo'] as const,
   landingContent: () => [...contentKeys.all, 'landing-content'] as const,
 }
 
@@ -84,6 +85,23 @@ export function useUpdateHomeContent() {
     mutationFn: (input: { experiences?: Partial<HomeContent['experiences']>; personalise?: Partial<HomeContent['personalise']> }) =>
       api.patch<{ homeContent: HomeContent }>('/home-content', input).then((r) => r.homeContent),
     onSuccess: (data) => qc.setQueryData(contentKeys.homeContent(), data),
+  })
+}
+
+/** Titles and descriptions staff gave the website's fixed pages. */
+export function usePageSeo() {
+  return useQuery({
+    queryKey: contentKeys.pageSeo(),
+    queryFn: ({ signal }) => api.get<{ pages: PageSeo[] }>('/page-seo', undefined, signal).then((r) => r.pages),
+  })
+}
+
+/** Saves one page; an empty text goes back to the built-in one. */
+export function useSavePageSeo() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: PageSeo) => api.put('/page-seo', input),
+    onSettled: () => qc.invalidateQueries({ queryKey: contentKeys.pageSeo() }),
   })
 }
 

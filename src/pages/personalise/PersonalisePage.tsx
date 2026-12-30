@@ -13,7 +13,7 @@ import {
 } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Sparkles, Play, ChevronDown } from 'lucide-react'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell } from '@/components/layout/PageShell'
 import { usePersonaliseIdeas } from '@/features/home/api'
 import type { SurpriseIdea } from '@/schemas/homeSections'
@@ -796,11 +796,7 @@ export default function PersonalisePage() {
         backgroundRepeat: 'repeat-y, repeat-y, repeat-y, repeat-y, no-repeat',
       }}
     >
-      <Seo
-        title="Personalise Your Surprise | BOB Talkies — Private Theatre Hyderabad"
-        description="Create unforgettable personalised screen experiences — from birthday surprises and proposals to memory reels and video wishes on the big private theatre screen."
-        canonical="/personalise"
-      />
+      <PageSeo path="/personalise" />
 
       <PageShell fullWidth className="!pt-0 md:!pt-0">
 

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from '@/admin/lib/seo'
 import { paiseToRupees, rupeesToPaise } from '@/admin/lib/utils/money'
 import type { SettingChange, Settings, SettingsPatch, SettingsSection } from './types'
 
@@ -173,8 +174,8 @@ export const websiteFormSchema = z.object({
     googleAdsLabel: tagId(/^[\w-]{4,60}$/, 'the conversion label from Google Ads'),
   }).refine((t) => !t.googleAdsLabel || t.googleAdsId, { path: ['googleAdsId'], message: 'Enter the conversion ID for this label' }),
   seo: z.object({
-    homeTitle: z.string().trim().min(10, 'At least 10 characters').max(70, 'At most 70 characters'),
-    homeDescription: z.string().trim().min(50, 'At least 50 characters').max(300, 'At most 300 characters'),
+    homeTitle: z.string().trim().min(10, 'At least 10 characters').max(SEO_TITLE_MAX, `At most ${SEO_TITLE_MAX} characters`),
+    homeDescription: z.string().trim().min(50, 'At least 50 characters').max(SEO_DESCRIPTION_MAX, `At most ${SEO_DESCRIPTION_MAX} characters`),
     ogImageUrl: optionalUrl,
   }),
   promo: z.object({

@@ -1,6 +1,6 @@
 ﻿import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell } from '@/components/layout/PageShell'
 import { ArrowRight, Gift, Star } from 'lucide-react'
 import { useClubBenefits } from '@/features/rewards/benefits'
@@ -53,11 +53,7 @@ export default function RewardsPage() {
         }
         .rewards-plum .glass-card [class*="text-[#5b2535]"] { color: rgba(255,255,255,0.78) !important; }
       `}</style>
-      <Seo
-        title="BOB Rewards — Earn Points, Perks & More | BOB Talkies"
-        description="BOB Rewards: earn BOB Points on every celebration, refer friends for bonus points, enjoy repeat-guest perks and pay part of your next booking with points."
-        canonical="/rewards"
-      />
+      <PageSeo path="/rewards" />
       <PageShell className="!pt-0 md:!pt-0">
         {/* ── Hero: text left, floating points card right ── */}
         <section className="relative overflow-hidden pb-14 pt-20 md:pb-20 md:pt-24">

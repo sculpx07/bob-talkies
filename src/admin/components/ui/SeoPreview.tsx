@@ -1,3 +1,5 @@
+import { withBrand } from '@/lib/pageTitle'
+
 /** "34 / 70 characters" under a title or description field; amber once it is close to the limit. */
 export function CharCount({ value, max }: { value: string | undefined; max: number }) {
   const n = (value ?? '').trim().length
@@ -16,7 +18,7 @@ export function SeoPreview({ path, title, description, fallbackTitle, fallbackDe
   fallbackTitle: string
   fallbackDescription: string
 }) {
-  const shownTitle = title?.trim() || fallbackTitle
+  const shownTitle = withBrand(title?.trim() || fallbackTitle)
   const shownDescription = description?.trim() || fallbackDescription
   return (
     <div className="rounded-lg border border-slate-200 bg-white px-4 py-3" aria-label="Search result preview">

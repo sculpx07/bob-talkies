@@ -3,6 +3,13 @@ import type { UserRef } from '@/admin/types/api'
 /** A celebration type: menu item and page on the website (bob-admin src/models/celebration.model.js). */
 export type OccasionKind = 'celebration' | 'entertainment'
 
+/** Search-result title and description of a fixed page (/packages, /faq ...); '' = the built-in text. */
+export interface PageSeo {
+  path: string
+  title: string
+  description: string
+}
+
 export interface Celebration {
   id: string
   /** set once; bookings store it as their occasion */

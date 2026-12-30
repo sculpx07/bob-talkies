@@ -1,4 +1,4 @@
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/Button'
 import { Link } from 'react-router-dom'
@@ -89,11 +89,7 @@ export default function CheckinPage() {
 
   return (
     <>
-      <Seo
-        title="Check-in Instructions | BOB Talkies"
-        description="Important check-in instructions and theatre rules at BOB Talkies, Hyderabad. Please read before your visit to ensure a smooth and enjoyable experience."
-        canonical="/checkin"
-      />
+      <PageSeo path="/checkin" />
       <PageShell>
         <div className="mb-10 md:mb-14 text-center">
           <p className="text-[#f5c76a] text-sm font-medium tracking-widest uppercase mb-3">Before You Arrive</p>

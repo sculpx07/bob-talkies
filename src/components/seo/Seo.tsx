@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async'
 import { useLocation } from 'react-router-dom'
 import { config } from '@/lib/config'
+import { withBrand } from '@/lib/pageTitle'
 import { useSiteConfig } from '@/features/site/api'
 
 // Pages built by scripts/prerender-seo.mjs carry this page's tags for crawlers that do not run
@@ -22,7 +23,7 @@ interface SeoProps {
 }
 
 export function Seo({ title, description, canonical, ogImage, ogImageAlt, ogType = 'website', noindex }: SeoProps) {
-  const fullTitle = title.includes('BOB Talkies') ? title : `${title} | BOB Talkies`
+  const fullTitle = withBrand(title)
   // the page's own address unless it names another; never the homepage for every page,
   // which would tell search engines all pages are copies of it
   const { pathname } = useLocation()

@@ -2,7 +2,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell } from '@/components/layout/PageShell'
 import { PartySelect } from '@/components/ui/PartySelect'
 import { Input } from '@/components/ui/Input'
@@ -57,11 +57,7 @@ export default function ContactPage() {
 
   return (
     <>
-      <Seo
-        title="Contact Us | BOB Talkies"
-        description="Get in touch with BOB Talkies — Hyderabad's premium private theatre. We're here to help plan your celebration."
-        canonical="/contact"
-      />
+      <PageSeo path="/contact" />
       <PageShell className="!pt-0 md:!pt-0">
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-24 md:px-6 md:pb-24 md:pt-28">
           <motion.div

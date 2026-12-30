@@ -1,12 +1,11 @@
 import { useParams, useLocation } from 'react-router-dom'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell } from '@/components/layout/PageShell'
 import { useCallNumber, useContact } from '@/features/site/api'
 
-const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdated: string; sections: { heading: string; body: string }[] }> = {
+const LEGAL_CONTENT: Record<string, { title: string; lastUpdated: string; sections: { heading: string; body: string }[] }> = {
   terms: {
     title: 'Terms & Conditions',
-    seoTitle: 'Terms & Conditions | BOB Talkies',
     lastUpdated: '16 December 2026',
     sections: [
       {
@@ -45,7 +44,6 @@ const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdat
   },
   privacy: {
     title: 'Privacy Policy',
-    seoTitle: 'Privacy Policy | BOB Talkies',
     lastUpdated: '1 January 2025',
     sections: [
       {
@@ -84,7 +82,6 @@ const LEGAL_CONTENT: Record<string, { title: string; seoTitle: string; lastUpdat
   },
   'refund-policy': {
     title: 'Refund Policy',
-    seoTitle: 'Refund & Cancellation Policy | BOB Talkies',
     lastUpdated: '15 December 2026',
     sections: [
       {
@@ -129,18 +126,13 @@ export default function LegalPage() {
   const { slug: paramSlug } = useParams<{ slug: string }>()
   const location = useLocation()
   // Support both /legal/:slug and flat routes like /terms, /privacy, /refund-policy
-  const pathSlug = location.pathname.replace(/^\//, '')
+  const pathSlug = location.pathname.replace(/^\/|\/+$/g, '')
   const slug = paramSlug ?? (LEGAL_CONTENT[pathSlug] ? pathSlug : undefined)
   const content = LEGAL_CONTENT[slug ?? ''] ?? LEGAL_CONTENT['terms']
 
   return (
     <>
-      <Seo
-        title={content.seoTitle}
-        description={`Read the ${content.title} for BOB Talkies, Hyderabad's premium private theatre experience.`}
-        canonical={`/legal/${slug ?? 'terms'}`}
-        noindex
-      />
+      <PageSeo path={`/${slug ?? 'terms'}`} />
       <PageShell>
         <div className="mx-auto max-w-5xl p-2 sm:p-6 md:px-14 md:py-8">
           <div className="mb-10">

@@ -1,7 +1,7 @@
 ﻿import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowRight, Check } from 'lucide-react'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { occasionPath, useOccasionsOfKind, type OccasionKind } from '@/features/catalog/api'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -9,9 +9,7 @@ const EASE = [0.22, 1, 0.36, 1] as const
 /** Wording of the two hub pages; the tiles are the occasions of that kind (Admin → Website content). */
 const HUB = {
   celebration: {
-    seoTitle: 'Celebrations — Every Occasion at BOB Talkies',
-    seoDescription: 'From birthdays and anniversaries to proposals and baby showers — BOB Talkies has a perfect private theatre experience for every celebration in Hyderabad.',
-    canonical: '/celebrations',
+    path: '/celebrations',
     eyebrow: 'Every Occasion',
     title: 'Choose Your Celebration',
     text: 'From intimate date nights to grand birthday bashes, there is a private theatre experience for every milestone.',
@@ -21,9 +19,7 @@ const HUB = {
     ctaText: "We cater to every celebration you can imagine. Tell us what you have planned and we'll craft it.",
   },
   entertainment: {
-    seoTitle: 'Entertainment — Screenings, Sports & Group Nights at BOB Talkies',
-    seoDescription: 'Movie premieres, marathons, match screenings, karaoke and corporate events on a giant private screen with Dolby Atmos sound at BOB Talkies, Hyderabad.',
-    canonical: '/entertainment',
+    path: '/entertainment',
     eyebrow: 'Your Screen, Your Show',
     title: 'Choose Your Entertainment',
     text: 'Premieres, marathons, match nights, karaoke and corporate screenings — the big screen is all yours.',
@@ -44,7 +40,7 @@ export function OccasionHub({ kind }: { kind: OccasionKind }) {
   const t = HUB[kind]
   return (
     <>
-      <Seo title={t.seoTitle} description={t.seoDescription} canonical={t.canonical} />
+      <PageSeo path={t.path} />
       <div className="theme-plum relative px-4 pb-24 pt-28 md:px-6 md:pt-36">
         <motion.span className="pointer-events-none absolute right-0 top-40 h-64 w-64 rounded-full bg-[#d9126a]/15 blur-3xl" animate={{ x: [0, -50, 0], y: [0, 40, 0] }} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} aria-hidden="true" />
         <motion.span className="pointer-events-none absolute left-0 top-[40%] h-64 w-64 rounded-full bg-[#f5bd61]/20 blur-3xl" animate={{ x: [0, 50, 0], y: [0, -40, 0] }} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }} aria-hidden="true" />

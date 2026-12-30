@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { Seo } from '@/components/seo/Seo'
+import { PageSeo } from '@/components/seo/PageSeo'
 import { PageShell } from '@/components/layout/PageShell'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { Button } from '@/components/ui/Button'
@@ -93,11 +93,7 @@ export default function ReviewsPage() {
 
   return (
     <div style={PLUM_BG}>
-      <Seo
-        title="Customer Reviews | BOB Talkies"
-        description="See what customers are saying about their private theatre experience at BOB Talkies, Hyderabad. Real Google reviews from our guests."
-        canonical="/reviews"
-      />
+      <PageSeo path="/reviews" />
       <PageShell className="!pt-24 md:!pt-40">
         {/* Rating header */}
         <div className="mb-14 text-center md:mb-16">
