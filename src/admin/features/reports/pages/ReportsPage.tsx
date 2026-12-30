@@ -11,7 +11,8 @@ import { useUrlFilters } from '@/admin/hooks/useUrlFilters'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDate } from '@/admin/lib/utils/date'
 import { formatPaise } from '@/admin/lib/utils/money'
-import { useExportBookings, useReportSummary } from '../api'
+import { useExportBookingReport, useExportBookings, useReportSummary } from '../api'
+import { BookingReportView } from '../components/BookingReportView'
 import { BreakdownCards } from '../components/BreakdownCards'
 import { ReportFilters } from '../components/ReportFilters'
 import { MarketingReportView } from '../components/MarketingReportView'
@@ -28,10 +29,11 @@ const METRICS: { value: Metric; label: string; title: string; description: strin
   { value: 'bookings', label: 'Bookings', title: 'Bookings by celebration date', description: 'Sold bookings on each day.' },
 ]
 
-type View = 'sales' | 'website' | 'marketing'
+type View = 'sales' | 'bookings' | 'website' | 'marketing'
 /** the tabs, and the permission each one needs */
 const VIEWS: { value: View; label: string; permission: Permission }[] = [
   { value: 'sales', label: 'Sales', permission: PERMISSIONS.REPORTS_VIEW },
+  { value: 'bookings', label: 'Bookings', permission: PERMISSIONS.REPORTS_VIEW },
   { value: 'website', label: 'Website', permission: PERMISSIONS.REPORTS_VIEW },
   { value: 'marketing', label: 'Marketing', permission: PERMISSIONS.MARKETING_VIEW },
 ]
@@ -42,7 +44,7 @@ export default function ReportsPage() {
   const { can } = useAuth()
   const views = VIEWS.filter((v) => can(v.permission))
   const initial = presetRange('last30')
-  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales', platform: '', type: '', campaign: '', occasion: '', owner: '' })
+  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales', platform: '', type: '', campaign: '', occasion: '', owner: '', dateBy: 'event' })
   const [metric, setMetric] = useState<Metric>('revenuePaise')
   const range = { from: f.from, to: f.to, ...(f.theatre && { theatre: f.theatre }) }
   const invalid = f.to < f.from
@@ -51,11 +53,19 @@ export default function ReportsPage() {
   const marketingQuery = { ...range, platform: f.platform || undefined, type: f.type || undefined, campaign: f.campaign || undefined, occasion: f.occasion || undefined, owner: f.owner || undefined }
   const query = useReportSummary(range, !invalid && view === 'sales')
   const exporter = useExportBookings()
+  const excel = useExportBookingReport()
+  const bookingQuery = { ...range, dateBy: f.dateBy === 'booked' ? ('booked' as const) : ('event' as const) }
   const s = query.data
 
   const exportCsv = () =>
     exporter.mutate(range, {
       onSuccess: () => toast.success('Bookings exported'),
+      onError: (err) => toast.error(errorMessage(err)),
+    })
+
+  const exportExcel = () =>
+    excel.mutate(bookingQuery, {
+      onSuccess: () => toast.success('Booking report downloaded'),
       onError: (err) => toast.error(errorMessage(err)),
     })
 
@@ -69,12 +79,19 @@ export default function ReportsPage() {
         title="Reports"
         description={view === 'marketing'
           ? `Campaign results · ${rangeLabel(f.from, f.to)}`
+          : view === 'bookings'
+          ? `Booking report · ${rangeLabel(f.from, f.to)}`
           : view === 'website'
           ? `Website traffic · ${rangeLabel(f.from, f.to)}`
           : s ? `${rangeLabel(s.range.from, s.range.to)} · compared with ${rangeLabel(s.previousRange.from, s.previousRange.to)}` : 'Sales, occupancy and leads.'}
         actions={
           <>
             {views.length > 1 && <SegmentedControl label="Report" options={views} value={view} onChange={(v) => setFilters({ view: v })} />}
+            {view === 'bookings' && can(PERMISSIONS.REPORTS_EXPORT) && (
+              <Button className="!rounded-full px-5" leftIcon={<Download className="h-4 w-4" />} onClick={exportExcel} loading={excel.isPending} disabled={invalid}>
+                Download Excel
+              </Button>
+            )}
             {view === 'sales' && can(PERMISSIONS.REPORTS_EXPORT) && (
               <Button variant="secondary" className="!rounded-full border-slate-200 px-5" leftIcon={<Download className="h-4 w-4" />} onClick={exportCsv} loading={exporter.isPending} disabled={invalid}>
                 Export bookings (CSV)
@@ -93,6 +110,8 @@ export default function ReportsPage() {
 
       {view === 'marketing' ? (
         <MarketingReportView query={marketingQuery} onChange={setFilters} enabled={!invalid} />
+      ) : view === 'bookings' ? (
+        <BookingReportView query={bookingQuery} onDateBy={(dateBy) => setFilters({ dateBy })} enabled={!invalid} />
       ) : view === 'website' ? (
         <WebsiteReportView from={f.from} to={f.to} enabled={!invalid} />
       ) : query.error && !s ? (

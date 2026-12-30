@@ -2,12 +2,13 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { api } from '@/admin/lib/api/client'
 import { saveBlob } from '@/admin/lib/utils/download'
 import type { BookingStatus } from '@/admin/features/bookings/types'
-import type { ReportOverview, ReportRange, ReportSummary, WebsiteReport } from './types'
+import type { BookingReportQuery, ReportOverview, ReportRange, ReportSummary, ReportTable, WebsiteReport } from './types'
 
 export const reportKeys = {
   all: ['reports'] as const,
   overview: () => [...reportKeys.all, 'overview'] as const,
   summary: (range: ReportRange) => [...reportKeys.all, 'summary', range] as const,
+  bookings: (query: BookingReportQuery) => [...reportKeys.all, 'bookings', query] as const,
   website: (range: ReportRange) => [...reportKeys.all, 'website', range] as const,
 }
 
@@ -36,6 +37,24 @@ export function useWebsiteReport(range: Pick<ReportRange, 'from' | 'to'>, enable
     queryFn: ({ signal }) => api.get<WebsiteReport>('/reports/website', { ...range }, signal),
     placeholderData: keepPreviousData,
     enabled,
+  })
+}
+
+/** Converted, held and lost bookings, billing, slots, channels and payments, as tables. */
+export function useBookingReport(query: BookingReportQuery, enabled = true) {
+  return useQuery({
+    queryKey: reportKeys.bookings(query),
+    queryFn: ({ signal }) => api.get<{ tables: ReportTable[] }>('/reports/bookings', { ...query }, signal),
+    placeholderData: keepPreviousData,
+    enabled,
+  })
+}
+
+/** Downloads the booking report as an Excel file. */
+export function useExportBookingReport() {
+  return useMutation({
+    mutationFn: async (query: BookingReportQuery) =>
+      saveBlob(await api.download('/reports/bookings.xlsx', { ...query }), `bob-booking-report-${query.from}-to-${query.to}.xlsx`),
   })
 }
 

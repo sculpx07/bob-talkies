@@ -7,6 +7,26 @@ export interface ReportRange {
   theatre?: string
 }
 
+/** Reports → Bookings: the dates are the celebration date, or the day the booking was made. */
+export interface BookingReportQuery extends ReportRange {
+  dateBy: 'event' | 'booked'
+}
+
+export type ReportCellType = 'text' | 'int' | 'money' | 'percent' | 'date' | 'datetime'
+export type ReportCell = string | number | null
+
+/** A table made by the backend (bob-admin utils/reportWorkbook.js); the Excel file holds the same ones. */
+export interface ReportTable {
+  key: string
+  title: string
+  note?: string
+  columns: { header: string; group?: string; type?: ReportCellType }[]
+  /** the first rows only; rowCount is how many the Excel file has */
+  rows: ReportCell[][]
+  rowCount: number
+  totals?: ReportCell[]
+}
+
 export interface ReportTotals {
   bookings: number
   revenuePaise: number

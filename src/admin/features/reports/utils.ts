@@ -1,10 +1,17 @@
-import { addDays, endOfMonth, format, formatDistanceStrict, parseISO, startOfMonth, subMonths } from 'date-fns'
+import { addDays, endOfMonth, format, formatDistanceStrict, parseISO, startOfMonth, startOfWeek, subMonths } from 'date-fns'
 
 const iso = (d: Date) => format(d, 'yyyy-MM-dd')
 
-export type RangePreset = 'last7' | 'last30' | 'thisMonth' | 'lastMonth' | 'next30' | 'custom'
+/** Monday to Sunday, like the bookings calendar. */
+const WEEK = { weekStartsOn: 1 } as const
+
+export type RangePreset = 'today' | 'yesterday' | 'thisWeek' | 'lastWeek' | 'last7' | 'last30' | 'thisMonth' | 'lastMonth' | 'next30' | 'custom'
 
 export const RANGE_PRESETS: { value: RangePreset; label: string }[] = [
+  { value: 'today', label: 'Today' },
+  { value: 'yesterday', label: 'Yesterday' },
+  { value: 'thisWeek', label: 'This week' },
+  { value: 'lastWeek', label: 'Last week' },
   { value: 'last7', label: 'Last 7 days' },
   { value: 'last30', label: 'Last 30 days' },
   { value: 'thisMonth', label: 'This month' },
@@ -16,6 +23,10 @@ export const RANGE_PRESETS: { value: RangePreset; label: string }[] = [
 /** Dates for a preset, relative to `today`. */
 export function presetRange(preset: Exclude<RangePreset, 'custom'>, today = new Date()): { from: string; to: string } {
   switch (preset) {
+    case 'today': return { from: iso(today), to: iso(today) }
+    case 'yesterday': return { from: iso(addDays(today, -1)), to: iso(addDays(today, -1)) }
+    case 'thisWeek': return { from: iso(startOfWeek(today, WEEK)), to: iso(addDays(startOfWeek(today, WEEK), 6)) }
+    case 'lastWeek': return { from: iso(addDays(startOfWeek(today, WEEK), -7)), to: iso(addDays(startOfWeek(today, WEEK), -1)) }
     case 'last7': return { from: iso(addDays(today, -6)), to: iso(today) }
     case 'last30': return { from: iso(addDays(today, -29)), to: iso(today) }
     case 'thisMonth': return { from: iso(startOfMonth(today)), to: iso(endOfMonth(today)) }
