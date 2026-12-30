@@ -12,6 +12,7 @@ import { PERMISSIONS } from '@/admin/types/permissions'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { applyServerErrors } from '@/admin/lib/forms'
 import { formatPaise } from '@/admin/lib/utils/money'
+import { onlineOffline } from '@/admin/features/bookings/constants'
 import { useDeleteTrackingLink, useLinkQr, useSaveTrackingLink, useTrackingLinks } from '../api'
 import {
   LINK_FORM_FIELDS, LINK_KIND_DEFAULTS, formToLinkInput, linkFieldMap, linkFormSchema, linkToForm, suggestUtmValue, type LinkFormValues,
@@ -178,7 +179,7 @@ export function TrackingLinksTab() {
     { key: 'scans', header: 'Scans', align: 'right', cell: (l) => l.results.scans },
     { key: 'sessions', header: 'Sessions', align: 'right', hideOnMobile: true, cell: (l) => l.results.sessions },
     { key: 'enquiries', header: 'Enquiries', align: 'right', cell: (l) => l.results.enquiries },
-    { key: 'bookings', header: 'Bookings', align: 'right', cell: (l) => <span className="font-medium">{l.results.bookings}</span> },
+    { key: 'bookings', header: 'Bookings', align: 'right', cell: (l) => <span className="font-medium">{l.results.bookings}{l.results.bookings > 0 && <span className="block whitespace-nowrap text-xs font-normal text-slate-500">{onlineOffline(l.results.onlineBookings, l.results.bookings)}</span>}</span> },
     { key: 'revenue', header: 'Booking value', align: 'right', hideOnMobile: true, cell: (l) => formatPaise(l.results.revenuePaise) },
     {
       key: 'actions',

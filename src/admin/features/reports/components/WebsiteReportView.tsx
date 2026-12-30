@@ -60,7 +60,7 @@ export function WebsiteReportView({ from, to, enabled }: { from: string; to: str
       </Card>
 
       <Card className="mb-8">
-        <CardHeader title="Booking funnel" description="Visits that reached each step of the online booking, and how many were lost since the step before." />
+        <CardHeader title="Booking funnel" description="Visits that reached each step of the online booking, and how many were lost since the step before. Only bookings made on the website are counted here." />
         <CardBody>
           <BarList
             empty="Nobody started a booking in this period"
@@ -73,6 +73,13 @@ export function WebsiteReportView({ from, to, enabled }: { from: string; to: str
               hint: i === 0 ? '100% of started bookings' : `${s.ofStarted}% of started bookings${s.dropOff ? ` · ${s.dropOff}% dropped off here` : ''}`,
             })) : []}
           />
+          <div className="mt-7 flex items-center justify-between gap-4 rounded-2xl bg-slate-50 px-5 py-4 text-sm">
+            <div>
+              <p className="font-medium text-slate-800">Offline bookings confirmed</p>
+              <p className="mt-0.5 text-xs text-slate-500">Added by staff (calls, walk-ins, WhatsApp and the rest) in the same dates. Not part of the funnel.</p>
+            </div>
+            <span className="shrink-0 font-semibold tabular-nums text-slate-900">{plural(w.offlineBookings, 'booking')}</span>
+          </div>
         </CardBody>
       </Card>
 

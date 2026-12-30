@@ -74,6 +74,8 @@ export interface LandingResultRow {
   enquiries: number
   /** confirmed bookings by visitors of this version */
   bookings: number
+  /** those made on the website; the rest were added by staff */
+  onlineBookings: number
   revenuePaise: number
   /** percent of visitors */
   enquiryRate: number
@@ -110,7 +112,7 @@ export interface CampaignPlan {
   offerCode: string
   landingPage: { id: string; name: string; slug: string } | null
   utmCampaign: string
-  results: { leads: number; bookings: number; revenuePaise: number; spendPaise: number; roas: number | null; costPerBookingPaise: number | null }
+  results: { leads: number; bookings: number; onlineBookings: number; revenuePaise: number; spendPaise: number; roas: number | null; costPerBookingPaise: number | null }
 }
 
 export type CampaignPlanInput = Pick<CampaignPlan, 'name' | 'objective' | 'startDate' | 'endDate' | 'budgetPaise' | 'audience' | 'offerCode' | 'utmCampaign'> & { landingPage: string | null }
@@ -129,7 +131,7 @@ export interface TrackingLink {
   /** page of the website it opens */
   destination: string
   utm: { source: string; medium: string; campaign: string; content: string }
-  results: { scans: number; sessions: number; enquiries: number; bookings: number; revenuePaise: number }
+  results: { scans: number; sessions: number; enquiries: number; bookings: number; onlineBookings: number; revenuePaise: number }
 }
 
 export type TrackingLinkInput = Pick<TrackingLink, 'name' | 'kind' | 'destination' | 'utm'>

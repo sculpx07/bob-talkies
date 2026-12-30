@@ -84,7 +84,7 @@ export interface OfferRedemption {
   id: string
   bookingNumber: string
   status: import('@/admin/features/bookings/types').BookingStatus
-  source: string
+  source: import('@/admin/features/bookings/types').BookingSource
   date: string
   slotStart: string
   theatreName: string
@@ -100,7 +100,7 @@ export interface OfferRedemption {
 
 export interface OfferRedemptionReport {
   offer: Pick<Offer, 'id' | 'code' | 'title' | 'usageLimit' | 'usedCount'>
-  summary: { bookings: number; redemptions: number; discountPaise: number; revenuePaise: number }
+  summary: { bookings: number; redemptions: number; onlineRedemptions: number; discountPaise: number; revenuePaise: number }
   bookings: OfferRedemption[]
   pagination: import('@/admin/types/api').Pagination
 }

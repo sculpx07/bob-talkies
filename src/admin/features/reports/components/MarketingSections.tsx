@@ -55,13 +55,13 @@ export function MarketingSections({ t }: { t: MarketingNumbers }) {
         title="Booking funnel"
         source="Verified by our bookings and CRM"
         note="Starts, slots and payment attempts count website visits. The rest are bookings confirmed in this period and what became of them."
-        rows={[['Qualified leads', count(t.qualifiedLeads)], ['Booking starts', count(t.bookingStarts)], ['Slots chosen', count(t.slotSelections)], ['Payment attempts', count(t.paymentAttempts)], ['Confirmed bookings', count(t.bookings)], ['Cancelled later', count(t.cancelled)], ['Refunded', money(t.refundedPaise)], ['Completed visits', count(t.completed)]]}
+        rows={[['Qualified leads', count(t.qualifiedLeads)], ['Booking starts', count(t.bookingStarts)], ['Slots chosen', count(t.slotSelections)], ['Payment attempts', count(t.paymentAttempts)], ['Confirmed online (website)', count(t.onlineBookings)], ['Confirmed offline (added by staff)', count(t.bookings - t.onlineBookings)], ['All confirmed bookings', count(t.bookings)], ['Cancelled later', count(t.cancelled)], ['Refunded', money(t.refundedPaise)], ['Completed visits', count(t.completed)]]}
       />
       <Section
         title="Commercial results"
         source="Verified by our bookings and CRM"
         note="Costs per result compare spend only with campaigns that have spend."
-        rows={[['Cost per lead', money(t.costPerLeadPaise)], ['Cost per qualified lead', money(t.costPerQualifiedPaise)], ['Cost per confirmed booking', money(t.costPerBookingPaise)], ['Booking revenue', money(t.revenuePaise)], ['Average booking value', money(t.averageBookingPaise)], ['Return on ad spend', t.roas === null ? '—' : `${t.roas}×`]]}
+        rows={[['Cost per lead', money(t.costPerLeadPaise)], ['Cost per qualified lead', money(t.costPerQualifiedPaise)], ['Cost per confirmed booking', money(t.costPerBookingPaise)], ['Online booking revenue', money(t.onlineRevenuePaise)], ['Offline booking revenue', money(t.revenuePaise - t.onlineRevenuePaise)], ['All booking revenue', money(t.revenuePaise)], ['Average booking value', money(t.averageBookingPaise)], ['Return on ad spend', t.roas === null ? '—' : `${t.roas}×`]]}
       />
     </div>
   )

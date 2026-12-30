@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Badge, Card, CardHeader, DataTable, Input, type Column } from '@/admin/components/ui'
 import { formatPaise } from '@/admin/lib/utils/money'
+import { onlineOffline } from '@/admin/features/bookings/constants'
 import { useLandingResults } from '../api'
 import type { LandingResultRow } from '../types'
 
@@ -22,7 +23,7 @@ const columns: Column<LandingResultRow>[] = [
   { key: 'visitors', header: 'Visitors', align: 'right', cell: (r) => r.visitors },
   { key: 'enquiries', header: 'Enquiries', align: 'right', cell: (r) => <span>{r.enquiries} <span className="text-xs text-slate-500">({r.enquiryRate}%)</span></span> },
   { key: 'starts', header: 'Booking starts', align: 'right', hideOnMobile: true, cell: (r) => r.bookingStarts },
-  { key: 'bookings', header: 'Bookings', align: 'right', cell: (r) => <span className="font-medium">{r.bookings} <span className="text-xs font-normal text-slate-500">({r.bookingRate}%)</span></span> },
+  { key: 'bookings', header: 'Bookings', align: 'right', cell: (r) => <span className="font-medium">{r.bookings} <span className="text-xs font-normal text-slate-500">({r.bookingRate}%)</span>{r.bookings > 0 && <span className="block whitespace-nowrap text-xs font-normal text-slate-500">{onlineOffline(r.onlineBookings, r.bookings)}</span>}</span> },
   { key: 'revenue', header: 'Booking value', align: 'right', hideOnMobile: true, cell: (r) => formatPaise(r.revenuePaise) },
 ]
 
@@ -63,7 +64,7 @@ export function LandingResultsCard({ pageId }: { pageId: string }) {
       {totals && totals.visitors > 0 && (
         <p className="border-t border-slate-100 px-5 py-3 text-sm text-slate-600">
           All versions: <span className="font-medium text-slate-900">{totals.visitors}</span> visitors, <span className="font-medium text-slate-900">{totals.enquiries}</span> enquiries,{' '}
-          <span className="font-medium text-slate-900">{totals.bookings}</span> bookings worth <span className="font-medium text-slate-900">{formatPaise(totals.revenuePaise)}</span>.
+          <span className="font-medium text-slate-900">{totals.bookings}</span> bookings ({onlineOffline(totals.onlineBookings, totals.bookings)}) worth <span className="font-medium text-slate-900">{formatPaise(totals.revenuePaise)}</span>.
         </p>
       )}
     </Card>

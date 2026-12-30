@@ -1,6 +1,7 @@
 import { Input, Select } from '@/admin/components/ui'
 import { PILL_DATE, PILL_SELECT } from '@/admin/components/ui/pillStyles'
 import { TheatreSelect } from '@/admin/features/theatres/components/TheatreSelect'
+import type { BookingType } from '../types'
 import { RANGE_PRESETS, presetRange, type RangePreset } from '../utils'
 
 export interface ReportFilterValues {
@@ -8,10 +9,18 @@ export interface ReportFilterValues {
   from: string
   to: string
   theatre: string
+  /** '' = all bookings, or a BookingType */
+  bookingType: string
 }
 
-/** Period preset, custom dates and theatre, all in one row above the charts. */
-export function ReportFilters({ value, onChange, showTheatre = true }: { value: ReportFilterValues; onChange: (changes: Partial<ReportFilterValues>) => void; showTheatre?: boolean }) {
+const BOOKING_TYPES: { value: BookingType | ''; label: string }[] = [
+  { value: '', label: 'Online and offline' },
+  { value: 'online', label: 'Online bookings' },
+  { value: 'offline', label: 'Offline bookings' },
+]
+
+/** Period preset, custom dates, theatre and online / offline, all in one row above the charts. */
+export function ReportFilters({ value, onChange, showTheatre = true, showBookingType = true }: { value: ReportFilterValues; onChange: (changes: Partial<ReportFilterValues>) => void; showTheatre?: boolean; showBookingType?: boolean }) {
   const pickPreset = (preset: RangePreset) =>
     onChange(preset === 'custom' ? { preset } : { preset, ...presetRange(preset) })
 
@@ -40,6 +49,11 @@ export function ReportFilters({ value, onChange, showTheatre = true }: { value: 
       {showTheatre && (
         <div className="w-48">
           <TheatreSelect className={PILL_SELECT} value={value.theatre} onChange={(theatre) => onChange({ theatre })} allLabel="All theatres" />
+        </div>
+      )}
+      {showBookingType && (
+        <div className="w-52">
+          <Select className={PILL_SELECT} aria-label="Online or offline bookings" value={value.bookingType} onChange={(e) => onChange({ bookingType: e.target.value })} options={BOOKING_TYPES} />
         </div>
       )}
     </div>

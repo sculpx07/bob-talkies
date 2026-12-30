@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import { Badge, Button, Card, CardHeader, DataTable, Pagination, StatusBadge, useToast, type Column } from '@/admin/components/ui'
 import { occasionLabel } from '@/admin/constants/catalog'
-import { BOOKING_STATUS_BADGE } from '@/admin/features/bookings/constants'
+import { BOOKING_STATUS_BADGE, isManualSource, onlineOffline } from '@/admin/features/bookings/constants'
 import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDate, formatDateTime } from '@/admin/lib/utils/date'
 import { saveBlob } from '@/admin/lib/utils/download'
@@ -34,6 +34,7 @@ const columns: Column<OfferRedemption>[] = [
       </div>
     ),
   },
+  { key: 'type', header: 'Booked', hideOnMobile: true, cell: (b) => (isManualSource(b.source) ? 'Offline' : 'Online') },
   { key: 'discount', header: 'Discount', align: 'right', cell: (b) => formatPaise(b.coupon.discountPaise ?? 0) },
   { key: 'total', header: 'Booking total', align: 'right', hideOnMobile: true, cell: (b) => formatPaise(b.totalPaise) },
 ]
@@ -60,6 +61,7 @@ export function OfferRedemptions({ offer }: { offer: Offer }) {
   const stats: Array<[string, string]> = summary
     ? [
         ['Redemptions', offer.usageLimit ? `${summary.redemptions} of ${offer.usageLimit}` : String(summary.redemptions)],
+        ['Online / offline', onlineOffline(summary.onlineRedemptions, summary.redemptions)],
         ['Discount given', formatPaise(summary.discountPaise)],
         ['Booking revenue', formatPaise(summary.revenuePaise)],
         ['Bookings that tried it', String(summary.bookings)],
@@ -78,7 +80,7 @@ export function OfferRedemptions({ offer }: { offer: Offer }) {
         }
       />
       {stats.length > 0 && (
-        <dl className="grid grid-cols-2 gap-px border-b border-slate-100 bg-slate-100 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-px border-b border-slate-100 bg-slate-100 sm:grid-cols-5">
           {stats.map(([label, value]) => (
             <div key={label} className="bg-white px-5 py-3">
               <dt className="text-xs text-slate-500">{label}</dt>

@@ -16,6 +16,7 @@ import { applyServerErrors } from '@/admin/lib/forms'
 import { formatDate, todayISO } from '@/admin/lib/utils/date'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { useOfferOptions } from '@/admin/features/offers/api'
+import { onlineOffline } from '@/admin/features/bookings/constants'
 import { useCampaignPlans, useDeleteCampaignPlan, useLandingPages, useSaveCampaignPlan } from '../api'
 import type { CampaignPlan } from '../types'
 
@@ -205,7 +206,7 @@ export function CalendarTab() {
       cell: (p) => <span className={p.budgetPaise && p.results.spendPaise > p.budgetPaise ? 'font-semibold text-red-600' : undefined}>{formatPaise(p.results.spendPaise)}</span>,
     },
     { key: 'leads', header: 'Enquiries', align: 'right', hideOnMobile: true, cell: (p) => p.results.leads },
-    { key: 'bookings', header: 'Bookings', align: 'right', cell: (p) => p.results.bookings },
+    { key: 'bookings', header: 'Bookings', align: 'right', cell: (p) => <span>{p.results.bookings}{p.results.bookings > 0 && <span className="block whitespace-nowrap text-xs font-normal text-slate-500">{onlineOffline(p.results.onlineBookings, p.results.bookings)}</span>}</span> },
     { key: 'revenue', header: 'Revenue', align: 'right', cell: (p) => formatPaise(p.results.revenuePaise) },
     { key: 'roas', header: 'Return', align: 'right', hideOnMobile: true, cell: (p) => (p.results.roas === null ? '—' : `${p.results.roas}×`) },
     {

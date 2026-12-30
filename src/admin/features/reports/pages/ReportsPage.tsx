@@ -12,12 +12,14 @@ import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDate } from '@/admin/lib/utils/date'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { useExportBookingReport, useExportBookings, useReportSummary } from '../api'
+import { onlineOffline } from '@/admin/features/bookings/constants'
 import { BookingReportView } from '../components/BookingReportView'
 import { BreakdownCards } from '../components/BreakdownCards'
+import { OnlineOfflineCard } from '../components/OnlineOfflineCard'
 import { ReportFilters } from '../components/ReportFilters'
 import { MarketingReportView } from '../components/MarketingReportView'
 import { WebsiteReportView } from '../components/WebsiteReportView'
-import type { DailyPoint } from '../types'
+import type { BookingType, DailyPoint } from '../types'
 import { presetRange, rangeLabel, shortDate } from '../utils'
 
 
@@ -44,21 +46,23 @@ export default function ReportsPage() {
   const { can } = useAuth()
   const views = VIEWS.filter((v) => can(v.permission))
   const initial = presetRange('last30')
-  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales', platform: '', type: '', campaign: '', occasion: '', owner: '', dateBy: 'event' })
+  const [f, setFilters] = useUrlFilters({ preset: 'last30', from: initial.from, to: initial.to, theatre: '', view: 'sales', platform: '', type: '', campaign: '', occasion: '', owner: '', bookingType: '', dateBy: 'event' })
   const [metric, setMetric] = useState<Metric>('revenuePaise')
   const range = { from: f.from, to: f.to, ...(f.theatre && { theatre: f.theatre }) }
+  const bookingType: BookingType | undefined = f.bookingType === 'online' || f.bookingType === 'offline' ? f.bookingType : undefined
+  const salesRange = { ...range, type: bookingType }
   const invalid = f.to < f.from
   // the page needs one of the permissions, so there is always a first tab
   const { value: view } = views.find((v) => v.value === f.view) ?? views[0]
   const marketingQuery = { ...range, platform: f.platform || undefined, type: f.type || undefined, campaign: f.campaign || undefined, occasion: f.occasion || undefined, owner: f.owner || undefined }
-  const query = useReportSummary(range, !invalid && view === 'sales')
+  const query = useReportSummary(salesRange, !invalid && view === 'sales')
   const exporter = useExportBookings()
   const excel = useExportBookingReport()
-  const bookingQuery = { ...range, dateBy: f.dateBy === 'booked' ? ('booked' as const) : ('event' as const) }
+  const bookingQuery = { ...salesRange, dateBy: f.dateBy === 'booked' ? ('booked' as const) : ('event' as const) }
   const s = query.data
 
   const exportCsv = () =>
-    exporter.mutate(range, {
+    exporter.mutate(salesRange, {
       onSuccess: () => toast.success('Bookings exported'),
       onError: (err) => toast.error(errorMessage(err)),
     })
@@ -71,7 +75,12 @@ export default function ReportsPage() {
 
   const m = METRICS.find((x) => x.value === metric)!
   const fmt = (v: number) => (metric === 'bookings' ? `${v} booking${v === 1 ? '' : 's'}` : formatPaise(v))
-  const details = (d: DailyPoint) => (metric === 'bookings' ? formatPaise(d.revenuePaise) : `${d.bookings} booking${d.bookings === 1 ? '' : 's'}`)
+  const details = (d: DailyPoint) => (
+    <>
+      {metric === 'bookings' ? formatPaise(d.revenuePaise) : `${d.bookings} booking${d.bookings === 1 ? '' : 's'}`}
+      {d.bookings > 0 && <><br />{onlineOffline(d.onlineBookings, d.bookings)}</>}
+    </>
+  )
 
   return (
     <>
@@ -103,7 +112,7 @@ export default function ReportsPage() {
 
       <Card className="mb-8 !border-0 !bg-transparent !shadow-none">
         <CardBody className={cn('px-0 py-0', SOFT_FIELDS)}>
-          <ReportFilters value={f} onChange={setFilters} showTheatre={view !== 'website'} />
+          <ReportFilters value={f} onChange={setFilters} showTheatre={view !== 'website'} showBookingType={view === 'sales' || view === 'bookings'} />
           {invalid && <p role="alert" className="mt-2 text-sm text-red-600">The end date must be on or after the start date.</p>}
         </CardBody>
       </Card>
@@ -126,14 +135,16 @@ export default function ReportsPage() {
             <StatCard label="Money collected" value={formatPaise(s.totals.collectedPaise)} icon={<Wallet />} tone="success"
               hint={<Delta current={s.totals.collectedPaise} previous={s.previous.collectedPaise} />} />
             <StatCard label="Bookings" value={s.totals.bookings} icon={<CalendarCheck />}
-              hint={<Delta current={s.totals.bookings} previous={s.previous.bookings} />} />
+              hint={<>{!s.range.type && <span className="mr-1">{onlineOffline(s.byType.online.bookings, s.totals.bookings)} ·</span>}<Delta current={s.totals.bookings} previous={s.previous.bookings} /></>} />
             <StatCard label="Average booking value" value={formatPaise(s.totals.averageOrderPaise)} icon={<Receipt />}
               hint={<Delta current={s.totals.averageOrderPaise} previous={s.previous.averageOrderPaise} />} />
             <StatCard label="Occupancy" value={`${s.totals.occupancy}%`} icon={<Ticket />}
-              hint={`${s.totals.bookings} of ${s.totals.sellableSlots} open slots sold`} />
+              hint={`${s.totals.bookings} of ${s.totals.sellableSlots} open slots sold${s.range.type ? ` ${s.range.type}` : ''}`} />
             <StatCard label="Cancellations" value={`${s.totals.cancellationRate}%`} icon={<BadgePercent />} tone={s.totals.cancellationRate > 15 ? 'warning' : 'neutral'}
               hint={<><span className="mr-1">{s.totals.cancelled} cancelled · {s.totals.noShows} no-show ·</span><Delta current={s.totals.cancellationRate} previous={s.previous.cancellationRate} lowerIsBetter points /></>} />
           </div>
+
+          <OnlineOfflineCard byType={s.byType} />
 
           <Card className="mb-8">
             <CardHeader
@@ -169,6 +180,7 @@ export default function ReportsPage() {
           </div>
           <p className="mt-6 text-xs text-slate-500">
             Revenue counts confirmed, completed and no-show bookings by their celebration date. Occupancy uses today's slot setup and skips blocked dates.
+            {s.range.type && ` Only ${s.range.type} bookings are counted here; the online and offline card and the leads always show everything.`}
           </p>
         </div>
       )}

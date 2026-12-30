@@ -9,6 +9,7 @@ import { errorMessage } from '@/admin/lib/api/errors'
 import { formatDate, formatDateTime } from '@/admin/lib/utils/date'
 import { formatPaise } from '@/admin/lib/utils/money'
 import { PERMISSIONS } from '@/admin/types/permissions'
+import { onlineOffline } from '@/admin/features/bookings/constants'
 import { CAMPAIGN_TYPE_LABELS, PLATFORM_LABELS, useExportMarketing, useMarketingDetails, useMarketingReport, type CampaignRow, type MarketingQuery } from '../marketing'
 import { Card, CardBody, CardHeader, SOFT_FIELDS, StatCard } from './reportStyle'
 import { AddonResults, MarketingSections } from './MarketingSections'
@@ -27,7 +28,7 @@ const COLUMNS: Column<CampaignRow>[] = [
   { key: 'sessions', header: 'Visits', align: 'right', hideOnMobile: true, cell: (r) => r.sessions ?? '—' },
   { key: 'leads', header: 'Leads', align: 'right', cell: (r) => r.leads },
   { key: 'qualified', header: 'Qualified', align: 'right', hideOnMobile: true, cell: (r) => r.qualifiedLeads },
-  { key: 'bookings', header: 'Bookings', align: 'right', cell: (r) => r.bookings },
+  { key: 'bookings', header: 'Bookings', align: 'right', cell: (r) => (<div><p>{r.bookings}</p>{r.bookings > 0 && <p className="whitespace-nowrap text-xs text-slate-500">{onlineOffline(r.onlineBookings, r.bookings)}</p>}</div>) },
   { key: 'revenue', header: 'Revenue', align: 'right', cell: (r) => formatPaise(r.revenuePaise) },
   { key: 'spend', header: 'Ad spend', align: 'right', cell: (r) => money(r.spendPaise) },
   { key: 'addons', header: 'Add-ons', align: 'right', hideOnMobile: true, cell: (r) => (r.addonAttachRate === null ? '—' : `${r.addonAttachRate}%`) },
@@ -59,7 +60,7 @@ function DetailsDrawer({ row, query, onClose }: { row: CampaignRow | null; query
                     {d.bookings.map((b) => (
                       <li key={b.id}>
                         <Link to={`/bookings/${b.id}`} className="focus-ring flex justify-between gap-3 rounded py-2 text-sm hover:bg-slate-50">
-                          <span><span className="font-medium text-slate-900">{b.bookingNumber}</span> · {b.name}<br /><span className="text-xs text-slate-500">{formatDate(b.date)} · {b.theatreName}</span></span>
+                          <span><span className="font-medium text-slate-900">{b.bookingNumber}</span> · {b.name}<br /><span className="text-xs text-slate-500">{formatDate(b.date)} · {b.theatreName} · {b.online ? 'Online' : 'Offline'}</span></span>
                           <span className="tabular-nums">{formatPaise(b.revenuePaise)}</span>
                         </Link>
                       </li>
@@ -158,8 +159,8 @@ export function MarketingReportView({ query, onChange, enabled }: {
 
       <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard label="Leads" value={t.leads.toLocaleString('en-IN')} icon={<Users />} hint="Enquiries received, spam left out" />
-        <StatCard label="Bookings" value={t.bookings.toLocaleString('en-IN')} icon={<CalendarCheck />} hint="Confirmed in this period" />
-        <StatCard label="Revenue" value={formatPaise(t.revenuePaise)} icon={<IndianRupee />} tone="brand" hint="Booking totals minus refunds, GST included" />
+        <StatCard label="Bookings" value={t.bookings.toLocaleString('en-IN')} icon={<CalendarCheck />} hint={`Confirmed in this period: ${onlineOffline(t.onlineBookings, t.bookings)}`} />
+        <StatCard label="Revenue" value={formatPaise(t.revenuePaise)} icon={<IndianRupee />} tone="brand" hint={`${formatPaise(t.onlineRevenuePaise)} online · ${formatPaise(t.revenuePaise - t.onlineRevenuePaise)} offline. Minus refunds, GST included`} />
         <StatCard label="Ad spend" value={money(t.spendPaise)} icon={<Megaphone />} hint="From the uploaded files" />
         <StatCard label="Cost per booking" value={money(t.costPerBookingPaise)} icon={<CalendarCheck />} hint="Campaigns with spend only" />
         <StatCard label="Return on ad spend" value={roas(t.roas)} icon={<TrendingUp />} tone="success" hint="Revenue for each rupee spent" />

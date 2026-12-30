@@ -51,9 +51,12 @@ export interface MarketingNumbers {
   formEnquiries: number
   qualifiedLeads: number
   bookings: number
+  /** made on the website; the rest were added by staff */
+  onlineBookings: number
   cancelled: number
   completed: number
   revenuePaise: number
+  onlineRevenuePaise: number
   refundedPaise: number
   addonRevenuePaise: number
   addonAttachRate: number | null
@@ -120,7 +123,7 @@ export interface MarketingReport {
 
 export interface MarketingDetails {
   leads: { id: string; name: string; mobile: string; status: string; owner: string; createdAt: string }[] | null
-  bookings: { id: string; bookingNumber: string; name: string; date: string; theatreName: string; revenuePaise: number }[] | null
+  bookings: { id: string; bookingNumber: string; name: string; date: string; theatreName: string; online: boolean; revenuePaise: number }[] | null
   calls: { id: string; name: string; mobile: string; leadId: string; answered: boolean; durationSec: number; startedAt: string; reachedLater: boolean }[] | null
   callCount: number
   leadCount: number

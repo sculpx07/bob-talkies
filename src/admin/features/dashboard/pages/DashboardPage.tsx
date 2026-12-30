@@ -5,7 +5,7 @@ import { PageHeader } from '@/admin/components/layout/PageHeader'
 import { DataTable, EmptyState, Skeleton, StatusBadge, type Column } from '@/admin/components/ui'
 import { useAuth, useCurrentUser } from '@/admin/auth/AuthProvider'
 import { PERMISSIONS } from '@/admin/types/permissions'
-import { BOOKING_STATUS_BADGE, PAYMENT_STATUS_BADGE } from '@/admin/features/bookings/constants'
+import { BOOKING_STATUS_BADGE, PAYMENT_STATUS_BADGE, isManualSource, onlineOffline } from '@/admin/features/bookings/constants'
 import type { BookingListItem } from '@/admin/features/bookings/types'
 import { useReportOverview, useReportSummary } from '@/admin/features/reports/api'
 import type { ReportOverview, UnpaidBooking } from '@/admin/features/reports/types'
@@ -30,6 +30,7 @@ const scheduleColumns: Column<BookingListItem>[] = [
       </div>
     ),
   },
+  { key: 'type', header: 'Booked', cell: (b) => (isManualSource(b.source) ? 'Offline' : 'Online'), hideOnMobile: true },
   { key: 'guests', header: 'Guests', cell: (b) => b.guests, align: 'right', hideOnMobile: true },
   { key: 'status', header: 'Status', cell: (b) => <StatusBadge status={b.status} map={BOOKING_STATUS_BADGE} /> },
   {
@@ -243,7 +244,8 @@ function WeekStrip({ days }: { days: ReportOverview['nextDays'] }) {
             <Link
               to={`/bookings?date=${d.date}`}
               className="focus-ring group block rounded-xl px-2 pb-3 pt-2 text-center transition-colors hover:bg-slate-50"
-              aria-label={`${formatDate(d.date)}: ${d.bookings} of ${d.sellableSlots} slots booked`}
+              aria-label={`${formatDate(d.date)}: ${d.bookings} of ${d.sellableSlots} slots booked, ${onlineOffline(d.onlineBookings, d.bookings)}`}
+              title={onlineOffline(d.onlineBookings, d.bookings)}
             >
               <div className={cn('mx-auto mb-3 h-0.5 w-6 rounded-full', isToday ? 'bg-violet-600' : 'bg-transparent')} />
               <p className={cn('text-[11px] font-semibold uppercase tracking-[0.12em]', isToday ? 'text-violet-600' : 'text-slate-400')}>{isToday ? 'Today' : format(parseISO(d.date), 'EEE')}</p>
@@ -291,7 +293,7 @@ export default function DashboardPage() {
 
       <div className={cn('grid grid-cols-1 gap-5', crmManaged ? 'sm:grid-cols-3' : 'sm:grid-cols-2 xl:grid-cols-4')}>
         <KpiCell label="Bookings today" value={o?.today.bookings ?? 0} icon={<CalendarDays />} tone="brand" loading={overview.isLoading} to={seesBookings ? '/bookings' : undefined}
-          hint={o && `${o.today.occupancy}% of ${o.today.sellableSlots} slots · ${o.today.guests} guests${o.activeHolds ? ` · ${o.activeHolds} on hold` : ''}`} />
+          hint={o && `${onlineOffline(o.today.onlineBookings, o.today.bookings)} · ${o.today.occupancy}% of ${o.today.sellableSlots} slots · ${o.today.guests} guests${o.activeHolds ? ` · ${o.activeHolds} on hold` : ''}`} />
         <KpiCell label="Collected today" value={formatPaise(o?.today.collectedPaise ?? 0)} icon={<Wallet />} tone="success" loading={overview.isLoading}
           hint="Payments recorded today" />
         <KpiCell label="Still to collect" value={formatPaise(o?.unpaidUpcoming.amountPaise ?? 0)} icon={<IndianRupee />} tone={o?.unpaidUpcoming.count ? 'warning' : 'neutral'} loading={overview.isLoading}
@@ -307,7 +309,7 @@ export default function DashboardPage() {
         {seesReports && (
           <Section
             title="Revenue, last 30 days"
-            description={last30.data ? `${formatPaise(last30.data.totals.revenuePaise)} from ${last30.data.totals.bookings} bookings` : 'By celebration date'}
+            description={last30.data ? `${formatPaise(last30.data.totals.revenuePaise)} from ${last30.data.totals.bookings} bookings (${onlineOffline(last30.data.byType.online.bookings, last30.data.totals.bookings)})` : 'By celebration date'}
             actions={<Link to="/reports" className="focus-ring inline-flex items-center gap-1 rounded-md text-[13px] font-medium text-slate-700 transition-colors hover:text-violet-700">Reports <ArrowRight className="h-4 w-4" /></Link>}
           >
             <div className="pt-2">
@@ -316,7 +318,7 @@ export default function DashboardPage() {
                   height={104}
                   ariaLabel="Revenue per day for the last 30 days"
                   format={formatPaise}
-                  points={last30.data.daily.map((d) => ({ label: shortDate(d.date), value: d.revenuePaise, details: `${d.bookings} booking${d.bookings === 1 ? '' : 's'}` }))}
+                  points={last30.data.daily.map((d) => ({ label: shortDate(d.date), value: d.revenuePaise, details: `${d.bookings} booking${d.bookings === 1 ? '' : 's'}${d.bookings ? ` (${onlineOffline(d.onlineBookings, d.bookings)})` : ''}` }))}
                 />
               ) : <Skeleton className="h-36 w-full" />}
             </div>

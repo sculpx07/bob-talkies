@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { BarList } from '@/admin/components/charts'
 import { Card, CardBody, CardHeader } from '@/admin/components/ui'
 import { occasionLabel } from '@/admin/constants/catalog'
-import { PAYMENT_METHOD_LABELS, SOURCE_LABELS } from '@/admin/features/bookings/constants'
+import { PAYMENT_METHOD_LABELS, SOURCE_LABELS, isManualSource, onlineOffline } from '@/admin/features/bookings/constants'
 import { LEAD_SOURCE_LABELS } from '@/admin/features/leads/constants'
 import { formatTime } from '@/admin/lib/utils/date'
 import { formatPaise } from '@/admin/lib/utils/money'
@@ -32,7 +32,7 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
             label: t.theatre.name + (t.theatre.isActive ? '' : ' (inactive)'),
             value: t.revenuePaise,
             display: formatPaise(t.revenuePaise),
-            hint: `${plural(t.bookings, 'booking')} · ${t.occupancy}% full (${t.bookings}/${t.sellableSlots} slots)`,
+            hint: `${plural(t.bookings, 'booking')} (${onlineOffline(t.onlineBookings, t.bookings)}) · ${t.occupancy}% full (${t.bookings}/${t.sellableSlots} slots)`,
           }))}
         />
       </Section>
@@ -44,6 +44,7 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
             label: formatTime(t.key),
             value: t.bookings,
             display: plural(t.bookings, 'booking'),
+            hint: onlineOffline(t.onlineBookings, t.bookings),
           }))}
         />
       </Section>
@@ -55,16 +56,16 @@ export function BreakdownCards({ s }: { s: ReportSummary }) {
             label: o.key ? occasionLabel(o.key) : 'Not given',
             value: o.bookings,
             display: plural(o.bookings, 'booking'),
-            hint: formatPaise(o.revenuePaise),
+            hint: `${formatPaise(o.revenuePaise)} · ${onlineOffline(o.onlineBookings, o.bookings)}`,
           }))}
         />
       </Section>
 
-      <Section title="Booking channels" description="Where bookings were made.">
+      <Section title="Booking channels" description="Where bookings were made. Online: on the website. Offline: added by staff.">
         <BarList
           rows={s.bySource.map((o) => ({
             key: o.key,
-            label: SOURCE_LABELS[o.key] ?? o.key,
+            label: `${SOURCE_LABELS[o.key] ?? o.key} (${isManualSource(o.key) ? 'offline' : 'online'})`,
             value: o.bookings,
             display: plural(o.bookings, 'booking'),
             hint: formatPaise(o.revenuePaise),

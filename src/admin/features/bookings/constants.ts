@@ -63,6 +63,9 @@ export const SOURCE_LABELS: Record<BookingSource, string> = {
 /** Made by staff: every source except the website. */
 export const isManualSource = (source?: BookingSource) => Boolean(source) && source !== 'website'
 
+/** "5 online · 3 offline": how many of the bookings were made on the website, and how many added by staff. */
+export const onlineOffline = (online: number, all: number) => `${online} online · ${all - online} offline`
+
 /** "Booked via" on a manual booking, in this order (bob-admin STAFF_BOOKING_SOURCES). */
 export const STAFF_BOOKING_SOURCES = [
   'meta', 'walk_in', 'phone', 'whatsapp', 'facebook', 'landing_popup', 'website_form',
